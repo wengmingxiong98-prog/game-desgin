@@ -119,6 +119,17 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
+--- !u!114 &55382060 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6301203641428463225, guid: 33cfc8cdba7bd774ca608f4fe3a5b7b4, type: 3}
+  m_PrefabInstance: {fileID: 960380959}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c560de23bfcc38448bbd4de221edc375, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AlexMovement
 --- !u!1 &246616134
 GameObject:
   m_ObjectHideFlags: 0
@@ -492,6 +503,66 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 33cfc8cdba7bd774ca608f4fe3a5b7b4, type: 3}
+--- !u!1 &1097741517
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1097741519}
+  - component: {fileID: 1097741518}
+  m_Layer: 0
+  m_Name: CharacterSelector
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1097741518
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1097741517}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7c57484430acfc14fa7fecf56c3471d0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CharacterClickSelector
+  gameCamera: {fileID: 519420031}
+  characters:
+  - {fileID: 1371717750}
+  - {fileID: 55382060}
+  startingCharacter: {fileID: 1371717750}
+--- !u!4 &1097741519
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1097741517}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 1.33326, y: -0.84355, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1371717750 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6301203641428463225, guid: b04e75593f502604e9b166c43d806b7d, type: 3}
+  m_PrefabInstance: {fileID: 7558023642524633503}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c560de23bfcc38448bbd4de221edc375, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AlexMovement
 --- !u!1001 &7558023642524633503
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -541,6 +612,10 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6301203641428463225, guid: b04e75593f502604e9b166c43d806b7d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6301203641428463225, guid: b04e75593f502604e9b166c43d806b7d, type: 3}
       propertyPath: testTarget
       value: 
       objectReference: {fileID: 246616135}
@@ -570,3 +645,4 @@ SceneRoots:
   - {fileID: 7558023642524633503}
   - {fileID: 246616136}
   - {fileID: 960380959}
+  - {fileID: 1097741519}
