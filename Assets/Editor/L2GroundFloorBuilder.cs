@@ -559,6 +559,13 @@ public static class L2GroundFloorBuilder
         ImportFolder(TileDir, SpriteAlignment.Center);
         ImportFolder(PropDir, SpriteAlignment.BottomCenter);
         ImportFolder(ArtDir, SpriteAlignment.BottomCenter);
+        // A 64-pixel hanger renders one world unit wide.
+        var hangerImporter = AssetImporter.GetAtPath(ArtDir + "/item_hanger.png") as TextureImporter;
+        if (hangerImporter != null)
+        {
+            hangerImporter.spritePixelsPerUnit = 64;
+            hangerImporter.SaveAndReimport();
+        }
         foreach (var t in new[] { "tile_grass", "tile_fence_h", "tile_fence_v" })
         {
             var ti = AssetImporter.GetAtPath(ArtDir + "/" + t + ".png") as TextureImporter;
@@ -632,6 +639,8 @@ public static class L2GroundFloorBuilder
         var go = new GameObject(o.name);
         go.transform.SetParent(parent, false);
         float lift = o.yoff / 16f;
+        if (o.name.StartsWith("Item_Hanger_"))
+            go.transform.localScale = new Vector3(1f, 2f, 1f);
         go.transform.localPosition = new Vector3(o.x + o.fw / 2f, -(o.y + o.fh) + lift, 0);
         if (!string.IsNullOrEmpty(o.sprite))
         {
