@@ -1,0 +1,116 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+using System.Collections.Generic;
+
+public class DoorController : MonoBehaviour
+{
+    [Header("开关状态贴图")]
+    public Sprite closedSprite;       // 关门贴图
+    public Sprite openSprite;         // 开门贴图
+
+    [Header("碰撞体与状态")]
+    public Collider2D solidCollider;  // 物理阻挡碰撞体（不勾选 Is Trigger）
+    public bool isOpen = false;       // 当前是否开启
+    public bool isLocked = false;     // 是否上锁
+    public string requiredItem = "";  // 开锁所需道具名称（如 Lockpick）
+
+    [Header("可选：交互提示 UI")]
+    public GameObject promptUI;       // 门前提示图标或文字对象（可留空）
+
+    private SpriteRenderer sr;
+    private bool playerInRange = false;
+    private readonly HashSet<Collider2D> nearbyPlayers = new HashSet<Collider2D>();
+
+    void Awake()
+    {
+        sr = GetComponent<SpriteRenderer>();
+    }
+
+    void Start()
+    {
+        if (promptUI != null)
+        {
+            promptUI.SetActive(false);
+        }
+        ApplyDoorState();
+    }
+
+    void Update()
+    {
+        nearbyPlayers.RemoveWhere(c => c == null || !c.enabled || !c.gameObject.activeInHierarchy);
+        playerInRange = false;
+        foreach (var c in nearbyPlayers)
+        {
+            var movement = c.GetComponentInParent<AlexMovement>();
+            if (movement != null ? movement.isActiveAndEnabled : c.CompareTag("Player"))
+                playerInRange = true;
+        }
+        if (promptUI != null) promptUI.SetActive(playerInRange);
+        if (playerInRange && Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
+        {
+            TryToggleDoor();
+        }
+    }
+
+    // 在 Unity 编辑器中修改 Inspector 属性（如勾选/取消 Is Open）时立即刷新
+    void OnValidate()
+    {
+        if (sr == null)
+        {
+            sr = GetComponent<SpriteRenderer>();
+        }
+        ApplyDoorState();
+    }
+
+    public void TryToggleDoor()
+    {
+        if (isLocked)
+        {
+            // TODO: 后续接入背包/道具检查后将 isLocked 设为 false
+            Debug.Log($"门已上锁，需要道具：{requiredItem}");
+            return;
+        }
+
+        isOpen = !isOpen;
+        ApplyDoorState();
+    }
+
+    public void ApplyDoorState()
+    {
+        if (sr != null)
+        {
+            sr.sprite = isOpen ? openSprite : closedSprite;
+        }
+
+        if (solidCollider != null)
+        {
+            solidCollider.enabled = !isOpen;
+        }
+    }
+
+    private void OnTriggerEnter2D(Collider2D other)
+    {
+        if (other.GetComponentInParent<AlexMovement>() != null || other.CompareTag("Player"))
+        {
+            nearbyPlayers.Add(other);
+            playerInRange = true;
+            if (promptUI != null)
+            {
+                promptUI.SetActive(true);
+            }
+        }
+    }
+
+    private void OnTriggerExit2D(Collider2D other)
+    {
+        if (other.GetComponentInParent<AlexMovement>() != null || other.CompareTag("Player"))
+        {
+            nearbyPlayers.Remove(other);
+            playerInRange = nearbyPlayers.Count > 0;
+            if (promptUI != null)
+            {
+                promptUI.SetActive(false);
+            }
+        }
+    }
+}

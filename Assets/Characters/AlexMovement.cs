@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-[RequireComponent(typeof(Animator))]
+[RequireComponent(typeof(Animator), typeof(Rigidbody2D))]
 public class AlexMovement : MonoBehaviour
 {
     [SerializeField] private float speed = 3f;
@@ -15,10 +15,17 @@ public class AlexMovement : MonoBehaviour
     private static readonly int Interact = Animator.StringToHash("Interact");
 
     private Animator animator;
+    private Rigidbody2D body;
+    private Vector2 desiredVelocity;
 
     private void Awake()
     {
         animator = GetComponent<Animator>();
+        body = GetComponent<Rigidbody2D>();
+        body.gravityScale = 0f;
+        body.constraints |= RigidbodyConstraints2D.FreezeRotation;
+        body.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
+        body.interpolation = RigidbodyInterpolation2D.Interpolate;
     }
 
     private void Update()
@@ -26,6 +33,7 @@ public class AlexMovement : MonoBehaviour
         var keyboard = Keyboard.current;
         if (keyboard == null)
         {
+            desiredVelocity = Vector2.zero;
             animator.SetBool(IsMoving, false);
             animator.SetBool(IsSneaking, false);
             return;
@@ -42,7 +50,7 @@ public class AlexMovement : MonoBehaviour
             (keyboard.leftShiftKey.isPressed || keyboard.rightShiftKey.isPressed);
 
         float currentSpeed = sneaking ? sneakSpeed : speed;
-        transform.position += direction * currentSpeed * Time.deltaTime;
+        desiredVelocity = (Vector2)direction * currentSpeed;
 
         animator.SetBool(IsMoving, moving);
         animator.SetBool(IsSneaking, sneaking);
@@ -56,6 +64,17 @@ public class AlexMovement : MonoBehaviour
         {
             TryInteract();
         }
+    }
+
+    private void FixedUpdate()
+    {
+        body.linearVelocity = desiredVelocity;
+    }
+
+    private void OnDisable()
+    {
+        desiredVelocity = Vector2.zero;
+        if (body != null) body.linearVelocity = Vector2.zero;
     }
 
     private void TryInteract()

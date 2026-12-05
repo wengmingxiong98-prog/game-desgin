@@ -1,0 +1,1 @@
+using UnityEditor; public static class L2WallCollisionSetup { [MenuItem("House Arrest/L2/Repair Wall Collision")] public static void Run() { L2AirWallSetup.Run(); } }
