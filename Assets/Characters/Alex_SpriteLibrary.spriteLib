@@ -19,19 +19,19 @@ MonoBehaviour:
     m_OverrideEntries:
     - m_Name: Walk_0
       m_Hash: 714332764
-      m_Sprite: {fileID: 2425584748033023273, guid: b732636af00fbd541991491581711caa, type: 3}
+      m_Sprite: {fileID: -3816735010817367821, guid: 4e5403cdbaa9dbd418391176be011418, type: 3}
       m_FromMain: 0
-      m_SpriteOverride: {fileID: 2425584748033023273, guid: b732636af00fbd541991491581711caa, type: 3}
+      m_SpriteOverride: {fileID: -3816735010817367821, guid: 4e5403cdbaa9dbd418391176be011418, type: 3}
     - m_Name: Walk_1
       m_Hash: 496298698
-      m_Sprite: {fileID: -6958364776046776118, guid: b732636af00fbd541991491581711caa, type: 3}
+      m_Sprite: {fileID: -8114128736103063952, guid: 4e5403cdbaa9dbd418391176be011418, type: 3}
       m_FromMain: 0
-      m_SpriteOverride: {fileID: -6958364776046776118, guid: b732636af00fbd541991491581711caa, type: 3}
+      m_SpriteOverride: {fileID: -8114128736103063952, guid: 4e5403cdbaa9dbd418391176be011418, type: 3}
     - m_Name: Walk_2
       m_Hash: 77446000
-      m_Sprite: {fileID: -1432453153931564902, guid: b732636af00fbd541991491581711caa, type: 3}
+      m_Sprite: {fileID: -1504530453067111097, guid: 4e5403cdbaa9dbd418391176be011418, type: 3}
       m_FromMain: 0
-      m_SpriteOverride: {fileID: -1432453153931564902, guid: b732636af00fbd541991491581711caa, type: 3}
+      m_SpriteOverride: {fileID: -1504530453067111097, guid: 4e5403cdbaa9dbd418391176be011418, type: 3}
     m_FromMain: 0
     m_EntryOverrideCount: 3
   - m_Name: Sneak
@@ -40,19 +40,19 @@ MonoBehaviour:
     m_OverrideEntries:
     - m_Name: Sneak_0
       m_Hash: 815759315
-      m_Sprite: {fileID: 5621517230463232554, guid: b732636af00fbd541991491581711caa, type: 3}
+      m_Sprite: {fileID: -8710651758115739360, guid: 4e5403cdbaa9dbd418391176be011418, type: 3}
       m_FromMain: 0
-      m_SpriteOverride: {fileID: 5621517230463232554, guid: b732636af00fbd541991491581711caa, type: 3}
+      m_SpriteOverride: {fileID: -8710651758115739360, guid: 4e5403cdbaa9dbd418391176be011418, type: 3}
     - m_Name: Sneak_1
       m_Hash: 127422277
-      m_Sprite: {fileID: 8143326092804336704, guid: b732636af00fbd541991491581711caa, type: 3}
+      m_Sprite: {fileID: -2220308561589582351, guid: 4e5403cdbaa9dbd418391176be011418, type: 3}
       m_FromMain: 0
-      m_SpriteOverride: {fileID: 8143326092804336704, guid: b732636af00fbd541991491581711caa, type: 3}
+      m_SpriteOverride: {fileID: -2220308561589582351, guid: 4e5403cdbaa9dbd418391176be011418, type: 3}
     - m_Name: Sneak_2
       m_Hash: 512827135
-      m_Sprite: {fileID: -8522173503497228479, guid: b732636af00fbd541991491581711caa, type: 3}
+      m_Sprite: {fileID: -1783198046247419779, guid: 4e5403cdbaa9dbd418391176be011418, type: 3}
       m_FromMain: 0
-      m_SpriteOverride: {fileID: -8522173503497228479, guid: b732636af00fbd541991491581711caa, type: 3}
+      m_SpriteOverride: {fileID: -1783198046247419779, guid: 4e5403cdbaa9dbd418391176be011418, type: 3}
     m_FromMain: 0
     m_EntryOverrideCount: 3
   - m_Name: Interact
@@ -61,19 +61,19 @@ MonoBehaviour:
     m_OverrideEntries:
     - m_Name: Interact_0
       m_Hash: 658110819
-      m_Sprite: {fileID: 1308187491138677695, guid: 99054bf590baf094eb51d44a7dcc5bec, type: 3}
+      m_Sprite: {fileID: -3813558511309373115, guid: 4e5403cdbaa9dbd418391176be011418, type: 3}
       m_FromMain: 0
-      m_SpriteOverride: {fileID: 1308187491138677695, guid: 99054bf590baf094eb51d44a7dcc5bec, type: 3}
+      m_SpriteOverride: {fileID: -3813558511309373115, guid: 4e5403cdbaa9dbd418391176be011418, type: 3}
     - m_Name: Interact_1
       m_Hash: 272550389
-      m_Sprite: {fileID: -4124954200387369723, guid: 99054bf590baf094eb51d44a7dcc5bec, type: 3}
+      m_Sprite: {fileID: 3636107881973961057, guid: 4e5403cdbaa9dbd418391176be011418, type: 3}
       m_FromMain: 0
-      m_SpriteOverride: {fileID: -4124954200387369723, guid: 99054bf590baf094eb51d44a7dcc5bec, type: 3}
+      m_SpriteOverride: {fileID: 3636107881973961057, guid: 4e5403cdbaa9dbd418391176be011418, type: 3}
     - m_Name: Interact_2
       m_Hash: 154638415
-      m_Sprite: {fileID: 7683268204801828409, guid: 99054bf590baf094eb51d44a7dcc5bec, type: 3}
+      m_Sprite: {fileID: -812180650742792514, guid: 4e5403cdbaa9dbd418391176be011418, type: 3}
       m_FromMain: 0
-      m_SpriteOverride: {fileID: 7683268204801828409, guid: 99054bf590baf094eb51d44a7dcc5bec, type: 3}
+      m_SpriteOverride: {fileID: -812180650742792514, guid: 4e5403cdbaa9dbd418391176be011418, type: 3}
     m_FromMain: 0
     m_EntryOverrideCount: 3
   - m_Name: Idle
@@ -82,11 +82,11 @@ MonoBehaviour:
     m_OverrideEntries:
     - m_Name: Idle_0
       m_Hash: 288431053
-      m_Sprite: {fileID: 21300000, guid: e5a3587f3976bcb48b95816f8adcefa2, type: 3}
+      m_Sprite: {fileID: -1171783683323185474, guid: 4e5403cdbaa9dbd418391176be011418, type: 3}
       m_FromMain: 0
-      m_SpriteOverride: {fileID: 21300000, guid: e5a3587f3976bcb48b95816f8adcefa2, type: 3}
+      m_SpriteOverride: {fileID: -1171783683323185474, guid: 4e5403cdbaa9dbd418391176be011418, type: 3}
     m_FromMain: 0
     m_EntryOverrideCount: 1
   m_PrimaryLibraryGUID: 
-  m_ModificationHash: 639320184601167651
+  m_ModificationHash: 639320749268803967
   m_Version: 1

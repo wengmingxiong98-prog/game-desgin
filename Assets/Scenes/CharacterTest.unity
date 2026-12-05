@@ -461,6 +461,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 3758672715302663120, guid: 33cfc8cdba7bd774ca608f4fe3a5b7b4, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: -7474693877427338186, guid: 5e8c041a1ccef994589b89d9f858bd2d, type: 3}
+    - target: {fileID: 3758672715302663120, guid: 33cfc8cdba7bd774ca608f4fe3a5b7b4, type: 3}
+      propertyPath: m_WasSpriteAssigned
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 5752662827156167560, guid: 33cfc8cdba7bd774ca608f4fe3a5b7b4, type: 3}
       propertyPath: m_LocalPosition.x
       value: 2.1737084
@@ -647,11 +655,11 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 5752662827156167560, guid: 5809f5c4a153b6445a91bfe8d6c5aaa5, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 3.843
+      value: 3.445
       objectReference: {fileID: 0}
     - target: {fileID: 5752662827156167560, guid: 5809f5c4a153b6445a91bfe8d6c5aaa5, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0.029
+      value: 0.337
       objectReference: {fileID: 0}
     - target: {fileID: 5752662827156167560, guid: 5809f5c4a153b6445a91bfe8d6c5aaa5, type: 3}
       propertyPath: m_LocalPosition.z
@@ -717,6 +725,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 3758672715302663120, guid: b04e75593f502604e9b166c43d806b7d, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: -1171783683323185474, guid: 4e5403cdbaa9dbd418391176be011418, type: 3}
     - target: {fileID: 5752662827156167560, guid: b04e75593f502604e9b166c43d806b7d, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -756,6 +768,10 @@ PrefabInstance:
     - target: {fileID: 5752662827156167560, guid: b04e75593f502604e9b166c43d806b7d, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6301203641428463225, guid: b04e75593f502604e9b166c43d806b7d, type: 3}
+      propertyPath: speed
+      value: 5
       objectReference: {fileID: 0}
     - target: {fileID: 6301203641428463225, guid: b04e75593f502604e9b166c43d806b7d, type: 3}
       propertyPath: m_Enabled
