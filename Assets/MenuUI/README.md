@@ -1,0 +1,49 @@
+# House Arrest main menu
+
+Open `Assets/MenuUI/Scenes/MainMenu.unity`, select the Game tab and press Play.
+The scene is separate from the starter scene. Build Settings are unchanged.
+
+## Organization
+
+- `Art/Backgrounds`: original night house background.
+- `Art/Branding`: original bilingual game logo.
+- `Art/Buttons`: normal/selected frames and selection accent.
+- `Art/Icons`: the five menu icons.
+- `Art/Footer`: wood bar, portraits and original footer reference artwork.
+- `Fonts`: Noto Sans Bold and its SIL Open Font License.
+- `Scripts`: menu presentation and selection handling.
+- `Prefabs/MainMenu.prefab`: reusable canvas and menu hierarchy.
+- `Scenes/MainMenu.unity`: ready-to-preview menu and Input System EventSystem.
+- `Editor`: non-destructive scene generator and menu verification command.
+
+## Design and interaction
+
+The layout follows the supplied 1672 x 941 reference. The canvas uses an
+1920 x 1080 reference resolution (16:9), with Noto Sans Bold button text at 24 px.
+The layout scales uniformly and uses black letterboxing for other aspect ratios.
+All source PNGs are copied unchanged; UV rectangles remove transparent button
+padding without editing the artwork. The footer uses the supplied wood bar and
+portraits with editable English text: Version v1.0 and © 2026.
+Settings and Quit use the replacement icons supplied in the follow-up request.
+
+The initial screen has no selection or accent. Clicking a button selects it. Up/Down or a
+controller D-pad changes focus; Enter/Space or controller Submit activates it.
+The selected frame and the single accent follow the focused/pressed row and
+remain there when the pointer leaves. The accent is anchored at the selected
+button's upper-right corner, within that row. All five labels use the same cream colour, including
+Continue. Navigation wraps between the first and last rows.
+
+## Gameplay integration
+
+On the MainMenu controller, expand `Entries` and wire each `On Pressed` UnityEvent
+to the appropriate gameplay, save, settings, credits or quit handler. These hooks
+intentionally do not invent gameplay scenes or save data. Quit opens the exit confirmation. EXIT quits the built application (or stops Play
+mode in the Editor); CANCEL closes the dialog; Esc inside the dialog confirms exit. Esc on the main menu opens
+the dialog. The other buttons remain gameplay integration hooks.
+
+The canvas prefab needs an EventSystem with InputSystemUIInputModule; the supplied
+scene includes one. Avoid adding a second EventSystem to an existing game scene.
+
+Use `Tools > House Arrest Menu > Verify Menu` to check all five selection states,
+accent positions, selected artwork and Noto Sans text. The generator refuses to
+overwrite an existing scene or prefab; edit the delivered assets directly.
