@@ -1,0 +1,92 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &1
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a5e6fedc2472449cead18ef23b5cb30d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.2D.Animation.Runtime::UnityEngine.U2D.Animation.SpriteLibrarySourceAsset
+  m_Library:
+  - m_Name: Walk
+    m_Hash: 765711723
+    m_CategoryList: []
+    m_OverrideEntries:
+    - m_Name: Walk_0
+      m_Hash: 714332764
+      m_Sprite: {fileID: -3816735010817367821, guid: 4e5403cdbaa9dbd418391176be011418, type: 3}
+      m_FromMain: 0
+      m_SpriteOverride: {fileID: -3816735010817367821, guid: 4e5403cdbaa9dbd418391176be011418, type: 3}
+    - m_Name: Walk_1
+      m_Hash: 496298698
+      m_Sprite: {fileID: -8114128736103063952, guid: 4e5403cdbaa9dbd418391176be011418, type: 3}
+      m_FromMain: 0
+      m_SpriteOverride: {fileID: -8114128736103063952, guid: 4e5403cdbaa9dbd418391176be011418, type: 3}
+    - m_Name: Walk_2
+      m_Hash: 77446000
+      m_Sprite: {fileID: -1504530453067111097, guid: 4e5403cdbaa9dbd418391176be011418, type: 3}
+      m_FromMain: 0
+      m_SpriteOverride: {fileID: -1504530453067111097, guid: 4e5403cdbaa9dbd418391176be011418, type: 3}
+    m_FromMain: 0
+    m_EntryOverrideCount: 3
+  - m_Name: Sneak
+    m_Hash: 183642571
+    m_CategoryList: []
+    m_OverrideEntries:
+    - m_Name: Sneak_0
+      m_Hash: 815759315
+      m_Sprite: {fileID: -8710651758115739360, guid: 4e5403cdbaa9dbd418391176be011418, type: 3}
+      m_FromMain: 0
+      m_SpriteOverride: {fileID: -8710651758115739360, guid: 4e5403cdbaa9dbd418391176be011418, type: 3}
+    - m_Name: Sneak_1
+      m_Hash: 127422277
+      m_Sprite: {fileID: -2220308561589582351, guid: 4e5403cdbaa9dbd418391176be011418, type: 3}
+      m_FromMain: 0
+      m_SpriteOverride: {fileID: -2220308561589582351, guid: 4e5403cdbaa9dbd418391176be011418, type: 3}
+    - m_Name: Sneak_2
+      m_Hash: 512827135
+      m_Sprite: {fileID: -1783198046247419779, guid: 4e5403cdbaa9dbd418391176be011418, type: 3}
+      m_FromMain: 0
+      m_SpriteOverride: {fileID: -1783198046247419779, guid: 4e5403cdbaa9dbd418391176be011418, type: 3}
+    m_FromMain: 0
+    m_EntryOverrideCount: 3
+  - m_Name: Interact
+    m_Hash: 411288252
+    m_CategoryList: []
+    m_OverrideEntries:
+    - m_Name: Interact_0
+      m_Hash: 658110819
+      m_Sprite: {fileID: -3813558511309373115, guid: 4e5403cdbaa9dbd418391176be011418, type: 3}
+      m_FromMain: 0
+      m_SpriteOverride: {fileID: -3813558511309373115, guid: 4e5403cdbaa9dbd418391176be011418, type: 3}
+    - m_Name: Interact_1
+      m_Hash: 272550389
+      m_Sprite: {fileID: 3636107881973961057, guid: 4e5403cdbaa9dbd418391176be011418, type: 3}
+      m_FromMain: 0
+      m_SpriteOverride: {fileID: 3636107881973961057, guid: 4e5403cdbaa9dbd418391176be011418, type: 3}
+    - m_Name: Interact_2
+      m_Hash: 154638415
+      m_Sprite: {fileID: -812180650742792514, guid: 4e5403cdbaa9dbd418391176be011418, type: 3}
+      m_FromMain: 0
+      m_SpriteOverride: {fileID: -812180650742792514, guid: 4e5403cdbaa9dbd418391176be011418, type: 3}
+    m_FromMain: 0
+    m_EntryOverrideCount: 3
+  - m_Name: Idle
+    m_Hash: 1008081451
+    m_CategoryList: []
+    m_OverrideEntries:
+    - m_Name: Idle_0
+      m_Hash: 288431053
+      m_Sprite: {fileID: -1171783683323185474, guid: 4e5403cdbaa9dbd418391176be011418, type: 3}
+      m_FromMain: 0
+      m_SpriteOverride: {fileID: -1171783683323185474, guid: 4e5403cdbaa9dbd418391176be011418, type: 3}
+    m_FromMain: 0
+    m_EntryOverrideCount: 1
+  m_PrimaryLibraryGUID: 
+  m_ModificationHash: 639320749268803967
+  m_Version: 1
