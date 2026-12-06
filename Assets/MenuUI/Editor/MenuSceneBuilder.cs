@@ -42,6 +42,16 @@ namespace HouseArrest.MenuUI.Editor
                 if (command == "create") Create();
                 else if (command == "loadingbuild") LoadingSceneBuilder.Build();
                 else if (command == "loadingtest") LoadingSceneBuilder.VerifyFlow();
+                else if (command == "audiotest")
+                {
+                    var clip = Resources.Load<AudioClip>("MenuUIAudio/button_click");
+                    if (clip == null || clip.length <= 0) throw new Exception("Click audio did not import.");
+                    VerifyRuntime();
+                    var player = UnityEngine.Object.FindFirstObjectByType<MenuClickAudio>();
+                    if (player == null || player.GetComponent<AudioSource>().spatialBlend != 0)
+                        throw new Exception("Button press did not create the 2D audio player.");
+                    Debug.Log("Click audio verified on menu and popup controls. Clip length: " + clip.length);
+                }
                 else if (command == "verify") Verify();
                 else if (command == "play") EditorApplication.isPlaying = true;
                 else if (command == "stop") EditorApplication.isPlaying = false;

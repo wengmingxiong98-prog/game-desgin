@@ -16,6 +16,7 @@ namespace HouseArrest.MenuUI
         private RawImage exitArt, cancelArt;
         private Texture normal, selected;
         private MainMenuController menu;
+        private bool isExiting;
         public bool IsInitialized { get; private set; }
         public bool IsOpen => overlay != null && overlay.activeSelf;
         private static readonly Color Cream = new Color32(255, 232, 185, 255);
@@ -67,7 +68,7 @@ namespace HouseArrest.MenuUI
             exitButton = Choice("EXIT", panel, font, 159, 288, true, out exitArt);
             cancelButton = Choice("CANCEL", panel, font, 437, 288, false, out cancelArt);
             exitButton.onClick.AddListener(ConfirmExit);
-            cancelButton.onClick.AddListener(Close);
+            cancelButton.onClick.AddListener(() => { MenuClickAudio.Play(); Close(); });
             exitButton.navigation = new Navigation { mode=Navigation.Mode.Explicit, selectOnRight=cancelButton, selectOnLeft=cancelButton };
             cancelButton.navigation = new Navigation { mode=Navigation.Mode.Explicit, selectOnRight=exitButton, selectOnLeft=exitButton };
             overlay.SetActive(false);
@@ -93,6 +94,7 @@ namespace HouseArrest.MenuUI
 
         public void Close()
         {
+            if (isExiting) return;
             overlay.SetActive(false);
             menuGroup.interactable = true; menuGroup.blocksRaycasts = true;
             EventSystem.current.SetSelectedGameObject(returnFocus);
@@ -113,7 +115,14 @@ namespace HouseArrest.MenuUI
 
         private void ConfirmExit()
         {
-            if (!IsOpen) return;
+            if (!IsOpen || isExiting) return;
+            isExiting = true;
+            StartCoroutine(QuitAfterClick(MenuClickAudio.Play()));
+        }
+
+        private IEnumerator QuitAfterClick(float duration)
+        {
+            yield return new WaitForSecondsRealtime(duration);
             Application.Quit();
 #if UNITY_EDITOR
             UnityEditor.EditorApplication.isPlaying = false;

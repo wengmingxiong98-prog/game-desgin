@@ -73,3 +73,12 @@ construction is used for this loading screen.
 The Unity Editor can open Loading directly without editing shared Build Settings.
 When exporting a player, include MainMenu, Loading and the destination in that
 build profile's scene list. The configured destination is passed into Loading.
+
+
+## Button click sound
+
+All five main menu buttons and the popup's EXIT/CANCEL buttons use the supplied
+`Resources/MenuUIAudio/button_click.mp3`. Keyboard/controller activation uses the
+same click handlers. Hover and focus changes do not play the sound. New Game and
+confirmed exit wait for the short click to finish before changing scenes/quitting.
+The temporary 2D player survives scene changes and cleans itself up after playback.

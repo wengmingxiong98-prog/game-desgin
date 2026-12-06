@@ -28,7 +28,8 @@ namespace HouseArrest.MenuUI
         private float lastCanvasScale = -1;
         private ExitConfirmation exitDialog;
         [SerializeField] private LoadingScreenController loadingScreen;
-        public bool IsLoading => loadingScreen != null && loadingScreen.IsLoading;
+        private bool isStartingGame;
+        public bool IsLoading => isStartingGame || (loadingScreen != null && loadingScreen.IsLoading);
         public void ConfigureLoading(LoadingScreenController screen) => loadingScreen = screen;
 
         // Crop only the transparent padding through UVs; source artwork stays intact.
@@ -132,12 +133,23 @@ namespace HouseArrest.MenuUI
             if (IsLoading) return;
             if (index == 4) EnsureExitDialog();
             if (exitDialog != null && exitDialog.IsOpen) return;
+            float clickDuration = MenuClickAudio.Play();
             Select(index);
             if (EventSystem.current != null)
                 EventSystem.current.SetSelectedGameObject(entries[index].button.gameObject);
-            if (index == 0 && loadingScreen != null && Application.isPlaying) LoadingScreenController.OpenLoadingScene(loadingScreen.NextScene);
+            if (index == 0 && loadingScreen != null && Application.isPlaying)
+            {
+                isStartingGame = true;
+                StartCoroutine(OpenLoadingAfterClick(clickDuration));
+            }
             else if (index == 4 && exitDialog != null) exitDialog.Open();
             else entries[index].onPressed.Invoke();
+        }
+
+        private System.Collections.IEnumerator OpenLoadingAfterClick(float duration)
+        {
+            yield return new WaitForSecondsRealtime(duration);
+            LoadingScreenController.OpenLoadingScene(loadingScreen.NextScene);
         }
     }
 }
