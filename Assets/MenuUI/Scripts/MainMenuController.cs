@@ -27,6 +27,9 @@ namespace HouseArrest.MenuUI
         private Canvas menuCanvas;
         private float lastCanvasScale = -1;
         private ExitConfirmation exitDialog;
+        [SerializeField] private LoadingScreenController loadingScreen;
+        public bool IsLoading => loadingScreen != null && loadingScreen.IsLoading;
+        public void ConfigureLoading(LoadingScreenController screen) => loadingScreen = screen;
 
         // Crop only the transparent padding through UVs; source artwork stays intact.
         private static readonly Rect NormalUV = new Rect(76f / 2172f, 128f / 724f, 2020f / 2172f, 468f / 724f);
@@ -126,12 +129,14 @@ namespace HouseArrest.MenuUI
 
         public void Press(int index)
         {
+            if (IsLoading) return;
             if (index == 4) EnsureExitDialog();
             if (exitDialog != null && exitDialog.IsOpen) return;
             Select(index);
             if (EventSystem.current != null)
                 EventSystem.current.SetSelectedGameObject(entries[index].button.gameObject);
-            if (index == 4 && exitDialog != null) exitDialog.Open();
+            if (index == 0 && loadingScreen != null && Application.isPlaying) LoadingScreenController.OpenLoadingScene(loadingScreen.NextScene);
+            else if (index == 4 && exitDialog != null) exitDialog.Open();
             else entries[index].onPressed.Invoke();
         }
     }

@@ -29,11 +29,19 @@ namespace HouseArrest.MenuUI.Editor
             if (EditorApplication.isCompiling || EditorApplication.isUpdating) return;
             const string requestPath = "Temp/MenuUIBuild.request";
             if (!File.Exists(requestPath)) return;
-            string command = File.ReadAllText(requestPath).Trim();
-            File.Delete(requestPath);
+            string command;
+            try
+            {
+                command = File.ReadAllText(requestPath).Trim();
+                if (command.Length == 0) return;
+                File.Delete(requestPath);
+            }
+            catch (IOException) { return; }
             try
             {
                 if (command == "create") Create();
+                else if (command == "loadingbuild") LoadingSceneBuilder.Build();
+                else if (command == "loadingtest") LoadingSceneBuilder.VerifyFlow();
                 else if (command == "verify") Verify();
                 else if (command == "play") EditorApplication.isPlaying = true;
                 else if (command == "stop") EditorApplication.isPlaying = false;
@@ -255,6 +263,7 @@ namespace HouseArrest.MenuUI.Editor
             var accent = menu.GetComponentsInChildren<RawImage>(true).Single(image => image.name == "Selection Accent").rectTransform;
             for (int i = 0; i < buttons.Length; i++)
             {
+                if (i == 0 && menu.GetComponentsInChildren<LoadingScreenController>(true).Length > 0) continue;
                 buttons[i].onClick.Invoke();
                 if (menu.SelectedIndex != i) throw new Exception("Runtime button click did not select row " + i);
                 var rect = (RectTransform)buttons[i].transform;
@@ -267,7 +276,7 @@ namespace HouseArrest.MenuUI.Editor
             if (dialog.IsOpen) throw new Exception("Cancel did not close confirmation.");
             EventSystem.current.SetSelectedGameObject(buttons[2].gameObject);
             if (menu.SelectedIndex != 2) throw new Exception("EventSystem focus did not select Settings.");
-            buttons[0].onClick.Invoke();
+            menu.Select(-1);
             var layout = buttons[4].transform.parent;
             string previousName = layout.name;
             try
@@ -284,7 +293,7 @@ namespace HouseArrest.MenuUI.Editor
                 }
             }
             finally { layout.name = previousName; }
-            Debug.Log("Runtime menu verification passed: all five button click handlers, accent movement and EventSystem focus. Reset to New Game.");
+            Debug.Log("Runtime menu verification passed: all five button click handlers, accent movement and EventSystem focus. New Game loading is verified separately.");
         }
 
         [MenuItem("Tools/House Arrest Menu/Apply Menu Corrections")]

@@ -76,6 +76,7 @@ namespace HouseArrest.MenuUI
 
         private void Update()
         {
+            if (menu != null && menu.IsLoading) return;
             if (Keyboard.current == null || !Keyboard.current.escapeKey.wasPressedThisFrame) return;
             if (IsOpen) ConfirmExit(); else Open();
         }

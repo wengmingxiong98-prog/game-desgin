@@ -47,3 +47,29 @@ scene includes one. Avoid adding a second EventSystem to an existing game scene.
 Use `Tools > House Arrest Menu > Verify Menu` to check all five selection states,
 accent positions, selected artwork and Noto Sans text. The generator refuses to
 overwrite an existing scene or prefab; edit the delivered assets directly.
+
+
+## New Game loading screen
+
+New Game opens the actual `Loading.unity` scene, fills all 11 blue segments
+one at a time over at least three seconds while loading the destination, then
+shows the full bar briefly before activating the next scene. `SampleScene` is
+the current destination. Change `Next Scene` on the LoadingScreenController to
+connect the team's gameplay scene when available. The target must already be
+included in the game's build configuration; this change does not edit it.
+
+The loading hierarchy is saved outside Play mode:
+
+- `Assets/MenuUI/Scenes/Loading.unity`: open directly to inspect the full scene.
+- `Assets/MenuUI/Prefabs/LoadingScreen.prefab`: editable background, logo, label,
+  frame, empty slots, and eleven individually named blue segments.
+- `MainMenu > LoadingScreen`: inactive prefab instance visible in the Hierarchy
+  even when stopped; the actual Loading scene handles the runtime transition.
+
+The loading canvas uses 1920 x 1080, the supplied night background and bar assets,
+and the existing game logo and Noto Sans Bold font. No runtime hierarchy
+construction is used for this loading screen.
+
+The Unity Editor can open Loading directly without editing shared Build Settings.
+When exporting a player, include MainMenu, Loading and the destination in that
+build profile's scene list. The configured destination is passed into Loading.
