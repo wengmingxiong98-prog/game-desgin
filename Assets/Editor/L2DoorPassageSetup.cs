@@ -18,6 +18,7 @@ public static class L2DoorPassageSetup
     public static void Apply(UnityEngine.SceneManagement.Scene scene)
     {
         L2DoorPassages.Apply(scene, AssetDatabase.LoadAssetAtPath<TileBase>("Assets/Art/L2/Tiles/Tile_border_t.asset"));
+        L2BoundaryFrames.Apply(scene);
         foreach (var door in scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<DoorController>(true)))
         {
             PrefabUtility.RecordPrefabInstancePropertyModifications(door.transform);

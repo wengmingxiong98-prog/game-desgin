@@ -40,9 +40,16 @@ public static class L2CollisionVerification
         {
                         var ground = wall.transform.parent.Find("Ground").GetComponent<Tilemap>();
             Check(wall.GetComponent<TilemapRenderer>() == null, "Air walls are invisible");
-            Check(wall.cellBounds.yMax == ground.cellBounds.yMax + 4, "Upper air-wall boundary is three rows above floor, plus one boundary tile");
+            Check(wall.cellBounds.yMax == ground.cellBounds.yMax + 2, "Upper collision is moved up exactly one tile cell");
             Check(wall.cellBounds.yMin == ground.cellBounds.yMin - 1, "Bottom boundary stays at floor edge");
             Check(!wall.transform.parent.Find("Wall-True").GetComponent<Rigidbody2D>().simulated, "Visual wall no longer has duplicate collision");
+            Check(!wall.transform.parent.Find("BoundaryFrame").GetComponent<MeshRenderer>().enabled, "Boundary helper lines are hidden");
+            Vector3Int highest = default; bool foundTop = false;
+            foreach (var groundCell in ground.cellBounds.allPositionsWithin)
+                if (ground.HasTile(groundCell) && (!foundTop || groundCell.y > highest.y)) { highest = groundCell; foundTop = true; }
+            Check(foundTop, "Top floor cell exists");
+            for (int row = 1; row <= 1; row++) Check(!wall.HasTile(highest + Vector3Int.up * row), "One-cell upper allowance: row=" + row);
+            Check(wall.HasTile(highest + Vector3Int.up * 2), "Top boundary still blocks beyond allowance");
             var tileCollider = wall.GetComponent<TilemapCollider2D>();
             Check(tileCollider != null && tileCollider.enabled && !tileCollider.isTrigger, wall.transform.parent.name + " wall collider is solid");
             Check(wall.GetComponent<CompositeCollider2D>().pathCount > 0, "Wall collision geometry exists after normal startup");
@@ -136,6 +143,37 @@ public static class L2CollisionVerification
             Physics2D.SyncTransforms();
             Step(100, Key.W);
             Check(body.position.y - 0.079074f < centre.y - 0.45f, "Actual Level 2 wall blocks player");
+            foreach (var boundary in walls)
+            {
+                var floor = boundary.transform.parent;
+                var ground = floor.Find("Ground").GetComponent<Tilemap>();
+                var trueWall = floor.Find("Wall-True").GetComponent<Tilemap>();
+                var fakeWall = floor.Find("Wall-Fake").GetComponent<Tilemap>();
+                foreach (bool wallFace in new[] { true, false })
+                foreach (var direction in new[] { Vector3Int.up, Vector3Int.down, Vector3Int.left, Vector3Int.right })
+                {
+                    bool tested = false;
+                    foreach (var candidate in ground.cellBounds.allPositionsWithin)
+                    {
+                        if (direction == Vector3Int.up) continue; // The upper allowance is explicitly tested below.
+                        var outside = candidate + direction;
+                        if (!ground.HasTile(candidate) || ground.HasTile(outside) || !ground.HasTile(candidate - direction)) continue;
+                        if ((trueWall.HasTile(outside) || fakeWall.HasTile(outside)) != wallFace) continue;
+                        Vector2 start = ground.GetCellCenterWorld(candidate - direction);
+                        var overlaps = Physics2D.OverlapBoxAll(start, player.GetComponent<Collider2D>().bounds.size, 0);
+                        if (overlaps.Any(c => !c.isTrigger && c.gameObject != player)) continue;
+                        body.position = start + Vector2.up * 0.079074f;
+                        body.linearVelocity = Vector2.zero; Physics2D.SyncTransforms();
+                        Step(100, direction == Vector3Int.up ? Key.W : direction == Vector3Int.down ? Key.S : direction == Vector3Int.left ? Key.A : Key.D);
+                        var endCell = ground.WorldToCell(body.position - Vector2.up * 0.079074f);
+                        bool withinArea = false;
+                        for (int row = 0; row <= 1; row++) withinArea |= ground.HasTile(endCell - Vector3Int.up * row);
+                        Check(withinArea, "Cannot enter " + (wallFace ? "wall face" : "black area") + " on " + floor.name + " direction=" + direction);
+                        tested = true; break;
+                    }
+                    if (!tested) Debug.Log("[L2Collision] No exposed " + (wallFace ? "wall" : "void") + " candidate in direction " + direction + " on " + floor.name);
+                }
+            }
             foreach (var door in doors)
             {
                 bool front = door.name.StartsWith("Door_Front");

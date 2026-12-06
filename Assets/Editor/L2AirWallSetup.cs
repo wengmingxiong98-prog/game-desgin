@@ -6,7 +6,7 @@ using UnityEngine.Tilemaps;
 
 public static class L2AirWallSetup
 {
-    [MenuItem("House Arrest/L2/Apply Three Row Air Walls")]
+    [MenuItem("House Arrest/L2/Apply Floor Boundary Collision")]
     public static void Run()
     {
         var scene = EditorSceneManager.OpenScene("Assets/Scenes/L2_House.unity");
@@ -22,6 +22,6 @@ public static class L2AirWallSetup
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
         AssetDatabase.SaveAssets();
-        Debug.Log("[L2AirWalls] Saved independent invisible air walls, 3 upper rows, full-body character capsule.");
+        Debug.Log("[L2AirWalls] Saved independent invisible air walls, floor-aligned boundary, full-body character capsule.");
     }
 }

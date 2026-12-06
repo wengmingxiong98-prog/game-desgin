@@ -5,15 +5,13 @@ using UnityEngine.Tilemaps;
 // A separate, invisible boundary. Black background is never collision geometry.
 public static class L2AirWalls
 {
-    public const int UpperWallRows = 3;
     public static void Build(Transform floor, TileBase collisionTile)
     {
         var ground = floor.Find("Ground").GetComponent<Tilemap>();
         var area = new HashSet<Vector3Int>();
         foreach (var cell in ground.cellBounds.allPositionsWithin)
             if (ground.HasTile(cell))
-                for (int row = 0; row <= UpperWallRows; row++)
-                    area.Add(cell + Vector3Int.up * row);
+                for (int row = 0; row <= 1; row++) area.Add(cell + Vector3Int.up * row);
 
         var node = floor.Find("AirWalls");
         if (node == null)
