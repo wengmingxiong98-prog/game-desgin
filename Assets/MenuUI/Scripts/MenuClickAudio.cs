@@ -10,10 +10,18 @@ namespace HouseArrest.MenuUI
         private AudioSource source;
         private AudioListener fallbackListener;
         private float expiresAt;
+        private float playbackEndsAt;
+        private float nextAllowedAt;
+        private const float MinimumClickInterval = .3f;
 
         public static float Play()
         {
             if (!Application.isPlaying) return 0;
+            float now = Time.realtimeSinceStartup;
+            // A rapid second press shares the current sound instead of stacking it.
+            // Return remaining audio time so scene changes still wait appropriately.
+            if (instance != null && now < instance.nextAllowedAt)
+                return Mathf.Max(0, instance.playbackEndsAt - now);
             var clip = Resources.Load<AudioClip>("MenuUIAudio/button_click");
             if (clip == null) return 0;
             if (instance == null)
@@ -30,7 +38,9 @@ namespace HouseArrest.MenuUI
                 SceneManager.sceneLoaded += instance.OnSceneLoaded;
                 DontDestroyOnLoad(player);
             }
-            instance.expiresAt = Time.realtimeSinceStartup + clip.length + .1f;
+            instance.playbackEndsAt = now + clip.length;
+            instance.nextAllowedAt = now + Mathf.Max(MinimumClickInterval, clip.length);
+            instance.expiresAt = Mathf.Max(instance.playbackEndsAt + .1f, instance.nextAllowedAt + .05f);
             instance.source.PlayOneShot(clip);
             return clip.length;
         }

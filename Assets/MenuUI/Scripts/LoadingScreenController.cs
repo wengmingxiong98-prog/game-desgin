@@ -64,7 +64,7 @@ namespace HouseArrest.MenuUI
             gameObject.SetActive(true);
             transform.SetAsLastSibling();
             ResetProgress();
-            if (!Application.CanStreamedLevelBeLoaded(nextScene))
+            if (!MenuSceneNavigation.CanLoadScene(nextScene))
             {
                 status.text = "Unable to load. Please return to the menu.";
                 Debug.LogError("Loading destination is not available: " + nextScene, this);
@@ -95,7 +95,7 @@ namespace HouseArrest.MenuUI
         private IEnumerator LoadNextScene()
         {
             // Load actual scene data behind the screen and hold activation until the bar is full.
-            var operation = SceneManager.LoadSceneAsync(nextScene, LoadSceneMode.Single);
+            var operation = MenuSceneNavigation.LoadSceneAsync(nextScene);
             loadingOperation = operation;
             operation.allowSceneActivation = false;
             float interval = minimumDuration / blueSegments.Length;

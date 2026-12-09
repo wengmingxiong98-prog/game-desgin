@@ -40,6 +40,15 @@ namespace HouseArrest.MenuUI.Editor
             try
             {
                 if (command == "create") Create();
+                else if (command == "characterbuild") CharacterSelectionBuilder.Build();
+                else if (command == "characterrefresh") CharacterSelectionBuilder.Rebuild();
+                else if (command == "characterback") UnityEngine.Object.FindFirstObjectByType<CharacterSelectionController>().Back();
+                else if (command == "characterbacktest") CharacterSelectionBuilder.VerifyBack();
+                else if (command == "characterflowtest") CharacterSelectionBuilder.VerifyFromMainMenu();
+                else if (command == "characterverify") CharacterSelectionBuilder.VerifyAssets();
+                else if (command == "charactertest") CharacterSelectionBuilder.VerifyRuntime();
+                else if (command == "characteropen") MenuSceneNavigation.OpenCharacterSelection("SampleScene");
+                else if (command.StartsWith("charactercapture:")) CharacterSelectionBuilder.Capture(command.Substring("charactercapture:".Length));
                 else if (command == "loadingbuild") LoadingSceneBuilder.Build();
                 else if (command == "loadingtest") LoadingSceneBuilder.VerifyFlow();
                 else if (command == "audiotest")

@@ -82,3 +82,34 @@ All five main menu buttons and the popup's EXIT/CANCEL buttons use the supplied
 same click handlers. Hover and focus changes do not play the sound. New Game and
 confirmed exit wait for the short click to finish before changing scenes/quitting.
 The temporary 2D player survives scene changes and cleans itself up after playback.
+
+
+## Character selection
+
+The New Game flow is now MainMenu -> Loading -> CharacterSelection -> Confirm -> Loading ->
+the configured destination (currently SampleScene). Back or Esc from character
+selection returns to MainMenu. The existing click audio is reused.
+
+Open `Assets/MenuUI/Scenes/CharacterSelection.unity` to inspect the full saved
+hierarchy outside Play mode. `Prefabs/CharacterSelection.prefab` contains the UI;
+`Data/Characters` contains Alex, Leo, Mia and Nina CharacterData assets. The screen
+uses the supplied ZIP artwork and the existing Noto Sans Bold font, scaled for
+1920 x 1080. Card selection updates the highlight, name, head portrait, archetype,
+trait icon/description, difficulty stars/tag and playstyle. Nina is named according
+to the requested data, correcting the Mina typo in the fourth reference image.
+
+CharacterData provides id, displayName, portrait, sprite, traitId, maxStrikes,
+inventorySlots, safeBoxSlots, traitDescription and difficultyTag. Defaults are
+3 strikes / 4 inventory slots / 2 safe-box slots. Leo has 4 strikes; Nina has
+6 inventory slots and 3 safe-box slots. Trait effects are represented by data;
+this menu does not modify other members' gameplay systems.
+
+Confirm assigns `HouseArrest.MenuUI.GameSession.selectedCharacter` before loading.
+This references the selected CharacterData and survives scene changes throughout
+the run. It resets on a new Play session or when New Game is chosen from MainMenu.
+Gameplay scripts can read `GameSession.selectedCharacter.id`, `.maxStrikes`,
+`.inventorySlots`, `.safeBoxSlots`, `.sprite` and `.traitId` after confirmation.
+
+Build profile scene lists need MainMenu, CharacterSelection, Loading and the
+chosen destination when exporting. Shared project Build Settings are not edited;
+the Editor preview supports opening the menu-owned scenes directly.

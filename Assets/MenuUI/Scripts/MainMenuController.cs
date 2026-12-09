@@ -140,16 +140,16 @@ namespace HouseArrest.MenuUI
             if (index == 0 && loadingScreen != null && Application.isPlaying)
             {
                 isStartingGame = true;
-                StartCoroutine(OpenLoadingAfterClick(clickDuration));
+                StartCoroutine(OpenCharacterSelectionAfterClick(clickDuration));
             }
             else if (index == 4 && exitDialog != null) exitDialog.Open();
             else entries[index].onPressed.Invoke();
         }
 
-        private System.Collections.IEnumerator OpenLoadingAfterClick(float duration)
+        private System.Collections.IEnumerator OpenCharacterSelectionAfterClick(float duration)
         {
             yield return new WaitForSecondsRealtime(duration);
-            LoadingScreenController.OpenLoadingScene(loadingScreen.NextScene);
+            MenuSceneNavigation.OpenCharacterSelection(loadingScreen.NextScene);
         }
     }
 }

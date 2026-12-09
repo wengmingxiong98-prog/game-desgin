@@ -145,6 +145,8 @@ namespace HouseArrest.MenuUI.Editor
             EditorApplication.isPaused=false;
             var observed=new HashSet<int>();
             bool sawLoading=false;
+            bool confirmed=false;
+            bool sawCharacterSelection=false;
             var viewType=typeof(UnityEditor.Editor).Assembly.GetType("UnityEditor.GameView");
             EditorWindow.GetWindow(viewType).Focus();
             double deadline=EditorApplication.timeSinceStartup+30;
@@ -152,6 +154,12 @@ namespace HouseArrest.MenuUI.Editor
             void Poll()
             {
                 EditorApplication.QueuePlayerLoopUpdate();
+                if(SceneManager.GetActiveScene().name == "CharacterSelection")
+                {
+                    sawCharacterSelection=true;
+                    var selection=UnityEngine.Object.FindFirstObjectByType<CharacterSelectionController>();
+                    if(selection != null && !confirmed) { confirmed=true; selection.Confirm(); }
+                }
                 if(SceneManager.GetActiveScene().name == "Loading")
                 {
                     sawLoading=true;
@@ -161,9 +169,9 @@ namespace HouseArrest.MenuUI.Editor
                 if(SceneManager.GetActiveScene().name == destination)
                 {
                     EditorApplication.update-=Poll;
-                    bool complete=sawLoading && Enumerable.Range(1,11).All(observed.Contains);
+                    bool complete=sawCharacterSelection && sawLoading && Enumerable.Range(1,11).All(observed.Contains);
                     System.IO.File.WriteAllText("Temp/MenuUILoadingTest.result",complete
-                        ? "PASS: MainMenu -> actual Loading scene -> all 11 segments -> full bar -> "+destination
+                        ? "PASS: MainMenu -> CharacterSelection -> actual Loading scene -> all 11 segments -> full bar -> "+destination
                         : "FAIL: missing Loading scene or segment step.");
                     EditorApplication.isPlaying=false;
                 }
