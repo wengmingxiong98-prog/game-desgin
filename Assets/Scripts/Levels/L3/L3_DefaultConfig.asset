@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 03d5dd1f684f443d3a593fba59218e9c, type: 3}
+  m_Name: L3_DefaultConfig
+  m_EditorClassIdentifier: Assembly-CSharp::HouseArrest.L3.L3_LevelConfig
+  baseChances: 3
+  leoChances: 4
+  baseInventorySlots: 4
+  ninaInventorySlots: 6
+  baseSafeBoxSlots: 2
+  ninaSafeBoxSlots: 3
+  sneakSpeedMultiplier: 0.5
+  partyTimeLimitSeconds: 1200
+  cameraAlertSeconds: 2
+  sockBlindDurationSeconds: 30
+  sockReusable: 0
+  cameraFullTriggersImmediateCapture: 0
+  momPatrolDurationSeconds: 12
+  momCookingWindowSeconds: 10
+  dadPatrolDurationSeconds: 12
+  dadDozingWindowSeconds: 10
+  pickpocketRange: 1.8
+  pickpocketBehindAngle: 110
+  pickpocketFailTriggersImmediateCapture: 0
+  safePasscode: 1203
+  garagePasscode: 4826
+  enableGarageNonBribeRoute: 1
+  garageNonBribeRequiredItem: 7
+  keepConfiscatedSafe: 0
+  yardFenceNoiseRadius: 5
+  aliceVisionRange: 4.2
+  aliceVisionAngle: 80
+  dogeHearingRange: 4.5
+  whiteboxPlayerMoveSpeed: 4.5
+  whiteboxInteractRadius: 1.6

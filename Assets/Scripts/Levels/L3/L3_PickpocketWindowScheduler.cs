@@ -1,0 +1,271 @@
+// SWE 305 House Arrest - Level 3
+// Schedules L3's signature pickpocket windows for Mom (Kitchen cooking -> MomBackupKey #13)
+// and Dad (Living Room TV/dozing -> GarageRemote #17).
+// Pickpocket rule: player must be SNEAKING (Shift) + BEHIND target + press E during the window.
+
+using UnityEngine;
+
+namespace HouseArrest.L3
+{
+    public enum L3_ParentRole
+    {
+        Mom, // Kitchen cooking window -> MomBackupKey (13)
+        Dad  // Living Room TV/dozing window -> GarageRemote (17)
+    }
+
+    [RequireComponent(typeof(Collider2D))]
+    public class L3_PickpocketWindowScheduler : MonoBehaviour, IL3_Interactable
+    {
+        [Header("Role & Loot")]
+        [SerializeField] private L3_ParentRole parentRole = L3_ParentRole.Mom;
+        [SerializeField] private L3_ItemId pickpocketReward = L3_ItemId.MomBackupKey;
+
+        [Header("Patrol & Window Points")]
+        [SerializeField] private Transform[] patrolWaypoints;
+        [SerializeField] private Transform windowSpot;
+        [SerializeField] private Vector2 windowFacingDirection = Vector2.up;
+        [SerializeField] private float moveSpeed = 2.0f;
+
+        [Header("Detection (Whitebox)")]
+        [SerializeField] private float visionRange = 3.6f;
+        [SerializeField] private float visionHalfAngle = 45f;
+        [SerializeField] private SpriteRenderer bodyRenderer;
+        [SerializeField] private Color patrolColor = new Color(0.85f, 0.3f, 0.3f);
+        [SerializeField] private Color windowOpenColor = new Color(0.95f, 0.65f, 0.2f);
+
+        private L3_CoreBridge _bridge;
+        private L3_PlayerAgent _playerAgent;
+        private L3_WhiteboxPlayer _player;
+        private readonly RaycastHit2D[] _sightHits = new RaycastHit2D[8];
+        private ContactFilter2D _sightFilter;
+        private int _waypointIndex;
+        private bool _inPickpocketWindow;
+        private bool _alreadyPickpocketed;
+        private float _stateTimer;
+        private Vector2 _facingDirection = Vector2.down;
+
+        public bool IsPickpocketWindowActive => _inPickpocketWindow && !_alreadyPickpocketed;
+        public Vector2 FacingDirection => _facingDirection;
+
+        public void Configure(L3_ParentRole role, L3_ItemId reward, Transform[] waypoints, Transform spot, Vector2 spotFacing)
+        {
+            parentRole = role;
+            pickpocketReward = reward;
+            patrolWaypoints = waypoints;
+            windowSpot = spot;
+            windowFacingDirection = spotFacing.sqrMagnitude > 0.001f ? spotFacing.normalized : Vector2.up;
+        }
+
+        private void Awake()
+        {
+            _bridge = FindFirstObjectByType<L3_CoreBridge>();
+            _playerAgent = FindFirstObjectByType<L3_PlayerAgent>();
+            _player = FindFirstObjectByType<L3_WhiteboxPlayer>();
+            if (bodyRenderer == null) bodyRenderer = GetComponent<SpriteRenderer>();
+            _sightFilter = new ContactFilter2D { useTriggers = false };
+        }
+
+        private void Start()
+        {
+            _stateTimer = GetPatrolDuration();
+            UpdateColor();
+        }
+
+        private void Update()
+        {
+            if (_bridge == null) _bridge = FindFirstObjectByType<L3_CoreBridge>();
+            if (_bridge == null || _bridge.IsLevelCleared) return;
+
+            _stateTimer -= Time.deltaTime;
+            if (_stateTimer <= 0f)
+            {
+                _inPickpocketWindow = !_inPickpocketWindow;
+                _stateTimer = _inPickpocketWindow ? GetWindowDuration() : GetPatrolDuration();
+                UpdateColor();
+
+                if (_inPickpocketWindow && !_alreadyPickpocketed)
+                {
+                    string hint = parentRole == L3_ParentRole.Mom
+                        ? "【扒窃窗口】Mom 正在厨房背身做饭！静步(Shift)绕后按 E 可偷备用钥匙。"
+                        : "【扒窃窗口】Dad 正在客厅看电视打瞌睡！静步(Shift)绕后按 E 可偷车库遥控器。";
+                    _bridge.Notify(hint);
+                }
+            }
+
+            if (_inPickpocketWindow)
+            {
+                MoveTowardWindowSpot();
+            }
+            else
+            {
+                PatrolStep();
+                CheckDirectSightCapture();
+            }
+        }
+
+        private float GetPatrolDuration()
+        {
+            var cfg = _bridge != null ? _bridge.GetConfig() : null;
+            if (cfg == null) return 12f;
+            return parentRole == L3_ParentRole.Mom ? cfg.momPatrolDurationSeconds : cfg.dadPatrolDurationSeconds;
+        }
+
+        private float GetWindowDuration()
+        {
+            var cfg = _bridge != null ? _bridge.GetConfig() : null;
+            if (cfg == null) return 10f;
+            return parentRole == L3_ParentRole.Mom ? cfg.momCookingWindowSeconds : cfg.dadDozingWindowSeconds;
+        }
+
+        private void MoveTowardWindowSpot()
+        {
+            if (windowSpot == null) return;
+            Vector2 pos = transform.position;
+            Vector2 target = windowSpot.position;
+            Vector2 delta = target - pos;
+            if (delta.magnitude > 0.1f)
+            {
+                _facingDirection = delta.normalized;
+                transform.position = Vector2.MoveTowards(pos, target, moveSpeed * Time.deltaTime);
+            }
+            else
+            {
+                _facingDirection = windowFacingDirection.normalized;
+            }
+        }
+
+        private void PatrolStep()
+        {
+            if (patrolWaypoints == null || patrolWaypoints.Length == 0) return;
+            Transform wp = patrolWaypoints[_waypointIndex];
+            if (wp == null) return;
+
+            Vector2 pos = transform.position;
+            Vector2 target = wp.position;
+            Vector2 delta = target - pos;
+            if (delta.magnitude < 0.15f)
+            {
+                _waypointIndex = (_waypointIndex + 1) % patrolWaypoints.Length;
+            }
+            else
+            {
+                _facingDirection = delta.normalized;
+                transform.position = Vector2.MoveTowards(pos, target, moveSpeed * Time.deltaTime);
+            }
+        }
+
+        private void CheckDirectSightCapture()
+        {
+            if (_playerAgent == null) _playerAgent = FindFirstObjectByType<L3_PlayerAgent>();
+            if (_playerAgent == null && _player == null) _player = FindFirstObjectByType<L3_WhiteboxPlayer>();
+
+            Transform playerTf = null;
+            if (_playerAgent != null)
+            {
+                if (_playerAgent.IsHidden) return;
+                playerTf = _playerAgent.transform;
+            }
+            else if (_player != null)
+            {
+                if (_player.IsHidden) return;
+                playerTf = _player.transform;
+            }
+            if (playerTf == null) return;
+
+            Vector2 toPlayer = (Vector2)playerTf.position - (Vector2)transform.position;
+            float dist = toPlayer.magnitude;
+            if (dist > visionRange || dist < 0.01f) return;
+
+            float angle = Vector2.Angle(_facingDirection, toPlayer.normalized);
+            if (angle <= visionHalfAngle)
+            {
+                // Solid wall occlusion check (ignores triggers & self)
+                int hitCount = Physics2D.Raycast(transform.position, toPlayer.normalized, _sightFilter, _sightHits, dist);
+                for (int i = 0; i < hitCount; i++)
+                {
+                    var col = _sightHits[i].collider;
+                    if (col == null || col.gameObject == gameObject || col.CompareTag(L3_Constants.PlayerTag)) continue;
+                    return; // Blocked by a solid wall
+                }
+                _bridge.TriggerCaught($"{parentRole} 巡逻时正面抓到你");
+            }
+        }
+
+        private void UpdateColor()
+        {
+            if (bodyRenderer != null)
+            {
+                bodyRenderer.color = IsPickpocketWindowActive ? windowOpenColor : patrolColor;
+            }
+        }
+
+        private bool IsPlayerBehindAndSneaking(GameObject interactor, L3_LevelConfig cfg)
+        {
+            var agent = interactor.GetComponent<L3_PlayerAgent>();
+            var wp = interactor.GetComponent<L3_WhiteboxPlayer>();
+            bool sneaking = agent != null
+                ? (agent.IsSneaking || L3_InputHelper.IsSneaking())
+                : (wp != null ? wp.IsSneaking : L3_InputHelper.IsSneaking());
+            if (!sneaking) return false;
+
+            Vector2 dirToPlayer = ((Vector2)interactor.transform.position - (Vector2)transform.position).normalized;
+            Vector2 backDir = -_facingDirection.normalized;
+            float angleFromBack = Vector2.Angle(backDir, dirToPlayer);
+            return angleFromBack <= cfg.pickpocketBehindAngle * 0.5f;
+        }
+
+        #region IL3_Interactable
+
+        public string GetPromptText(L3_CoreBridge bridge)
+        {
+            if (_alreadyPickpocketed)
+                return $"{parentRole}（道具已偷取）";
+
+            if (!_inPickpocketWindow)
+                return $"{parentRole} 正在巡逻（等待扒窃窗口）";
+
+            return $"[Shift + 绕后 + E] 扒窃 {parentRole} 的【{L3_Constants.GetItemDisplayName(pickpocketReward)}】";
+        }
+
+        public bool CanInteract(L3_CoreBridge bridge) => bridge != null && !_alreadyPickpocketed;
+
+        public void Interact(GameObject interactor, L3_CoreBridge bridge)
+        {
+            if (bridge == null || _alreadyPickpocketed) return;
+            var cfg = bridge.GetConfig();
+
+            if (!_inPickpocketWindow)
+            {
+                HandlePickpocketFailure(bridge, $"{parentRole} 正在巡逻，现在不能扒窃！");
+                return;
+            }
+
+            if (!IsPlayerBehindAndSneaking(interactor, cfg))
+            {
+                HandlePickpocketFailure(bridge, $"扒窃失败！必须按住 Shift 静步并绕到 {parentRole} 背后！");
+                return;
+            }
+
+            if (bridge.TryAddItem(pickpocketReward))
+            {
+                _alreadyPickpocketed = true;
+                UpdateColor();
+                bridge.Notify($"扒窃成功！从 {parentRole} 身上偷到了【{L3_Constants.GetItemDisplayName(pickpocketReward)}】！");
+            }
+        }
+
+        private void HandlePickpocketFailure(L3_CoreBridge bridge, string reason)
+        {
+            if (bridge.GetConfig().pickpocketFailTriggersImmediateCapture)
+            {
+                bridge.TriggerCaught(reason);
+            }
+            else
+            {
+                bridge.TriggerAlert(reason, transform.position);
+            }
+        }
+
+        #endregion
+    }
+}
