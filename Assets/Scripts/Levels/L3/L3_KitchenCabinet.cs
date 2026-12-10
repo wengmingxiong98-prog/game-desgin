@@ -1,0 +1,79 @@
+// SWE 305 House Arrest - Level 3
+// Kitchen Locked Storage Cabinet (Explicitly LockType.Basic!).
+// Guarantees at least 1 Basic Lock in L3 for Alex's mischief trait.
+// Unlock order per team spec: consumes BasicLockpick (3) FIRST, otherwise uses Alex's free Basic Lock charge.
+// Contains Premium Sausage (18) to bribe Doge.
+
+using UnityEngine;
+
+namespace HouseArrest.L3
+{
+    [RequireComponent(typeof(Collider2D))]
+    public class L3_KitchenCabinet : MonoBehaviour, IL3_Interactable
+    {
+        [Header("Cabinet Settings")]
+        [SerializeField] private L3_LockType lockType = L3_LockType.Basic;
+        [SerializeField] private L3_ItemId rewardItem = L3_ItemId.PremiumSausage;
+        [SerializeField] private SpriteRenderer visualRenderer;
+        [SerializeField] private Color openedColor = new Color(0.55f, 0.7f, 0.55f);
+
+        private bool _rewardTaken;
+
+        public L3_LockType LockType => lockType;
+
+        private void Awake()
+        {
+            if (visualRenderer == null) visualRenderer = GetComponent<SpriteRenderer>();
+        }
+
+        public string GetPromptText(L3_CoreBridge bridge)
+        {
+            if (_rewardTaken) return "厨房储物柜（已空）";
+
+            if (bridge.GetFlag(L3_Constants.FlagKitchenCabinetOpen))
+                return $"[E] 拿取【{L3_Constants.GetItemDisplayName(rewardItem)}】";
+
+            if (bridge.HasItem(L3_ItemId.BasicLockpick))
+                return "[E] 用【简易撬锁器】打开厨房储物柜（基础锁）";
+
+            if (bridge.CanUseFreeBasicLockTrait())
+                return "[E] 发动【小捣蛋】特性免道具打开厨房储物柜（基础锁）";
+
+            return "[E] 厨房上锁储物柜（基础锁：需要简易撬锁器，或由 Alex 免道具开启）";
+        }
+
+        public bool CanInteract(L3_CoreBridge bridge) => bridge != null && !_rewardTaken;
+
+        public void Interact(GameObject interactor, L3_CoreBridge bridge)
+        {
+            if (bridge == null || _rewardTaken) return;
+
+            if (!bridge.GetFlag(L3_Constants.FlagKitchenCabinetOpen))
+            {
+                // Per unified team rule: consume lockpick item first, then Alex's mischief charge
+                if (bridge.HasItem(L3_ItemId.BasicLockpick))
+                {
+                    bridge.ConsumeItem(L3_ItemId.BasicLockpick);
+                    bridge.SetFlag(L3_Constants.FlagKitchenCabinetOpen, true);
+                    bridge.Notify("使用【简易撬锁器】打开了厨房储物柜！");
+                }
+                else if (bridge.ConsumeFreeBasicLockTrait())
+                {
+                    bridge.SetFlag(L3_Constants.FlagKitchenCabinetOpen, true);
+                }
+                else
+                {
+                    bridge.Notify("厨房储物柜上了基础锁！需要【简易撬锁器】（或切换 Alex 免道具开锁）。");
+                    return;
+                }
+
+                if (visualRenderer != null) visualRenderer.color = openedColor;
+            }
+
+            if (bridge.TryAddItem(rewardItem))
+            {
+                _rewardTaken = true;
+            }
+        }
+    }
+}
