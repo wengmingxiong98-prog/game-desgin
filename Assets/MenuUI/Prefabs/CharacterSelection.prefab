@@ -15509,7 +15509,7 @@ MonoBehaviour:
   emptyStar: {fileID: 2800000, guid: 657c34196a03b7c49a301ed4fcb66ae6, type: 3}
   backButton: {fileID: 4573027706911689352}
   confirmButton: {fileID: 7877149817690076209}
-  nextScene: SampleScene
+  nextScene: LevelSelection
   selectedIndex: 0
 --- !u!1 &7331343119332635668
 GameObject:

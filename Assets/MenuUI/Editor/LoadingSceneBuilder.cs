@@ -141,7 +141,7 @@ namespace HouseArrest.MenuUI.Editor
         {
             if(!EditorApplication.isPlaying) throw new Exception("Enter Play mode first.");
             var menu=UnityEngine.Object.FindFirstObjectByType<MainMenuController>();
-            string destination=menu.GetComponentsInChildren<LoadingScreenController>(true).Single().NextScene;
+            string destination="LevelSelection";
             EditorApplication.isPaused=false;
             var observed=new HashSet<int>();
             bool sawLoading=false;

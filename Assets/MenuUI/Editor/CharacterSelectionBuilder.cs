@@ -334,11 +334,11 @@ namespace HouseArrest.MenuUI.Editor
                     var loading=UnityEngine.Object.FindFirstObjectByType<LoadingScreenController>();
                     if(loading!=null) observed.Add(loading.FilledSegments);
                 }
-                if(SceneManager.GetActiveScene().name=="SampleScene")
+                if(SceneManager.GetActiveScene().name=="LevelSelection")
                 {
                     EditorApplication.update-=Poll;
                     bool passed=sawLoading && GameSession.selectedCharacter==expected && Enumerable.Range(1,11).All(observed.Contains);
-                    File.WriteAllText("Temp/CharacterSelectionTest.result",passed?"PASS: all 4 card clicks, dynamic info, Nina stats, Confirm -> Loading -> SampleScene; GameSession character retained.":"FAIL: loading steps or session retention.");
+                    File.WriteAllText("Temp/CharacterSelectionTest.result",passed?"PASS: all 4 card clicks, dynamic info, Nina stats, Confirm -> Loading -> LevelSelection; GameSession character retained.":"FAIL: loading steps or session retention.");
                     EditorApplication.isPlaying=false;
                 }
                 else if(EditorApplication.timeSinceStartup>deadline)

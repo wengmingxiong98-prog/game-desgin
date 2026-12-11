@@ -27,7 +27,7 @@ namespace HouseArrest.MenuUI
         [SerializeField] private RawImage[] difficultyStars;
         [SerializeField] private Texture filledStar, emptyStar;
         [SerializeField] private Button backButton, confirmButton;
-        [SerializeField] private string nextScene = "SampleScene";
+        [SerializeField] private string nextScene = "LevelSelection";
         [SerializeField] private int selectedIndex;
         private UnityAction[] clickHandlers;
         private bool isTransitioning;

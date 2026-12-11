@@ -149,7 +149,7 @@ namespace HouseArrest.MenuUI
         private System.Collections.IEnumerator OpenCharacterSelectionAfterClick(float duration)
         {
             yield return new WaitForSecondsRealtime(duration);
-            MenuSceneNavigation.OpenCharacterSelection(loadingScreen.NextScene);
+            MenuSceneNavigation.OpenCharacterSelection("LevelSelection");
         }
     }
 }

@@ -40,6 +40,10 @@ namespace HouseArrest.MenuUI.Editor
             try
             {
                 if (command == "create") Create();
+                else if (command == "levelbuild") LevelSelectionBuilder.Build();
+                else if (command == "levelopen") LoadingScreenController.OpenLoadingScene("LevelSelection");
+                else if (command == "leveltest") LevelSelectionBuilder.VerifyRuntime();
+                else if (command.StartsWith("levelcapture:")) LevelSelectionBuilder.Capture(command.Substring("levelcapture:".Length));
                 else if (command == "characterbuild") CharacterSelectionBuilder.Build();
                 else if (command == "characterrefresh") CharacterSelectionBuilder.Rebuild();
                 else if (command == "characterback") UnityEngine.Object.FindFirstObjectByType<CharacterSelectionController>().Back();
@@ -47,7 +51,7 @@ namespace HouseArrest.MenuUI.Editor
                 else if (command == "characterflowtest") CharacterSelectionBuilder.VerifyFromMainMenu();
                 else if (command == "characterverify") CharacterSelectionBuilder.VerifyAssets();
                 else if (command == "charactertest") CharacterSelectionBuilder.VerifyRuntime();
-                else if (command == "characteropen") MenuSceneNavigation.OpenCharacterSelection("SampleScene");
+                else if (command == "characteropen") MenuSceneNavigation.OpenCharacterSelection("LevelSelection");
                 else if (command.StartsWith("charactercapture:")) CharacterSelectionBuilder.Capture(command.Substring("charactercapture:".Length));
                 else if (command == "loadingbuild") LoadingSceneBuilder.Build();
                 else if (command == "loadingtest") LoadingSceneBuilder.VerifyFlow();

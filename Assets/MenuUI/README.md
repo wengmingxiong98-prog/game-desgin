@@ -113,3 +113,12 @@ Gameplay scripts can read `GameSession.selectedCharacter.id`, `.maxStrikes`,
 Build profile scene lists need MainMenu, CharacterSelection, Loading and the
 chosen destination when exporting. Shared project Build Settings are not edited;
 the Editor preview supports opening the menu-owned scenes directly.
+
+
+### Level selection
+
+`Scenes/LevelSelection.unity` and `Prefabs/LevelSelection.prefab` contain the saved, editable level-selection hierarchy. Character confirmation opens Loading, then LevelSelection. Back opens Loading, then MainMenu; Change Character opens Loading, then CharacterSelection and retains the confirmed character.
+
+Level 1 starts available with no earned stars. Levels 2 and 3 stay locked until the preceding level has been completed. `LevelProgress.CompleteLevel(levelNumber, stars)` records 1-3 stars under menu-owned PlayerPrefs keys and unlocks the following level. The screen displays the selected character from `GameSession.selectedCharacter`.
+
+Start uses the existing dark/light blue button textures and click audio. Gameplay scene navigation is intentionally unconnected at the user's request. Shared Build Settings have not been changed; include LevelSelection in an export's scene list when preparing a build.
