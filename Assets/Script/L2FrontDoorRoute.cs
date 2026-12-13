@@ -29,6 +29,7 @@ public sealed class L2FrontDoorRoute : MonoBehaviour
     private float frozenUntil;
     private Vector2 spawn;
     private string spawnFloor;
+    private readonly List<UnityEngine.Tilemaps.Tilemap> floorGrounds = new List<UnityEngine.Tilemaps.Tilemap>();
 
     // Hooks for the characters (imported from a teammate's branch). The route never needs them.
     public static event Action<Vector2, string, float> NoiseMade;   // position, floor name, radius
@@ -40,6 +41,7 @@ public sealed class L2FrontDoorRoute : MonoBehaviour
     public string ItemsText => Items();
     public string EscapeText => escapeRoute;
     public string CurrentFloor { get; private set; }
+    public bool IsMoving => body != null && body.linearVelocity.sqrMagnitude > .04f;
     public bool IsSneaking
     {
         get
@@ -62,6 +64,23 @@ public sealed class L2FrontDoorRoute : MonoBehaviour
         spawn = spawnPoint != null ? (Vector2)spawnPoint.position : body.position;
         spawnFloor = spawnPoint != null ? spawnPoint.root.name : "GF";
         CurrentFloor = spawnFloor;
+        // Floors are the scene's root objects with a "Ground" tilemap (GF, 1F). Anywhere else
+        // (the stair corridor) counts as "Corridor".
+        foreach (var root in gameObject.scene.GetRootGameObjects())
+        {
+            var g = root.transform.Find("Ground");
+            if (g != null && root.name != "StairCorridor" && g.GetComponent<UnityEngine.Tilemaps.Tilemap>() is UnityEngine.Tilemaps.Tilemap map) floorGrounds.Add(map);
+        }
+    }
+
+    private void UpdateFloor()
+    {
+        // Stacked floors: the stair landing triggers decide the floor.
+        if (L2Floors.Current != "") { CurrentFloor = L2Floors.Current; return; }
+        Vector2 p = playerCollider.bounds.center;
+        foreach (var map in floorGrounds)
+            if (map.HasTile(map.WorldToCell(p))) { CurrentFloor = map.transform.root.name; return; }
+        if (floorGrounds.Count > 0) CurrentFloor = "Corridor";
     }
 
     private void Update()
@@ -75,12 +94,13 @@ public sealed class L2FrontDoorRoute : MonoBehaviour
         }
         if (Time.time < frozenUntil) return;
         if (!movement.enabled) movement.enabled = true;
+        UpdateFloor();
 
         nearby = null;
         float closest = float.PositiveInfinity;
         foreach (var point in points)
         {
-            if (!point.IsInRange(playerCollider)) continue;
+            if (!point.IsInRange(playerCollider) || !L2Floors.CountsOn(point, CurrentFloor)) continue;
             if (point.Kind == L2RoutePoint.Action.Exit)
             {
                 if (frontUnlocked && point.Door.isOpen && body.position.y > point.Door.solidCollider.transform.TransformPoint(
@@ -113,7 +133,7 @@ public sealed class L2FrontDoorRoute : MonoBehaviour
         float bestDistance = float.PositiveInfinity;
         foreach (var door in doors)
         {
-            if (door == null) continue;
+            if (door == null || !L2Floors.CountsOn(door, CurrentFloor)) continue;
             bool inRange = false;
             foreach (var trigger in door.GetComponents<Collider2D>())
                 if (trigger.isTrigger && trigger.enabled && trigger.Distance(playerCollider).isOverlapped) inRange = true;
@@ -146,7 +166,7 @@ public sealed class L2FrontDoorRoute : MonoBehaviour
         Vector2 centre = playerCollider.bounds.center;
         foreach (var door in doors)
         {
-            if (door == null || !door.isOpen || !(door.solidCollider is BoxCollider2D box)) continue;
+            if (door == null || !door.isOpen || !(door.solidCollider is BoxCollider2D box) || !L2Floors.CountsOn(door, CurrentFloor)) continue;
             Vector2 doorCentre = box.transform.TransformPoint(box.offset);
             Vector3 size = box.transform.TransformVector(box.size);
             bool vertical = Mathf.Abs(size.y) > Mathf.Abs(size.x);
@@ -165,6 +185,7 @@ public sealed class L2FrontDoorRoute : MonoBehaviour
         foreach (var hit in Physics2D.RaycastAll(origin, direction.normalized, direction.magnitude))
         {
             if (hit.collider == playerCollider || hit.collider.isTrigger) continue;
+            if (!L2Floors.CountsOn(hit.collider, CurrentFloor)) continue;   // the other (hidden) floor
             if (point.Door != null && hit.collider == point.Door.solidCollider) continue;
             return false;
         }
@@ -298,10 +319,11 @@ public sealed class L2FrontDoorRoute : MonoBehaviour
         transform.position = spawn;
         Physics2D.SyncTransforms();
         CurrentFloor = spawnFloor;
+        L2Floors.Set(spawnFloor);
         movement.enabled = false;
         frozenUntil = Time.time + 1.5f;
-        PlayerWasCaught?.Invoke();
         Notify(by + " caught you! Back to your room.");
+        PlayerWasCaught?.Invoke();
     }
 
     private void Escape(string how)
@@ -372,7 +394,7 @@ public sealed class L2FrontDoorRoute : MonoBehaviour
         var camera = Camera.main;
         foreach (var point in points)
         {
-            if (camera == null || point == null || !point.isActiveAndEnabled) continue;
+            if (camera == null || point == null || !point.isActiveAndEnabled || !L2Floors.CountsOn(point, CurrentFloor)) continue;
             if (point.Kind == L2RoutePoint.Action.Exit || point.Kind == L2RoutePoint.Action.YardExit) continue;
             if ((point.transform.position - transform.position).sqrMagnitude > 49) continue;
             var pixel = camera.WorldToScreenPoint(point.transform.position + Vector3.up * .7f);

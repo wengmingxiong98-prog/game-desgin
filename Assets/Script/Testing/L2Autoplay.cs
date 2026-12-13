@@ -20,24 +20,33 @@ public sealed class L2Autoplay : MonoBehaviour
         // Shared screwdriver: craft the kit first, the same screwdriver must still open the window bars.
         ["shared"] = new[] { "Hanger", "Screwdriver", "Bedsheet", "Craft", "StudyWindow:pry", "StudyWindow:escape" },
         // Front door route.
-        ["front"] = new[] { "Hanger", "Screwdriver", "Craft", "Stairs:GF", "FrontDoor", "Exit" },
+        ["front"] = new[] { "Hanger", "Screwdriver", "Craft", "FrontDoor", "Exit" },
         // Backyard route: snack -> bribe at the back door -> key appears -> unlock -> fence.
-        ["yard"] = new[] { "Stairs:GF", "Snack", "BackDoor:bribe", "YardKey", "BackDoor:unlock", "YardExit" },
+        // Mom: run down into the kitchen; she should hear, see, chase and catch the player.
+        ["mom"] = new[] { "Snack", "Wait" },
+        // Hide in the 1F bathroom with the door shut: Mom must not see through the door; when the
+        // player runs around inside she hears it, opens the door, sees and catches the player.
+        ["door"] = new[] { "Goto:Room_Bathroom1F", "CloseDoor:Door_Bathroom1F", "Hide", "Jog" },
+        ["yard"] = new[] { "Snack", "BackDoor:bribe", "YardKey", "BackDoor:unlock", "YardExit" },
     };
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Boot()
     {
+        L2MomAI.DisabledForTests = false;
         string scenario = UnityEditor.EditorPrefs.GetString(PrefKey, "");
         if (scenario == "") return;
         UnityEditor.EditorPrefs.DeleteKey(PrefKey);
         var route = FindFirstObjectByType<L2FrontDoorRoute>();
         if (route == null) return;
+        L2MomAI.DisabledForTests = scenario != "mom" && scenario != "door";
         var auto = route.gameObject.AddComponent<L2Autoplay>();
         auto.scenarioName = scenario;
     }
 
     string scenarioName;
+    string lastMomState = "";
+    DoorController watchDoor; bool lastDoorOpen, momOpenedDoor; float shutAt = -1; float lastPlayerE = -9, phaseFlip;
     readonly StringBuilder log = new StringBuilder();
     L2FrontDoorRoute route;
     Collider2D player;
@@ -56,9 +65,48 @@ public sealed class L2Autoplay : MonoBehaviour
         player = GetComponent<Collider2D>();
         keyboard = Keyboard.current ?? InputSystem.AddDevice<Keyboard>();
         steps = new Queue<string>(Scenarios[scenarioName]);
+        if (scenarioName == "mom" || scenarioName == "door") L2FrontDoorRoute.PlayerWasCaught += OnCaught;
         Log($"SCENARIO {scenarioName}: {string.Join(" > ", Scenarios[scenarioName])}");
         Next();
     }
+
+    Transform Named(string prefix) => FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None).FirstOrDefault(t => t.name.StartsWith(prefix));
+
+    Vector2 DoorCentre(DoorController d) { var b = (BoxCollider2D)d.solidCollider; return b.transform.TransformPoint(b.offset); }
+
+    // Goto: a named transform. CloseDoor: a point just inside the room, 1.6 units from the doorway.
+    Vector2 SpecialGoal()
+    {
+        string arg = step.Substring(step.IndexOf(':') + 1);
+        if (step.StartsWith("Goto:")) { var t = Named(arg); return Aim(t.position, t); }
+        if (watchDoor == null) { watchDoor = FindObjectsByType<DoorController>(FindObjectsSortMode.None).First(d => d.name.StartsWith(arg)); lastDoorOpen = watchDoor.isOpen; }
+        Vector2 room = Named("Room_Bathroom1F").position, door = DoorCentre(watchDoor);
+        return door + (room - door).normalized * 1.6f;
+    }
+
+        string pathFloor = "";
+
+    // Target on the other floor: walk to that floor's stair landing trigger first.
+    Vector2 Aim(Vector2 goal, Transform goalTransform)
+    {
+        string f = goalTransform != null ? L2Floors.FloorOf(goalTransform) : "";
+        if (f == "" || f == route.CurrentFloor) return goal;
+        // A platform point inside the target floor's trigger, reachable from the current floor.
+        var landing = Named("Landing_" + f);
+        return landing != null ? (Vector2)landing.position : goal;
+    }
+
+    void OnCaught()
+    {
+        if (steps == null && step == null) return;
+        Log($"CAUGHT by Mom during step {step}; player back at {(Vector2)player.bounds.center} floor {route.CurrentFloor}; feedback \"{route.LastFeedback}\"");
+        string result = scenarioName == "door" ? (step == "Jog" && momOpenedDoor ? "PASS (door blocked her view; she heard, opened the door and caught the player)"
+            : $"FAIL (caught during {step}, Mom opened door: {momOpenedDoor})") : "PASS (Mom caught the player)";
+        Release(); step = null; Finish(result);
+    }
+
+    // Static events outlive this test object: always unsubscribe.
+    void OnDestroy() => L2FrontDoorRoute.PlayerWasCaught -= OnCaught;
 
     void Log(string line) => log.AppendLine($"[{Time.time,6:0.0}s] {line}");
 
@@ -68,8 +116,18 @@ public sealed class L2Autoplay : MonoBehaviour
         step = steps.Dequeue();
         stepStarted = lastProgress = Time.time;
         lastPos = player.bounds.center;
+        if (step == "Wait") { Log("STEP Wait: stand still"); return; }
+        if (step == "Hide" || step == "Jog") { Log("STEP " + step); return; }
+        if (step.StartsWith("Goto:") || step.StartsWith("CloseDoor:"))
+        {
+            var aim = SpecialGoal();
+            path = FindPath(player.bounds.center, aim);
+            Log($"STEP {step}: goal {aim}, path {path.Count} nodes");
+            return;
+        }
         var target = Target();
-        path = target == null ? new List<Vector2>() : FindPath(player.bounds.center, target.transform.position);
+        pathFloor = route.CurrentFloor;
+        path = target == null ? new List<Vector2>() : FindPath(player.bounds.center, Aim(target.transform.position, target.transform));
         Log($"STEP {step}: target {(target ? target.name + " " + (Vector2)target.transform.position : "NONE")}, path {path.Count} nodes, floor {route.CurrentFloor}");
         if (target == null) Fail("no target");
     }
@@ -87,10 +145,80 @@ public sealed class L2Autoplay : MonoBehaviour
     {
         if (steps == null || step == null) return;
         if (step == "waiting") { Send(Vector2.zero); return; }
+        var momAI = FindFirstObjectByType<L2MomAI>();
+        if (momAI != null && momAI.Current.ToString() != lastMomState)
+        {
+            lastMomState = momAI.Current.ToString();
+            Log($"  Mom -> {lastMomState} at {(Vector2)momAI.transform.position}");
+        }
+        if (watchDoor != null && watchDoor.isOpen != lastDoorOpen)
+        {
+            lastDoorOpen = watchDoor.isOpen;
+            var momNow = FindFirstObjectByType<L2MomAI>();
+            bool byPlayer = momNow == null || Vector2.Distance(momNow.transform.position, DoorCentre(watchDoor)) > Vector2.Distance(player.bounds.center, DoorCentre(watchDoor));
+            if (lastDoorOpen && !byPlayer) momOpenedDoor = true;
+            Log($"  {watchDoor.name.Split(' ')[0]} {(lastDoorOpen ? "OPENED" : "CLOSED")} by {(byPlayer ? "player" : "Mom")}");
+        }
+        if (step != null && (step.StartsWith("Goto:") || step.StartsWith("CloseDoor:")))
+        {
+            Vector2 here = player.bounds.center, aim = SpecialGoal();
+            if (route.CurrentFloor != pathFloor) { pathFloor = route.CurrentFloor; path = FindPath(here, aim); Log($"  floor now {pathFloor}, re-planned"); }
+            while (path.Count > 0 && (path[0] - here).sqrMagnitude < .04f) path.RemoveAt(0);
+            bool otherFloor = step.StartsWith("Goto:") && L2Floors.FloorOf(Named(step.Substring(5))) is string gf && gf != "" && gf != route.CurrentFloor;
+            if (!otherFloor && ((aim - here).sqrMagnitude < .09f || path.Count == 0))
+            {
+                if (step.StartsWith("CloseDoor:"))
+                {
+                    if (watchDoor.isOpen) { if (Time.time - lastEPress > .8f) { pressE = true; lastEPress = lastPlayerE = Time.time; } Send(Vector2.zero); if (Time.time - stepStarted > 15) Fail("could not close the door"); return; }
+                    // Stand completely still for a second before the test setup (no footstep noise).
+                    if (shutAt < 0) shutAt = Time.time;
+                    if (Time.time - shutAt < 1f) { Send(Vector2.zero); return; }
+                    Log($"  door shut, player inside at {here}");
+                    // Test setup: Mom stands outside the shut door, facing it.
+                    var mom = FindFirstObjectByType<L2MomAI>();
+                    Vector2 door = DoorCentre(watchDoor), outside = door + (door - here).normalized * 3f;
+                    mom.PlaceForTest(outside, door - outside, 12f);
+                    Log($"  TEST SETUP: Mom placed outside the door at {outside}, facing it");
+                }
+                Send(Vector2.zero); Next(); return;
+            }
+            bool sneakNow = scenarioName == "door";
+            Send(path[0] - here, sneakNow);
+            if ((here - lastPos).sqrMagnitude > .01f) { lastPos = here; lastProgress = Time.time; }
+            else if (Time.time - lastProgress > .8f && Time.time - lastEPress > 1f) { pressE = true; lastEPress = lastPlayerE = Time.time; lastProgress = Time.time; Log($"  stuck at {here}, pressing E"); }
+            if (Time.time - stepStarted > 60) Fail("timeout");
+            return;
+        }
+        if (step == "Hide")
+        {
+            Send(Vector2.zero);
+            if (Time.time - stepStarted > 5) { Log($"  hid 5 s behind the shut door; Mom state {lastMomState}"); if (lastMomState == "Alert" || lastMomState == "Chase") { Fail("Mom saw through the door"); return; } Next(); }
+            return;
+        }
+        if (step == "Jog")
+        {
+            if (Time.time > phaseFlip) phaseFlip = Time.time + .5f;
+            Send(new Vector2(Mathf.Sin(Time.time * 6f) > 0 ? 1 : -1, 0));   // run back and forth inside the room
+            if (Time.time - stepStarted > 30) Fail("Mom never came in");
+            return;
+        }
+        if (step == "Wait")
+        {
+            Send(Vector2.zero);
+            if (Time.time - stepStarted > 20) Fail("Mom never caught the player");
+            return;
+        }
         if (route.IsEscaped) { Log("ESCAPED: " + route.EscapeText); Release(); step = null; Finish("PASS"); return; }
         if (Time.time - stepStarted > 40) { Fail("timeout"); return; }
         var target = Target();
         Vector2 me = player.bounds.center;
+        // Stacked floors: head for the stair landing of the target's floor, re-plan after switching.
+        if (target != null && (route.CurrentFloor != pathFloor || (path.Count == 0 && L2Floors.FloorOf(target.transform) != route.CurrentFloor && L2Floors.FloorOf(target.transform) != "")))
+        {
+            pathFloor = route.CurrentFloor;
+            path = FindPath(me, Aim(target.transform.position, target.transform));
+            Log($"  floor now {route.CurrentFloor}, re-planned ({path.Count} nodes)");
+        }
         while (path.Count > 0 && (path[0] - me).sqrMagnitude < .04f) path.RemoveAt(0);
         bool inRange = target != null && target.IsInRange(player) && !step.Split(':')[0].EndsWith("Exit");
         if (inRange && path.Count < 6)
@@ -128,12 +256,15 @@ public sealed class L2Autoplay : MonoBehaviour
         action();
     }
 
-    void Send(Vector2 direction)
+    void Send(Vector2 direction) => Send(direction, false);
+
+    void Send(Vector2 direction, bool sneak)
     {
         var keys = new List<Key>();
         if (direction.x > .08f) keys.Add(Key.D); else if (direction.x < -.08f) keys.Add(Key.A);
         if (direction.y > .08f) keys.Add(Key.W); else if (direction.y < -.08f) keys.Add(Key.S);
         if (pressE) { keys.Add(Key.E); pressE = false; }
+        if (sneak && direction.sqrMagnitude > 0) keys.Add(Key.LeftShift);
         InputSystem.QueueStateEvent(keyboard, new KeyboardState(keys.ToArray()));
     }
 
@@ -159,18 +290,20 @@ public sealed class L2Autoplay : MonoBehaviour
     // Grid search over the current floor's Ground tiles; closed unlocked doors count as passable.
     List<Vector2> FindPath(Vector2 from, Vector2 to)
     {
-        var floor = GameObject.Find(route.CurrentFloor);
-        var ground = floor.transform.Find("Ground").GetComponent<Tilemap>();
+        // Walk across every floor plus the stair corridor.
+        string ctx = route.CurrentFloor;
+        var grounds = FindObjectsByType<Tilemap>(FindObjectsSortMode.None).Where(m => m.name.StartsWith("Ground") && L2Floors.CountsOn(m, ctx)).ToArray();
+        bool OnFloor(Vector2 p) => grounds.Any(m => m.HasTile(m.WorldToCell(p)));
         const float cell = .25f;
         var probe = (Vector2)player.bounds.size * .95f;
         Vector2Int Key2(Vector2 p) => new Vector2Int(Mathf.RoundToInt(p.x / cell), Mathf.RoundToInt(p.y / cell));
         Vector2 Pos(Vector2Int k) => new Vector2(k.x * cell, k.y * cell);
         bool Free(Vector2 p)
         {
-            if (!ground.HasTile(ground.WorldToCell(p))) return false;
+            if (!OnFloor(p)) return false;
             foreach (var hit in Physics2D.OverlapBoxAll(p, probe, 0))
             {
-                if (hit.isTrigger || hit == player) continue;
+                if (hit.isTrigger || hit == player || !L2Floors.CountsOn(hit, ctx)) continue;
                 var door = hit.GetComponentInParent<DoorController>();
                 if (door != null && (!door.isLocked || step.StartsWith("Exit"))) continue;
                 return false;

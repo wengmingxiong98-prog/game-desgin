@@ -27,13 +27,16 @@ public static class L2RouteBuilder
         var scene = EditorSceneManager.GetActiveScene();
         if (scene.name != "L2_House") { Debug.LogError("Open L2_House first."); return; }
         Report.Clear();
+        grounds = UnityEngine.Object.FindObjectsByType<Tilemap>(FindObjectsSortMode.None).Where(m => m.name.StartsWith("Ground")).ToArray();
         Physics2D.SyncTransforms();
         foreach (var c in UnityEngine.Object.FindObjectsByType<CompositeCollider2D>(FindObjectsSortMode.None)) c.GenerateGeometry();
 
         var player = GameObject.Find("L2_Player_Alex");
         playerCollider = player.GetComponent<Collider2D>();
         probeSize = new Vector2(playerCollider.bounds.size.x * .9f, Mathf.Min(1.5f, playerCollider.bounds.size.y * .85f));
-        var playerVisual = player.GetComponentsInChildren<SpriteRenderer>().FirstOrDefault(r => r.enabled);
+        // The player's body sprite ("visual"), not its shadow.
+        var playerVisual = player.GetComponentsInChildren<SpriteRenderer>(true).Where(r => r.enabled && r.name != "Shadow")
+            .OrderByDescending(r => r.name == "visual").ThenByDescending(r => r.sortingOrder).FirstOrDefault();
         var sprite = AssetDatabase.LoadAllAssetsAtPath(PlaceholderPath).OfType<Sprite>().First();
         iconStyle = playerVisual;
         Sprite Kenney(string file) => AssetDatabase.LoadAllAssetsAtPath(KenneyFolder + file).OfType<Sprite>().First();
@@ -79,7 +82,7 @@ public static class L2RouteBuilder
         // Move the crafting point from mid-floor to the front of the bedroom desk.
         var craft = UnityEngine.Object.FindObjectsByType<L2RoutePoint>(FindObjectsSortMode.None).First(p => p.Kind == L2RoutePoint.Action.Craft);
         Undo.RecordObject(craft.transform, "Move craft point");
-        craft.transform.position = Snap(gf, new Vector2(5.6f, -2.9f), "Craft desk");
+        craft.transform.position = Snap(gf, (Vector2)gf.position + new Vector2(5.6f, -2.9f), "Craft desk"); // in front of the bedroom desk
         PrefabUtility.RecordPrefabInstancePropertyModifications(craft.transform);
 
         // Backyard route.
@@ -100,7 +103,50 @@ public static class L2RouteBuilder
         var yardKey = Place(yardKeyP, root, f1, doorCentre + new Vector2(inside * 2f, -.6f), "YardKey");
         yardKey.SetActive(false);
 
-        // Characters (Mom, Dad, Doge) come from a teammate's branch; this builder makes none.
+        // Characters come from the team's character branch. Mom: wrap the team's NPC_Mom prefab
+        // (art + animator, left untouched) in L2_Mom, which adds the Level 2 behaviour script.
+        var momArt = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Characters/NPCs/Mom/NPC_Mom.prefab");
+        if (momArt != null)
+        {
+            var wrapper = new GameObject("L2_Mom");
+            wrapper.AddComponent<L2MomAI>();
+            var art = (GameObject)PrefabUtility.InstantiatePrefab(momArt);
+            art.transform.SetParent(wrapper.transform, false);
+            var artRenderer = art.GetComponentInChildren<SpriteRenderer>();
+            if (artRenderer != null && artRenderer.sprite != null)
+            {
+                // About the player's height, centred on the L2_Mom origin.
+                float height = artRenderer.bounds.size.y;
+                float targetHeight = playerCollider.bounds.size.y * 1.05f;
+                if (height > 0) art.transform.localScale *= targetHeight / height;
+                art.transform.localPosition -= artRenderer.bounds.center - wrapper.transform.position;
+                if (playerVisual != null) { artRenderer.sortingLayerID = playerVisual.sortingLayerID; artRenderer.sortingOrder = playerVisual.sortingOrder; }
+                Report.AppendLine($"Mom art: sprite {artRenderer.sprite.name}, scaled to {targetHeight:0.00} units tall");
+            }
+            var momPrefab = PrefabUtility.SaveAsPrefabAsset(wrapper, $"{PrefabFolder}/L2_Mom.prefab");
+            UnityEngine.Object.DestroyImmediate(wrapper);
+            var mom = (GameObject)PrefabUtility.InstantiatePrefab(momPrefab, root.transform);
+            mom.transform.position = Mark("MomSpawn").position;
+            var ai = mom.GetComponent<L2MomAI>();
+            ai.waypoints = marks.Where(t => t.name.StartsWith("Mom_WP_")).OrderBy(t => t.name).ToArray();
+            ai.cookSpot = Mark("MomSpawn");
+            PrefabUtility.RecordPrefabInstancePropertyModifications(ai);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(mom.transform);
+            Report.AppendLine($"Mom: {ai.waypoints.Length} waypoints, cooks at {(Vector2)ai.cookSpot.position}");
+        }
+        else Report.AppendLine("Mom: NPC_Mom.prefab not found (import it from the character branch).");
+
+
+        // Stacked floors: the front-door route points belong to a floor too.
+        foreach (var rp in UnityEngine.Object.FindObjectsByType<L2RoutePoint>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        {
+            if (rp.transform.root.name != "FrontDoorRoute" || rp.Kind == L2RoutePoint.Action.Stairs) continue;
+            string f = rp.Kind == L2RoutePoint.Action.FrontDoor || rp.Kind == L2RoutePoint.Action.Exit ? "1F" : "GF";
+            var m = rp.GetComponent<L2FloorMember>();
+            if (m == null) m = Undo.AddComponent<L2FloorMember>(rp.gameObject);   // == null, not ?? (Unity fake null)
+            m.floor = f;
+            PrefabUtility.RecordPrefabInstancePropertyModifications(m);
+        }
 
         // Route controller references.
         var route = player.GetComponent<L2FrontDoorRoute>();
@@ -172,6 +218,7 @@ public static class L2RouteBuilder
         go.name = label;
         go.transform.position = Snap(floor, desired, label);
         PrefabUtility.RecordPrefabInstancePropertyModifications(go.transform);
+        go.AddComponent<L2FloorMember>().floor = floor.name;
         return go;
     }
 
@@ -185,14 +232,19 @@ public static class L2RouteBuilder
 
     // ---- walkability ----
     static Tilemap Ground(Transform floor) => floor.Find("Ground").GetComponent<Tilemap>();
+    // Floors and the stair corridor all have a "Ground" tilemap.
+    static Tilemap[] grounds = new Tilemap[0];
+    // Stacked floors: walkability is checked for one floor at a time (plus the shared stairs).
+    static string ctxFloor = "";
+    static bool AnyGround(Vector2 p) => grounds.Any(m => (ctxFloor == "" || L2Floors.CountsOn(m, ctxFloor)) && m.HasTile(m.WorldToCell(p)));
 
     static bool Walkable(Transform floor, Vector2 p, Vector2 size, bool ignoreAllDoors, Collider2D[] alsoIgnore = null)
     {
-        var ground = Ground(floor);
-        if (!ground.HasTile(ground.WorldToCell(p))) return false;
+        if (!AnyGround(p)) return false;
         foreach (var hit in Physics2D.OverlapBoxAll(p, size, 0))
         {
             if (hit.isTrigger || hit == playerCollider) continue;
+            if (ctxFloor != "" && !L2Floors.CountsOn(hit, ctxFloor)) continue;
             var door = hit.GetComponentInParent<DoorController>();
             if (door != null && (ignoreAllDoors || !door.isLocked)) continue;
             if (alsoIgnore != null && alsoIgnore.Contains(hit)) continue;
@@ -203,6 +255,7 @@ public static class L2RouteBuilder
 
     static Vector2 Snap(Transform floor, Vector2 desired, string label)
     {
+        ctxFloor = floor.name;
         for (float r = 0; r <= 3f; r += .25f)
         {
             int steps = Mathf.Max(1, Mathf.RoundToInt(r * 8));
@@ -223,6 +276,7 @@ public static class L2RouteBuilder
 
     static List<Vector2> FindPath(Transform floor, Vector2 from, Vector2 to, bool ignoreAllDoors)
     {
+        ctxFloor = floor.name;
         const float cell = .25f;
         var small = probeSize * .7f;
         Vector2Int Key(Vector2 p) => new Vector2Int(Mathf.RoundToInt(p.x / cell), Mathf.RoundToInt(p.y / cell));
@@ -263,22 +317,25 @@ public static class L2RouteBuilder
 
     static void Verify(Transform gf, Transform f1, DoorController backDoor, DoorController frontDoor)
     {
-        Report.AppendLine("--- reachability (closed locked doors block, unlocked doors open) ---");
+        Report.AppendLine("--- reachability from the bedroom spawn (locked doors block, unlocked doors open) ---");
         var points = UnityEngine.Object.FindObjectsByType<L2RoutePoint>(FindObjectsSortMode.None);
-        var spawn = GameObject.Find("L2_Player_Alex").transform.position;
-        var landing1F = points.First(p => p.Kind == L2RoutePoint.Action.Stairs && p.Landing != null && p.Landing.root.name == "1F").Landing.position;
+        Vector2 spawn = GameObject.Find("L2_Player_Alex").transform.position;
+        // GF part: bedroom -> platform (still GF); 1F part: platform -> the point (floor switched).
+        var landing = GameObject.Find("Landing_Mid");
+        Vector2 landing1F = landing != null ? (Vector2)landing.transform.position : spawn;
+        bool toUpstairs = landing == null || FindPath(gf, spawn, landing1F, false).Count > 0;
+        Report.AppendLine("GF bedroom -> 1F stair landing: " + (toUpstairs ? "reachable" : "NOT REACHABLE"));
         foreach (var p in points)
         {
-            bool onGF = Ground(gf).HasTile(Ground(gf).WorldToCell(p.transform.position)) && p.Kind != L2RoutePoint.Action.Exit
-                && !(p.Landing != null && p.Landing.root.name == "GF");
-            var floor = onGF ? gf : f1;
-            Vector2 from = onGF ? (Vector2)spawn : (Vector2)landing1F;
             bool locked = p.Kind == L2RoutePoint.Action.Exit || p.Kind == L2RoutePoint.Action.YardExit;
-            var path = FindPath(floor, from, p.transform.position, ignoreAllDoors: locked);
-            Report.AppendLine($"{p.Kind} '{p.name}' on {floor.name}: {(path.Count > 0 ? "reachable" : "NOT REACHABLE")}{(locked ? " (with its locked door opened)" : "")}");
+            bool on1F = L2Floors.FloorOf(p.transform) == "1F";
+            bool ok = on1F ? toUpstairs && FindPath(f1, landing1F, p.transform.position, ignoreAllDoors: locked).Count > 0
+                           : FindPath(gf, spawn, p.transform.position, ignoreAllDoors: locked).Count > 0;
+            Report.AppendLine($"{p.Kind} '{p.name}' ({(on1F ? "1F" : "GF")}): {(ok ? "reachable" : "NOT REACHABLE")}{(locked ? " (with its locked door opened)" : "")}");
         }
         var yard = points.First(p => p.Kind == L2RoutePoint.Action.YardExit).transform.position;
         bool bypass = FindPath(f1, landing1F, yard, ignoreAllDoors: false).Count > 0;
         Report.AppendLine("Yard fence reachable WITHOUT unlocking the back door: " + (bypass ? "YES (route can be skipped!)" : "no (good)"));
+        ctxFloor = "";
     }
 }
