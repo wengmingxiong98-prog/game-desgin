@@ -12,10 +12,13 @@ public class DoorController : MonoBehaviour
     public Collider2D solidCollider;  // 物理阻挡碰撞体（不勾选 Is Trigger）
     public bool isOpen = false;       // 当前是否开启
     public bool isLocked = false;     // 是否上锁
+    public bool interactionHandledExternally;
     public string requiredItem = "";  // 开锁所需道具名称（如 Lockpick）
 
     [Header("可选：交互提示 UI")]
     public GameObject promptUI;       // 门前提示图标或文字对象（可留空）
+
+    [SerializeField] private SpriteRenderer compactOpenVisual;
 
     private SpriteRenderer sr;
     private bool playerInRange = false;
@@ -46,7 +49,7 @@ public class DoorController : MonoBehaviour
                 playerInRange = true;
         }
         if (promptUI != null) promptUI.SetActive(playerInRange);
-        if (playerInRange && Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
+        if (!interactionHandledExternally && playerInRange && Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
         {
             TryToggleDoor();
         }
@@ -80,6 +83,11 @@ public class DoorController : MonoBehaviour
         if (sr != null)
         {
             sr.sprite = isOpen ? openSprite : closedSprite;
+            if (compactOpenVisual != null)
+            {
+                sr.enabled = !isOpen;
+                compactOpenVisual.enabled = isOpen;
+            }
         }
 
         if (solidCollider != null)
