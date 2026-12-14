@@ -6,6 +6,7 @@ using UnityEngine.SceneManagement;
 
 // Level 2 escape routes: front door (Lockpick Kit), study window (Bedsheet Rope),
 // backyard (snack -> Doge -> Yard Key -> back door -> fence).
+[DefaultExecutionOrder(100)] // Apply door steering after AlexMovement sets this tick's normal velocity.
 [RequireComponent(typeof(AlexMovement), typeof(Rigidbody2D), typeof(Collider2D))]
 public sealed class L2FrontDoorRoute : MonoBehaviour
 {
@@ -157,14 +158,17 @@ public sealed class L2FrontDoorRoute : MonoBehaviour
         best.TryToggleDoor();
     }
 
-    // Side doorways are only a little taller than the player's body: when walking into an
-    // open doorway, slide the player onto the doorway's centre line so they don't snag.
+    // Steer toward an open doorway within the normal movement-speed budget.
+    // Never add a Transform/Rigidbody position jump on top of AlexMovement's velocity.
     private void FixedUpdate()
     {
         var keyboard = Keyboard.current;
         if (keyboard == null || escaped || !movement.enabled) return;
         float h = (keyboard.dKey.isPressed ? 1 : 0) - (keyboard.aKey.isPressed ? 1 : 0);
         float v = (keyboard.wKey.isPressed ? 1 : 0) - (keyboard.sKey.isPressed ? 1 : 0);
+        Vector2 velocity = body.linearVelocity;
+        float speed = velocity.magnitude;
+        if (speed < .01f) return;
         Vector2 centre = playerCollider.bounds.center;
         foreach (var door in doors)
         {
@@ -172,11 +176,19 @@ public sealed class L2FrontDoorRoute : MonoBehaviour
             Vector2 doorCentre = box.transform.TransformPoint(box.offset);
             Vector3 size = box.transform.TransformVector(box.size);
             bool vertical = Mathf.Abs(size.y) > Mathf.Abs(size.x);
-            float step = doorAssistSpeed * Time.fixedDeltaTime;
-            if (vertical && h != 0 && Mathf.Abs(centre.x - doorCentre.x) < 1.6f && Mathf.Abs(centre.y - doorCentre.y) < 1.2f)
-                body.position += new Vector2(0, Mathf.MoveTowards(centre.y, doorCentre.y, step) - centre.y);
-            else if (!vertical && v != 0 && Mathf.Abs(centre.y - doorCentre.y) < 1.6f && Mathf.Abs(centre.x - doorCentre.x) < Mathf.Abs(size.x) * .5f + .6f)
-                body.position += new Vector2(Mathf.MoveTowards(centre.x, doorCentre.x, step) - centre.x, 0);
+            float cap = Mathf.Min(doorAssistSpeed, speed * .35f);
+            if (vertical && h != 0 && v == 0 && Mathf.Abs(centre.x - doorCentre.x) < 1.6f && Mathf.Abs(centre.y - doorCentre.y) < 1.2f)
+            {
+                float correction = Mathf.Clamp((doorCentre.y - centre.y) / Time.fixedDeltaTime, -cap, cap);
+                body.linearVelocity = new Vector2(velocity.x, correction).normalized * speed;
+                break;
+            }
+            if (!vertical && v != 0 && h == 0 && Mathf.Abs(centre.y - doorCentre.y) < 1.6f && Mathf.Abs(centre.x - doorCentre.x) < Mathf.Abs(size.x) * .5f + .6f)
+            {
+                float correction = Mathf.Clamp((doorCentre.x - centre.x) / Time.fixedDeltaTime, -cap, cap);
+                body.linearVelocity = new Vector2(correction, velocity.y).normalized * speed;
+                break;
+            }
         }
     }
 

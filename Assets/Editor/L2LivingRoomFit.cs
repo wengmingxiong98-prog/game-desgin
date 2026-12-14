@@ -81,7 +81,7 @@ public static class L2LivingRoomFit
         string report=$"Original sofa {sofa.name}, bounds {bounds.min}..{bounds.max}; Dad seated {p}. TV: 2x2 true CRT tiles, {screen.transform.position}. Dad {p}; TV marker {tv.position}.";
         Directory.CreateDirectory("Logs");File.WriteAllText("Logs/L2LivingRoomFit.txt",report);Debug.Log(report);
     }
-    static Tilemap Patch(Transform root,string name,Sprite[] sprites,int left,int top,int cols,int rows,float scale,Vector3 bottom)
+    public static Tilemap Patch(Transform root,string name,Sprite[] sprites,int left,int top,int cols,int rows,float scale,Vector3 bottom)
     {
         var grid=new GameObject(name+" Grid",typeof(Grid));grid.transform.SetParent(root,false);grid.transform.position=bottom;grid.transform.localScale=Vector3.one*scale;
         var go=new GameObject(name+" Tiles",typeof(Tilemap),typeof(TilemapRenderer));go.transform.SetParent(grid.transform,false);

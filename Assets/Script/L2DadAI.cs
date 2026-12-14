@@ -97,7 +97,9 @@ public sealed class L2DadAI : MonoBehaviour, IL2Parent
         sound = GetComponent<L2Sound>();
         var anchor = sofaSpot != null ? sofaSpot : waypoints != null && waypoints.Length > 0 ? waypoints[0] : transform;
         floor = anchor.root.name;
-        if (GetComponent<L2FloorMember>() == null) gameObject.AddComponent<L2FloorMember>().floor = floor;
+        var floorMember = GetComponent<L2FloorMember>();
+        if (floorMember == null) floorMember = gameObject.AddComponent<L2FloorMember>();
+        floorMember.floor = floor;
         ground = GameObject.Find(floor).transform.Find("Ground").GetComponent<Tilemap>();
         if (showViewCone)
         {
@@ -107,16 +109,23 @@ public sealed class L2DadAI : MonoBehaviour, IL2Parent
             cone.sortingOrder = 31000;
         }
         MakeTvGlow();
-        GoHome();
+        ResetRoutine();
     }
 
-    void GoHome()
+    void ResetRoutine()
     {
         if (sofaSpot != null) transform.position = sofaSpot.position;
         path.Clear();
         waypoint = 0;
         lastSeenTime = -99;
-        EnterWatchTV();
+        animator.ResetTrigger("Investigate");
+        animator.ResetTrigger("Alert");
+        animator.ResetTrigger("Catch");
+        animator.SetBool("IsChasing", false);
+        SetSpeed(0);
+        // Begin each attempt with the patrol; returning from it starts TV -> doze -> patrol.
+        StartPatrol();
+        ApplySeatedPose();
     }
 
     void Update()
@@ -308,7 +317,7 @@ public sealed class L2DadAI : MonoBehaviour, IL2Parent
         animator.SetTrigger("Catch");
     }
 
-    void OnPlayerCaught() => GoHome();
+    void OnPlayerCaught() => ResetRoutine();
 
     void OnNoise(Vector2 position, string noiseFloor, float radius)
     {

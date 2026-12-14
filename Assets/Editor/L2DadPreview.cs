@@ -33,13 +33,12 @@ public static class L2DadPreview
             foreach(var component in camera.GetComponents<MonoBehaviour>()) component.enabled=false;
             camera.orthographic=true; camera.orthographicSize=4.5f;
             dad.viewDistance=0; dad.catchDistance=0; dad.showViewCone=false;
-            dad.PlaceForTest(dad.sofaSpot.position,L2DadAI.State.WatchTV,12);
             var cone=dad.GetComponent<LineRenderer>(); if(cone!=null) cone.enabled=false;
             EditorApplication.playModeStateChanged += Reset;
             var type=typeof(EditorWindow).Assembly.GetType("UnityEditor.GameView");
             EditorWindow.GetWindow(type).Focus();
         }
-        if (camera!=null) camera.transform.position=new Vector3(dad.transform.position.x,dad.transform.position.y+1.5f,-10);
+        if (camera!=null) camera.transform.position=new Vector3(dad.transform.position.x,dad.transform.position.y+.1f,-10);
     }
     static void Reset(PlayModeStateChange state)
     {
@@ -48,3 +47,4 @@ public static class L2DadPreview
         EditorApplication.playModeStateChanged-=Reset;
     }
 }
+
