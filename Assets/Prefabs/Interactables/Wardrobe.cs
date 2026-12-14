@@ -36,8 +36,8 @@ public sealed class Wardrobe : MonoBehaviour
         get
         {
             if (IsBusy) return null;
-            if (IsOccupied) return "E  离开衣柜";
-            if (NearbyPlayer != null) return "E  躲进衣柜";
+            if (IsOccupied) return "F  离开衣柜";
+            if (NearbyPlayer != null) return "F  躲进衣柜";
             return null;
         }
     }
@@ -76,7 +76,7 @@ public sealed class Wardrobe : MonoBehaviour
         if (keyboard == null || NearbyPlayer == null)
             return;
 
-        if (keyboard.eKey.wasPressedThisFrame)
+        if (keyboard.fKey.wasPressedThisFrame)
             TryInteract(NearbyPlayer);
     }
 
@@ -309,7 +309,7 @@ public sealed class Wardrobe : MonoBehaviour
 
         const float width = 230f;
         const float height = 30f;
-        var rect = new Rect((Screen.width - width) * 0.5f, Screen.height - 96f, width, height);
+        var rect = new Rect((Screen.width - width) * 0.5f, Screen.height - 144f, width, height);
         GUI.Box(rect, text);
     }
 }

@@ -291,6 +291,7 @@ GameObject:
   - component: {fileID: 4381230959261905786}
   - component: {fileID: 6398584371778378369}
   - component: {fileID: 8915929571793769453}
+  - component: {fileID: 1385284653785389959}
   m_Layer: 0
   m_Name: Player_Alex
   m_TagString: Untagged
@@ -355,6 +356,8 @@ MonoBehaviour:
   sneakSpeed: 1.4
   testTarget: {fileID: 0}
   interactRange: 1.5
+  blockCheckSize: {x: 0.8, y: 0.45}
+  blockCheckOffset: {x: 0, y: 0}
 --- !u!114 &4381230959261905786
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -395,3 +398,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GroundYSort
   groundPoint: {fileID: 2204904170653006060}
+--- !u!114 &1385284653785389959
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7016096578179322233}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 48b7149ff95aa1e4ba9bcd50332bf01d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::L1SimpleInventory
+  hangerCount: 0
+  lockpickCount: 0
+  messageSeconds: 3

@@ -291,6 +291,9 @@ GameObject:
   - component: {fileID: 7596374988448127794}
   - component: {fileID: 3624765998310070637}
   - component: {fileID: 8416411061741509384}
+  - component: {fileID: 3754134830138198052}
+  - component: {fileID: 4911024679186920129}
+  - component: {fileID: 6597215601706091566}
   m_Layer: 0
   m_Name: Player_Nina
   m_TagString: Untagged
@@ -355,6 +358,8 @@ MonoBehaviour:
   sneakSpeed: 1.4
   testTarget: {fileID: 0}
   interactRange: 1.5
+  blockCheckSize: {x: 0.8, y: 0.45}
+  blockCheckOffset: {x: 0, y: 0}
 --- !u!114 &7596374988448127794
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -395,3 +400,82 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GroundYSort
   groundPoint: {fileID: 371317396508653955}
+--- !u!70 &3754134830138198052
+CapsuleCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7016096578179322233}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: -0.63038796}
+  m_Size: {x: 4.102219, y: 12.166883}
+  m_Direction: 0
+--- !u!50 &4911024679186920129
+Rigidbody2D:
+  serializedVersion: 5
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7016096578179322233}
+  m_BodyType: 0
+  m_Simulated: 1
+  m_UseFullKinematicContacts: 0
+  m_UseAutoMass: 0
+  m_Mass: 1
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
+  m_GravityScale: 0
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_Interpolate: 0
+  m_SleepingMode: 1
+  m_CollisionDetection: 0
+  m_Constraints: 4
+--- !u!114 &6597215601706091566
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7016096578179322233}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 48b7149ff95aa1e4ba9bcd50332bf01d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::L1SimpleInventory
+  hangerCount: 0
+  lockpickCount: 0
+  messageSeconds: 3
