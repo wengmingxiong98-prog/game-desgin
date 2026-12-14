@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.U2D.Animation;
 
 [RequireComponent(typeof(Animator))]
 public class AlexMovement : MonoBehaviour
@@ -10,19 +11,40 @@ public class AlexMovement : MonoBehaviour
     [SerializeField] private SpriteRenderer testTarget;
     [SerializeField] private float interactRange = 1.5f;
 
+    [Header("Solid Obstacles")]
+    [SerializeField] private Vector2 blockCheckSize = new Vector2(0.8f, 0.45f);
+    [SerializeField] private Vector2 blockCheckOffset = Vector2.zero;
+
     private static readonly int IsMoving = Animator.StringToHash("IsMoving");
     private static readonly int IsSneaking = Animator.StringToHash("IsSneaking");
     private static readonly int Interact = Animator.StringToHash("Interact");
 
     private Animator animator;
+    private SpriteResolver spriteResolver;
+    private Renderer[] hideRenderers;
+    private bool[] priorVisibility;
+    private Vector3 standingScale;
+
+    public bool IsHiding { get; private set; }
+    public bool IsHidden { get; private set; }
+    public bool MovementLocked { get; private set; }
+
+    private static readonly string[] HideFrames = { "Sneak_0", "Sneak_1", "Sneak_2" };
 
     private void Awake()
     {
         animator = GetComponent<Animator>();
+        if (visualRenderer != null)
+            spriteResolver = visualRenderer.GetComponent<SpriteResolver>();
+        hideRenderers = GetComponentsInChildren<Renderer>(true);
+        priorVisibility = new bool[hideRenderers.Length];
     }
 
     private void Update()
     {
+        if (IsHiding || MovementLocked)
+            return;
+
         var keyboard = Keyboard.current;
         if (keyboard == null)
         {
@@ -42,7 +64,9 @@ public class AlexMovement : MonoBehaviour
             (keyboard.leftShiftKey.isPressed || keyboard.rightShiftKey.isPressed);
 
         float currentSpeed = sneaking ? sneakSpeed : speed;
-        transform.position += direction * currentSpeed * Time.deltaTime;
+        Vector3 nextPosition = transform.position + direction * currentSpeed * Time.deltaTime;
+        if (!IsBlocked(nextPosition))
+            transform.position = nextPosition;
 
         animator.SetBool(IsMoving, moving);
         animator.SetBool(IsSneaking, sneaking);
@@ -61,7 +85,7 @@ public class AlexMovement : MonoBehaviour
     private void TryInteract()
     {
         if (testTarget == null ||
-            animator.GetCurrentAnimatorStateInfo(0).IsName("Alex_Interact"))
+            animator.GetCurrentAnimatorStateInfo(0).IsName("Interact"))
         {
             return;
         }
@@ -72,7 +96,96 @@ public class AlexMovement : MonoBehaviour
             return;
         }
 
-        animator.SetTrigger(Interact);
+        PlayInteract();
         testTarget.color = testTarget.color == Color.green ? Color.white : Color.green;
+    }
+
+    public void PlayInteract()
+    {
+        if (!IsHiding)
+            animator.SetTrigger(Interact);
+    }
+
+    /// <summary>Locks movement during a multi-step interaction without disabling this component.</summary>
+    public void SetMovementLocked(bool locked)
+    {
+        MovementLocked = locked;
+        if (locked)
+        {
+            animator.SetBool(IsMoving, false);
+            animator.SetBool(IsSneaking, false);
+        }
+    }
+
+    public bool BeginHiding(Vector3 hidePosition)
+    {
+        if (IsHiding || !isActiveAndEnabled || spriteResolver == null)
+            return false;
+
+        IsHiding = true;
+        animator.SetBool(IsMoving, false);
+        animator.SetBool(IsSneaking, false);
+        animator.ResetTrigger(Interact);
+        animator.enabled = false;
+        standingScale = visualRenderer.transform.localScale;
+        float x = hidePosition.x - transform.position.x;
+        if (Mathf.Abs(x) > 0.01f)
+            visualRenderer.flipX = x > 0f;
+        for (int i = 0; i < hideRenderers.Length; i++)
+            priorVisibility[i] = hideRenderers[i].forceRenderingOff;
+        return true;
+    }
+
+    public void SetHidePose(float progress)
+    {
+        if (!IsHiding)
+            return;
+
+        progress = Mathf.Clamp01(progress);
+        int frame = Mathf.Min((int)(progress * HideFrames.Length), HideFrames.Length - 1);
+        spriteResolver.SetCategoryAndLabel("Sneak", HideFrames[frame]);
+        Vector3 scale = standingScale;
+        scale.y *= Mathf.Lerp(1f, 0.82f, progress);
+        visualRenderer.transform.localScale = scale;
+    }
+
+    public void SetHidden(bool hidden)
+    {
+        if (!IsHiding)
+            return;
+
+        IsHidden = hidden;
+        for (int i = 0; i < hideRenderers.Length; i++)
+            hideRenderers[i].forceRenderingOff = hidden || priorVisibility[i];
+    }
+
+    private bool IsBlocked(Vector3 candidatePosition)
+    {
+        Vector2 center = (Vector2)candidatePosition + blockCheckOffset;
+        Collider2D[] hits = Physics2D.OverlapBoxAll(center, blockCheckSize, 0f);
+        for (int i = 0; i < hits.Length; i++)
+        {
+            Collider2D hit = hits[i];
+            if (hit == null || hit.isTrigger)
+                continue;
+            if (hit.transform == transform || hit.transform.IsChildOf(transform))
+                continue;
+            return true;
+        }
+        return false;
+    }
+
+    public void EndHiding()
+    {
+        if (!IsHiding)
+            return;
+
+        SetHidden(false);
+        IsHiding = false;
+        MovementLocked = false;
+        visualRenderer.transform.localScale = standingScale;
+        spriteResolver.SetCategoryAndLabel("Idle", "Idle_0");
+        animator.enabled = true;
+        animator.Play("Idle", 0, 0f);
     }
 }

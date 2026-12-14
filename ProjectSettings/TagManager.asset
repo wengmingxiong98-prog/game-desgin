@@ -42,5 +42,8 @@ TagManager:
   - name: Default
     uniqueID: 0
     locked: 0
+  - name: HighDecor
+    uniqueID: 1780000001
+    locked: 0
   m_RenderingLayers:
   - Default
