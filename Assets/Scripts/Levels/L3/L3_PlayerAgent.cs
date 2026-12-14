@@ -97,7 +97,7 @@ namespace HouseArrest.L3
         {
             if (coreBridge == null) return;
 
-            bool modalOpen = (keypadOverlay != null && keypadOverlay.IsOpen) || IsAnySafeBoxOpen();
+            bool modalOpen = (keypadOverlay != null && keypadOverlay.IsOpen) || IsAnyPanelOpen();
             bool lockMovement = modalOpen || _isHidden || coreBridge.IsLevelCleared;
 
             SetMovementEnabled(!lockMovement);
@@ -177,14 +177,19 @@ namespace HouseArrest.L3
             }
         }
 
-        private bool IsAnySafeBoxOpen()
+        private bool IsAnyPanelOpen()
         {
             var safeBoxes = FindObjectsByType<L3_SafeBoxInteractable>(FindObjectsSortMode.None);
             for (int i = 0; i < safeBoxes.Length; i++)
             {
                 if (safeBoxes[i] != null && safeBoxes[i].IsPanelOpen) return true;
             }
-            return false;
+            var desks = FindObjectsByType<L3_CraftingDesk>(FindObjectsSortMode.None);
+            for (int i = 0; i < desks.Length; i++)
+            {
+                if (desks[i] != null && desks[i].IsPanelOpen) return true;
+            }
+            return Time.timeScale == 0f;
         }
 
         private void UpdateNearestInteractable()

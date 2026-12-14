@@ -17,6 +17,10 @@ namespace HouseArrest.L3
 
         private readonly List<string> _recentToasts = new();
         private const int MaxToasts = 4;
+        private bool _isPaused;
+        private bool _hasEnding;
+        private L3_ExitId _clearedExit;
+        private L3_EndingType _clearedEnding;
 
         public void Configure(L3_CoreBridge bridge, L3_LevelController controller, L3_WhiteboxPlayer wp)
         {
@@ -45,6 +49,7 @@ namespace HouseArrest.L3
             if (coreBridge != null)
             {
                 coreBridge.OnToastMessage += HandleToast;
+                coreBridge.OnLevelCleared += HandleLevelCleared;
             }
         }
 
@@ -53,7 +58,34 @@ namespace HouseArrest.L3
             if (coreBridge != null)
             {
                 coreBridge.OnToastMessage -= HandleToast;
+                coreBridge.OnLevelCleared -= HandleLevelCleared;
             }
+            Time.timeScale = 1f;
+        }
+
+        private void HandleLevelCleared(L3_ExitId exitId, L3_EndingType ending)
+        {
+            _hasEnding = true;
+            _clearedExit = exitId;
+            _clearedEnding = ending;
+            _isPaused = false;
+            Time.timeScale = 1f;
+        }
+
+        private void Update()
+        {
+            if (coreBridge == null || _hasEnding) return;
+            if (!L3_InputHelper.EscapePressedThisFrame()) return;
+
+            var keypad = FindFirstObjectByType<L3_KeypadOverlay>();
+            if (keypad != null && keypad.IsOpen) return;
+            var safeBox = FindFirstObjectByType<L3_SafeBoxInteractable>();
+            if (safeBox != null && safeBox.IsPanelOpen) return;
+            var craft = FindFirstObjectByType<L3_CraftingDesk>();
+            if (craft != null && craft.IsPanelOpen) return;
+
+            _isPaused = !_isPaused;
+            Time.timeScale = _isPaused ? 0f : 1f;
         }
 
         private void HandleToast(string msg)
@@ -121,7 +153,7 @@ namespace HouseArrest.L3
             GUILayout.Label($"  后院加固门：{(coreBridge.GetFlag(L3_Constants.FlagYardDoorPried) ? "已撬开" : "未撬开")}");
 
             GUILayout.Space(6f);
-            GUILayout.Label("<b>操作</b>：WASD 移动 | Shift 静步 | E 交互");
+            GUILayout.Label("<b>操作</b>：WASD 移动 | Shift 静步 | E 交互 | ESC 暂停");
             GUILayout.EndArea();
 
             // 3. Bottom Center Prompt & Toast Log
@@ -143,6 +175,61 @@ namespace HouseArrest.L3
                 GUILayout.Label($"• {toast}");
             }
             GUILayout.EndArea();
+
+            // 4. Pause Overlay
+            if (_isPaused && !_hasEnding)
+            {
+                float pw = 300f;
+                float ph = 180f;
+                Rect pBox = new Rect((Screen.width - pw) * 0.5f, (Screen.height - ph) * 0.5f, pw, ph);
+                GUI.Box(pBox, "");
+                GUILayout.BeginArea(new Rect(pBox.x + 18f, pBox.y + 16f, pw - 36f, ph - 32f));
+                GUILayout.Label("<b>游戏已暂停（Level 3）</b>");
+                GUILayout.Space(14f);
+                if (GUILayout.Button("继续游戏 (ESC)", GUILayout.Height(36f)))
+                {
+                    _isPaused = false;
+                    Time.timeScale = 1f;
+                }
+                GUILayout.Space(8f);
+                if (GUILayout.Button("重开本关", GUILayout.Height(36f)))
+                {
+                    _isPaused = false;
+                    Time.timeScale = 1f;
+                    levelController?.RestartLevel();
+                }
+                GUILayout.EndArea();
+            }
+
+            // 5. Ending Result Overlay (Party / Miss the Party)
+            if (_hasEnding)
+            {
+                float ew = 440f;
+                float eh = 260f;
+                Rect eBox = new Rect((Screen.width - ew) * 0.5f, (Screen.height - eh) * 0.5f, ew, eh);
+                GUI.Box(eBox, "");
+                GUILayout.BeginArea(new Rect(eBox.x + 18f, eBox.y + 16f, ew - 36f, eh - 32f));
+
+                bool isParty = _clearedEnding == L3_EndingType.Party;
+                string title = isParty ? "🎉 Party Ending（赶上派对！）" : "😅 Miss the Party（错过派对）";
+                string copy = isParty
+                    ? "你赶上了。音乐还在，蛋糕还在，Sam 还在门口等你！"
+                    : "你还是逃出来了。只是派对已经散了，手机里是 Sam 两小时前发的消息：“你人呢？”";
+
+                GUILayout.Label($"<b>{title}</b>");
+                GUILayout.Space(8f);
+                GUILayout.Label(copy);
+                GUILayout.Space(10f);
+                GUILayout.Label($"使用角色：{coreBridge.ActiveCharacter} | 逃脱出口：{_clearedExit}");
+                GUILayout.Label($"剩余机会：{coreBridge.RemainingChances}/{coreBridge.MaxChances} | 派对剩余：{min:00}:{rem:00}");
+                GUILayout.FlexibleSpace();
+                if (GUILayout.Button("再玩一次（重开 L3）", GUILayout.Height(38f)))
+                {
+                    _hasEnding = false;
+                    levelController?.RestartLevel();
+                }
+                GUILayout.EndArea();
+            }
         }
     }
 }
