@@ -10,23 +10,35 @@ namespace HouseArrest.L3
     [RequireComponent(typeof(Collider2D))]
     public class L3_AliceBribeInteractable : MonoBehaviour, IL3_Interactable
     {
-        [Header("Patrol")]
+        [Header("Patrol & Bounds")]
         [SerializeField] private Transform[] wanderWaypoints;
         [SerializeField] private float moveSpeed = 1.7f;
         [SerializeField] private float snitchCooldown = 5f;
+        [SerializeField] private bool clampToBounds = true;
+        [SerializeField] private Vector2 boundsMin = new Vector2(-6.0f, -4.5f);
+        [SerializeField] private Vector2 boundsMax = new Vector2(0.0f, 17.0f);
         [SerializeField] private SpriteRenderer bodyRenderer;
         [SerializeField] private Color bribedColor = new Color(0.95f, 0.7f, 0.9f);
 
         private L3_CoreBridge _bridge;
         private L3_PlayerAgent _playerAgent;
         private L3_WhiteboxPlayer _player;
+        private readonly RaycastHit2D[] _hits = new RaycastHit2D[8];
+        private ContactFilter2D _wallFilter;
         private int _waypointIndex;
-        private Vector2 _facing = Vector2.right;
+        private Vector2 _facing = Vector2.down;
         private float _snitchCooldownTimer;
 
         public void ConfigureWaypoints(Transform[] waypoints)
         {
             wanderWaypoints = waypoints;
+        }
+
+        public void ConfigureBounds(Vector2 min, Vector2 max)
+        {
+            clampToBounds = true;
+            boundsMin = min;
+            boundsMax = max;
         }
 
         private void Awake()
@@ -35,6 +47,7 @@ namespace HouseArrest.L3
             _playerAgent = FindFirstObjectByType<L3_PlayerAgent>();
             _player = FindFirstObjectByType<L3_WhiteboxPlayer>();
             if (bodyRenderer == null) bodyRenderer = GetComponent<SpriteRenderer>();
+            _wallFilter = new ContactFilter2D { useTriggers = false };
         }
 
         private void Update()
@@ -65,15 +78,43 @@ namespace HouseArrest.L3
             Vector2 pos = transform.position;
             Vector2 target = wp.position;
             Vector2 delta = target - pos;
-            if (delta.magnitude < 0.15f)
+            if (delta.magnitude < 0.2f)
             {
                 _waypointIndex = (_waypointIndex + 1) % wanderWaypoints.Length;
+                return;
             }
-            else
+
+            Vector2 dir = delta.normalized;
+            float step = moveSpeed * Time.deltaTime;
+
+            // Block movement if a solid wall is directly ahead
+            if (IsBlockedByWall(pos, dir, step + 0.45f))
             {
-                _facing = delta.normalized;
-                transform.position = Vector2.MoveTowards(pos, target, moveSpeed * Time.deltaTime);
+                _waypointIndex = (_waypointIndex + 1) % wanderWaypoints.Length;
+                return;
             }
+
+            Vector2 next = pos + dir * step;
+            if (clampToBounds)
+            {
+                next.x = Mathf.Clamp(next.x, boundsMin.x, boundsMax.x);
+                next.y = Mathf.Clamp(next.y, boundsMin.y, boundsMax.y);
+            }
+
+            _facing = dir;
+            transform.position = new Vector3(next.x, next.y, transform.position.z);
+        }
+
+        private bool IsBlockedByWall(Vector2 origin, Vector2 dir, float distance)
+        {
+            int count = Physics2D.CircleCast(origin, 0.3f, dir, _wallFilter, _hits, distance);
+            for (int i = 0; i < count; i++)
+            {
+                var col = _hits[i].collider;
+                if (col == null || col.gameObject == gameObject || col.CompareTag(L3_Constants.PlayerTag)) continue;
+                return true;
+            }
+            return false;
         }
 
         private void CheckSeePlayerAndSnitch()
@@ -101,6 +142,15 @@ namespace HouseArrest.L3
 
             if (Vector2.Angle(_facing, toPlayer.normalized) <= cfg.aliceVisionAngle * 0.5f)
             {
+                // Solid wall occlusion check so Alice cannot snitch through walls
+                int hitCount = Physics2D.Raycast(transform.position, toPlayer.normalized, _wallFilter, _hits, dist);
+                for (int i = 0; i < hitCount; i++)
+                {
+                    var col = _hits[i].collider;
+                    if (col == null || col.gameObject == gameObject || col.CompareTag(L3_Constants.PlayerTag)) continue;
+                    return;
+                }
+
                 _snitchCooldownTimer = snitchCooldown;
                 _bridge.TriggerAlert("Alice 看到你了，正在跑去向爸妈告状！", transform.position);
             }

@@ -34,3 +34,12 @@
   1. 将 `main` 合并进 `feature/level3`；
   2. 给所有墙体统一设为 Core 新建的 `Obstacle` Layer；
   3. 仅需在 **`L3_CoreBridge.cs`** 这一个文件中将背包/安全箱/角色特性/事件调用转发到 `HouseArrest` Core，并停用 `L3_WhiteboxPlayer` 和 `L3_WhiteboxHUD` 即可无缝合流。
+
+## 四、Level 3 开发与 Bug 修复记录（Task & Technical Fix Log）
+
+| Date | Member | Task / Issue Solved | Status | Evidence |
+| :--- | :--- | :--- | :--- | :--- |
+| 2026-12-10 | CHOWLAN233 | 实现 L3 全套玩法脚本（3 出口链、3 摄像头+袜子、Mom/Dad 扒窃窗口、Alice/Doge、安全箱、楼梯）并无损接入 `Base.unity` 与 4 主角，新增 `L3_DoorAdapter` 零侵入解决 New Input System 报错 | Done | PR #2 (`f3e292d`), `L3_Countermeasures.unity` |
+| 2026-12-14 | CHOWLAN233 | 修复 L3 未进 Build Settings 时最终被抓重开报错与上下楼 Cinemachine 拖屏，补齐书桌制作台（3 配方）、ESC 暂停与 Party/Miss the Party 结局面板 | Done | PR #3 (`b6848da`), `L3_CraftingDesk.cs` |
+| 2026-12-14 | CHOWLAN233 | 修复实机测试发现的两个关键问题：① `L3_SceneDoorGuard` 自动去重同坐标重叠门 + `L3_PlayerAgent` 收紧俯视角脚底碰撞盒解决门打开后仍无法进入房间的问题；② `L3_AliceBribeInteractable` 增加实体墙碰撞阻挡、走廊活动边界与视野墙体遮挡检测解决 Alice 穿墙乱逛与隔墙告状问题 | Done | PR #4, `L3_DoorAdapter.cs`, `L3_PlayerAgent.cs`, `L3_AliceBribeInteractable.cs` |
+

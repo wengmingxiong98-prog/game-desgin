@@ -73,6 +73,15 @@ namespace HouseArrest.L3
             if (coreBridge == null) coreBridge = FindFirstObjectByType<L3_CoreBridge>();
             if (keypadOverlay == null) keypadOverlay = FindFirstObjectByType<L3_KeypadOverlay>();
 
+            // Use a compact top-down foot collider at runtime so the player fits smoothly
+            // through 2-tile horizontal doorways without modifying the shared Player_Alex prefab.
+            var capsule = GetComponent<CapsuleCollider2D>();
+            if (capsule != null && capsule.size.y > 8f)
+            {
+                capsule.size = new Vector2(3.6f, 5.0f);
+                capsule.offset = new Vector2(0f, -3.8f);
+            }
+
             ApplySortingOrder();
         }
 

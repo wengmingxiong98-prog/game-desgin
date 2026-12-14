@@ -126,20 +126,22 @@ namespace HouseArrest.L3.Editor
             confSafeObj.AddComponent<L3_SafeCodePuzzle>().ConfigureAsConfiscatedSafe(true);
             CreateHidingSpot("Hide_ParentsBed", gameplayRoot.transform, new Vector2(-12f, 11f), "父母大床", markerSprite);
 
-            // Alice's Bedroom (GF/AliceRoom: tiles (0,0)..(14,20), upper area) + Alice NPC
+            // Alice's Bedroom + Alice NPC constrained strictly to the upstairs hallway corridor (x: -5.5..-1.0)
             CreateHidingSpot("Hide_AliceBed", gameplayRoot.transform, new Vector2(10f, 15.5f), "妹妹床下", markerSprite);
             Transform[] aliceWPs =
             {
-                CreatePoint("WP_Alice_1", gameplayRoot.transform, new Vector2(7f, 14.5f)),
-                CreatePoint("WP_Alice_2", gameplayRoot.transform, new Vector2(1f, 13.0f)),
-                CreatePoint("WP_Alice_3", gameplayRoot.transform, new Vector2(1f, 5.0f)),
-                CreatePoint("WP_Alice_4", gameplayRoot.transform, new Vector2(6f, 4.0f))
+                CreatePoint("WP_Alice_1", gameplayRoot.transform, new Vector2(-3.3f, 15.5f)),
+                CreatePoint("WP_Alice_2", gameplayRoot.transform, new Vector2(-3.3f, 10.5f)),
+                CreatePoint("WP_Alice_3", gameplayRoot.transform, new Vector2(-3.3f, 4.5f)),
+                CreatePoint("WP_Alice_4", gameplayRoot.transform, new Vector2(-3.3f, -2.5f))
             };
-            var aliceObj = CreateInteractable("NPC_Alice", gameplayRoot.transform, new Vector2(7f, 14.5f), new Vector2(1.2f, 1.2f), new Color(0.95f, 0.45f, 0.78f, 0.9f), markerSprite, "Alice\n(妹妹/蛋糕收买)");
-            aliceObj.AddComponent<L3_AliceBribeInteractable>().ConfigureWaypoints(aliceWPs);
+            var aliceObj = CreateInteractable("NPC_Alice", gameplayRoot.transform, new Vector2(-3.3f, 14.5f), new Vector2(1.2f, 1.2f), new Color(0.95f, 0.45f, 0.78f, 0.9f), markerSprite, "Alice\n(妹妹/蛋糕收买)");
+            var aliceComp = aliceObj.AddComponent<L3_AliceBribeInteractable>();
+            aliceComp.ConfigureWaypoints(aliceWPs);
+            aliceComp.ConfigureBounds(new Vector2(-5.5f, -4.0f), new Vector2(-1.0f, 16.5f));
 
             // Camera #1 (Upstairs Hallway)
-            var cam1 = CreateInteractable("Camera_1_Upstairs", gameplayRoot.transform, new Vector2(-1f, 17f), new Vector2(0.9f, 0.9f), new Color(1f, 0.95f, 0.25f, 0.9f), markerSprite, "摄像头#1");
+            var cam1 = CreateInteractable("Camera_1_Upstairs", gameplayRoot.transform, new Vector2(-3.3f, 17.5f), new Vector2(0.9f, 0.9f), new Color(1f, 0.95f, 0.25f, 0.9f), markerSprite, "摄像头#1");
             cam1.AddComponent<L3_SecurityCamera>().Configure("二楼走廊摄像头", -90f, 35f, 0.9f, 8.0f, 22f);
 
             // Upstairs Stairway Trigger & Landing

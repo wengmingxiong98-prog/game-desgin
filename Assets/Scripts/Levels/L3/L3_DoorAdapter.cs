@@ -51,18 +51,41 @@ namespace HouseArrest.L3
     }
 
     /// <summary>
-    /// Safety guard placed on L3_MANAGERS: ensures every DoorController in L3_Countermeasures
-    /// is wrapped with L3_DoorAdapter at runtime even if doors were added manually after generation.
+    /// Safety guard placed on L3_MANAGERS:
+    /// 1) Disables duplicate stacked DoorControllers at the same doorway (e.g. PublicWashroom in Base.unity).
+    /// 2) Ensures every active DoorController in L3_Countermeasures is wrapped with L3_DoorAdapter.
     /// </summary>
     public class L3_SceneDoorGuard : MonoBehaviour
     {
         private void Awake()
         {
             var doors = FindObjectsByType<DoorController>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            var keptPositions = new System.Collections.Generic.List<Vector2>();
+
             foreach (var door in doors)
             {
                 if (door == null) continue;
                 door.enabled = false;
+
+                // Deduplicate doors stacked at the exact same world coordinates
+                Vector2 pos = door.transform.position;
+                bool isDuplicate = false;
+                for (int i = 0; i < keptPositions.Count; i++)
+                {
+                    if (Vector2.SqrMagnitude(keptPositions[i] - pos) < 0.25f)
+                    {
+                        isDuplicate = true;
+                        break;
+                    }
+                }
+
+                if (isDuplicate)
+                {
+                    door.gameObject.SetActive(false);
+                    continue;
+                }
+
+                keptPositions.Add(pos);
                 if (door.GetComponent<L3_DoorAdapter>() == null)
                 {
                     door.gameObject.AddComponent<L3_DoorAdapter>();
