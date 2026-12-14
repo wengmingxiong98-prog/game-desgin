@@ -107,9 +107,6 @@ namespace HouseArrest.L3.Editor
             // Player Bedroom (GF/PlayerRoom: tiles (0,-10)..(14,0))
             CreateInteractable("SafeBox_Bedroom", gameplayRoot.transform, new Vector2(11f, -7.5f), new Vector2(1.4f, 1.1f), new Color(0.25f, 0.55f, 0.95f, 0.85f), markerSprite, "安全箱\nSafeBox")
                 .AddComponent<L3_SafeBoxInteractable>();
-            CreateInteractable("CraftingDesk_Bedroom", gameplayRoot.transform, new Vector2(4.5f, -1.8f), new Vector2(1.5f, 1.0f), new Color(0.68f, 0.48f, 0.25f, 0.9f), markerSprite, "书桌制作台\nCrafting")
-                .AddComponent<L3_CraftingDesk>();
-            CreatePickup("Pickup_Hanger_Bedroom", gameplayRoot.transform, new Vector2(8.5f, -2.2f), L3_ItemId.Hanger, "卧室衣柜", new Color(0.85f, 0.85f, 0.7f), markerSprite);
             CreatePickup("Pickup_Sock_Bedroom", gameplayRoot.transform, new Vector2(4f, -3.5f), L3_ItemId.Sock, "卧室洗衣篮", new Color(0.9f, 0.9f, 1f), markerSprite);
             CreatePickup("Pickup_BasicLockpick_Desk", gameplayRoot.transform, new Vector2(11f, -3.0f), L3_ItemId.BasicLockpick, "主角书桌", new Color(0.9f, 0.8f, 0.4f), markerSprite);
 
