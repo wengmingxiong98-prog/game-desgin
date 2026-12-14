@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 // Stacked floors (GF and 1F overlap in the scene). Only the floor the player is on is drawn and
 // collides with the player; the other floor is hidden. Floor triggers on the stair landing switch it.
@@ -52,8 +53,18 @@ public sealed class L2Floors : MonoBehaviour
         Current = startFloor;
     }
 
+    // The team's characters sort by their feet (GroundYSort: order = -y * 100). On this map's
+    // Default layer that puts them under the floor tiles, so in Level 2 their sorting groups go on
+    // the "Characters" layer (above Default); GroundYSort still orders them among themselves.
+    public const string CharacterLayer = "Characters";
+
     void Start()
     {
+        foreach (var ysort in FindObjectsByType<GroundYSort>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        {
+            var group = ysort.GetComponent<SortingGroup>();
+            if (group != null) group.sortingLayerName = CharacterLayer;
+        }
         var route = FindFirstObjectByType<L2FrontDoorRoute>();
         player = route != null ? route.GetComponent<Collider2D>() : null;
         Collect();

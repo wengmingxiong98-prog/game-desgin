@@ -27,25 +27,37 @@ public sealed class L2Autoplay : MonoBehaviour
         // Hide in the 1F bathroom with the door shut: Mom must not see through the door; when the
         // player runs around inside she hears it, opens the door, sees and catches the player.
         ["door"] = new[] { "Goto:Room_Bathroom1F", "CloseDoor:Door_Bathroom1F", "Hide", "Jog" },
-        ["yard"] = new[] { "Snack", "BackDoor:bribe", "YardKey", "BackDoor:unlock", "YardExit" },
+        // Doge fetches the key after the bribe, so wait for it to appear.
+        ["yard"] = new[] { "Snack", "BackDoor:bribe", "WaitFor:YardKey", "YardKey", "BackDoor:unlock", "YardExit" },
+        // Dad watching TV sees the player walk in front of him and catches the player.
+        ["dad"] = new[] { "DadTV", "Goto:DadView", "Wait" },
+        // Dad dozing: the player walks right in front of him and is not caught.
+        ["dadnap"] = new[] { "DadNap", "Goto:DadView", "Stay" },
+        // Running by the back door: Doge (outside) hears it, barks, and calls a parent over.
+        ["doge"] = new[] { "DogeSetup", "Goto:BackDoorPoint", "JogDoge" },
     };
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Boot()
     {
         L2MomAI.DisabledForTests = false;
+        L2DadAI.DisabledForTests = false;
+        L2DogeAI.DisabledForTests = false;
         string scenario = UnityEditor.EditorPrefs.GetString(PrefKey, "");
         if (scenario == "") return;
         UnityEditor.EditorPrefs.DeleteKey(PrefKey);
         var route = FindFirstObjectByType<L2FrontDoorRoute>();
         if (route == null) return;
-        L2MomAI.DisabledForTests = scenario != "mom" && scenario != "door";
+        L2MomAI.DisabledForTests = scenario != "mom" && scenario != "door";   // doge: parents frozen, but still answer the call
+        L2DadAI.DisabledForTests = scenario != "dad" && scenario != "dadnap";
+        L2DogeAI.DisabledForTests = scenario != "yard" && scenario != "doge";
         var auto = route.gameObject.AddComponent<L2Autoplay>();
         auto.scenarioName = scenario;
     }
 
     string scenarioName;
-    string lastMomState = "";
+    string lastMomState = "", lastDadState = "", lastDogeState = "";
+    bool dogeBarked;
     DoorController watchDoor; bool lastDoorOpen, momOpenedDoor; float shutAt = -1; float lastPlayerE = -9, phaseFlip;
     readonly StringBuilder log = new StringBuilder();
     L2FrontDoorRoute route;
@@ -65,12 +77,16 @@ public sealed class L2Autoplay : MonoBehaviour
         player = GetComponent<Collider2D>();
         keyboard = Keyboard.current ?? InputSystem.AddDevice<Keyboard>();
         steps = new Queue<string>(Scenarios[scenarioName]);
-        if (scenarioName == "mom" || scenarioName == "door") L2FrontDoorRoute.PlayerWasCaught += OnCaught;
+        if (new[] { "mom", "door", "dad", "dadnap", "doge" }.Contains(scenarioName)) L2FrontDoorRoute.PlayerWasCaught += OnCaught;
         Log($"SCENARIO {scenarioName}: {string.Join(" > ", Scenarios[scenarioName])}");
         Next();
     }
 
-    Transform Named(string prefix) => FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None).FirstOrDefault(t => t.name.StartsWith(prefix));
+    Transform Named(string prefix)
+    {
+        var all = FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        return all.FirstOrDefault(t => t.name == prefix) ?? all.FirstOrDefault(t => t.name.StartsWith(prefix));
+    }
 
     Vector2 DoorCentre(DoorController d) { var b = (BoxCollider2D)d.solidCollider; return b.transform.TransformPoint(b.offset); }
 
@@ -78,6 +94,18 @@ public sealed class L2Autoplay : MonoBehaviour
     Vector2 SpecialGoal()
     {
         string arg = step.Substring(step.IndexOf(':') + 1);
+        if (arg == "DadView")
+        {
+            // Halfway between Dad's sofa and the TV: right in front of him.
+            var dad = FindFirstObjectByType<L2DadAI>();
+            Vector2 view = Vector2.Lerp(dad.sofaSpot.position, dad.tv.position, .5f);
+            return Aim(view, dad.sofaSpot);
+        }
+        if (arg == "BackDoorPoint")
+        {
+            var bd = FindObjectsByType<L2RoutePoint>(FindObjectsSortMode.None).First(p => p.Kind == L2RoutePoint.Action.BackDoor);
+            return Aim(bd.transform.position, bd.transform);
+        }
         if (step.StartsWith("Goto:")) { var t = Named(arg); return Aim(t.position, t); }
         if (watchDoor == null) { watchDoor = FindObjectsByType<DoorController>(FindObjectsSortMode.None).First(d => d.name.StartsWith(arg)); lastDoorOpen = watchDoor.isOpen; }
         Vector2 room = Named("Room_Bathroom1F").position, door = DoorCentre(watchDoor);
@@ -99,9 +127,14 @@ public sealed class L2Autoplay : MonoBehaviour
     void OnCaught()
     {
         if (steps == null && step == null) return;
-        Log($"CAUGHT by Mom during step {step}; player back at {(Vector2)player.bounds.center} floor {route.CurrentFloor}; feedback \"{route.LastFeedback}\"");
+        string by = route.LastFeedback.StartsWith("Dad") ? "Dad" : route.LastFeedback.StartsWith("Mom") ? "Mom" : "?";
+        Log($"CAUGHT by {by} during step {step}; player back at {(Vector2)player.bounds.center} floor {route.CurrentFloor}; feedback \"{route.LastFeedback}\"");
         string result = scenarioName == "door" ? (step == "Jog" && momOpenedDoor ? "PASS (door blocked her view; she heard, opened the door and caught the player)"
-            : $"FAIL (caught during {step}, Mom opened door: {momOpenedDoor})") : "PASS (Mom caught the player)";
+            : $"FAIL (caught during {step}, Mom opened door: {momOpenedDoor})")
+            : scenarioName == "dad" ? (by == "Dad" ? "PASS (Dad watching TV saw and caught the player)" : $"FAIL (caught by {by})")
+            : scenarioName == "dadnap" ? $"FAIL (caught by {by} while Dad should be dozing)"
+            : scenarioName == "doge" ? $"FAIL (caught by {by} before a parent was called over)"
+            : "PASS (Mom caught the player)";
         Release(); step = null; Finish(result);
     }
 
@@ -117,7 +150,22 @@ public sealed class L2Autoplay : MonoBehaviour
         stepStarted = lastProgress = Time.time;
         lastPos = player.bounds.center;
         if (step == "Wait") { Log("STEP Wait: stand still"); return; }
-        if (step == "Hide" || step == "Jog") { Log("STEP " + step); return; }
+        if (step == "Hide" || step == "Jog" || step == "Stay" || step == "JogDoge" || step.StartsWith("WaitFor:")) { Log("STEP " + step); return; }
+        if (step == "DadTV" || step == "DadNap")
+        {
+            var dad = FindFirstObjectByType<L2DadAI>();
+            dad.PlaceForTest(dad.sofaSpot.position, step == "DadTV" ? L2DadAI.State.WatchTV : L2DadAI.State.Doze, 120f);
+            Log($"STEP {step}: Dad on the sofa, {(step == "DadTV" ? "watching TV" : "dozing")} for the test");
+            Next(); return;
+        }
+        if (step == "DogeSetup")
+        {
+            var doge = FindFirstObjectByType<L2DogeAI>();
+            var spot = Named("Doge_KeyDrop");
+            doge.PlaceForTest(spot.position);
+            Log($"STEP DogeSetup: Doge waits outside the back door at {(Vector2)spot.position}");
+            Next(); return;
+        }
         if (step.StartsWith("Goto:") || step.StartsWith("CloseDoor:"))
         {
             var aim = SpecialGoal();
@@ -151,6 +199,10 @@ public sealed class L2Autoplay : MonoBehaviour
             lastMomState = momAI.Current.ToString();
             Log($"  Mom -> {lastMomState} at {(Vector2)momAI.transform.position}");
         }
+        var dadAI = FindFirstObjectByType<L2DadAI>();
+        if (dadAI != null && dadAI.Current.ToString() != lastDadState) { lastDadState = dadAI.Current.ToString(); Log($"  Dad -> {lastDadState} at {(Vector2)dadAI.transform.position}"); }
+        var dogeAI = FindFirstObjectByType<L2DogeAI>();
+        if (dogeAI != null && dogeAI.Current.ToString() != lastDogeState) { lastDogeState = dogeAI.Current.ToString(); if (lastDogeState == "Bark") dogeBarked = true; Log($"  Doge -> {lastDogeState} at {(Vector2)dogeAI.transform.position}"); }
         if (watchDoor != null && watchDoor.isOpen != lastDoorOpen)
         {
             lastDoorOpen = watchDoor.isOpen;
@@ -164,7 +216,9 @@ public sealed class L2Autoplay : MonoBehaviour
             Vector2 here = player.bounds.center, aim = SpecialGoal();
             if (route.CurrentFloor != pathFloor) { pathFloor = route.CurrentFloor; path = FindPath(here, aim); Log($"  floor now {pathFloor}, re-planned"); }
             while (path.Count > 0 && (path[0] - here).sqrMagnitude < .04f) path.RemoveAt(0);
-            bool otherFloor = step.StartsWith("Goto:") && L2Floors.FloorOf(Named(step.Substring(5))) is string gf && gf != "" && gf != route.CurrentFloor;
+            string gotoArg = step.Substring(5);
+            Transform gotoT = gotoArg == "DadView" ? FindFirstObjectByType<L2DadAI>().sofaSpot : gotoArg == "BackDoorPoint" ? FindObjectsByType<L2RoutePoint>(FindObjectsSortMode.None).First(p => p.Kind == L2RoutePoint.Action.BackDoor).transform : Named(gotoArg);
+            bool otherFloor = step.StartsWith("Goto:") && L2Floors.FloorOf(gotoT) is string gf && gf != "" && gf != route.CurrentFloor;
             if (!otherFloor && ((aim - here).sqrMagnitude < .09f || path.Count == 0))
             {
                 if (step.StartsWith("CloseDoor:"))
@@ -202,10 +256,33 @@ public sealed class L2Autoplay : MonoBehaviour
             if (Time.time - stepStarted > 30) Fail("Mom never came in");
             return;
         }
+        if (step == "Stay")
+        {
+            Send(Vector2.zero);
+            if (Time.time - stepStarted > 3) { Log($"  stood 3 s in front of Dad; Dad state {lastDadState}"); Release(); step = null; Finish(lastDadState == "Doze" ? "PASS (Dad dozing did not see the player)" : $"FAIL (Dad state {lastDadState})"); }
+            return;
+        }
+        if (step.StartsWith("WaitFor:"))
+        {
+            Send(Vector2.zero);
+            string kind = step.Substring(8);
+            if (FindObjectsByType<L2RoutePoint>(FindObjectsSortMode.None).Any(p => p.Kind.ToString() == kind)) { Log($"  {kind} appeared"); Next(); return; }
+            if (Time.time - stepStarted > 40) Fail(kind + " never appeared");
+            return;
+        }
+        if (step == "JogDoge")
+        {
+            Send(new Vector2(Mathf.Sin(Time.time * 6f) > 0 ? 1 : -1, 0));
+            var parentCalled = FindObjectsByType<L2MomAI>(FindObjectsSortMode.None).Any(m => m.Current == L2MomAI.State.Investigate)
+                || FindObjectsByType<L2DadAI>(FindObjectsSortMode.None).Any(d => d.Current == L2DadAI.State.Investigate);
+            if (dogeBarked && parentCalled) { Log("  Doge barked and a parent came to investigate"); Release(); step = null; Finish("PASS (Doge barked and called a parent over)"); return; }
+            if (Time.time - stepStarted > 25) Fail($"doge barked {dogeBarked}, parent called {parentCalled}");
+            return;
+        }
         if (step == "Wait")
         {
             Send(Vector2.zero);
-            if (Time.time - stepStarted > 20) Fail("Mom never caught the player");
+            if (Time.time - stepStarted > 20) Fail("nobody caught the player");
             return;
         }
         if (route.IsEscaped) { Log("ESCAPED: " + route.EscapeText); Release(); step = null; Finish("PASS"); return; }

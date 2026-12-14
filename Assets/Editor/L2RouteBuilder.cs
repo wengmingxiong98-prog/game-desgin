@@ -103,38 +103,64 @@ public static class L2RouteBuilder
         var yardKey = Place(yardKeyP, root, f1, doorCentre + new Vector2(inside * 2f, -.6f), "YardKey");
         yardKey.SetActive(false);
 
-        // Characters come from the team's character branch. Mom: wrap the team's NPC_Mom prefab
-        // (art + animator, left untouched) in L2_Mom, which adds the Level 2 behaviour script.
-        var momArt = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Characters/NPCs/Mom/NPC_Mom.prefab");
-        if (momArt != null)
+        // Characters come from the team's character branch (art + animator, left untouched).
+        // Each is wrapped in an L2_* prefab that adds the Level 2 behaviour, speech-bubble icons
+        // (Kenney Emotes, CC0) and sounds (CC0, see Art/L2/ThirdParty/CREDITS.md).
+        var icons = LoadEmotes();
+        AudioClip Clip(string file) => AssetDatabase.LoadAssetAtPath<AudioClip>($"{AudioFolder}/{file}");
+        var step = Clip("footstep.ogg");
+
+        var mom = Character("L2_Mom", "Assets/Characters/NPCs/Mom/NPC_Mom.prefab", 1.05f, typeof(L2MomAI), root, playerVisual, icons);
+        if (mom != null)
         {
-            var wrapper = new GameObject("L2_Mom");
-            wrapper.AddComponent<L2MomAI>();
-            var art = (GameObject)PrefabUtility.InstantiatePrefab(momArt);
-            art.transform.SetParent(wrapper.transform, false);
-            var artRenderer = art.GetComponentInChildren<SpriteRenderer>();
-            if (artRenderer != null && artRenderer.sprite != null)
-            {
-                // About the player's height, centred on the L2_Mom origin.
-                float height = artRenderer.bounds.size.y;
-                float targetHeight = playerCollider.bounds.size.y * 1.05f;
-                if (height > 0) art.transform.localScale *= targetHeight / height;
-                art.transform.localPosition -= artRenderer.bounds.center - wrapper.transform.position;
-                if (playerVisual != null) { artRenderer.sortingLayerID = playerVisual.sortingLayerID; artRenderer.sortingOrder = playerVisual.sortingOrder; }
-                Report.AppendLine($"Mom art: sprite {artRenderer.sprite.name}, scaled to {targetHeight:0.00} units tall");
-            }
-            var momPrefab = PrefabUtility.SaveAsPrefabAsset(wrapper, $"{PrefabFolder}/L2_Mom.prefab");
-            UnityEngine.Object.DestroyImmediate(wrapper);
-            var mom = (GameObject)PrefabUtility.InstantiatePrefab(momPrefab, root.transform);
             mom.transform.position = Mark("MomSpawn").position;
             var ai = mom.GetComponent<L2MomAI>();
             ai.waypoints = marks.Where(t => t.name.StartsWith("Mom_WP_")).OrderBy(t => t.name).ToArray();
             ai.cookSpot = Mark("MomSpawn");
+            ai.stepClip = step;
             PrefabUtility.RecordPrefabInstancePropertyModifications(ai);
             PrefabUtility.RecordPrefabInstancePropertyModifications(mom.transform);
             Report.AppendLine($"Mom: {ai.waypoints.Length} waypoints, cooks at {(Vector2)ai.cookSpot.position}");
         }
-        else Report.AppendLine("Mom: NPC_Mom.prefab not found (import it from the character branch).");
+
+        var dad = Character("L2_Dad", "Assets/Characters/NPCs/Dad/DadGenerated/NPC_Dad.prefab", 1.1f, typeof(L2DadAI), root, playerVisual, icons);
+        if (dad != null)
+        {
+            var ai = dad.GetComponent<L2DadAI>();
+            ai.sofaSpot = Mark("DadSpawn");
+            dad.transform.position = ai.sofaSpot.position;
+            ai.waypoints = marks.Where(t => t.name.StartsWith("Dad_WP_")).OrderBy(t => t.name).ToArray();
+            ai.tv = marks.FirstOrDefault(t => t.name == "TV");
+            var blind = marks.FirstOrDefault(t => t.name.StartsWith("Zone_DadTVBlindSpot"));
+            ai.tvBlindSpot = blind != null ? blind.GetComponent<Collider2D>() : null;
+            ai.snoreClip = Clip("snore.ogg");
+            ai.tvClip = Clip("tv_static.wav");
+            ai.stepClip = step;
+            PrefabUtility.RecordPrefabInstancePropertyModifications(ai);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(dad.transform);
+            Report.AppendLine($"Dad: {ai.waypoints.Length} waypoints, sofa at {(Vector2)ai.sofaSpot.position}, TV {(ai.tv != null ? "found" : "MISSING")}, blind spot {(ai.tvBlindSpot != null ? "found" : "MISSING")}");
+        }
+
+        var doge = Character("L2_Doge", "Assets/Characters/NPCs/Doge/NPC_Doge.prefab", .5f, typeof(L2DogeAI), root, playerVisual, icons);
+        if (doge != null)
+        {
+            var ai = doge.GetComponent<L2DogeAI>();
+            doge.transform.position = Mark("DogeSpawn").position;
+            var zone = marks.FirstOrDefault(t => t.name.StartsWith("Zone_DogZone"));
+            ai.dogZone = zone != null ? zone.GetComponent<Collider2D>() : null;
+            ai.dogHouse = marks.FirstOrDefault(t => t.name == "DogHouse");
+            // He slides the key under the back door: bring it to the outside of the back door.
+            var outside = new GameObject("Doge_KeyDrop");
+            outside.transform.SetParent(root.transform, false);
+            outside.transform.position = doorCentre - new Vector2(inside * 1.2f, 0);
+            ai.bribeSpot = outside.transform;
+            ai.carriedKey = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/L2/ThirdParty/Kenney/kenney_1bit_key_yellow.png");
+            ai.barkClip = Clip("dog_bark.wav");
+            PrefabUtility.RecordPrefabInstancePropertyModifications(ai);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(doge.transform);
+            Report.AppendLine($"Doge: zone {(ai.dogZone != null ? "found" : "MISSING")}, dog house {(ai.dogHouse != null ? "found" : "MISSING")}, key drop at {(Vector2)outside.transform.position}");
+        }
+        Report.AppendLine($"Icons: {icons.Count(kv => kv.Value != null)}/5, sounds: footstep {step != null}, snore {Clip("snore.ogg") != null}, tv {Clip("tv_static.wav") != null}, bark {Clip("dog_bark.wav") != null}");
 
 
         // Stacked floors: the front-door route points belong to a floor too.
@@ -313,6 +339,45 @@ public static class L2RouteBuilder
             if (corner) result.Add(path[i]);
         }
         return result;
+    }
+
+    const string AudioFolder = "Assets/Audio/L2/ThirdParty";
+    const string EmoteFolder = "Assets/Art/L2/ThirdParty/Kenney/Emotes";
+
+    static Dictionary<string, Sprite> LoadEmotes()
+    {
+        var d = new Dictionary<string, Sprite>();
+        foreach (var k in new[] { "question", "alert", "sleep", "heart", "bark" })
+            d[k] = AssetDatabase.LoadAssetAtPath<Sprite>($"{EmoteFolder}/emote_{k}.png");
+        return d;
+    }
+
+    // Wraps a team character prefab in an L2_* prefab with the behaviour script, emotes and sound.
+    static GameObject Character(string name, string artPath, float heightRatio, Type ai, GameObject root, SpriteRenderer playerVisual, Dictionary<string, Sprite> icons)
+    {
+        var artPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(artPath);
+        if (artPrefab == null) { Report.AppendLine($"{name}: {artPath} not found (import it from the character branch)."); return null; }
+        var wrapper = new GameObject(name);
+        wrapper.AddComponent(ai);
+        var art = (GameObject)PrefabUtility.InstantiatePrefab(artPrefab);
+        art.transform.SetParent(wrapper.transform, false);
+        var artRenderer = art.GetComponentInChildren<SpriteRenderer>();
+        float targetHeight = playerCollider.bounds.size.y * heightRatio;
+        if (artRenderer != null && artRenderer.sprite != null)
+        {
+            float height = artRenderer.bounds.size.y;
+            if (height > 0) art.transform.localScale *= targetHeight / height;
+            art.transform.localPosition -= artRenderer.bounds.center - wrapper.transform.position;
+            if (playerVisual != null) { artRenderer.sortingLayerID = playerVisual.sortingLayerID; artRenderer.sortingOrder = playerVisual.sortingOrder; }
+            Report.AppendLine($"{name} art: sprite {artRenderer.sprite.name}, scaled to {targetHeight:0.00} units tall");
+        }
+        var emote = wrapper.AddComponent<L2Emote>();
+        emote.height = targetHeight * .5f + .45f;
+        emote.question = icons["question"]; emote.alert = icons["alert"]; emote.sleep = icons["sleep"]; emote.heart = icons["heart"]; emote.bark = icons["bark"];
+        wrapper.AddComponent<L2Sound>();
+        var prefab = PrefabUtility.SaveAsPrefabAsset(wrapper, $"{PrefabFolder}/{name}.prefab");
+        UnityEngine.Object.DestroyImmediate(wrapper);
+        return (GameObject)PrefabUtility.InstantiatePrefab(prefab, root.transform);
     }
 
     static void Verify(Transform gf, Transform f1, DoorController backDoor, DoorController frontDoor)

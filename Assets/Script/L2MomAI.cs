@@ -6,7 +6,7 @@ using UnityEngine.Tilemaps;
 // Drives the team's NPC_Mom (art + animator from the character branch) in Level 2:
 // cooks in the kitchen, patrols the ground floor, hears running and loud noises,
 // sees with a view cone, alerts, chases, and catches the player (back to the bedroom).
-public sealed class L2MomAI : MonoBehaviour
+public sealed class L2MomAI : MonoBehaviour, IL2Parent
 {
     public enum State { Cooking, Patrol, Investigate, Alert, Chase, Catch }
 
@@ -29,6 +29,19 @@ public sealed class L2MomAI : MonoBehaviour
     public float loseSightTime = 2f;
     public float investigateTime = 4f;
     public bool showViewCone = true;
+    [Header("Feedback (optional)")]
+    public AudioClip stepClip;
+    float nextStep;
+    L2Emote emote;
+
+    // IL2Parent (Doge's barking calls the nearest parent over)
+    public string Floor => floor;
+    public Vector2 Position => transform.position;
+    public void Summon(Vector2 point)
+    {
+        if (state == State.Chase || state == State.Catch || state == State.Alert) return;
+        EnterInvestigate(point);
+    }
 
     // Autoplay tests for other routes switch Mom off.
     public static bool DisabledForTests;
@@ -55,12 +68,14 @@ public sealed class L2MomAI : MonoBehaviour
     {
         L2FrontDoorRoute.NoiseMade += OnNoise;
         L2FrontDoorRoute.PlayerWasCaught += OnPlayerCaught;
+        L2Parents.Register(this);
     }
 
     void OnDisable()
     {
         L2FrontDoorRoute.NoiseMade -= OnNoise;
         L2FrontDoorRoute.PlayerWasCaught -= OnPlayerCaught;
+        L2Parents.Unregister(this);
     }
 
     void Start()
@@ -68,6 +83,7 @@ public sealed class L2MomAI : MonoBehaviour
         player = FindFirstObjectByType<L2FrontDoorRoute>();
         playerCollider = player != null ? player.GetComponent<Collider2D>() : null;
         animator = GetComponentInChildren<Animator>();
+        emote = GetComponent<L2Emote>();
         body = GetComponentInChildren<SpriteRenderer>();
         // Same draw layer as the player's body (not its shadow), so Mom and the player sort together.
         var playerBody = player == null ? null : player.GetComponentsInChildren<SpriteRenderer>(true)
@@ -152,7 +168,7 @@ public sealed class L2MomAI : MonoBehaviour
                 break;
             case State.Chase:
                 Vector2 me = transform.position;
-                if (Vector2.Distance(me, playerCollider.bounds.center) < catchDistance && player.CurrentFloor == floor) { EnterCatch(); break; }
+                if (Vector2.Distance(me, playerCollider.bounds.center) < catchDistance && player.CurrentFloor == floor && !player.IsHiddenAway) { EnterCatch(); break; }
                 if (sees) { path.Clear(); Move(lastSeen, chaseSpeed); }
                 else if (Time.time - lastSeenTime > loseSightTime) { animator.SetBool("IsChasing", false); EnterInvestigate(lastSeen); }
                 else
@@ -167,7 +183,25 @@ public sealed class L2MomAI : MonoBehaviour
                 break;
         }
         DrawCone(sees);
+        Feedback();
     }
+
+    void Feedback()
+    {
+        if (emote != null)
+        {
+            var want = state == State.Alert || state == State.Chase || state == State.Catch ? emote.alert
+                : state == State.Investigate ? emote.question : null;
+            if (want != shownEmote) { shownEmote = want; emote.Show(want); }
+        }
+        var sound = GetComponent<L2Sound>();
+        if (sound != null && stepClip != null && animator != null && animator.GetFloat("Speed") > .1f && Time.time >= nextStep)
+        {
+            sound.Once(stepClip, state == State.Chase ? .9f : .6f);
+            nextStep = Time.time + (state == State.Chase ? .3f : .45f);
+        }
+    }
+    Sprite shownEmote;
 
     // Editor tests only: put Mom somewhere and let her stand (still watching and listening) for a while.
     public void PlaceForTest(Vector2 position, Vector2 look, float standSeconds)
@@ -266,13 +300,13 @@ public sealed class L2MomAI : MonoBehaviour
 
     bool HearsRunning()
     {
-        return player.CurrentFloor == floor && player.IsMoving && !player.IsSneaking &&
+        return player.CurrentFloor == floor && player.IsMoving && !player.IsSneaking && !player.IsHiddenAway &&
                Vector2.Distance(transform.position, playerCollider.bounds.center) <= hearRunningRadius;
     }
 
     bool CanSeePlayer()
     {
-        if (playerCollider == null || player.CurrentFloor != floor) return false;
+        if (playerCollider == null || player.CurrentFloor != floor || player.IsHiddenAway) return false;
         Vector2 origin = transform.position;
         Vector2 offset = (Vector2)playerCollider.bounds.center - origin;
         float distance = offset.magnitude;

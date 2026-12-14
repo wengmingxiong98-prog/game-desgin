@@ -51,7 +51,7 @@ public class CharacterClickSelector : MonoBehaviour
 
     private void SelectCharacter(AlexMovement character)
     {
-        if (character == selectedCharacter)
+        if (character == selectedCharacter || (selectedCharacter != null && selectedCharacter.IsHiding))
             return;
 
         if (selectedCharacter != null)

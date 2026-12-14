@@ -37,6 +37,8 @@ public sealed class L2FrontDoorRoute : MonoBehaviour
     public static event Action<Action> DogeBribed;                   // call the Action when the key is handed over
 
     public bool IsEscaped => escaped;
+    // Hidden in a wardrobe (team's AlexMovement): nobody can see, hear or catch the player.
+    public bool IsHiddenAway => movement != null && movement.IsHidden;
     public string LastFeedback => feedback;
     public string ItemsText => Items();
     public string EscapeText => escapeRoute;
@@ -288,15 +290,15 @@ public sealed class L2FrontDoorRoute : MonoBehaviour
             return;
         }
         if (dogeBribed) { Notify("The Yard Key is on the floor by the door."); return; }
-        if (!snack) { Notify("Locked. Doge has the Yard Key outside. Maybe a snack through the pet flap?"); return; }
+        if (!snack) { Notify("Locked. Doge has the Yard Key outside. Maybe a snack would help?"); return; }
         snack = false;
         dogeBribed = true;
-        Notify("You push a snack through the pet flap. Doge runs off...");
+        Notify("You slide a snack under the back door. Doge runs off...");
         void Deliver()
         {
             var key = System.Array.Find(points, p => p != null && p.Kind == L2RoutePoint.Action.YardKey);
             if (key != null) key.gameObject.SetActive(true); else yardKey = true;
-            Notify("Doge pushed the Yard Key through the pet flap!");
+            Notify("Doge pushed the Yard Key under the back door!");
         }
         // The key is only handed over after a successful bribe. Without a Doge character yet, it arrives at once.
         if (DogeBribed != null) DogeBribed(Deliver); else Deliver();
@@ -351,7 +353,7 @@ public sealed class L2FrontDoorRoute : MonoBehaviour
         L2RoutePoint.Action.Stairs => "E  Use stairs",
         L2RoutePoint.Action.FrontDoor => "E  Unlock front door",
         L2RoutePoint.Action.StudyWindow => grilleRemoved ? "E  Climb out with rope" : "E  Loosen window bars",
-        L2RoutePoint.Action.BackDoor => yardKey ? "E  Unlock back door" : "E  Back door / pet flap",
+        L2RoutePoint.Action.BackDoor => yardKey ? "E  Unlock back door" : "E  Back door (give Doge a snack)",
         _ => ""
     };
 
