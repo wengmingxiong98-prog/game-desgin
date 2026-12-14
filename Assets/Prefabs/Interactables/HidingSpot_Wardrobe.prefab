@@ -178,7 +178,7 @@ Transform:
   m_GameObject: {fileID: 5923397378744227633}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: -0.42, z: 0}
+  m_LocalPosition: {x: 0, y: -0.22, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -301,7 +301,6 @@ MonoBehaviour:
   interactPoint: {fileID: 6939476744887135162}
   hidePoint: {fileID: 4652016952204796501}
   motionDuration: 0.55
-  doorOpenDelay: 0.18
   interactRadius: 1.6
 --- !u!210 &2180852192774856710
 SortingGroup:

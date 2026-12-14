@@ -11,6 +11,10 @@ public class AlexMovement : MonoBehaviour
     [SerializeField] private SpriteRenderer testTarget;
     [SerializeField] private float interactRange = 1.5f;
 
+    [Header("Hide Pose")]
+    [Tooltip("Visual scale multiplier when fully tucked inside the wardrobe.")]
+    [SerializeField] private Vector2 hidePoseScale = new Vector2(0.66f, 0.62f);
+
     [Header("Solid Obstacles")]
     [SerializeField] private Vector2 blockCheckSize = new Vector2(0.8f, 0.45f);
     [SerializeField] private Vector2 blockCheckOffset = Vector2.zero;
@@ -21,6 +25,8 @@ public class AlexMovement : MonoBehaviour
 
     private Animator animator;
     private SpriteResolver spriteResolver;
+    private Rigidbody2D body;
+    private bool bodyWasSimulated;
     private Renderer[] hideRenderers;
     private bool[] priorVisibility;
     private Vector3 standingScale;
@@ -34,6 +40,7 @@ public class AlexMovement : MonoBehaviour
     private void Awake()
     {
         animator = GetComponent<Animator>();
+        body = GetComponent<Rigidbody2D>();
         if (visualRenderer != null)
             spriteResolver = visualRenderer.GetComponent<SpriteResolver>();
         hideRenderers = GetComponentsInChildren<Renderer>(true);
@@ -128,6 +135,11 @@ public class AlexMovement : MonoBehaviour
         animator.ResetTrigger(Interact);
         animator.enabled = false;
         standingScale = visualRenderer.transform.localScale;
+        if (body != null)
+        {
+            bodyWasSimulated = body.simulated;
+            body.simulated = false;
+        }
         float x = hidePosition.x - transform.position.x;
         if (Mathf.Abs(x) > 0.01f)
             visualRenderer.flipX = x > 0f;
@@ -142,10 +154,12 @@ public class AlexMovement : MonoBehaviour
             return;
 
         progress = Mathf.Clamp01(progress);
-        int frame = Mathf.Min((int)(progress * HideFrames.Length), HideFrames.Length - 1);
+        float eased = Mathf.SmoothStep(0f, 1f, progress);
+        int frame = Mathf.Min((int)(eased * HideFrames.Length), HideFrames.Length - 1);
         spriteResolver.SetCategoryAndLabel("Sneak", HideFrames[frame]);
         Vector3 scale = standingScale;
-        scale.y *= Mathf.Lerp(1f, 0.82f, progress);
+        scale.x *= Mathf.Lerp(1f, hidePoseScale.x, eased);
+        scale.y *= Mathf.Lerp(1f, hidePoseScale.y, eased);
         visualRenderer.transform.localScale = scale;
     }
 
@@ -184,6 +198,8 @@ public class AlexMovement : MonoBehaviour
         IsHiding = false;
         MovementLocked = false;
         visualRenderer.transform.localScale = standingScale;
+        if (body != null)
+            body.simulated = bodyWasSimulated;
         spriteResolver.SetCategoryAndLabel("Idle", "Idle_0");
         animator.enabled = true;
         animator.Play("Idle", 0, 0f);

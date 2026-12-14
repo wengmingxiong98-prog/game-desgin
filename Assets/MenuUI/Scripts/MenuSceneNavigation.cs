@@ -27,7 +27,7 @@ namespace HouseArrest.MenuUI
         {
             if (Application.CanStreamedLevelBeLoaded(sceneName)) return true;
 #if UNITY_EDITOR
-            return System.IO.File.Exists("Assets/MenuUI/Scenes/" + sceneName + ".unity");
+            return !string.IsNullOrEmpty(EditorScenePath(sceneName));
 #else
             return false;
 #endif
@@ -38,8 +38,12 @@ namespace HouseArrest.MenuUI
             if (Application.CanStreamedLevelBeLoaded(sceneName))
                 return SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Single);
 #if UNITY_EDITOR
-            return UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(
-                "Assets/MenuUI/Scenes/" + sceneName + ".unity", new LoadSceneParameters(LoadSceneMode.Single));
+            string path = EditorScenePath(sceneName);
+            if (!string.IsNullOrEmpty(path))
+                return UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(
+                    path, new LoadSceneParameters(LoadSceneMode.Single));
+            Debug.LogError("Scene is not in Build Settings and could not be found in Assets: " + sceneName);
+            return null;
 #else
             return null;
 #endif
@@ -53,11 +57,31 @@ namespace HouseArrest.MenuUI
                 return;
             }
 #if UNITY_EDITOR
-            UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(
-                "Assets/MenuUI/Scenes/" + sceneName + ".unity", new LoadSceneParameters(LoadSceneMode.Single));
-#else
-            Debug.LogError("Include " + sceneName + " in this player's build profile scene list.");
+            string path = EditorScenePath(sceneName);
+            if (!string.IsNullOrEmpty(path))
+            {
+                UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(
+                    path, new LoadSceneParameters(LoadSceneMode.Single));
+                return;
+            }
 #endif
+            Debug.LogError("Scene is not available. Add it to Build Settings: " + sceneName);
         }
+
+#if UNITY_EDITOR
+        private static string EditorScenePath(string sceneName)
+        {
+            if (string.IsNullOrEmpty(sceneName)) return null;
+            string[] candidates =
+            {
+                "Assets/MenuUI/Scenes/" + sceneName + ".unity",
+                "Assets/Scenes/" + sceneName + ".unity"
+            };
+            for (int i = 0; i < candidates.Length; i++)
+                if (System.IO.File.Exists(candidates[i]))
+                    return candidates[i];
+            return null;
+        }
+#endif
     }
 }

@@ -134,10 +134,23 @@ namespace HouseArrest.MenuUI
         public void PressStart(int index)
         {
             if(navigating || index<0 || index>=cards.Length || !LevelProgress.IsUnlocked(index+1))return;
-            selectedIndex=index;Refresh();MenuClickAudio.Play();
+            selectedIndex=index;Refresh();
+            float clickDuration=MenuClickAudio.Play();
             cards[index].startButton.GetComponent<ConfirmButtonVisual>().Commit();
             notice.text="";
-            // Gameplay navigation intentionally unconnected at the user's request.
+            string sceneName=SceneForLevel(index+1);
+            if(string.IsNullOrEmpty(sceneName))
+            {
+                notice.text="This level is not available yet.";
+                return;
+            }
+            navigating=true;
+            StartCoroutine(LeaveAfterClick(sceneName,clickDuration));
+        }
+        private static string SceneForLevel(int level)
+        {
+            if(level==1)return "Level1";
+            return null;
         }
         public void Back() => Navigate(backButton,"MainMenu");
         public void ChangeCharacter() => Navigate(changeCharacterButton,"CharacterSelection");
