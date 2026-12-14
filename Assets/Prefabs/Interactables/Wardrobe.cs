@@ -64,6 +64,9 @@ public sealed class Wardrobe : MonoBehaviour
 
     private void Update()
     {
+        if (L1ContainerUI.IsOpen || L1LevelCompletePanel.Completed)
+            return;
+
         if (busy)
         {
             NearbyPlayer = occupant;
@@ -303,6 +306,9 @@ public sealed class Wardrobe : MonoBehaviour
 
     private void OnGUI()
     {
+        if (L1ContainerUI.IsOpen || L1LevelCompletePanel.Completed)
+            return;
+
         string text = Prompt;
         if (string.IsNullOrEmpty(text))
             return;

@@ -14,6 +14,7 @@ public sealed class L1LockedDoor : MonoBehaviour
     [SerializeField] private Collider2D solidCollider;
     [SerializeField, Min(0.1f)] private float interactRange = 2.2f;
     [SerializeField] private bool startsOpen;
+    [SerializeField] private bool completeLevelWhenOpen;
 
     private AlexMovement nearbyPlayer;
     private bool isOpen;
@@ -43,6 +44,8 @@ public sealed class L1LockedDoor : MonoBehaviour
 
     private void Update()
     {
+        if (L1ContainerUI.IsOpen || L1LevelCompletePanel.Completed) return;
+
         nearbyPlayer = FindNearbyPlayer();
         if (nearbyPlayer == null) return;
 
@@ -56,6 +59,12 @@ public sealed class L1LockedDoor : MonoBehaviour
     {
         if (isOpen)
         {
+            if (completeLevelWhenOpen)
+            {
+                L1LevelCompletePanel.Complete();
+                return;
+            }
+
             inventory?.ShowMessage("门已经打开了。");
             return;
         }
@@ -117,6 +126,7 @@ public sealed class L1LockedDoor : MonoBehaviour
 
     private void OnGUI()
     {
+        if (L1ContainerUI.IsOpen || L1LevelCompletePanel.Completed) return;
         if (nearbyPlayer == null) return;
 
         string text;

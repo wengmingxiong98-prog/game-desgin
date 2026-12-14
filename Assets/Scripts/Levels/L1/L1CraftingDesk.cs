@@ -19,6 +19,8 @@ public sealed class L1CraftingDesk : MonoBehaviour
 
     private void Update()
     {
+        if (L1ContainerUI.IsOpen || L1LevelCompletePanel.Completed) return;
+
         nearbyPlayer = FindNearbyPlayer();
         if (nearbyPlayer == null) return;
 
@@ -79,6 +81,7 @@ public sealed class L1CraftingDesk : MonoBehaviour
 
     private void OnGUI()
     {
+        if (L1ContainerUI.IsOpen || L1LevelCompletePanel.Completed) return;
         if (nearbyPlayer == null || inventory == null) return;
 
         string text = inventory.HasHanger ? "E  制作简易开锁器" : "E  制作（需要衣架）";
