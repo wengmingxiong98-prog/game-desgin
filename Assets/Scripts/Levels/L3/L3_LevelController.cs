@@ -81,15 +81,16 @@ namespace HouseArrest.L3
             if (isFinalCapture)
             {
                 onCaughtRestartLevel?.Invoke();
-                // Reload L3 scene in standalone mode
-                SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+                RestartLevel();
                 return;
             }
 
             // Respawn player in bedroom (unlocked locks stay open!)
             if (playerTransform != null && bedroomSpawnPoint != null)
             {
+                Vector3 delta = bedroomSpawnPoint.position - playerTransform.position;
                 playerTransform.position = bedroomSpawnPoint.position;
+                L3_StairTransition.NotifyCinemachineWarp(playerTransform, delta);
                 if (mainCamera != null)
                 {
                     Vector3 camPos = mainCamera.transform.position;
@@ -110,6 +111,41 @@ namespace HouseArrest.L3
             }
 
             onCaughtRespawn?.Invoke(reason);
+        }
+
+        public void RestartLevel()
+        {
+            Time.timeScale = 1f;
+            Scene active = SceneManager.GetActiveScene();
+            if (active.buildIndex >= 0)
+            {
+                SceneManager.LoadScene(active.buildIndex);
+                return;
+            }
+
+            // Fallback when L3_Countermeasures is played directly in Editor without being added to Build Settings
+            if (coreBridge != null)
+            {
+                coreBridge.ResetAllForRestart();
+            }
+
+            if (playerTransform != null && bedroomSpawnPoint != null)
+            {
+                Vector3 delta = bedroomSpawnPoint.position - playerTransform.position;
+                playerTransform.position = bedroomSpawnPoint.position;
+                L3_StairTransition.NotifyCinemachineWarp(playerTransform, delta);
+            }
+
+            foreach (var pickup in _registeredPickups)
+            {
+                if (pickup != null && coreBridge != null)
+                {
+                    pickup.RespawnIfConfiscated(coreBridge);
+                }
+            }
+
+            currentObjective = "逃出家门，冲向派对";
+            onObjectiveUpdated?.Invoke(currentObjective);
         }
 
         private void HandleLevelCleared(L3_ExitId exitId, L3_EndingType ending)
