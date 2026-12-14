@@ -48,9 +48,19 @@ public sealed class PrefabInteractionDemo : MonoBehaviour
         if (current == null || (!nearWardrobe && !nearToolbox))
             return;
 
-        string prompt = nearWardrobe
-            ? current.IsHiding ? "E: Exit wardrobe" : wardrobe.IsOpen ? "E: Hide   F: Close doors" : "E: Open wardrobe"
-            : toolbox.IsLocked ? "F: Unlock (test lockpick)" : toolbox.IsOpen ? "E: Close toolbox" : "E: Open toolbox";
+        string prompt;
+        if (nearWardrobe)
+        {
+            if (wardrobe.IsBusy)
+                return;
+            prompt = current.IsHiding ? "E: Exit wardrobe"
+                : wardrobe.IsOpen ? "E: Hide   F: Close doors" : "E: Open wardrobe";
+        }
+        else
+        {
+            prompt = toolbox.IsLocked ? "F: Unlock (test lockpick)"
+                : toolbox.IsOpen ? "E: Close toolbox" : "E: Open toolbox";
+        }
         GUI.Box(new Rect(12f, 104f, 255f, 28f), prompt);
     }
 }

@@ -81,7 +81,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 9e782838b36fc6348b5f245c1c7d6c85, type: 3}
+  m_Sprite: {fileID: 21300000, guid: c37e60fc7542ead4e869b7cda4c3566f, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -147,7 +147,7 @@ Transform:
   m_GameObject: {fileID: 4315317253349960519}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: -1.48, z: 0}
+  m_LocalPosition: {x: 0, y: -1.4375, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -178,7 +178,7 @@ Transform:
   m_GameObject: {fileID: 5923397378744227633}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: -0.42, z: 0}
+  m_LocalPosition: {x: 0, y: -0.22, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -284,12 +284,23 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Wardrobe
   visual: {fileID: 1863919527305153907}
-  closedSprite: {fileID: 21300000, guid: 9e782838b36fc6348b5f245c1c7d6c85, type: 3}
-  openSprite: {fileID: 21300000, guid: fb7d7aead70ba364e9db9aabc1c5ffa4, type: 3}
+  closedSprite: {fileID: 21300000, guid: c37e60fc7542ead4e869b7cda4c3566f, type: 3}
+  openSprite: {fileID: 21300000, guid: b6ffdaeebe51adb4188579fbefda6ee3, type: 3}
+  doorFrames:
+  - {fileID: 21300000, guid: c37e60fc7542ead4e869b7cda4c3566f, type: 3}
+  - {fileID: 21300000, guid: c7eba1b087b00024cbed1c30a03fa2fb, type: 3}
+  - {fileID: 21300000, guid: d83646f6f48e90c4aa9b0fb055781e6f, type: 3}
+  - {fileID: 21300000, guid: bb84548b76e4fa84fbad020d9ad9c14d, type: 3}
+  - {fileID: 21300000, guid: 8ea4d037a6d27db4682fc369c0710a4c, type: 3}
+  - {fileID: 21300000, guid: 82a4be806f41e9b44b87860a671c5474, type: 3}
+  - {fileID: 21300000, guid: 3b6685765b5e76d4486d347b21a19b16, type: 3}
+  - {fileID: 21300000, guid: 52139b05a338c8a4b90b4d27fc4b9faa, type: 3}
+  - {fileID: 21300000, guid: a64561cff558d1a4089a594d3f382267, type: 3}
+  - {fileID: 21300000, guid: b6ffdaeebe51adb4188579fbefda6ee3, type: 3}
+  doorDuration: 0.34
   interactPoint: {fileID: 6939476744887135162}
   hidePoint: {fileID: 4652016952204796501}
   motionDuration: 0.55
-  doorOpenDelay: 0.18
   interactRadius: 1.6
 --- !u!210 &2180852192774856710
 SortingGroup:

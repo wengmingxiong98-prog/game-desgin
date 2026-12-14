@@ -4,10 +4,9 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 /// <summary>
-/// Wardrobe hide spot:
-/// E once -> doors open, player is pulled to HidePoint, doors close, player stays hidden.
-/// E again -> doors open, player walks back out (hide pose reversed), doors close.
-/// Attach to HidingSpot_Wardrobe. The player must have AlexMovement + SpriteResolver + Animator.
+/// Front-facing wardrobe hiding spot with animated doors.
+/// F near the wardrobe: doors open, the player shrinks into the cabinet, doors close.
+/// F while hidden: doors open, the player steps back out, doors close.
 /// </summary>
 public sealed class Wardrobe : MonoBehaviour
 {
@@ -15,19 +14,21 @@ public sealed class Wardrobe : MonoBehaviour
     [SerializeField] private SpriteRenderer visual;
     [SerializeField] private Sprite closedSprite;
     [SerializeField] private Sprite openSprite;
+    [SerializeField] private Sprite[] doorFrames;
+    [SerializeField, Min(0.05f)] private float doorDuration = 0.34f;
 
     [Header("Anchors")]
     [SerializeField] private Transform interactPoint;
     [SerializeField] private Transform hidePoint;
 
     [Header("Motion")]
-    [SerializeField, Min(0.05f)] private float motionDuration = 0.36f;
-    [SerializeField, Min(0f)] private float doorOpenDelay = 0.16f;
+    [SerializeField, Min(0.05f)] private float motionDuration = 0.55f;
     [SerializeField, Min(0.1f)] private float interactRadius = 1.6f;
 
     public bool IsOpen { get; private set; }
     public bool IsOccupied => occupant != null;
-    public bool IsBusy => busy;
+    public bool IsBusy { get; private set; }
+    public float InteractionRadius => interactRadius;
     public Vector3 InteractionPosition => interactPoint != null ? interactPoint.position : transform.position;
     public AlexMovement NearbyPlayer { get; private set; }
 
@@ -44,20 +45,26 @@ public sealed class Wardrobe : MonoBehaviour
 
     private AlexMovement occupant;
     private Vector3 outsidePosition;
-    private bool busy;
     private Collider2D[] solidColliders;
+    private bool[] initialSolidEnabled;
 
     private void Awake()
     {
+        if (motionDuration <= 0.01f) motionDuration = 0.55f;
+        if (doorDuration <= 0.01f) doorDuration = 0.34f;
         if (interactRadius <= 0.01f) interactRadius = 1.6f;
-        if (doorOpenDelay < 0f) doorOpenDelay = 0f;
 
         var colliders = GetComponents<Collider2D>();
         var solids = new List<Collider2D>();
+        var states = new List<bool>();
         for (int i = 0; i < colliders.Length; i++)
-            if (!colliders[i].isTrigger)
-                solids.Add(colliders[i]);
+        {
+            if (colliders[i].isTrigger) continue;
+            solids.Add(colliders[i]);
+            states.Add(colliders[i].enabled);
+        }
         solidColliders = solids.ToArray();
+        initialSolidEnabled = states.ToArray();
 
         SetOpen(false);
     }
@@ -67,13 +74,20 @@ public sealed class Wardrobe : MonoBehaviour
         if (L1ContainerUI.IsOpen || L1LevelCompletePanel.Completed)
             return;
 
-        if (busy)
+        if (IsBusy)
         {
             NearbyPlayer = occupant;
             return;
         }
 
-        NearbyPlayer = FindNearbyPlayer();
+        if (occupant != null)
+        {
+            NearbyPlayer = occupant;
+        }
+        else
+        {
+            NearbyPlayer = FindNearbyPlayer();
+        }
 
         var keyboard = Keyboard.current;
         if (keyboard == null || NearbyPlayer == null)
@@ -83,10 +97,10 @@ public sealed class Wardrobe : MonoBehaviour
             TryInteract(NearbyPlayer);
     }
 
-    /// <summary>Can be called by a central interaction demo as well as by this component's Update.</summary>
+    /// <summary>One press enters and hides the player (or exits if already inside).</summary>
     public bool TryInteract(AlexMovement player)
     {
-        if (!isActiveAndEnabled || player == null || busy)
+        if (!isActiveAndEnabled || player == null || IsBusy)
             return false;
 
         if (IsOccupied)
@@ -111,10 +125,10 @@ public sealed class Wardrobe : MonoBehaviour
     /// <summary>Debug helper: open/close doors when nobody is inside.</summary>
     public bool TryToggleDoors()
     {
-        if (!isActiveAndEnabled || IsOccupied || busy)
+        if (!isActiveAndEnabled || IsOccupied || IsBusy)
             return false;
 
-        SetOpen(!IsOpen);
+        StartCoroutine(ToggleDoors(!IsOpen));
         return true;
     }
 
@@ -123,13 +137,10 @@ public sealed class Wardrobe : MonoBehaviour
         if (player == null || !player.isActiveAndEnabled)
             return false;
 
-        if (occupant == player)
+        Vector2 point = interactPoint != null ? interactPoint.position : transform.position;
+        if (Vector2.SqrMagnitude((Vector2)player.transform.position - point) <= interactRadius * interactRadius)
             return true;
 
-        Vector2 point = interactPoint != null ? interactPoint.position : transform.position;
-        Vector2 playerPoint = player.transform.position;
-
-        // Prefer the player's collider so the wardrobe's interaction area is a real overlap test.
         Collider2D[] hits = Physics2D.OverlapCircleAll(point, interactRadius);
         for (int i = 0; i < hits.Length; i++)
         {
@@ -138,9 +149,7 @@ public sealed class Wardrobe : MonoBehaviour
             if (found == player)
                 return true;
         }
-
-        // Fallback: the collider can be disabled while a character is hidden/selected.
-        return Vector2.Distance(point, playerPoint) <= interactRadius;
+        return false;
     }
 
     private AlexMovement FindNearbyPlayer()
@@ -171,7 +180,6 @@ public sealed class Wardrobe : MonoBehaviour
         if (best != null)
             return best;
 
-        // Fallback for scenes where the player collider is a trigger and the query misses it.
         var players = Object.FindObjectsByType<AlexMovement>(FindObjectsSortMode.None);
         for (int i = 0; i < players.Length; i++)
         {
@@ -192,25 +200,22 @@ public sealed class Wardrobe : MonoBehaviour
 
     private IEnumerator EnterSequence(AlexMovement player)
     {
-        busy = true;
+        IsBusy = true;
         occupant = player;
         outsidePosition = player.transform.position;
         player.SetMovementLocked(true);
-
-        SetOpen(true);
-        SetSolid(false);
+        SetSolidEnabled(false);
         player.PlayInteract();
 
-        if (doorOpenDelay > 0f)
-            yield return new WaitForSeconds(doorOpenDelay);
+        yield return AnimateDoors(true);
 
         if (!player.BeginHiding(hidePoint != null ? hidePoint.position : transform.position))
         {
             occupant = null;
-            busy = false;
             player.SetMovementLocked(false);
-            SetOpen(false);
-            SetSolid(true);
+            RestoreSolidColliders();
+            yield return AnimateDoors(false);
+            IsBusy = false;
             yield break;
         }
 
@@ -219,28 +224,31 @@ public sealed class Wardrobe : MonoBehaviour
         if (occupant != null)
             occupant.SetHidden(true);
 
-        SetOpen(false);
-        busy = false;
+        yield return AnimateDoors(false);
+        IsBusy = false;
     }
 
     private IEnumerator ExitSequence()
     {
-        busy = true;
-        SetOpen(true);
-        SetSolid(false);
+        IsBusy = true;
+        yield return AnimateDoors(true);
 
         if (occupant != null)
             occupant.SetHidden(false);
 
-        if (doorOpenDelay > 0f)
-            yield return new WaitForSeconds(doorOpenDelay);
-
         yield return MoveOccupant(false);
-
         ReleaseOccupant();
-        SetOpen(false);
-        SetSolid(true);
-        busy = false;
+
+        yield return AnimateDoors(false);
+        RestoreSolidColliders();
+        IsBusy = false;
+    }
+
+    private IEnumerator ToggleDoors(bool open)
+    {
+        IsBusy = true;
+        yield return AnimateDoors(open);
+        IsBusy = false;
     }
 
     private IEnumerator MoveOccupant(bool entering)
@@ -258,6 +266,25 @@ public sealed class Wardrobe : MonoBehaviour
             ApplyPose(entering ? 1f : 0f);
     }
 
+    private IEnumerator AnimateDoors(bool open)
+    {
+        if (IsOpen == open)
+            yield break;
+
+        if (visual != null && doorFrames != null && doorFrames.Length > 1)
+        {
+            int lastFrame = doorFrames.Length - 1;
+            for (float elapsed = 0f; elapsed < doorDuration; elapsed += Time.deltaTime)
+            {
+                int frame = Mathf.FloorToInt(Mathf.SmoothStep(0f, lastFrame, elapsed / doorDuration));
+                visual.sprite = doorFrames[open ? frame : lastFrame - frame];
+                yield return null;
+            }
+        }
+
+        SetOpen(open);
+    }
+
     private void ApplyPose(float progress)
     {
         if (occupant == null)
@@ -272,16 +299,46 @@ public sealed class Wardrobe : MonoBehaviour
     private void SetOpen(bool open)
     {
         IsOpen = open;
-        if (visual != null)
-            visual.sprite = open ? openSprite : closedSprite;
+        if (visual == null)
+            return;
+
+        if (open)
+            visual.sprite = openSprite != null ? openSprite : LastDoorFrame();
+        else
+            visual.sprite = closedSprite != null ? closedSprite : doorFrames != null && doorFrames.Length > 0 ? doorFrames[0] : null;
     }
 
-    private void SetSolid(bool enabled)
+    private Sprite LastDoorFrame()
+    {
+        if (doorFrames == null || doorFrames.Length == 0)
+            return null;
+
+        for (int i = doorFrames.Length - 1; i >= 0; i--)
+            if (doorFrames[i] != null)
+                return doorFrames[i];
+
+        return null;
+    }
+
+    private void SetSolidEnabled(bool enabled)
     {
         if (solidColliders == null) return;
         for (int i = 0; i < solidColliders.Length; i++)
             if (solidColliders[i] != null)
                 solidColliders[i].enabled = enabled;
+    }
+
+    private void RestoreSolidColliders()
+    {
+        if (solidColliders == null) return;
+        for (int i = 0; i < solidColliders.Length; i++)
+        {
+            if (solidColliders[i] == null) continue;
+            bool initial = initialSolidEnabled != null && i < initialSolidEnabled.Length
+                ? initialSolidEnabled[i]
+                : true;
+            solidColliders[i].enabled = initial;
+        }
     }
 
     private void ReleaseOccupant()
@@ -297,10 +354,10 @@ public sealed class Wardrobe : MonoBehaviour
     private void OnDisable()
     {
         StopAllCoroutines();
-        busy = false;
+        IsBusy = false;
         ReleaseOccupant();
         SetOpen(false);
-        SetSolid(true);
+        RestoreSolidColliders();
         NearbyPlayer = null;
     }
 
