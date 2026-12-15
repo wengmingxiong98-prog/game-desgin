@@ -60,9 +60,22 @@ public sealed class InteractablePromptEffect : MonoBehaviour
     private AlexMovement nearbyPlayer;
     private float appearTime;
     private bool wasInRange;
+    private bool promptOverrideActive;
+    private string promptOverrideText;
 
     public bool IsPlayerInRange { get; private set; }
     public float DetectRange => detectRange;
+
+    /// <summary>
+    /// Temporarily replaces/forces the prompt text while the player is in range
+    /// (e.g. L1 desk shows "Q 学习" once all textbooks are collected).
+    /// </summary>
+    public void SetPromptOverride(bool active, string text = null)
+    {
+        promptOverrideActive = active;
+        if (!string.IsNullOrEmpty(text))
+            promptOverrideText = text;
+    }
 
     private Vector3 BasePosition
     {
@@ -98,7 +111,7 @@ public sealed class InteractablePromptEffect : MonoBehaviour
     {
         bool nowInRange = false;
 
-        if (!(hideWhenUIBlocked && (SearchContainerUI.IsOpen || SearchUIState.InteractionBlocked)))
+        if (!(hideWhenUIBlocked && (SearchContainerUI.IsOpen || CraftingUI.IsOpen || SearchUIState.InteractionBlocked)))
         {
             nearbyPlayer = FindActivePlayer();
             if (nearbyPlayer != null && !nearbyPlayer.IsHiding)
@@ -122,7 +135,7 @@ public sealed class InteractablePromptEffect : MonoBehaviour
     private void OnGUI()
     {
         if (!IsPlayerInRange) return;
-        if (hideWhenUIBlocked && (SearchContainerUI.IsOpen || SearchUIState.InteractionBlocked))
+        if (hideWhenUIBlocked && (SearchContainerUI.IsOpen || CraftingUI.IsOpen || SearchUIState.InteractionBlocked))
             return;
 
         if (worldCamera == null)
@@ -169,7 +182,10 @@ public sealed class InteractablePromptEffect : MonoBehaviour
                 sparkleTexture, ScaleMode.ScaleToFit, true);
         }
 
-        if (showE && !string.IsNullOrEmpty(promptText))
+        bool overridePrompt = promptOverrideActive && !string.IsNullOrEmpty(promptOverrideText);
+        string shownPrompt = overridePrompt ? promptOverrideText : promptText;
+        bool showPrompt = overridePrompt || (showE && !string.IsNullOrEmpty(promptText));
+        if (showPrompt)
         {
             GUI.color = oldColor;
             var style = new GUIStyle(GUI.skin.label)
@@ -178,7 +194,7 @@ public sealed class InteractablePromptEffect : MonoBehaviour
                 alignment = TextAnchor.MiddleCenter,
                 normal = { textColor = CreamText }
             };
-            float contentW = Mathf.Max(36f, promptText.Length * promptFontSize * 0.78f + 18f);
+            float contentW = Mathf.Max(36f, shownPrompt.Length * promptFontSize * 0.78f + 18f);
             float labelW = contentW * s;
             float labelH = 24f * s;
             float labelY = (Screen.height - screen.y) + promptLabelOffset.y * s + bob;
@@ -188,7 +204,7 @@ public sealed class InteractablePromptEffect : MonoBehaviour
             GUI.backgroundColor = new Color(0.12f, 0.08f, 0.05f, 0.72f);
             GUI.Box(labelRect, GUIContent.none);
             GUI.backgroundColor = oldBg;
-            GUI.Label(labelRect, promptText, style);
+            GUI.Label(labelRect, shownPrompt, style);
         }
         GUI.color = oldColor;
     }

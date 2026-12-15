@@ -15,6 +15,8 @@ public sealed class L1StatsHud : MonoBehaviour
     [Header("Text")]
     [SerializeField] private string levelTitle = "L1 卧室突围";
     [SerializeField] private string objectiveText = "目标：逃出卧室";
+    [Tooltip("顶部标题文字颜色（关卡名 + 目标）。")]
+    [SerializeField] private Color titleColor = new Color32(255, 232, 185, 255);
 
     [Header("Layout — Top-Left Stats HUD (reference 1280x720 px)")]
     [SerializeField] private float referenceScreenHeight = 720f;
@@ -34,7 +36,6 @@ public sealed class L1StatsHud : MonoBehaviour
 
     private static readonly Color CreamText = new Color32(255, 232, 185, 255);
     private static readonly Color MutedText = new Color(255, 255, 255, 185);
-    private static readonly Color HeaderColor = new Color32(255, 232, 185, 255);
 
     private void Awake()
     {
@@ -62,7 +63,8 @@ public sealed class L1StatsHud : MonoBehaviour
 
     private void OnGUI()
     {
-        if (L1LevelCompletePanel.Completed || SearchContainerUI.IsOpen)
+        if (L1LevelCompletePanel.Completed || SearchUIState.InteractionBlocked ||
+            SearchContainerUI.IsOpen || CraftingUI.IsOpen)
             return;
 
         L1LevelStats.Tick(FindActiveBackpack());
@@ -90,7 +92,7 @@ public sealed class L1StatsHud : MonoBehaviour
             fontStyle = FontStyle.Bold,
             alignment = TextAnchor.MiddleLeft,
             clipping = TextClipping.Clip,
-            normal = { textColor = HeaderColor }
+            normal = { textColor = titleColor }
         };
         float titleH = titleFontSize * 1.35f * s;
         GUI.Label(new Rect(x, y, contentWidth, titleH),

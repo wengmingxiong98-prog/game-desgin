@@ -277,7 +277,7 @@ public sealed class SearchContainer : MonoBehaviour
 
     private void Update()
     {
-        if (SearchContainerUI.IsOpen || SearchUIState.InteractionBlocked)
+        if (SearchContainerUI.IsOpen || CraftingUI.IsOpen || SearchUIState.InteractionBlocked)
             return;
 
         nearbyPlayer = FindNearbyPlayer();
@@ -322,7 +322,7 @@ public sealed class SearchContainer : MonoBehaviour
     {
         if (GetComponent<InteractablePromptEffect>() != null)
             return;
-        if (SearchContainerUI.IsOpen || SearchUIState.InteractionBlocked) return;
+        if (SearchContainerUI.IsOpen || CraftingUI.IsOpen || SearchUIState.InteractionBlocked) return;
         if (nearbyPlayer == null) return;
 
         var style = new GUIStyle(GUI.skin.box)

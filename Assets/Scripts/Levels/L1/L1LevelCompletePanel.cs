@@ -22,6 +22,8 @@ public sealed class L1LevelCompletePanel : MonoBehaviour
 
     [Header("Texts (placeholders)")]
     [SerializeField] private string titleText = "L1 通关 · 评分面板（占位）";
+    [Tooltip("标题文字颜色。")]
+    [SerializeField] private Color titleColor = new Color32(31, 78, 121, 255);
     [SerializeField] private string continueLabel = "继续";
     [SerializeField] private string replayLabel = "重玩";
     [SerializeField] private string exitLabel = "退出";
@@ -48,7 +50,6 @@ public sealed class L1LevelCompletePanel : MonoBehaviour
     [SerializeField] private int buttonFontSize = 20;
 
     private static readonly Color CreamText = new Color32(255, 232, 185, 255);
-    private static readonly Color TitleText = new Color32(31, 78, 121, 255);
     private static readonly Color DarkBrownText = new Color32(58, 37, 24, 255);
 
     private bool navigating;
@@ -136,7 +137,7 @@ public sealed class L1LevelCompletePanel : MonoBehaviour
             fontStyle = FontStyle.Bold,
             alignment = TextAnchor.MiddleCenter,
             clipping = TextClipping.Clip,
-            normal = { textColor = TitleText }
+            normal = { textColor = titleColor }
         };
         GUI.Label(new Rect(panel.x + 30f * s, panel.y + titleTop * s, panel.width - 60f * s, 46f * s),
             titleText, titleStyle);
