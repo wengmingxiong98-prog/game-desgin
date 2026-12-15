@@ -73,3 +73,25 @@
 
 - Level1：衣柜单区域搜索（E）、床多区域（床 4 + Safe Box 2/3，双标题）、Nina 6 格背包/3 格 Safe Box、Tab/B 背包、HUD 物品栏、Alex 免锁特性均正常工作。
 - L1 过关后 `L1LevelCompletePanel.Complete()` 会设置 `SearchUIState.InteractionBlocked = true`，搜索/背包输入自动禁用；其他关卡可复用同一开关。
+
+## 6. 可交互提示特效与可收集物（共用）
+
+- `Assets/Scripts/Shared/Interaction/InteractablePromptEffect.cs`：通用世界空间提示特效。玩家进入 `detectRange` 时在目标位置显示脉冲闪光点（默认使用 `21_Sparkle.png`）和可选按键提示（默认 `E 收集`）；离开范围/打开 UI/`SearchUIState.InteractionBlocked` 时自动隐藏。
+  - 支持 `useTilemapCenter`（自动取所在 Tilemap 所有格子的中心，适合 Collectibles Tilemap）或 `anchor + focusOffset`。
+  - 可调参数：`detectRange`、`sparkleTexture`、`sparkleSize`、`pulseSpeed`、`bobAmplitude`、`screenOffset`、`promptText`、`promptFontSize`。
+  - 通用预制体：`Assets/Prefabs/Shared/InteractablePromptEffect.prefab`（可挂到任意可交互物上）。
+- `Assets/Scripts/Shared/Interaction/CollectibleInteractable.cs`：挂在 Collectibles Tilemap 对象上；玩家在 `interactRange` 内按 `E` 时检查背包空间，把 `itemType`（默认 `Textbook` 教科书）放入 `PlayerBackpack`，播放获得提示并隐藏该 Tilemap 对象；与 `InteractablePromptEffect` 成对使用。同一帧内可收集物优先占用 E 交互，不会同时触发床/衣柜等搜索界面。
+
+## 7. 通用闪光提示特效（4 帧像素版）
+
+- `InteractablePromptEffect` 支持 `sparkleSheet`（横向 4 帧等宽图集，每帧 1024×1024，从左到右为第 0–3 帧），按 `frameRate`（默认 8 FPS）循环播放；每帧画在同一个以交互点为中心的矩形内，保证四帧位置对齐不会跳动。
+- 当前统一使用像素版素材：`Assets/Prefabs/Interactables/Art/Effects/Sparkle_Pixel.png`（Point 过滤，`sparkleSize = 54`）；`Sparkle_Smooth.png` 仅保留源文件未使用。
+- 提示文字统一为 `E`，`Prompt Text` 里的 `Show E` 勾选框可以单独控制每个交互物是否显示 E（默认关闭，只显示闪光点；勾选后才显示 E，交互范围判定不受影响）；`useTriggerColliderCenter` 会优先用物体上启用的 Trigger Collider2D 中心作为基准点（Tilemap 物体则用 Tilemap 中心，没有 Trigger 时用物体 Transform）；`glowOffset` 是发光点相对该触发基准的偏移，`rangeOffset` 是范围判定相对基准的偏移，`detectRange` 控制触发范围；`bobAmplitude` 默认 2.5。
+- 现成预制体：`Assets/Prefabs/Shared/InteractablePromptEffect.prefab`、`InteractablePromptEffect_Pixel.prefab`。
+- 已内置到所有 L1 交互物：
+  - `HidingSpot_Wardrobe.prefab`（Trigger 中心为基准，`glowOffset (0, 1.65)` 让发光点保持在柜子中心，`rangeOffset 0`，范围 2.2）
+  - `L1_Bed.prefab`（无 Trigger，以 Transform 为基准，`glowOffset (0, 0.2)`，范围 2.8）
+  - `L1_CraftingDesk.prefab`（Trigger 中心为基准，`glowOffset (-0.15, 0.41)`，`rangeOffset (-0.15, 0.21)`，范围 2.0）
+  - `L1_LockedDoor.prefab`（Trigger 中心与 Transform 重合，偏移 0，范围 2.2）
+  - 三个 `Collectibles1 (1..3)`（Tilemap 中心，范围 1.8）
+- 当同一物体挂有 `InteractablePromptEffect` 时，`SearchContainer`、`L1CraftingDesk`、`L1LockedDoor` 原来的底部文字提示会自动隐藏，只显示通用的像素闪光 + `E`（`Wardrobe` 的 F 躲藏提示保留）。

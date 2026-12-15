@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 7036302311557762091}
   - component: {fileID: 4225774418452173465}
   - component: {fileID: 4965594045481440731}
+  - component: {fileID: 4391369820024942059}
   m_Layer: 0
   m_Name: L1_ContainerUI
   m_TagString: Untagged
@@ -132,6 +133,34 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 899e71d86d64a5442896743c3f5a0972, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::L1LevelCompletePanel
+  panelTexture: {fileID: 2800000, guid: b25cede7de2bc134196ff61f3a4534c7, type: 3}
+  normalButtonTexture: {fileID: 2800000, guid: 20c0e2ca63bbef74c8904dbc8df42f2a, type: 3}
+  selectedButtonTexture: {fileID: 2800000, guid: 2efb1ef55f8243a4092a633c17016c45, type: 3}
+  filledStarTexture: {fileID: 2800000, guid: 4e4dbde99ca3a6943989e16b0060276f, type: 3}
+  emptyStarTexture: {fileID: 2800000, guid: 657c34196a03b7c49a301ed4fcb66ae6, type: 3}
+  titleText: "L1 \u901A\u5173 \xB7 \u8BC4\u5206\u9762\u677F\uFF08\u5360\u4F4D\uFF09"
+  continueLabel: "\u7EE7\u7EED"
+  replayLabel: "\u91CD\u73A9"
+  exitLabel: "\u9000\u51FA"
+  referenceScreenHeight: 720
+  minScale: 0.8
+  maxScale: 3
+  panelWidth: 620
+  panelHeight: 355
+  titleTop: 24
+  titleFontSize: 30
+  starRowTop: 78
+  starSize: 40
+  starGap: 14
+  statsRowTop: 134
+  statsFontSize: 20
+  noteTop: 170
+  noteFontSize: 14
+  buttonWidth: 150
+  buttonHeight: 46
+  buttonGap: 20
+  buttonBottomMargin: 28
+  buttonFontSize: 20
 --- !u!114 &4965594045481440731
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -161,3 +190,34 @@ MonoBehaviour:
   headerIconSize: {x: 22, y: 22}
   titleFontSize: 16
   hintFontSize: 12
+--- !u!114 &4391369820024942059
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8830845550568527373}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b5b0eb14cd076a42a309d007fa30beb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::L1StatsHud
+  filledStarTexture: {fileID: 2800000, guid: 4e4dbde99ca3a6943989e16b0060276f, type: 3}
+  emptyStarTexture: {fileID: 2800000, guid: 657c34196a03b7c49a301ed4fcb66ae6, type: 3}
+  heartTexture: {fileID: 2800000, guid: 124930e51dfd3cd45a6c9ddbc0d201b7, type: 3}
+  levelTitle: "L1 \u5367\u5BA4\u7A81\u56F4"
+  objectiveText: "\u76EE\u6807\uFF1A\u9003\u51FA\u5367\u5BA4"
+  referenceScreenHeight: 720
+  minScale: 0.8
+  maxScale: 3
+  leftMargin: 24
+  topMargin: 18
+  panelWidth: 336
+  panelHeight: 138
+  padding: 10
+  rowGap: 6
+  titleFontSize: 16
+  bodyFontSize: 15
+  smallFontSize: 11
+  starSize: 19
+  heartSize: 16

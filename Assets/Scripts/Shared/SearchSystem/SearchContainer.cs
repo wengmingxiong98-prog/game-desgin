@@ -287,8 +287,12 @@ public sealed class SearchContainer : MonoBehaviour
         if (nearbyInventory == null) return;
 
         var keyboard = Keyboard.current;
-        if (keyboard != null && keyboard.eKey.wasPressedThisFrame)
+        if (keyboard != null && keyboard.eKey.wasPressedThisFrame &&
+            !SearchUIState.IsInteractionUsedThisFrame)
+        {
+            SearchUIState.MarkInteractionUsed();
             SearchContainerUI.Instance.Open(nearbyPlayer, nearbyInventory, this);
+        }
     }
 
     private AlexMovement FindNearbyPlayer()
@@ -316,6 +320,8 @@ public sealed class SearchContainer : MonoBehaviour
 
     private void OnGUI()
     {
+        if (GetComponent<InteractablePromptEffect>() != null)
+            return;
         if (SearchContainerUI.IsOpen || SearchUIState.InteractionBlocked) return;
         if (nearbyPlayer == null) return;
 
