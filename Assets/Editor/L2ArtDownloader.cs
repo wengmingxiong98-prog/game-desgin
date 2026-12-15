@@ -1,0 +1,46 @@
+using System.IO;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.Networking;
+
+// Downloads the third-party furniture art (OpenGameArt, CC-BY) into ArtSource/OGA/ (outside Assets, raw files kept for provenance).
+[InitializeOnLoad]
+public static class L2ArtDownloader
+{
+    const string Request = "Temp/L2ArtDownloader.request";
+    const string LogPath = "Logs/L2ArtDownloader.txt";
+    static readonly string[,] Files =
+    {
+        { "https://opengameart.org/sites/default/files/decoration_8.png", "ArtSource/OGA/FroFox_VintageDecor/decoration_8.png" },
+        { "https://opengameart.org/sites/default/files/saloon-pub_assets.zip", "ArtSource/OGA/LilPie_SaloonPub/saloon-pub_assets.zip" },
+    };
+    static L2ArtDownloader() { EditorApplication.update += Poll; }
+    static void Poll()
+    {
+        if (!File.Exists(Request) || EditorApplication.isCompiling || EditorApplication.isUpdating) return;
+        File.Delete(Request);
+        Run();
+    }
+    [MenuItem("House Arrest/L2/Download Living Room Third-Party Art")]
+    public static void Run()
+    {
+        var log = new System.Text.StringBuilder();
+        for (int i = 0; i < Files.GetLength(0); i++)
+        {
+            using (var req = UnityWebRequest.Get(Files[i, 0]))
+            {
+                var op = req.SendWebRequest();
+                var t = System.DateTime.Now;
+                while (!op.isDone && (System.DateTime.Now - t).TotalSeconds < 60) System.Threading.Thread.Sleep(50);
+                if (req.result == UnityWebRequest.Result.Success)
+                {
+                    Directory.CreateDirectory(Path.GetDirectoryName(Files[i, 1]));
+                    File.WriteAllBytes(Files[i, 1], req.downloadHandler.data);
+                    log.AppendLine($"OK {Files[i, 1]} {req.downloadHandler.data.Length}");
+                }
+                else log.AppendLine($"FAIL {Files[i, 0]} {req.error}");
+            }
+        }
+        File.WriteAllText(LogPath, log.ToString());
+    }
+}
