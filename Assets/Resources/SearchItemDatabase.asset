@@ -10,8 +10,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 480100dfb8f86564c9b6dd7a01d9500a, type: 3}
-  m_Name: L1ItemDatabase
-  m_EditorClassIdentifier: Assembly-CSharp::L1ItemDatabase
+  m_Name: SearchItemDatabase
+  m_EditorClassIdentifier: Assembly-CSharp::SearchItemDatabase
   entries:
   - type: 1
     displayName: "\u8863\u67B6"
@@ -34,3 +34,6 @@ MonoBehaviour:
   - type: 7
     displayName: "\u9EC4\u8272\u94A5\u5319"
     icon: {fileID: 21300000, guid: 7261710b1c3de5144a948d46f7146ad1, type: 3}
+  - type: 14
+    displayName: "\u5E8A\u5355"
+    icon: {fileID: 21300000, guid: 66cfb15bb42f48345b0b88a2a7872478, type: 3}

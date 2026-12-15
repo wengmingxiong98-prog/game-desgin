@@ -3,48 +3,48 @@ using UnityEngine;
 
 /// <summary>
 /// Shared item metadata for the L1 loot UI. Add future items here instead of
-/// hard-coding names/icons in the UI. Loaded from Resources/L1ItemDatabase.
+/// hard-coding names/icons in the UI. Loaded from Resources/SearchItemDatabase.
 /// </summary>
-[CreateAssetMenu(menuName = "House Arrest/L1 Item Database", fileName = "L1ItemDatabase")]
-public sealed class L1ItemDatabase : ScriptableObject
+[CreateAssetMenu(menuName = "House Arrest/L1 Item Database", fileName = "SearchItemDatabase")]
+public sealed class SearchItemDatabase : ScriptableObject
 {
     [System.Serializable]
     public sealed class Entry
     {
-        public L1ItemType type;
+        public SearchItemType type;
         public string displayName;
         public Sprite icon;
     }
 
     [SerializeField] private List<Entry> entries = new List<Entry>();
 
-    private static L1ItemDatabase instance;
+    private static SearchItemDatabase instance;
 
-    public static L1ItemDatabase Instance
+    public static SearchItemDatabase Instance
     {
         get
         {
             if (instance == null)
-                instance = Resources.Load<L1ItemDatabase>("L1ItemDatabase");
+                instance = Resources.Load<SearchItemDatabase>("SearchItemDatabase");
             return instance;
         }
     }
 
-    public string GetDisplayName(L1ItemType type)
+    public string GetDisplayName(SearchItemType type)
     {
         var entry = Find(type);
         if (entry != null && !string.IsNullOrEmpty(entry.displayName))
             return entry.displayName;
-        return L1ItemNames.DisplayName(type);
+        return SearchItemNames.DisplayName(type);
     }
 
-    public Sprite GetIcon(L1ItemType type)
+    public Sprite GetIcon(SearchItemType type)
     {
         var entry = Find(type);
         return entry != null ? entry.icon : null;
     }
 
-    private Entry Find(L1ItemType type)
+    private Entry Find(SearchItemType type)
     {
         for (int i = 0; i < entries.Count; i++)
             if (entries[i] != null && entries[i].type == type)
