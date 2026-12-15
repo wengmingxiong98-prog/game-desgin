@@ -178,7 +178,7 @@ Transform:
   m_GameObject: {fileID: 5923397378744227633}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: -0.42, z: 0}
+  m_LocalPosition: {x: 0, y: -0.22, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -197,6 +197,8 @@ GameObject:
   - component: {fileID: 1852082127543664545}
   - component: {fileID: 2180852192774856710}
   - component: {fileID: 6078324377838761746}
+  - component: {fileID: 2747261031551925388}
+  - component: {fileID: 7009484244719212938}
   m_Layer: 0
   m_Name: HidingSpot_Wardrobe
   m_TagString: Untagged
@@ -298,7 +300,8 @@ MonoBehaviour:
   doorDuration: 0.34
   interactPoint: {fileID: 6939476744887135162}
   hidePoint: {fileID: 4652016952204796501}
-  motionDuration: 0.36
+  motionDuration: 0.55
+  interactRadius: 1.6
 --- !u!210 &2180852192774856710
 SortingGroup:
   m_ObjectHideFlags: 0
@@ -325,3 +328,64 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GroundYSort
   groundPoint: {fileID: 3138439343741029936}
+--- !u!61 &2747261031551925388
+BoxCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6539847216629045470}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0}
+  m_SpriteTilingProperty:
+    border: {x: 0, y: 0, z: 0, w: 0}
+    pivot: {x: 0, y: 0}
+    oldSize: {x: 0, y: 0}
+    newSize: {x: 0, y: 0}
+    adaptiveTilingThreshold: 0
+    drawMode: 0
+    adaptiveTiling: 0
+  m_AutoTiling: 0
+  m_Size: {x: 1.4, y: 2.4}
+  m_EdgeRadius: 0
+--- !u!114 &7009484244719212938
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6539847216629045470}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8fea66082ec0035438d0fefa2405c90d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::L1SearchableCabinet
+  inventory: {fileID: 0}
+  interactRange: 2.2
+  searched: 0

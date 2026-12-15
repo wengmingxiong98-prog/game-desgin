@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d805c43cd779f9d4b80f99cff922912e, type: 3}
+  m_Name: Mia
+  m_EditorClassIdentifier: Assembly-CSharp::HouseArrest.MenuUI.CharacterData
+  id: mia
+  displayName: Mia
+  portrait: {fileID: 2800000, guid: f133468891b5c3947b1ede89088e76fe, type: 3}
+  sprite: {fileID: 21300000, guid: f133468891b5c3947b1ede89088e76fe, type: 3}
+  traitId: agility
+  maxStrikes: 3
+  inventorySlots: 4
+  safeBoxSlots: 2
+  traitDescription: 'Move faster and avoid pursuers
+
+    more easily.'
+  difficultyTag: Hard
+  archetype: The Sprinter
+  traitName: Agility
+  playstyle: High Mobility
+  difficultyStars: 4
+  traitIcon: {fileID: 2800000, guid: 6fd14c4228363ed46baeb9d5c3c61763, type: 3}
+  detailPortrait: {fileID: 2800000, guid: b3a58cd91d0830c43a8479503fd9e59a, type: 3}
+  detailPortraitUV:
+    serializedVersion: 2
+    x: 0.027910685
+    y: 0.1475279
+    width: 0.9497608
+    height: 0.70733654
