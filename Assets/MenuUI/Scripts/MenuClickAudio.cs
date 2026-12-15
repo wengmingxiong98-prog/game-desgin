@@ -31,7 +31,7 @@ namespace HouseArrest.MenuUI
                 instance.source = player.AddComponent<AudioSource>();
                 instance.source.playOnAwake = false;
                 instance.source.spatialBlend = 0;
-                instance.source.volume = .8f;
+                RefreshVolume();
                 instance.source.ignoreListenerPause = true;
                 instance.fallbackListener = player.AddComponent<AudioListener>();
                 instance.RefreshListener();
@@ -43,6 +43,11 @@ namespace HouseArrest.MenuUI
             instance.expiresAt = Mathf.Max(instance.playbackEndsAt + .1f, instance.nextAllowedAt + .05f);
             instance.source.PlayOneShot(clip);
             return clip.length;
+        }
+
+        internal static void RefreshVolume()
+        {
+            if (instance != null) instance.source.volume = .8f * SettingsScreen.SfxVolume;
         }
 
         private void OnSceneLoaded(Scene scene, LoadSceneMode mode) => RefreshListener();

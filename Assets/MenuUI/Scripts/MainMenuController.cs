@@ -142,6 +142,7 @@ namespace HouseArrest.MenuUI
                 isStartingGame = true;
                 StartCoroutine(OpenCharacterSelectionAfterClick(clickDuration));
             }
+            else if (index == 2 && Application.isPlaying) MenuSceneNavigation.OpenSettings();
             else if (index == 4 && exitDialog != null) exitDialog.Open();
             else entries[index].onPressed.Invoke();
         }

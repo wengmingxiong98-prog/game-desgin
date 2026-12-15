@@ -833,10 +833,10 @@ MonoBehaviour:
   m_Texture: {fileID: 2800000, guid: 73c500efc8c817643a3da66c732e41d4, type: 3}
   m_UVRect:
     serializedVersion: 2
-    x: 0.060606062
-    y: 0.066985644
-    width: 0.8787879
-    height: 0.8532695
+    x: 0.04599524
+    y: 0.02806736
+    width: 0.90880254
+    height: 0.91018444
 --- !u!1 &3316857600061812827
 GameObject:
   m_ObjectHideFlags: 0
