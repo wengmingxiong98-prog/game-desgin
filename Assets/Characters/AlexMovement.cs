@@ -10,10 +10,12 @@ public class AlexMovement : MonoBehaviour
     [SerializeField] private float sneakSpeed = 1.4f;
     [SerializeField] private SpriteRenderer testTarget;
     [SerializeField] private float interactRange = 1.5f;
+    [SerializeField] private Key studyKey = Key.R;
 
     private static readonly int IsMoving = Animator.StringToHash("IsMoving");
     private static readonly int IsSneaking = Animator.StringToHash("IsSneaking");
     private static readonly int Interact = Animator.StringToHash("Interact");
+    private static readonly int StudyRequested = Animator.StringToHash("IsStudying");
 
     private Animator animator;
     private SpriteResolver spriteResolver;
@@ -23,6 +25,8 @@ public class AlexMovement : MonoBehaviour
 
     public bool IsHiding { get; private set; }
     public bool IsHidden { get; private set; }
+    public bool IsStudying => animator != null && animator.enabled &&
+        (animator.GetBool(StudyRequested) || animator.GetCurrentAnimatorStateInfo(0).IsTag("Study"));
 
     private static readonly string[] HideFrames = { "Sneak_0", "Sneak_1", "Sneak_2" };
 
@@ -55,6 +59,16 @@ public class AlexMovement : MonoBehaviour
 
         Vector3 direction = new Vector3(x, y, 0f).normalized;
         bool moving = direction.sqrMagnitude > 0f;
+        bool toggleStudy = studyKey != Key.None && keyboard[studyKey].wasPressedThisFrame;
+        if (IsStudying)
+        {
+            if (toggleStudy || moving)
+                EndStudy();
+            return;
+        }
+        if (toggleStudy && !moving && BeginStudy())
+            return;
+
         bool sneaking = moving &&
             (keyboard.leftShiftKey.isPressed || keyboard.rightShiftKey.isPressed);
 
@@ -73,6 +87,25 @@ public class AlexMovement : MonoBehaviour
         {
             TryInteract();
         }
+    }
+
+    public bool BeginStudy()
+    {
+        if (IsHiding || IsStudying || animator == null || !animator.isActiveAndEnabled ||
+            animator.GetCurrentAnimatorStateInfo(0).IsName("Interact"))
+            return false;
+
+        animator.SetBool(IsMoving, false);
+        animator.SetBool(IsSneaking, false);
+        animator.ResetTrigger(Interact);
+        animator.SetBool(StudyRequested, true);
+        return true;
+    }
+
+    public void EndStudy()
+    {
+        if (animator != null && animator.enabled)
+            animator.SetBool(StudyRequested, false);
     }
 
     private void TryInteract()
@@ -95,13 +128,13 @@ public class AlexMovement : MonoBehaviour
 
     public void PlayInteract()
     {
-        if (!IsHiding)
+        if (!IsHiding && !IsStudying)
             animator.SetTrigger(Interact);
     }
 
     public bool BeginHiding(Vector3 hidePosition)
     {
-        if (IsHiding || !isActiveAndEnabled || spriteResolver == null)
+        if (IsHiding || IsStudying || !isActiveAndEnabled || spriteResolver == null)
             return false;
 
         IsHiding = true;

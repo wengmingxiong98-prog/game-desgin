@@ -87,6 +87,42 @@ MonoBehaviour:
       m_SpriteOverride: {fileID: -7474693877427338186, guid: 5e8c041a1ccef994589b89d9f858bd2d, type: 3}
     m_FromMain: 0
     m_EntryOverrideCount: 1
+  - m_Name: Study
+    m_Hash: 666810445
+    m_CategoryList: []
+    m_OverrideEntries:
+    - m_Name: Study_0
+      m_Hash: 441339520
+      m_Sprite: {fileID: -7008876551504174481, guid: 6f6f2618d1e912747bf215e8101dee97, type: 3}
+      m_FromMain: 0
+      m_SpriteOverride: {fileID: -7008876551504174481, guid: 6f6f2618d1e912747bf215e8101dee97, type: 3}
+    - m_Name: Study_1
+      m_Hash: 759791126
+      m_Sprite: {fileID: -4667865991281956757, guid: 6f6f2618d1e912747bf215e8101dee97, type: 3}
+      m_FromMain: 0
+      m_SpriteOverride: {fileID: -4667865991281956757, guid: 6f6f2618d1e912747bf215e8101dee97, type: 3}
+    - m_Name: Study_2
+      m_Hash: 876621740
+      m_Sprite: {fileID: 35931780373007545, guid: 6f6f2618d1e912747bf215e8101dee97, type: 3}
+      m_FromMain: 0
+      m_SpriteOverride: {fileID: 35931780373007545, guid: 6f6f2618d1e912747bf215e8101dee97, type: 3}
+    - m_Name: Study_3
+      m_Hash: 54992698
+      m_Sprite: {fileID: 9181601451415030730, guid: 6f6f2618d1e912747bf215e8101dee97, type: 3}
+      m_FromMain: 0
+      m_SpriteOverride: {fileID: 9181601451415030730, guid: 6f6f2618d1e912747bf215e8101dee97, type: 3}
+    - m_Name: Study_4
+      m_Hash: 488868505
+      m_Sprite: {fileID: -379344834407351754, guid: 6f6f2618d1e912747bf215e8101dee97, type: 3}
+      m_FromMain: 0
+      m_SpriteOverride: {fileID: -379344834407351754, guid: 6f6f2618d1e912747bf215e8101dee97, type: 3}
+    - m_Name: Study_5
+      m_Hash: 707049999
+      m_Sprite: {fileID: 1770458727002381257, guid: 6f6f2618d1e912747bf215e8101dee97, type: 3}
+      m_FromMain: 0
+      m_SpriteOverride: {fileID: 1770458727002381257, guid: 6f6f2618d1e912747bf215e8101dee97, type: 3}
+    m_FromMain: 0
+    m_EntryOverrideCount: 6
   m_PrimaryLibraryGUID: 
-  m_ModificationHash: 639320777713986635
+  m_ModificationHash: 639329716677862719
   m_Version: 1

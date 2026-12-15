@@ -324,6 +324,7 @@ MonoBehaviour:
   sneakSpeed: 1.4
   testTarget: {fileID: 0}
   interactRange: 1.5
+  studyKey: 32
 --- !u!114 &7596374988448127794
 MonoBehaviour:
   m_ObjectHideFlags: 0

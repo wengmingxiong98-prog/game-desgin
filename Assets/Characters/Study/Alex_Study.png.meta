@@ -1,0 +1,426 @@
+fileFormatVersion: 2
+guid: 0a715bdd24d85444b87e5ba2ca6aa399
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 7944568424794434521
+    second: Alex_Study_0
+  - first:
+      213: 5627972159047496101
+    second: Alex_Study_1
+  - first:
+      213: -7725321354514458438
+    second: Alex_Study_2
+  - first:
+      213: -7103455980101550047
+    second: Alex_Study_3
+  - first:
+      213: 4380008095247157511
+    second: Alex_Study_4
+  - first:
+      213: -2289131864107564543
+    second: Alex_Study_5
+  - first:
+      213: -7088541831456417188
+    second: Alex_Study_6
+  - first:
+      213: -979344544058589287
+    second: Alex_Study_7
+  - first:
+      213: 6697666286961831493
+    second: Alex_Study_8
+  - first:
+      213: 6003177143809716477
+    second: Alex_Study_9
+  - first:
+      213: 1508034580272083796
+    second: Alex_Study_10
+  - first:
+      213: -2996917849782541757
+    second: Alex_Study_11
+  - first:
+      213: 4962468007727507915
+    second: Alex_Study_12
+  - first:
+      213: -6620155937518699963
+    second: Alex_Study_13
+  - first:
+      213: 6641682728684859910
+    second: Alex_Study_14
+  - first:
+      213: -8829357128297103976
+    second: Alex_Study_15
+  - first:
+      213: 4587436258463448783
+    second: Alex_Study_16
+  - first:
+      213: -1031325806908982046
+    second: Alex_Study_17
+  - first:
+      213: -3029340993056021418
+    second: Alex_Study_18
+  - first:
+      213: 1921651287358738254
+    second: Alex_Study_19
+  - first:
+      213: -8512635733765056269
+    second: Alex_Study_20
+  - first:
+      213: -7619787693797338543
+    second: Alex_Study_21
+  - first:
+      213: -2447076603432879366
+    second: Alex_Study_22
+  - first:
+      213: 5830299060348658886
+    second: Alex_Study_23
+  - first:
+      213: -7040568113052987022
+    second: Alex_Study_24
+  - first:
+      213: -6950541995900318107
+    second: Alex_Study_25
+  - first:
+      213: 8455567769493069231
+    second: Alex_Study_26
+  - first:
+      213: -4773136952892464434
+    second: Alex_Study_27
+  - first:
+      213: -6069610560521236266
+    second: Alex_Study_28
+  - first:
+      213: -6127291681928878032
+    second: Alex_Study_29
+  - first:
+      213: -50954059961199132
+    second: Alex_Study_30
+  - first:
+      213: -3562010985152120759
+    second: Alex_Study_31
+  - first:
+      213: 4348960857523542211
+    second: Alex_Study_32
+  - first:
+      213: -9208440139470710263
+    second: Alex_Study_33
+  - first:
+      213: 1612903298660236450
+    second: Alex_Study_34
+  - first:
+      213: -4368815679485793412
+    second: Alex_Study_35
+  - first:
+      213: -8587470799488755147
+    second: Alex_Study_36
+  - first:
+      213: -3770163282318870423
+    second: Alex_Study_37
+  - first:
+      213: -1100460207040929670
+    second: Alex_Study_38
+  - first:
+      213: 6701063692364252350
+    second: Alex_Study_39
+  - first:
+      213: 8560730400753104750
+    second: Alex_Study_40
+  - first:
+      213: -5417471769333481764
+    second: Alex_Study_41
+  - first:
+      213: 8536052878444927568
+    second: Alex_Study_42
+  - first:
+      213: -1756691210405751460
+    second: Alex_Study_43
+  - first:
+      213: -8988552681680584042
+    second: Alex_Study_44
+  - first:
+      213: 3919551805478323098
+    second: Alex_Study_45
+  - first:
+      213: 6169959007049665702
+    second: Alex_Study_46
+  - first:
+      213: -7721132187624192849
+    second: Alex_Study_47
+  - first:
+      213: -9023685695970586604
+    second: Alex_Study_48
+  - first:
+      213: -8559673285955564303
+    second: Alex_Study_49
+  - first:
+      213: 2251478126568919061
+    second: Alex_Study_50
+  - first:
+      213: 3860209680022362119
+    second: Alex_Study_51
+  - first:
+      213: 4672953077554190092
+    second: Alex_Study_52
+  - first:
+      213: 6666228605436249331
+    second: Alex_Study_53
+  - first:
+      213: 9136553864038582427
+    second: Alex_Study_54
+  - first:
+      213: 9056975671925710639
+    second: Alex_Study_55
+  - first:
+      213: 3628742402584565378
+    second: Alex_Study_56
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 38
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 2
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Alex_Study_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 512
+        width: 520
+        height: 512
+      alignment: 9
+      pivot: {x: 0.5346154, y: 0.575}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 816e3e2948fbe384e8046397816e31e5
+      internalID: 7944568424794434521
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Alex_Study_1
+      rect:
+        serializedVersion: 2
+        x: 520
+        y: 512
+        width: 488
+        height: 512
+      alignment: 9
+      pivot: {x: 0.46311477, y: 0.575}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 03560291dcce7b043b21b02bd0f5fc87
+      internalID: 5627972159047496101
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Alex_Study_2
+      rect:
+        serializedVersion: 2
+        x: 1008
+        y: 512
+        width: 528
+        height: 512
+      alignment: 9
+      pivot: {x: 0.46401516, y: 0.60625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ae87194c3c8610a4f995ec0b0671ea21
+      internalID: -7725321354514458438
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Alex_Study_3
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 520
+        height: 512
+      alignment: 9
+      pivot: {x: 0.51153845, y: 0.68046874}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f76a2eb1ef9f96840ae48619f45c8db6
+      internalID: -7103455980101550047
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Alex_Study_4
+      rect:
+        serializedVersion: 2
+        x: 520
+        y: 0
+        width: 488
+        height: 512
+      alignment: 9
+      pivot: {x: 0.5081967, y: 0.68046874}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 56c6d9b0713f6bb49a250e504decfd48
+      internalID: 4380008095247157511
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Alex_Study_5
+      rect:
+        serializedVersion: 2
+        x: 1008
+        y: 0
+        width: 528
+        height: 512
+      alignment: 9
+      pivot: {x: 0.46401516, y: 0.68046874}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2c24c7cb7e2e621499b2670b45c22122
+      internalID: -2289131864107564543
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: b6821029fd15e3444a88226fb40ea9f3
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Alex_Study_0: 7944568424794434521
+      Alex_Study_1: 5627972159047496101
+      Alex_Study_2: -7725321354514458438
+      Alex_Study_3: -7103455980101550047
+      Alex_Study_4: 4380008095247157511
+      Alex_Study_5: -2289131864107564543
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
