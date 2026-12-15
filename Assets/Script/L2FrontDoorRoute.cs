@@ -21,6 +21,7 @@ public sealed class L2FrontDoorRoute : MonoBehaviour
     private L2RoutePoint[] points;
     private DoorController[] doors;
     private L2RoutePoint nearby;
+    private int wardrobeHangers;
     private bool hanger, screwdriver, kit, bedsheet, rope, snack, yardKey;
     private bool frontUnlocked, grilleRemoved, dogeBribed, backUnlocked;
     private bool escaped;
@@ -53,6 +54,16 @@ public sealed class L2FrontDoorRoute : MonoBehaviour
             return keyboard != null && (keyboard.leftShiftKey.isPressed || keyboard.rightShiftKey.isPressed);
         }
     }
+
+
+    public List<L2BedroomItem> BackpackItems(){
+        var result=new List<L2BedroomItem>();for(int i=0;i<(hanger?Mathf.Max(1,wardrobeHangers):0);i++)result.Add(L2BedroomItem.Hanger);
+        if(kit)result.Add(L2BedroomItem.Lockpick);if(screwdriver)result.Add(L2BedroomItem.Screwdriver);if(bedsheet)result.Add(L2BedroomItem.Bedsheet);if(rope)result.Add(L2BedroomItem.Rope);if(snack)result.Add(L2BedroomItem.Snack);if(yardKey)result.Add(L2BedroomItem.YardKey);return result;
+    }
+    public bool TryStoreBackpackItem(L2BedroomItem item){if(item==L2BedroomItem.None||BackpackItems().Count>=4)return false;if(item!=L2BedroomItem.Hanger&&BackpackItems().Contains(item))return false;
+        switch(item){case L2BedroomItem.Hanger:wardrobeHangers=(hanger?Mathf.Max(1,wardrobeHangers):0)+1;hanger=true;break;case L2BedroomItem.Lockpick:kit=true;break;case L2BedroomItem.Screwdriver:screwdriver=true;break;case L2BedroomItem.Bedsheet:bedsheet=true;break;case L2BedroomItem.Rope:rope=true;break;case L2BedroomItem.Snack:snack=true;break;case L2BedroomItem.YardKey:yardKey=true;break;default:return false;}return true;
+    }
+    public bool RemoveBackpackItem(L2BedroomItem item){if(!BackpackItems().Contains(item))return false;switch(item){case L2BedroomItem.Hanger:wardrobeHangers=Mathf.Max(1,wardrobeHangers)-1;hanger=wardrobeHangers>0;break;case L2BedroomItem.Lockpick:kit=false;break;case L2BedroomItem.Screwdriver:screwdriver=false;break;case L2BedroomItem.Bedsheet:bedsheet=false;break;case L2BedroomItem.Rope:rope=false;break;case L2BedroomItem.Snack:snack=false;break;case L2BedroomItem.YardKey:yardKey=false;break;}return true;}
 
     private void Awake()
     {
@@ -88,6 +99,7 @@ public sealed class L2FrontDoorRoute : MonoBehaviour
 
     private void Update()
     {
+        if (L2WardrobeLootUI.IsOpen) return;
         var keyboard = Keyboard.current;
         if (escaped)
         {
@@ -208,6 +220,9 @@ public sealed class L2FrontDoorRoute : MonoBehaviour
 
     private void Interact(L2RoutePoint point)
     {
+        bool pickup=point.Kind==L2RoutePoint.Action.Hanger||point.Kind==L2RoutePoint.Action.Screwdriver||point.Kind==L2RoutePoint.Action.Bedsheet||point.Kind==L2RoutePoint.Action.Snack||point.Kind==L2RoutePoint.Action.YardKey;
+        if(pickup && BackpackItems().Count>=4){Notify("Backpack full (4/4). Store items in the wardrobe first.");return;}
+
         switch (point.Kind)
         {
             case L2RoutePoint.Action.Hanger:
@@ -269,7 +284,7 @@ public sealed class L2FrontDoorRoute : MonoBehaviour
         var made = new List<string>();
         if (bedsheet && !rope) { bedsheet = false; rope = true; made.Add("Bedsheet Rope"); }
         // The screwdriver is a tool: the kit uses the hanger, the screwdriver is kept for the window bars.
-        if (hanger && screwdriver && !kit && !frontUnlocked) { hanger = false; kit = true; made.Add("Lockpick Kit (screwdriver kept)"); }
+        if (hanger && screwdriver && !kit && !frontUnlocked) { RemoveBackpackItem(L2BedroomItem.Hanger); kit = true; made.Add("Lockpick Kit (screwdriver kept)"); }
         Notify(made.Count > 0 ? "Crafted: " + string.Join(" + ", made) + "."
             : "Recipes: hanger + screwdriver = Lockpick Kit,  bedsheet = Bedsheet Rope.");
     }
@@ -394,6 +409,7 @@ public sealed class L2FrontDoorRoute : MonoBehaviour
 
     private void OnGUI()
     {
+        if (L2WardrobeLootUI.IsOpen) return;
         if (escaped)
         {
             GUI.Box(new Rect(Screen.width / 2f - 170, Screen.height / 2f - 48, 340, 96),

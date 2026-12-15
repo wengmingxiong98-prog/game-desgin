@@ -1,0 +1,131 @@
+{
+  "rooms": [
+    {
+      "name": "PrivateWashroom",
+      "floor": "GF",
+      "pieces": [
+        {
+          "name": "Bath Tub",
+          "sheet": "Furniture",
+          "sx": 0,
+          "sy": 8,
+          "w": 3,
+          "h": 2,
+          "x": -21,
+          "y": -1,
+          "order": 1,
+          "solid": true
+        },
+        {
+          "name": "Wash Basin",
+          "sheet": "Furniture",
+          "sx": 3,
+          "sy": 8,
+          "w": 2,
+          "h": 2,
+          "x": -17,
+          "y": 2,
+          "order": 1,
+          "solid": true
+        },
+        {
+          "name": "Toilet",
+          "sheet": "Furniture",
+          "sx": 1,
+          "sy": 6,
+          "w": 1,
+          "h": 2,
+          "x": -21,
+          "y": 2,
+          "order": 1,
+          "solid": true
+        },
+        {
+          "name": "Linen Cabinet",
+          "sheet": "Furniture",
+          "sx": 5,
+          "sy": 8,
+          "w": 1,
+          "h": 2,
+          "x": -16,
+          "y": -2,
+          "order": 1,
+          "solid": true
+        },
+        {
+          "name": "Vanity Mirror",
+          "sheet": "Furniture",
+          "sx": 5,
+          "sy": 6,
+          "w": 1,
+          "h": 2,
+          "x": -16,
+          "y": 5,
+          "order": 11,
+          "solid": false
+        },
+        {
+          "name": "Towel Rail",
+          "sheet": "furniture03",
+          "sx": 4,
+          "sy": 7,
+          "w": 2,
+          "h": 1,
+          "x": -17,
+          "y": 4.25,
+          "order": 11,
+          "solid": false
+        },
+        {
+          "name": "Sink Bath Mat",
+          "sheet": "Interiors_free_16x16",
+          "sx": 13,
+          "sy": 23,
+          "w": 2,
+          "h": 1,
+          "x": -17,
+          "y": 0,
+          "order": 0,
+          "solid": false
+        },
+        {
+          "name": "Tub Bath Mat",
+          "sheet": "Interiors_free_16x16",
+          "sx": 13,
+          "sy": 23,
+          "w": 2,
+          "h": 1,
+          "x": -21,
+          "y": -2,
+          "order": 0,
+          "solid": false
+        },
+        {
+          "name": "Bathroom Plant",
+          "sheet": "Furniture",
+          "sx": 0,
+          "sy": 1,
+          "w": 1,
+          "h": 1,
+          "x": -16,
+          "y": -0.1,
+          "order": 1,
+          "solid": false
+        },
+        {
+          "name": "Laundry Basket",
+          "sheet": "Interiors_free_16x16",
+          "sx": 0,
+          "sy": 71,
+          "w": 1,
+          "h": 1,
+          "x": -18,
+          "y": -2,
+          "order": 1,
+          "solid": false
+        }
+      ],
+      "wardrobes": []
+    }
+  ]
+}

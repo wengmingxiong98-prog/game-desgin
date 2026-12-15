@@ -10,3 +10,13 @@ Edit target: the attached furniture contact sheet. Extract ONLY the wooden compu
 Project asset: ComputerDesk.png
 Unity tile: ComputerDeskTile.asset
 Scene: Assets/Scenes/L2_House.unity, GF/DadTVRoom/TV Room Decoration/Computer Desk Grid.
+
+## Pixel version (2026-12-15)
+
+`ComputerDesk_Pixel.png` (34x37 px, 16 px per unit, point filter, pivot bottom-centre like the original) is used in the scene instead of the
+high-resolution `ComputerDesk.png`, so the desk matches the map's 16 px pixel art.
+Made directly from the same source image the user supplied (a 小红书 / Xiaohongshu post image,
+1242x1660, desk at x 436..594, y 388..550): white background removed, box-downscaled to 34x37 px (the original sprite's size in the scene),
+reduced to 32 colours (greens of the plant kept), 1 px dark outline added. No generative tool was used
+for this step. Licence: the user states the source image is open source; the original author and
+licence text were not found. The original `ComputerDesk.png` is kept unchanged.
