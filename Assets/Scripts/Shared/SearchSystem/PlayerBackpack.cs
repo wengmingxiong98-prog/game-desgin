@@ -17,7 +17,9 @@ public enum SearchItemType
     Sock,
     Textbook,
     Generic,
-    Bedsheet
+    Bedsheet,
+    BedsheetRope,
+    LockpickKit
 }
 
 public static class SearchItemNames
@@ -40,6 +42,8 @@ public static class SearchItemNames
             case SearchItemType.Textbook: return "教科书";
             case SearchItemType.Generic: return "道具";
             case SearchItemType.Bedsheet: return "床单";
+            case SearchItemType.BedsheetRope: return "床单绳索";
+            case SearchItemType.LockpickKit: return "强化撬锁套装";
             default: return "空";
         }
     }
@@ -99,7 +103,7 @@ public sealed class PlayerBackpack : MonoBehaviour
 
     private void Update()
     {
-        if (SearchUIState.InteractionBlocked) return;
+        if (SearchUIState.InteractionBlocked || CraftingUI.IsOpen) return;
 
         var keyboard = Keyboard.current;
         if (keyboard == null) return;
@@ -236,6 +240,17 @@ public sealed class PlayerBackpack : MonoBehaviour
         return Consume(SearchItemType.Lockpick, amount);
     }
 
+    /// <summary>Shared helpers used by the crafting UI and future items/recipes.</summary>
+    public bool HasItem(SearchItemType type, int amount = 1)
+    {
+        return CountOf(type) >= amount;
+    }
+
+    public bool ConsumeItem(SearchItemType type, int amount = 1)
+    {
+        return Consume(type, amount);
+    }
+
     private bool Consume(SearchItemType type, int amount)
     {
         if (amount <= 0) return true;
@@ -262,7 +277,7 @@ public sealed class PlayerBackpack : MonoBehaviour
 
     private void OnGUI()
     {
-        if (SearchContainerUI.IsOpen)
+        if (SearchContainerUI.IsOpen || CraftingUI.IsOpen || SearchUIState.InteractionBlocked)
             return;
 
         if (!string.IsNullOrEmpty(message) && Time.unscaledTime < messageUntil)

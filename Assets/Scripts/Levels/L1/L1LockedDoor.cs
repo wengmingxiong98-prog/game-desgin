@@ -48,15 +48,19 @@ public sealed class L1LockedDoor : MonoBehaviour
 
     private void Update()
     {
-        if (SearchContainerUI.IsOpen || SearchUIState.InteractionBlocked) return;
+        if (SearchContainerUI.IsOpen || CraftingUI.IsOpen || SearchUIState.InteractionBlocked) return;
 
         nearbyPlayer = FindNearbyPlayer();
         if (nearbyPlayer == null) return;
 
         inventory = ResolveInventory(nearbyPlayer);
         var keyboard = Keyboard.current;
-        if (keyboard != null && keyboard.eKey.wasPressedThisFrame)
+        if (keyboard != null && keyboard.eKey.wasPressedThisFrame &&
+            !SearchUIState.IsInteractionUsedThisFrame)
+        {
+            SearchUIState.MarkInteractionUsed();
             TryOpen();
+        }
     }
 
     private void TryOpen()
@@ -142,7 +146,9 @@ public sealed class L1LockedDoor : MonoBehaviour
 
     private void OnGUI()
     {
-        if (SearchContainerUI.IsOpen || SearchUIState.InteractionBlocked) return;
+        if (GetComponent<InteractablePromptEffect>() != null)
+            return;
+        if (SearchContainerUI.IsOpen || CraftingUI.IsOpen || SearchUIState.InteractionBlocked) return;
         if (nearbyPlayer == null) return;
 
         string text;
