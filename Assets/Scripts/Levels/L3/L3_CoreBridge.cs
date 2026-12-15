@@ -28,6 +28,7 @@ namespace HouseArrest.L3
         private int _remainingChances;
         private int _alexMischiefChargesRemaining;
         private float _remainingPartySeconds;
+        private float _captureGraceUntil;
         private bool _levelCleared;
 
         public L3_LevelConfig Config => config;
@@ -274,7 +275,8 @@ namespace HouseArrest.L3
 
         public void TriggerCaught(string reason)
         {
-            if (_levelCleared) return;
+            if (_levelCleared || Time.time < _captureGraceUntil) return;
+            _captureGraceUntil = Time.time + 1.5f;
 
             _remainingChances = Mathf.Max(0, _remainingChances - 1);
             ConfiscateCarriedItems();

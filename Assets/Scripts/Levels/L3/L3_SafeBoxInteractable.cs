@@ -29,6 +29,7 @@ namespace HouseArrest.L3
         {
             if (_panelOpen && L3_InputHelper.EscapePressedThisFrame())
             {
+                L3_InputHelper.ConsumeEscapeThisFrame();
                 _panelOpen = false;
             }
         }

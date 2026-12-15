@@ -27,6 +27,16 @@ namespace HouseArrest.L3.Editor
         private const string MiaLibPath = "Assets/Characters/Mia_SpriteLibrary.spriteLib";
         private const string NinaLibPath = "Assets/Characters/Nina_SpriteLibrary.spriteLib";
 
+        // Real art prefabs merged from origin/character
+        private const string MomPrefabPath = "Assets/Characters/NPCs/Mom/NPC_Mom.prefab";
+        private const string DadPrefabPath = "Assets/Characters/NPCs/Dad/DadGenerated/NPC_Dad.prefab";
+        private const string AlicePrefabPath = "Assets/Characters/NPCs/Alice/NPC_Alice.prefab";
+        private const string DogePrefabPath = "Assets/Characters/NPCs/Doge/NPC_Doge.prefab";
+        private const string CameraPrefabPath = "Assets/Characters/NPCs/SecurityCamera/Interactable_Camera.prefab";
+        private const string WardrobePrefabPath = "Assets/Prefabs/Interactables/HidingSpot_Wardrobe.prefab";
+        private const string KitchenToolboxPrefabPath = "Assets/Prefabs/Interactables/Interactable_KitchenToolbox.prefab";
+        private const string CakePrefabPath = "Assets/Prefabs/Interactables/Pickups/Pickup_Cake.prefab";
+
         [MenuItem("HouseArrest/L3/Create L3 Scene from Base.unity")]
         public static void CreateL3FromBaseMap()
         {
@@ -113,115 +123,116 @@ namespace HouseArrest.L3.Editor
             CreatePickup("Pickup_Sock_Bedroom", gameplayRoot.transform, new Vector2(4f, -3.5f), L3_ItemId.Sock, "卧室洗衣篮", new Color(0.9f, 0.9f, 1f), markerSprite);
             CreatePickup("Pickup_BasicLockpick_Desk", gameplayRoot.transform, new Vector2(11f, -3.0f), L3_ItemId.BasicLockpick, "主角书桌", new Color(0.9f, 0.8f, 0.4f), markerSprite);
 
-            // Study Room (GF/StudyRoom: tiles (0,0)..(16,10))
+            // Study Room (GF/StudyRoom: walkable x: 3..12, y: 0..6)
             CreatePickup("Pickup_SafeClue_Study", gameplayRoot.transform, new Vector2(8f, 4.5f), L3_ItemId.SafeClue, "书房书桌", new Color(1f, 0.95f, 0.55f), markerSprite);
-            CreatePickup("Pickup_Screwdriver_Study", gameplayRoot.transform, new Vector2(12f, 6.5f), L3_ItemId.Screwdriver, "书房抽屉", new Color(0.75f, 0.85f, 0.95f), markerSprite);
-            CreateHidingSpot("Hide_StudyWardrobe", gameplayRoot.transform, new Vector2(13f, 2.5f), "书房衣柜", markerSprite);
+            CreatePickup("Pickup_Screwdriver_Study", gameplayRoot.transform, new Vector2(11.5f, 5.0f), L3_ItemId.Screwdriver, "书房抽屉", new Color(0.75f, 0.85f, 0.95f), markerSprite);
+            CreateArtHidingSpot("Hide_StudyWardrobe", gameplayRoot.transform, new Vector2(11.5f, 1.5f), "书房衣柜", WardrobePrefabPath, markerSprite);
 
-            // Parents' Bedroom (GF/MainBedRoom: tiles (-22,0)..(0,20))
+            // Parents' Bedroom (GF/MainBedRoom: walkable x: -21..-8, y: 6..16)
             CreatePickup("Pickup_Key1_ParentsRoom", gameplayRoot.transform, new Vector2(-10f, 15f), L3_ItemId.Key1, "父母主卧床头柜", new Color(1f, 0.85f, 0.15f), markerSprite);
-            CreateInteractable("Safe_ParentsBedroom_Key2", gameplayRoot.transform, new Vector2(-18f, 12f), new Vector2(1.4f, 1.4f), new Color(0.5f, 0.5f, 0.6f, 0.9f), markerSprite, "保险柜\n(钥匙#2)")
+            CreateInteractable("Safe_ParentsBedroom_Key2", gameplayRoot.transform, new Vector2(-19f, 12f), new Vector2(1.4f, 1.4f), new Color(0.5f, 0.5f, 0.6f, 0.9f), markerSprite, "保险柜\n(钥匙#2)")
                 .AddComponent<L3_SafeCodePuzzle>();
-            var confSafeObj = CreateInteractable("ConfiscatedSafe_ParentsBedroom", gameplayRoot.transform, new Vector2(-18f, 16f), new Vector2(1.3f, 1.3f), new Color(0.8f, 0.35f, 0.35f, 0.85f), markerSprite, "没收保险柜\n(可选)");
+            var confSafeObj = CreateInteractable("ConfiscatedSafe_ParentsBedroom", gameplayRoot.transform, new Vector2(-19f, 15f), new Vector2(1.3f, 1.3f), new Color(0.8f, 0.35f, 0.35f, 0.85f), markerSprite, "没收保险柜\n(可选)");
             confSafeObj.AddComponent<L3_SafeCodePuzzle>().ConfigureAsConfiscatedSafe(true);
             CreateHidingSpot("Hide_ParentsBed", gameplayRoot.transform, new Vector2(-12f, 11f), "父母大床", markerSprite);
 
-            // Alice's Bedroom + Alice NPC constrained strictly to the upstairs hallway corridor (x: -5.5..-1.0)
-            CreateHidingSpot("Hide_AliceBed", gameplayRoot.transform, new Vector2(10f, 15.5f), "妹妹床下", markerSprite);
+            // Alice's Bedroom + Real NPC_Alice constrained strictly to the upstairs hallway corridor (x: -5..-1, y: -4..16)
+            CreateHidingSpot("Hide_AliceBed", gameplayRoot.transform, new Vector2(10f, 15f), "妹妹床下", markerSprite);
             Transform[] aliceWPs =
             {
-                CreatePoint("WP_Alice_1", gameplayRoot.transform, new Vector2(-3.3f, 15.5f)),
-                CreatePoint("WP_Alice_2", gameplayRoot.transform, new Vector2(-3.3f, 10.5f)),
-                CreatePoint("WP_Alice_3", gameplayRoot.transform, new Vector2(-3.3f, 4.5f)),
-                CreatePoint("WP_Alice_4", gameplayRoot.transform, new Vector2(-3.3f, -2.5f))
+                CreatePoint("WP_Alice_1", gameplayRoot.transform, new Vector2(-3.0f, 15.0f)),
+                CreatePoint("WP_Alice_2", gameplayRoot.transform, new Vector2(-3.0f, 10.0f)),
+                CreatePoint("WP_Alice_3", gameplayRoot.transform, new Vector2(-3.0f, 4.0f)),
+                CreatePoint("WP_Alice_4", gameplayRoot.transform, new Vector2(-3.0f, -2.5f))
             };
-            var aliceObj = CreateInteractable("NPC_Alice", gameplayRoot.transform, new Vector2(-3.3f, 14.5f), new Vector2(1.2f, 1.2f), new Color(0.95f, 0.45f, 0.78f, 0.9f), markerSprite, "Alice\n(妹妹/蛋糕收买)");
+            var aliceObj = CreateArtInteractable("NPC_Alice", gameplayRoot.transform, new Vector2(-3.0f, 14.0f), AlicePrefabPath, new Vector2(1.2f, 1.2f), new Color(0.95f, 0.45f, 0.78f, 0.9f), markerSprite, "Alice");
             var aliceComp = aliceObj.AddComponent<L3_AliceBribeInteractable>();
             aliceComp.ConfigureWaypoints(aliceWPs);
-            aliceComp.ConfigureBounds(new Vector2(-5.5f, -4.0f), new Vector2(-1.0f, 16.5f));
+            aliceComp.ConfigureBounds(new Vector2(-5.0f, -4.0f), new Vector2(-1.0f, 15.8f));
 
-            // Camera #1 (Upstairs Hallway)
-            var cam1 = CreateInteractable("Camera_1_Upstairs", gameplayRoot.transform, new Vector2(-3.3f, 17.5f), new Vector2(0.9f, 0.9f), new Color(1f, 0.95f, 0.25f, 0.9f), markerSprite, "摄像头#1");
+            // Camera #1 (Real Interactable_Camera prefab in upstairs hallway)
+            var cam1 = CreateArtInteractable("Camera_1_Upstairs", gameplayRoot.transform, new Vector2(-2.5f, 16.0f), CameraPrefabPath, new Vector2(0.9f, 0.9f), new Color(1f, 0.95f, 0.25f, 0.9f), markerSprite, "摄像头#1");
             cam1.AddComponent<L3_SecurityCamera>().Configure("二楼走廊摄像头", -90f, 35f, 0.9f, 8.0f, 22f);
 
-            // Upstairs Stairway Trigger & Landing
-            GameObject stairsUpObj = CreateInteractable("Stairs_Upstairs_To_Downstairs", gameplayRoot.transform, new Vector2(-8f, -5.5f), new Vector2(2.6f, 1.8f), new Color(0.65f, 0.48f, 0.25f, 0.85f), markerSprite, "楼梯\n下楼去一楼");
-            Transform stairsUpLanding = CreatePoint("StairLanding_Upstairs", gameplayRoot.transform, new Vector2(-5.5f, -5.5f));
+            // Upstairs Stairway Trigger & Landing (bottom of upstairs hallway x: -5..0, y: -10..-6)
+            GameObject stairsUpObj = CreateInteractable("Stairs_Upstairs_To_Downstairs", gameplayRoot.transform, new Vector2(-3.0f, -9.0f), new Vector2(2.4f, 1.6f), new Color(0.65f, 0.48f, 0.25f, 0.85f), markerSprite, "楼梯\n下楼去一楼");
+            Transform stairsUpLanding = CreatePoint("StairLanding_Upstairs", gameplayRoot.transform, new Vector2(-3.0f, -6.5f));
 
-            // --- DOWNSTAIRS ("1F" in Base.unity, offset by downstairsOffsetX = 65) ---
-            float ox = downstairsOffsetX;
+            // --- DOWNSTAIRS ("1F" in Base.unity, offset by downstairsOffsetX = 65 -> actual ground x: 90..128, y: -19..17) ---
 
-            // Downstairs Stairway Trigger & Landing
-            GameObject stairsDownObj = CreateInteractable("Stairs_Downstairs_To_Upstairs", gameplayRoot.transform, new Vector2(ox + 24f, 3f), new Vector2(2.6f, 1.8f), new Color(0.65f, 0.48f, 0.25f, 0.85f), markerSprite, "楼梯\n上楼回二楼");
-            Transform stairsDownLanding = CreatePoint("StairLanding_Downstairs", gameplayRoot.transform, new Vector2(ox + 26.5f, 3f));
+            // Downstairs Stairway Trigger & Landing (lower central corridor x: 90..119, y: -9..-3)
+            GameObject stairsDownObj = CreateInteractable("Stairs_Downstairs_To_Upstairs", gameplayRoot.transform, new Vector2(102.0f, -7.5f), new Vector2(2.4f, 1.6f), new Color(0.65f, 0.48f, 0.25f, 0.85f), markerSprite, "楼梯\n上楼回二楼");
+            Transform stairsDownLanding = CreatePoint("StairLanding_Downstairs", gameplayRoot.transform, new Vector2(102.0f, -5.0f));
 
             // Wire Stairs both ways
             Camera mainCam = Camera.main;
             stairsUpObj.AddComponent<L3_StairTransition>().Configure("[E] 下楼梯前往一楼", stairsDownLanding, mainCam);
             stairsDownObj.AddComponent<L3_StairTransition>().Configure("[E] 上楼梯返回二楼", stairsUpLanding, mainCam);
 
-            // EXIT 1: Double-Lock Front Door
-            CreateInteractable("Exit1_FrontDoor", gameplayRoot.transform, new Vector2(ox + 28f, 18.5f), new Vector2(3.6f, 1.2f), new Color(0.95f, 0.25f, 0.25f, 0.9f), markerSprite, "出口1：双锁大门\nL3_FrontDoor")
+            // EXIT 1: Double-Lock Front Door (top center entrance wall, x: 100..119, y: 16.5)
+            CreateInteractable("Exit1_FrontDoor", gameplayRoot.transform, new Vector2(106.0f, 16.5f), new Vector2(3.2f, 1.1f), new Color(0.95f, 0.25f, 0.25f, 0.9f), markerSprite, "出口1：双锁大门\nL3_FrontDoor")
                 .AddComponent<L3_FrontDoorExit>();
 
-            // EXIT 2: Garage Gate
-            CreateInteractable("Exit2_GarageGate", gameplayRoot.transform, new Vector2(ox + 3f, -6.5f), new Vector2(1.4f, 4.2f), new Color(0.25f, 0.58f, 0.98f, 0.9f), markerSprite, "出口2：车库门\nL3_GarageGate")
+            // EXIT 2: Garage Gate (inside Garage x: 90..107, y: -19..-11, left exit wall)
+            CreateInteractable("Exit2_GarageGate", gameplayRoot.transform, new Vector2(91.0f, -15.0f), new Vector2(1.4f, 3.8f), new Color(0.25f, 0.58f, 0.98f, 0.9f), markerSprite, "出口2：车库门\nL3_GarageGate")
                 .AddComponent<L3_GarageGateExit>();
 
-            // EXIT 3: Reinforced Yard Door
-            CreateInteractable("Exit3_YardDoor", gameplayRoot.transform, new Vector2(ox + 62f, -6f), new Vector2(1.4f, 3.2f), new Color(0.28f, 0.88f, 0.42f, 0.9f), markerSprite, "出口3：加固后院门\nL3_YardDoor")
+            // EXIT 3: Reinforced Yard Door (inside Yard x: 123..128, y: -18..5, right fence gate)
+            CreateInteractable("Exit3_YardDoor", gameplayRoot.transform, new Vector2(127.5f, -5.0f), new Vector2(1.4f, 3.0f), new Color(0.28f, 0.88f, 0.42f, 0.9f), markerSprite, "出口3：加固后院门\nL3_YardDoor")
                 .AddComponent<L3_YardDoorExit>();
 
-            // Nailed Downstairs Windows (L3 Countermeasure)
-            CreateInteractable("NailedWindow_LivingRoom", gameplayRoot.transform, new Vector2(ox + 53f, 14f), new Vector2(1.0f, 2.6f), new Color(0.6f, 0.38f, 0.2f, 0.85f), markerSprite, "钉死窗户")
+            // Nailed Downstairs Windows (inside outer walls of Living Room & Kitchen)
+            CreateInteractable("NailedWindow_LivingRoom", gameplayRoot.transform, new Vector2(119.0f, 14.0f), new Vector2(1.0f, 2.4f), new Color(0.6f, 0.38f, 0.2f, 0.85f), markerSprite, "钉死窗户")
                 .AddComponent<L3_NailedWindowFeedback>();
-            CreateInteractable("NailedWindow_Kitchen", gameplayRoot.transform, new Vector2(ox + 3f, 8f), new Vector2(1.0f, 2.6f), new Color(0.6f, 0.38f, 0.2f, 0.85f), markerSprite, "钉死窗户")
+            CreateInteractable("NailedWindow_Kitchen", gameplayRoot.transform, new Vector2(90.5f, 3.0f), new Vector2(1.0f, 2.4f), new Color(0.6f, 0.38f, 0.2f, 0.85f), markerSprite, "钉死窗户")
                 .AddComponent<L3_NailedWindowFeedback>();
 
-            // Kitchen: Fridge (Cake #15) + Locked Cabinet (Basic Lock -> Premium Sausage #18)
-            CreatePickup("Pickup_Cake_Fridge", gameplayRoot.transform, new Vector2(ox + 10f, 4f), L3_ItemId.Cake, "厨房冰箱", new Color(1f, 0.72f, 0.84f), markerSprite);
-            CreateInteractable("Kitchen_LockedCabinet_Basic", gameplayRoot.transform, new Vector2(ox + 16f, 4f), new Vector2(1.8f, 1.3f), new Color(0.82f, 0.6f, 0.3f, 0.9f), markerSprite, "厨房上锁储物柜\n(基础锁:高级香肠)")
-                .AddComponent<L3_KitchenCabinet>();
+            // Kitchen (walkable x: 90..97, y: -1..7): Real Cake prefab + Real KitchenToolbox (Basic Lock -> Premium Sausage #18)
+            var cakeObj = CreateArtInteractable("Pickup_Cake_Fridge", gameplayRoot.transform, new Vector2(91.5f, 6.0f), CakePrefabPath, new Vector2(0.85f, 0.85f), new Color(1f, 0.72f, 0.84f), markerSprite, "蛋糕");
+            cakeObj.AddComponent<L3_ItemPickup>().Configure(L3_ItemId.Cake, "厨房冰箱");
 
-            // Garage: Crowbar (#7) + Hiding Spots
-            CreatePickup("Pickup_Crowbar_Garage", gameplayRoot.transform, new Vector2(ox + 22f, -7f), L3_ItemId.Crowbar, "车库工具架", new Color(0.75f, 0.82f, 0.92f), markerSprite);
-            CreateHidingSpot("Hide_GarageShelf", gameplayRoot.transform, new Vector2(ox + 32f, -8f), "车库货架", markerSprite);
-            CreateHidingSpot("Hide_LivingRoomShelf", gameplayRoot.transform, new Vector2(ox + 36f, 14f), "客厅柜子", markerSprite);
-            CreateHidingSpot("Hide_KitchenShelf", gameplayRoot.transform, new Vector2(ox + 12f, 9f), "厨房货架", markerSprite);
+            var kitchenCab = CreateArtInteractable("Kitchen_LockedCabinet_Basic", gameplayRoot.transform, new Vector2(95.5f, 0.5f), KitchenToolboxPrefabPath, new Vector2(1.8f, 1.3f), new Color(0.82f, 0.6f, 0.3f, 0.9f), markerSprite, "厨房上锁储物柜\n(基础锁)");
+            kitchenCab.AddComponent<L3_KitchenCabinet>();
 
-            // Mom (Patrol Entrance/Dining <-> Kitchen Cooking Window -> MomBackupKey #13)
-            Transform momCookSpot = CreatePoint("Spot_Mom_Cooking", gameplayRoot.transform, new Vector2(ox + 10f, 7f));
+            // Garage (walkable x: 90..107, y: -19..-11): Crowbar (#7) + Hiding Spots
+            CreatePickup("Pickup_Crowbar_Garage", gameplayRoot.transform, new Vector2(100.0f, -13.0f), L3_ItemId.Crowbar, "车库工具架", new Color(0.75f, 0.82f, 0.92f), markerSprite);
+            CreateArtHidingSpot("Hide_GarageShelf", gameplayRoot.transform, new Vector2(105.5f, -17.5f), "车库衣柜/货架", WardrobePrefabPath, markerSprite);
+            CreateArtHidingSpot("Hide_LivingRoomShelf", gameplayRoot.transform, new Vector2(109.0f, 10.5f), "客厅柜子", WardrobePrefabPath, markerSprite);
+            CreateHidingSpot("Hide_KitchenShelf", gameplayRoot.transform, new Vector2(91.5f, 0.5f), "厨房货架", markerSprite);
+
+            // Mom (Real NPC_Mom prefab: Patrol Entrance/Dining <-> Kitchen Stove Cooking Window -> MomBackupKey #13)
+            Transform momCookSpot = CreatePoint("Spot_Mom_Cooking", gameplayRoot.transform, new Vector2(92.0f, 4.0f));
             Transform[] momWPs =
             {
-                CreatePoint("WP_Mom_1", gameplayRoot.transform, new Vector2(ox + 28f, 15f)),
-                CreatePoint("WP_Mom_2", gameplayRoot.transform, new Vector2(ox + 28f, 7f)),
-                CreatePoint("WP_Mom_3", gameplayRoot.transform, new Vector2(ox + 18f, 7f))
+                CreatePoint("WP_Mom_1", gameplayRoot.transform, new Vector2(105.0f, 14.0f)),
+                CreatePoint("WP_Mom_2", gameplayRoot.transform, new Vector2(105.0f, 4.5f)),
+                CreatePoint("WP_Mom_3", gameplayRoot.transform, new Vector2(98.5f, 4.5f))
             };
-            var momObj = CreateInteractable("NPC_Mom", gameplayRoot.transform, new Vector2(ox + 28f, 15f), new Vector2(1.3f, 1.3f), new Color(0.9f, 0.25f, 0.38f, 0.9f), markerSprite, "Mom\n(厨房扒窃窗口)");
+            var momObj = CreateArtInteractable("NPC_Mom", gameplayRoot.transform, new Vector2(105.0f, 14.0f), MomPrefabPath, new Vector2(1.3f, 1.3f), new Color(0.9f, 0.25f, 0.38f, 0.9f), markerSprite, "Mom");
             momObj.AddComponent<L3_PickpocketWindowScheduler>().Configure(L3_ParentRole.Mom, L3_ItemId.MomBackupKey, momWPs, momCookSpot, Vector2.left);
 
-            // Dad (Patrol Living Room <-> TV Sofa Dozing Window -> GarageRemote #17)
-            Transform dadDozeSpot = CreatePoint("Spot_Dad_TVSofa", gameplayRoot.transform, new Vector2(ox + 44f, 13f));
+            // Dad (Real NPC_Dad prefab: Patrol Living Room <-> TV Sofa Dozing Window -> GarageRemote #17)
+            Transform dadDozeSpot = CreatePoint("Spot_Dad_TVSofa", gameplayRoot.transform, new Vector2(116.5f, 11.0f));
             Transform[] dadWPs =
             {
-                CreatePoint("WP_Dad_1", gameplayRoot.transform, new Vector2(ox + 38f, 16f)),
-                CreatePoint("WP_Dad_2", gameplayRoot.transform, new Vector2(ox + 49f, 16f)),
-                CreatePoint("WP_Dad_3", gameplayRoot.transform, new Vector2(ox + 49f, 9f)),
-                CreatePoint("WP_Dad_4", gameplayRoot.transform, new Vector2(ox + 38f, 9f))
+                CreatePoint("WP_Dad_1", gameplayRoot.transform, new Vector2(112.0f, 14.0f)),
+                CreatePoint("WP_Dad_2", gameplayRoot.transform, new Vector2(117.0f, 14.0f)),
+                CreatePoint("WP_Dad_3", gameplayRoot.transform, new Vector2(117.0f, 6.0f)),
+                CreatePoint("WP_Dad_4", gameplayRoot.transform, new Vector2(112.0f, 6.0f))
             };
-            var dadObj = CreateInteractable("NPC_Dad", gameplayRoot.transform, new Vector2(ox + 44f, 16f), new Vector2(1.4f, 1.4f), new Color(0.8f, 0.38f, 0.2f, 0.9f), markerSprite, "Dad\n(客厅扒窃窗口)");
+            var dadObj = CreateArtInteractable("NPC_Dad", gameplayRoot.transform, new Vector2(114.0f, 14.0f), DadPrefabPath, new Vector2(1.4f, 1.4f), new Color(0.8f, 0.38f, 0.2f, 0.9f), markerSprite, "Dad");
             dadObj.AddComponent<L3_PickpocketWindowScheduler>().Configure(L3_ParentRole.Dad, L3_ItemId.GarageRemote, dadWPs, dadDozeSpot, Vector2.right);
 
-            // Doge (Yard -> Premium Sausage #18)
-            CreateInteractable("NPC_Doge", gameplayRoot.transform, new Vector2(ox + 54f, -10f), new Vector2(1.2f, 1.2f), new Color(0.9f, 0.7f, 0.25f, 0.9f), markerSprite, "Doge\n(高级香肠)")
-                .AddComponent<L3_DogeBribeInteractable>();
+            // Doge (Real NPC_Doge prefab inside Yard x: 112..128, y: -18..-13 -> Premium Sausage #18)
+            var dogeObj = CreateArtInteractable("NPC_Doge", gameplayRoot.transform, new Vector2(124.5f, -15.0f), DogePrefabPath, new Vector2(1.2f, 1.2f), new Color(0.9f, 0.7f, 0.25f, 0.9f), markerSprite, "Doge");
+            dogeObj.AddComponent<L3_DogeBribeInteractable>();
 
-            // Cameras #2 (Entrance) & #3 (Yard)
-            var cam2 = CreateInteractable("Camera_2_Entrance", gameplayRoot.transform, new Vector2(ox + 32f, 17.5f), new Vector2(0.9f, 0.9f), new Color(1f, 0.95f, 0.25f, 0.9f), markerSprite, "摄像头#2");
+            // Cameras #2 (Entrance) & #3 (Yard) using Real Interactable_Camera prefab
+            var cam2 = CreateArtInteractable("Camera_2_Entrance", gameplayRoot.transform, new Vector2(110.0f, 16.5f), CameraPrefabPath, new Vector2(0.9f, 0.9f), new Color(1f, 0.95f, 0.25f, 0.9f), markerSprite, "摄像头#2");
             cam2.AddComponent<L3_SecurityCamera>().Configure("玄关摄像头", -120f, 40f, 0.85f, 8.5f, 22f);
 
-            var cam3 = CreateInteractable("Camera_3_Yard", gameplayRoot.transform, new Vector2(ox + 58f, -1f), new Vector2(0.9f, 0.9f), new Color(1f, 0.95f, 0.25f, 0.9f), markerSprite, "摄像头#3");
-            cam3.AddComponent<L3_SecurityCamera>().Configure("后院摄像头", 145f, 35f, 1.0f, 8.0f, 22f);
+            var cam3 = CreateArtInteractable("Camera_3_Yard", gameplayRoot.transform, new Vector2(125.0f, 4.0f), CameraPrefabPath, new Vector2(0.9f, 0.9f), new Color(1f, 0.95f, 0.25f, 0.9f), markerSprite, "摄像头#3");
+            cam3.AddComponent<L3_SecurityCamera>().Configure("后院摄像头", -90f, 30f, 1.0f, 8.0f, 22f);
 
             // 3. Reuse existing Player_Alex from Base.unity (prevents duplicate players!)
             //    Only instantiate a new prefab if Base.unity had no AlexMovement character.
@@ -355,6 +366,63 @@ namespace HouseArrest.L3.Editor
             if (mr != null) mr.sortingOrder = 25;
 
             return go;
+        }
+
+        private static GameObject CreateArtInteractable(string name, Transform parent, Vector2 pos, string prefabPath, Vector2 fallbackSize, Color fallbackColor, Sprite fallbackSprite, string label)
+        {
+            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
+            if (prefab == null)
+            {
+                return CreateInteractable(name, parent, pos, fallbackSize, fallbackColor, fallbackSprite, label);
+            }
+
+            GameObject go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, parent);
+            go.name = name;
+            go.transform.position = new Vector3(pos.x, pos.y, 0f);
+
+            // Disable GroundYSort (which computes negative sortingOrder for y>0 and hides sprites under Base.unity floors)
+            // and disable standalone demo scripts on this L3 scene instance without touching the shared prefab.
+            foreach (var mb in go.GetComponentsInChildren<MonoBehaviour>(true))
+            {
+                if (mb == null) continue;
+                string typeName = mb.GetType().Name;
+                if (typeName == "GroundYSort" || typeName == "SecurityCamera" || typeName == "Wardrobe" || typeName == "KitchenToolbox" || typeName == "PickupItem")
+                {
+                    mb.enabled = false;
+                }
+            }
+
+            // Ensure sprites render cleanly above Base.unity floor & low-furniture tilemaps
+            foreach (var sg in go.GetComponentsInChildren<UnityEngine.Rendering.SortingGroup>(true))
+            {
+                if (sg != null) sg.sortingOrder = 14;
+            }
+            foreach (var sr in go.GetComponentsInChildren<SpriteRenderer>(true))
+            {
+                if (sr != null) sr.sortingOrder = 14;
+            }
+
+            // Ensure a trigger Collider2D exists on the root for L3_PlayerAgent [E] interaction
+            var rootCol = go.GetComponent<Collider2D>();
+            if (rootCol == null)
+            {
+                var box = go.AddComponent<BoxCollider2D>();
+                box.isTrigger = true;
+                float invScale = go.transform.localScale.x > 0.01f ? 1f / go.transform.localScale.x : 1f;
+                box.size = new Vector2(1.4f * invScale, 1.4f * invScale);
+            }
+            else
+            {
+                rootCol.isTrigger = true;
+            }
+
+            return go;
+        }
+
+        private static void CreateArtHidingSpot(string name, Transform parent, Vector2 pos, string displayName, string prefabPath, Sprite fallbackSprite)
+        {
+            var go = CreateArtInteractable(name, parent, pos, prefabPath, new Vector2(1.4f, 1.1f), new Color(0.22f, 0.5f, 0.78f, 0.8f), fallbackSprite, $"H:{displayName}");
+            go.AddComponent<L3_HidingSpot>().Configure(displayName);
         }
 
         private static void CreatePickup(string name, Transform parent, Vector2 pos, L3_ItemId itemId, string locationHint, Color color, Sprite sprite)

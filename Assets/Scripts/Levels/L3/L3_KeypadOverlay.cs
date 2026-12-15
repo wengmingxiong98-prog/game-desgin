@@ -45,6 +45,7 @@ namespace HouseArrest.L3
 
             if (L3_InputHelper.EscapePressedThisFrame())
             {
+                L3_InputHelper.ConsumeEscapeThisFrame();
                 Close();
                 _onCancel?.Invoke();
                 return;

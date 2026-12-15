@@ -63,7 +63,7 @@ namespace HouseArrest.L3
             _bridge = FindFirstObjectByType<L3_CoreBridge>();
             _playerAgent = FindFirstObjectByType<L3_PlayerAgent>();
             _cachedPlayer = FindFirstObjectByType<L3_WhiteboxPlayer>();
-            if (bodyRenderer == null) bodyRenderer = GetComponent<SpriteRenderer>();
+            if (bodyRenderer == null) bodyRenderer = GetComponentInChildren<SpriteRenderer>();
 
             if (obstacleMask.value == 0)
             {

@@ -51,6 +51,12 @@ namespace HouseArrest.L3
             }
         }
 
+        public void ResetForNewRun()
+        {
+            _collected = false;
+            gameObject.SetActive(true);
+        }
+
         public void RespawnIfConfiscated(L3_CoreBridge bridge)
         {
             if (!_collected || bridge == null) return;

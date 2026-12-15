@@ -138,11 +138,18 @@ namespace HouseArrest.L3
 
             foreach (var pickup in _registeredPickups)
             {
-                if (pickup != null && coreBridge != null)
+                if (pickup != null)
                 {
-                    pickup.RespawnIfConfiscated(coreBridge);
+                    pickup.ResetForNewRun();
                 }
             }
+
+            foreach (var cab in FindObjectsByType<L3_KitchenCabinet>(FindObjectsSortMode.None))
+                cab?.ResetForNewRun();
+            foreach (var safe in FindObjectsByType<L3_SafeCodePuzzle>(FindObjectsSortMode.None))
+                safe?.ResetForNewRun();
+            foreach (var parentNpc in FindObjectsByType<L3_PickpocketWindowScheduler>(FindObjectsSortMode.None))
+                parentNpc?.ResetForNewRun();
 
             currentObjective = "逃出家门，冲向派对";
             onObjectiveUpdated?.Invoke(currentObjective);

@@ -64,14 +64,22 @@ namespace HouseArrest.L3
 #endif
         }
 
+        private static int _escapeConsumedFrame = -1;
+
         public static bool EscapePressedThisFrame()
         {
+            if (_escapeConsumedFrame == Time.frameCount) return false;
 #if ENABLE_INPUT_SYSTEM
             var kb = Keyboard.current;
             return kb != null && kb.escapeKey.wasPressedThisFrame;
 #else
             return Input.GetKeyDown(KeyCode.Escape);
 #endif
+        }
+
+        public static void ConsumeEscapeThisFrame()
+        {
+            _escapeConsumedFrame = Time.frameCount;
         }
 
         public static bool BackspacePressedThisFrame()

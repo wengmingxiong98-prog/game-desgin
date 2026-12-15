@@ -18,6 +18,7 @@ namespace HouseArrest.L3
         [SerializeField] private Color openedColor = new Color(0.45f, 0.8f, 0.55f);
 
         private bool _rewardTaken;
+        private Color _initialColor;
 
         public void ConfigureAsConfiscatedSafe(bool confiscatedMode)
         {
@@ -28,6 +29,13 @@ namespace HouseArrest.L3
         {
             if (keypadOverlay == null) keypadOverlay = FindFirstObjectByType<L3_KeypadOverlay>();
             if (visualRenderer == null) visualRenderer = GetComponent<SpriteRenderer>();
+            if (visualRenderer != null) _initialColor = visualRenderer.color;
+        }
+
+        public void ResetForNewRun()
+        {
+            _rewardTaken = false;
+            if (visualRenderer != null) visualRenderer.color = _initialColor;
         }
 
         public string GetPromptText(L3_CoreBridge bridge)
