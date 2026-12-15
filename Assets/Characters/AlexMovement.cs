@@ -25,6 +25,8 @@ public class AlexMovement : MonoBehaviour
 
     public bool IsHiding { get; private set; }
     public bool IsHidden { get; private set; }
+    public bool MovementLocked { get; private set; }
+    public void SetMovementLocked(bool locked) { MovementLocked = locked; if (locked) { desiredVelocity = Vector2.zero; if(body != null) body.linearVelocity = Vector2.zero; animator.SetBool(IsMoving,false); animator.SetBool(IsSneaking,false); } }
 
     private static readonly string[] HideFrames = { "Sneak_0", "Sneak_1", "Sneak_2" };
 
@@ -44,7 +46,7 @@ public class AlexMovement : MonoBehaviour
 
     private void Update()
     {
-        if (IsHiding)
+        if (IsHiding || MovementLocked)
         {
             desiredVelocity = Vector2.zero;   // stay put while hiding (Rigidbody movement)
             return;
@@ -88,7 +90,7 @@ public class AlexMovement : MonoBehaviour
 
     private void FixedUpdate()
     {
-        body.linearVelocity = desiredVelocity;
+        body.linearVelocity = (MovementLocked || IsHiding) ? Vector2.zero : desiredVelocity;
     }
 
     private void OnDisable()

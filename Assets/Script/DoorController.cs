@@ -14,6 +14,8 @@ public class DoorController : MonoBehaviour
     public bool isLocked = false;     // 是否上锁
     public bool interactionHandledExternally;
     public string requiredItem = "";  // 开锁所需道具名称（如 Lockpick）
+    [Tooltip("只锁玩家：玩家第一次要消耗一个简易开锁器才能打开，之后随意开关。NPC 不受影响。")]
+    public bool needsLockpick;
 
     [Header("可选：交互提示 UI")]
     public GameObject promptUI;       // 门前提示图标或文字对象（可留空）
@@ -67,6 +69,7 @@ public class DoorController : MonoBehaviour
 
     public void TryToggleDoor()
     {
+        if (needsLockpick) return;   // the player's E handler consumes a Lockpick first and clears this
         if (isLocked)
         {
             // TODO: 后续接入背包/道具检查后将 isLocked 设为 false

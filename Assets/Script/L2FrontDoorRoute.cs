@@ -22,7 +22,17 @@ public sealed class L2FrontDoorRoute : MonoBehaviour
     private DoorController[] doors;
     private L2RoutePoint nearby;
     private int wardrobeHangers;
-    private bool hanger, screwdriver, kit, bedsheet, rope, snack, yardKey;
+    private PlayerBackpack inventory;
+    private PlayerBackpack Inventory => inventory != null ? inventory : inventory = GetComponent<PlayerBackpack>();
+    private bool Has(SearchItemType t) => Inventory != null && Inventory.HasItem(t);
+    private void SetItem(SearchItemType t, bool value) { if(value) { if(!Has(t)) Inventory.TryAddItem(t); } else Inventory.ConsumeItem(t); }
+    private bool hanger { get => Has(SearchItemType.Hanger); set => SetItem(SearchItemType.Hanger, value); }
+    private bool screwdriver { get => Has(SearchItemType.Screwdriver); set => SetItem(SearchItemType.Screwdriver, value); }
+    private bool kit { get => Has(SearchItemType.LockpickKit); set => SetItem(SearchItemType.LockpickKit, value); }
+    private bool bedsheet { get => Has(SearchItemType.Bedsheet); set => SetItem(SearchItemType.Bedsheet, value); }
+    private bool rope { get => Has(SearchItemType.BedsheetRope); set => SetItem(SearchItemType.BedsheetRope, value); }
+    private bool snack { get => Has(SearchItemType.Snack); set => SetItem(SearchItemType.Snack, value); }
+    private bool yardKey { get => Has(SearchItemType.YardKey); set => SetItem(SearchItemType.YardKey, value); }
     private bool frontUnlocked, grilleRemoved, dogeBribed, backUnlocked;
     private bool escaped;
     private string escapeRoute;
@@ -56,18 +66,20 @@ public sealed class L2FrontDoorRoute : MonoBehaviour
     }
 
 
-    public List<L2BedroomItem> BackpackItems(){
-        var result=new List<L2BedroomItem>();for(int i=0;i<(hanger?Mathf.Max(1,wardrobeHangers):0);i++)result.Add(L2BedroomItem.Hanger);
-        if(kit)result.Add(L2BedroomItem.Lockpick);if(screwdriver)result.Add(L2BedroomItem.Screwdriver);if(bedsheet)result.Add(L2BedroomItem.Bedsheet);if(rope)result.Add(L2BedroomItem.Rope);if(snack)result.Add(L2BedroomItem.Snack);if(yardKey)result.Add(L2BedroomItem.YardKey);return result;
+    public List<L2BedroomItem> BackpackItems() {
+        var result = new List<L2BedroomItem>();
+        for(int i=0;i<Inventory.Capacity;i++) { var t=L2SharedItems.FromShared(Inventory.GetSlot(i)); if(t!=L2BedroomItem.None) result.Add(t); }
+        return result;
     }
-    public bool TryStoreBackpackItem(L2BedroomItem item){if(item==L2BedroomItem.None||BackpackItems().Count>=4)return false;if(item!=L2BedroomItem.Hanger&&BackpackItems().Contains(item))return false;
-        switch(item){case L2BedroomItem.Hanger:wardrobeHangers=(hanger?Mathf.Max(1,wardrobeHangers):0)+1;hanger=true;break;case L2BedroomItem.Lockpick:kit=true;break;case L2BedroomItem.Screwdriver:screwdriver=true;break;case L2BedroomItem.Bedsheet:bedsheet=true;break;case L2BedroomItem.Rope:rope=true;break;case L2BedroomItem.Snack:snack=true;break;case L2BedroomItem.YardKey:yardKey=true;break;default:return false;}return true;
-    }
-    public bool RemoveBackpackItem(L2BedroomItem item){if(!BackpackItems().Contains(item))return false;switch(item){case L2BedroomItem.Hanger:wardrobeHangers=Mathf.Max(1,wardrobeHangers)-1;hanger=wardrobeHangers>0;break;case L2BedroomItem.Lockpick:kit=false;break;case L2BedroomItem.Screwdriver:screwdriver=false;break;case L2BedroomItem.Bedsheet:bedsheet=false;break;case L2BedroomItem.Rope:rope=false;break;case L2BedroomItem.Snack:snack=false;break;case L2BedroomItem.YardKey:yardKey=false;break;}return true;}
+    public bool TryStoreBackpackItem(L2BedroomItem item) => Inventory.TryAddItem(L2SharedItems.ToShared(item));
+    public bool RemoveBackpackItem(L2BedroomItem item) => Inventory.ConsumeItem(L2SharedItems.ToShared(item));
 
     private void Awake()
     {
         movement = GetComponent<AlexMovement>();
+        inventory = GetComponent<PlayerBackpack>();
+        if(inventory == null) inventory = gameObject.AddComponent<PlayerBackpack>();
+        SearchUIState.InteractionBlocked = false;
         body = GetComponent<Rigidbody2D>();
         playerCollider = GetComponent<Collider2D>();
         // Include inactive points: the Yard Key only appears after Doge is bribed.
@@ -99,7 +111,7 @@ public sealed class L2FrontDoorRoute : MonoBehaviour
 
     private void Update()
     {
-        if (L2WardrobeLootUI.IsOpen) return;
+        if (SearchContainerUI.IsOpen || CraftingUI.IsOpen) return;
         var keyboard = Keyboard.current;
         if (escaped)
         {
@@ -107,7 +119,7 @@ public sealed class L2FrontDoorRoute : MonoBehaviour
                 SceneManager.LoadScene(gameObject.scene.name);
             return;
         }
-        if (Time.time < frozenUntil) return;
+        if (Time.time < frozenUntil || movement.IsHiding || movement.MovementLocked || SearchUIState.InteractionBlocked) return;
         if (!movement.enabled) movement.enabled = true;
         UpdateFloor();
 
@@ -115,7 +127,7 @@ public sealed class L2FrontDoorRoute : MonoBehaviour
         float closest = float.PositiveInfinity;
         foreach (var point in points)
         {
-            if (!point.IsInRange(playerCollider) || !L2Floors.CountsOn(point, CurrentFloor)) continue;
+            if (point.GetComponent<SearchContainer>() != null || !point.IsInRange(playerCollider) || !L2Floors.CountsOn(point, CurrentFloor)) continue;
             if (point.Kind == L2RoutePoint.Action.Exit)
             {
                 if (frontUnlocked && point.Door.isOpen && body.position.y > point.Door.solidCollider.transform.TransformPoint(
@@ -128,7 +140,7 @@ public sealed class L2FrontDoorRoute : MonoBehaviour
             }
             if (point.Kind == L2RoutePoint.Action.YardExit)
             {
-                Escape("Climbed over the backyard fence.");
+                if (backUnlocked) Escape("Climbed over the backyard fence.");
                 return;
             }
             float distance = ((Vector2)point.transform.position - body.position).sqrMagnitude;
@@ -137,7 +149,8 @@ public sealed class L2FrontDoorRoute : MonoBehaviour
             nearby = point;
         }
 
-        if (keyboard == null || !keyboard.eKey.wasPressedThisFrame) return;
+        if (!SearchUIState.InteractPressed || SearchUIState.IsInteractionUsedThisFrame) return;
+        SearchUIState.MarkInteractionUsed();
         if (nearby != null) Interact(nearby);
         else ToggleNearestDoor();
     }
@@ -158,6 +171,14 @@ public sealed class L2FrontDoorRoute : MonoBehaviour
         }
         if (best == null) return;
         if (best.isLocked) { Notify("This door is locked."); return; }
+        if (best.needsLockpick)
+        {
+            // Player-only lock: one Simple Lockpick (hanger, crafted) opens it for good and is used up.
+            if (Inventory == null || !Inventory.HasLockpick) { Notify("门锁着，需要简易开锁器（用衣架合成）。"); return; }
+            Inventory.ConsumeLockpick();
+            best.needsLockpick = false;
+            Notify("用简易开锁器打开了门，开锁器用掉了。以后这扇门可以随意开关。");
+        }
         if (best.isOpen && best.solidCollider is BoxCollider2D box)
         {
             Vector2 centre = box.transform.TransformPoint(box.offset);
@@ -175,7 +196,7 @@ public sealed class L2FrontDoorRoute : MonoBehaviour
     private void FixedUpdate()
     {
         var keyboard = Keyboard.current;
-        if (keyboard == null || escaped || !movement.enabled) return;
+        if (keyboard == null || escaped || !movement.enabled || movement.MovementLocked || movement.IsHiding) return;
         float h = (keyboard.dKey.isPressed ? 1 : 0) - (keyboard.aKey.isPressed ? 1 : 0);
         float v = (keyboard.wKey.isPressed ? 1 : 0) - (keyboard.sKey.isPressed ? 1 : 0);
         Vector2 velocity = body.linearVelocity;
@@ -221,7 +242,7 @@ public sealed class L2FrontDoorRoute : MonoBehaviour
     private void Interact(L2RoutePoint point)
     {
         bool pickup=point.Kind==L2RoutePoint.Action.Hanger||point.Kind==L2RoutePoint.Action.Screwdriver||point.Kind==L2RoutePoint.Action.Bedsheet||point.Kind==L2RoutePoint.Action.Snack||point.Kind==L2RoutePoint.Action.YardKey;
-        if(pickup && BackpackItems().Count>=4){Notify("Backpack full (4/4). Store items in the wardrobe first.");return;}
+        if(pickup && Inventory.IsFull){Notify("背包已满，请先把物品存入柜子。");return;}
 
         switch (point.Kind)
         {
@@ -281,12 +302,7 @@ public sealed class L2FrontDoorRoute : MonoBehaviour
 
     private void Craft()
     {
-        var made = new List<string>();
-        if (bedsheet && !rope) { bedsheet = false; rope = true; made.Add("Bedsheet Rope"); }
-        // The screwdriver is a tool: the kit uses the hanger, the screwdriver is kept for the window bars.
-        if (hanger && screwdriver && !kit && !frontUnlocked) { RemoveBackpackItem(L2BedroomItem.Hanger); kit = true; made.Add("Lockpick Kit (screwdriver kept)"); }
-        Notify(made.Count > 0 ? "Crafted: " + string.Join(" + ", made) + "."
-            : "Recipes: hanger + screwdriver = Lockpick Kit,  bedsheet = Bedsheet Rope.");
+        if(CraftingUI.Instance != null) CraftingUI.Instance.Open(movement, Inventory);
     }
 
     private void StudyWindow(L2RoutePoint point)
@@ -342,7 +358,8 @@ public sealed class L2FrontDoorRoute : MonoBehaviour
     public void Caught(string by)
     {
         if (escaped || Time.time < frozenUntil) return;
-        if (!keepItemsWhenCaught) hanger = screwdriver = kit = bedsheet = rope = snack = yardKey = false;
+        SearchContainerUI.Instance?.Close(); CraftingUI.Instance?.Close();
+        if (!keepItemsWhenCaught) for(int i=0;i<Inventory.Capacity;i++) Inventory.TryRemoveAt(i,out _);
         body.linearVelocity = Vector2.zero;
         body.position = spawn;
         transform.position = spawn;
@@ -357,6 +374,8 @@ public sealed class L2FrontDoorRoute : MonoBehaviour
 
     private void Escape(string how)
     {
+        SearchContainerUI.Instance?.Close(); CraftingUI.Instance?.Close();
+        SearchUIState.InteractionBlocked = true;
         escaped = true;
         escapeRoute = how;
         movement.enabled = false;
@@ -409,7 +428,7 @@ public sealed class L2FrontDoorRoute : MonoBehaviour
 
     private void OnGUI()
     {
-        if (L2WardrobeLootUI.IsOpen) return;
+        if (SearchContainerUI.IsOpen || CraftingUI.IsOpen) return;
         if (escaped)
         {
             GUI.Box(new Rect(Screen.width / 2f - 170, Screen.height / 2f - 48, 340, 96),
@@ -425,7 +444,7 @@ public sealed class L2FrontDoorRoute : MonoBehaviour
         foreach (var point in points)
         {
             if (camera == null || point == null || !point.isActiveAndEnabled || !L2Floors.CountsOn(point, CurrentFloor)) continue;
-            if (point.Kind == L2RoutePoint.Action.Exit || point.Kind == L2RoutePoint.Action.YardExit) continue;
+            if (point.Kind == L2RoutePoint.Action.Exit || point.Kind == L2RoutePoint.Action.YardExit || point.GetComponent<InteractablePromptEffect>() != null) continue;
             if ((point.transform.position - transform.position).sqrMagnitude > 49) continue;
             var pixel = camera.WorldToScreenPoint(point.transform.position + Vector3.up * .7f);
             if (pixel.z <= 0) continue;

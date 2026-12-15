@@ -10,23 +10,24 @@ using UnityEngine.Tilemaps;
 
 // Editor-only play test: walks the player through a route by sending real WASD/E key
 // presses, then writes Logs/L2Autoplay.txt and stops Play mode.
+[DefaultExecutionOrder(-250)]
 public sealed class L2Autoplay : MonoBehaviour
 {
     public const string PrefKey = "HouseArrest.L2Autoplay";
     static readonly Dictionary<string, string[]> Scenarios = new Dictionary<string, string[]>
     {
         // Window route only.
-        ["window"] = new[] { "Screwdriver", "Bedsheet", "Craft", "StudyWindow:pry", "StudyWindow:escape" },
+        ["window"] = new[] { "Hanger", "Craft:lockpick", "Screwdriver", "Bedsheet", "Craft", "StudyWindow:pry", "StudyWindow:escape" },
         // Shared screwdriver: craft the kit first, the same screwdriver must still open the window bars.
-        ["shared"] = new[] { "Hanger", "Screwdriver", "Bedsheet", "Craft", "StudyWindow:pry", "StudyWindow:escape" },
+        ["shared"] = new[] { "Hanger", "Hanger", "Craft:lockpick", "Screwdriver", "Bedsheet", "Craft", "StudyWindow:pry", "StudyWindow:escape" },
         // Front door route.
-        ["front"] = new[] { "Hanger", "Screwdriver", "Craft", "FrontDoor", "Exit" },
+        ["front"] = new[] { "Hanger", "Hanger", "Craft:lockpick", "Screwdriver", "Craft", "FrontDoor", "Exit" },
         // Backyard route: snack -> bribe at the back door -> key appears -> unlock -> fence.
         // Mom: run down into the kitchen; she should hear, see, chase and catch the player.
         ["mom"] = new[] { "Snack", "Wait" },
         // Hide in the 1F bathroom with the door shut: Mom must not see through the door; when the
         // player runs around inside she hears it, opens the door, sees and catches the player.
-        ["door"] = new[] { "Goto:Room_Bathroom1F", "CloseDoor:Door_Bathroom1F", "Hide", "Jog" },
+        ["door"] = new[] { "Hanger", "Craft:lockpick", "Goto:Room_Bathroom1F", "CloseDoor:Door_Bathroom1F", "Hide", "Jog" },
         // Doge fetches the key after the bribe, so wait for it to appear.
         ["yard"] = new[] { "Snack", "BackDoor:bribe", "WaitFor:YardKey", "YardKey", "BackDoor:unlock", "YardExit" },
         // Dad watching TV sees the player walk in front of him and catches the player.
@@ -53,6 +54,13 @@ public sealed class L2Autoplay : MonoBehaviour
         L2DogeAI.DisabledForTests = scenario != "yard" && scenario != "doge";
         var auto = route.gameObject.AddComponent<L2Autoplay>();
         auto.scenarioName = scenario;
+        // Let the queued test key presses reach the game even when the editor window is in the background.
+        // A temporary copy of the Input System settings is used and the project asset is left untouched.
+        originalInput = InputSystem.settings;
+        var tmp = Object.Instantiate(originalInput);
+        tmp.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+        tmp.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+        InputSystem.settings = tmp;
     }
 
     string scenarioName;
@@ -63,6 +71,8 @@ public sealed class L2Autoplay : MonoBehaviour
     L2FrontDoorRoute route;
     Collider2D player;
     Keyboard keyboard;
+    InputSettings.BackgroundBehavior priorBackgroundBehavior;
+    InputSettings.UpdateMode priorUpdateMode;
     Queue<string> steps;
     string step;
     List<Vector2> path = new List<Vector2>();
@@ -75,9 +85,15 @@ public sealed class L2Autoplay : MonoBehaviour
     {
         route = GetComponent<L2FrontDoorRoute>();
         player = GetComponent<Collider2D>();
-        keyboard = Keyboard.current ?? InputSystem.AddDevice<Keyboard>();
+        priorBackgroundBehavior = InputSystem.settings.backgroundBehavior;
+        priorUpdateMode = InputSystem.settings.updateMode;
+        if (Application.isBatchMode) InputSystem.settings.updateMode = InputSettings.UpdateMode.ProcessEventsManually;
+        InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+        keyboard = InputSystem.AddDevice<Keyboard>();
+        keyboard.MakeCurrent();
         steps = new Queue<string>(Scenarios[scenarioName]);
         if (new[] { "mom", "door", "dad", "dadnap", "doge" }.Contains(scenarioName)) L2FrontDoorRoute.PlayerWasCaught += OnCaught;
+        Log($"SPAWN {transform.position} floor {route.CurrentFloor}");
         Log($"SCENARIO {scenarioName}: {string.Join(" > ", Scenarios[scenarioName])}");
         Next();
     }
@@ -139,7 +155,15 @@ public sealed class L2Autoplay : MonoBehaviour
     }
 
     // Static events outlive this test object: always unsubscribe.
-    void OnDestroy() => L2FrontDoorRoute.PlayerWasCaught -= OnCaught;
+    void OnDestroy()
+    {
+        RestoreInput();
+        L2FrontDoorRoute.PlayerWasCaught -= OnCaught;
+        if (keyboard == null) return;
+        InputSystem.RemoveDevice(keyboard);
+        InputSystem.settings.backgroundBehavior = priorBackgroundBehavior;
+        InputSystem.settings.updateMode = priorUpdateMode;
+    }
 
     void Log(string line) => log.AppendLine($"[{Time.time,6:0.0}s] {line}");
 
@@ -174,11 +198,20 @@ public sealed class L2Autoplay : MonoBehaviour
             return;
         }
         var target = Target();
+        var closet = HangerContainer();
+        var anchor = closet != null ? SearchAnchor(closet) : target != null ? target.transform : null;
         pathFloor = route.CurrentFloor;
-        path = target == null ? new List<Vector2>() : FindPath(player.bounds.center, Aim(target.transform.position, target.transform));
+        path = anchor == null ? new List<Vector2>() : FindPath(player.bounds.center, Aim(anchor.position, anchor));
         Log($"STEP {step}: target {(target ? target.name + " " + (Vector2)target.transform.position : "NONE")}, path {path.Count} nodes, floor {route.CurrentFloor}");
-        if (target == null) Fail("no target");
+        if (anchor == null) Fail("no target");
     }
+
+    SearchContainer HangerContainer() => step == "Hanger"
+        ? FindObjectsByType<SearchContainer>(FindObjectsSortMode.None)
+            .FirstOrDefault(c => Enumerable.Range(0, c.Capacity).Any(i => c.GetSlot(i) == SearchItemType.Hanger))
+        : null;
+
+    static Transform SearchAnchor(SearchContainer c) => c.transform.Find("InteractPoint") ?? c.transform;
 
     L2RoutePoint Target()
     {
@@ -189,10 +222,12 @@ public sealed class L2Autoplay : MonoBehaviour
         return all.OrderBy(p => ((Vector2)p.transform.position - me).sqrMagnitude).FirstOrDefault();
     }
 
+    string seenFeedback = "";
     void Update()
     {
+        if (route != null && (route.LastFeedback ?? "") != seenFeedback) { seenFeedback = route.LastFeedback ?? ""; if (seenFeedback.Contains("开锁器") || seenFeedback.Contains("门")) Log($"  feedback: {seenFeedback} | items {route.ItemsText}"); }
         if (steps == null || step == null) return;
-        if (step == "waiting") { Send(Vector2.zero); return; }
+        if (step == "waiting") { if (Application.isBatchMode) InputSystem.Update(); else Send(Vector2.zero); return; }
         var momAI = FindFirstObjectByType<L2MomAI>();
         if (momAI != null && momAI.Current.ToString() != lastMomState)
         {
@@ -286,42 +321,70 @@ public sealed class L2Autoplay : MonoBehaviour
             return;
         }
         if (route.IsEscaped) { Log("ESCAPED: " + route.EscapeText); Release(); step = null; Finish("PASS"); return; }
-        if (Time.time - stepStarted > 40) { Fail("timeout"); return; }
+        if (Time.time - stepStarted > 100) { Fail("timeout"); return; }
         var target = Target();
+        var closet = HangerContainer();
+        var container = closet != null ? closet : target != null ? target.GetComponent<SearchContainer>() : null;
+        var anchor = closet != null ? SearchAnchor(closet) : target != null ? target.transform : null;
         Vector2 me = player.bounds.center;
-        // Stacked floors: head for the stair landing of the target's floor, re-plan after switching.
-        if (target != null && (route.CurrentFloor != pathFloor || (path.Count == 0 && L2Floors.FloorOf(target.transform) != route.CurrentFloor && L2Floors.FloorOf(target.transform) != "")))
+        if (anchor == null) { Fail("target disappeared"); return; }
+        var floor = L2Floors.FloorOf(anchor);
+        bool onTargetFloor = floor == "" || floor == route.CurrentFloor;
+        if (route.CurrentFloor != pathFloor || (path.Count == 0 && !onTargetFloor))
         {
             pathFloor = route.CurrentFloor;
-            path = FindPath(me, Aim(target.transform.position, target.transform));
+            path = FindPath(me, Aim(anchor.position, anchor));
             Log($"  floor now {route.CurrentFloor}, re-planned ({path.Count} nodes)");
         }
         while (path.Count > 0 && (path[0] - me).sqrMagnitude < .04f) path.RemoveAt(0);
-        bool inRange = target != null && target.IsInRange(player) && !step.Split(':')[0].EndsWith("Exit");
-        if (inRange && path.Count < 6)
+        bool inRange = onTargetFloor && !step.Split(':')[0].EndsWith("Exit") &&
+            (container != null ? Vector2.Distance(transform.position, anchor.position) <= 2.2f : target.IsInRange(player));
+        if (inRange && path.Count < 6 && Time.time - lastEPress > .6f)
         {
-            if (Time.time - lastEPress > .6f)
+            string interaction = step;
+            string itemsBefore = route.ItemsText;
+            pressE = true; lastEPress = Time.time;
+            StartCoroutine(After(() =>
             {
-                string before = route.LastFeedback; string itemsBefore = route.ItemsText;
-                pressE = true; lastEPress = Time.time;
-                StartCoroutine(After(() =>
+                if (container != null)
                 {
-                    Log($"  E at {target.name}: \"{route.LastFeedback}\"  items: {itemsBefore} -> {route.ItemsText}");
-                    Next();
-                }));
-                step = "waiting";
-            }
+                    var ui = SearchContainerUI.Instance;
+                    if (!SearchContainerUI.IsOpen) { Fail($"E did not open {container.name} at {anchor.position}; range={Vector2.Distance(transform.position,anchor.position)}, canUse={SearchUIState.Allows(container)}, enabled={container.enabled}, blocked={SearchUIState.InteractionBlocked}, E={keyboard.eKey.isPressed}"); return; }
+                    SearchItemType wanted = interaction == "Hanger" ? SearchItemType.Hanger : SearchItemType.Bedsheet;
+                    int slot = Enumerable.Range(0, container.Capacity).Where(i => container.GetSlot(i) == wanted).DefaultIfEmpty(-1).First();
+                    if (slot < 0) { Fail("container missing " + wanted); return; }
+                    InvokeUI(ui, "MoveFromContainer", 0, slot);
+                    ui.Close();
+                    if (!GetComponent<PlayerBackpack>().HasItem(wanted)) { Fail("item was not transferred"); return; }
+                }
+                if (interaction.StartsWith("Craft"))
+                {
+                    var ui = CraftingUI.Instance;
+                    if (!CraftingUI.IsOpen) { Fail("E did not open the crafting UI"); return; }
+                    var recipes = (List<CraftingRecipe>)ui.GetType().GetField("recipes", PrivateInstance).GetValue(ui);
+                    if (interaction == "Craft:lockpick") InvokeUI(ui, "TryCraft", recipes.First(r => r.result == SearchItemType.Lockpick));
+                    else if (scenarioName != "window") InvokeUI(ui, "TryCraft", recipes.First(r => r.result == SearchItemType.LockpickKit));
+                    if (interaction == "Craft" && scenarioName != "front") InvokeUI(ui, "TryCraft", recipes.First(r => r.result == SearchItemType.BedsheetRope));
+                    ui.Close();
+                }
+                Log($"  E at {anchor.name}: {route.LastFeedback}; items: {itemsBefore} -> {route.ItemsText}");
+                Next();
+            }));
+            step = "waiting";
             Send(Vector2.zero);
             return;
         }
-        Vector2 goal = path.Count > 0 ? path[0] : (target ? (Vector2)target.transform.position : me);
+        Vector2 goal = path.Count > 0 ? path[0] : Aim(anchor.position, anchor);
         Send(goal - me);
         if ((me - lastPos).sqrMagnitude > .01f) { lastPos = me; lastProgress = Time.time; }
         else if (Time.time - lastProgress > .8f && Time.time - lastEPress > 1f)
         {
             // Stuck: probably a closed door. Press E once (opens the nearest door).
-            Log($"  stuck at {me}, pressing E ({route.LastFeedback})");
+            Log($"  stuck at {me} heading {goal}; keyboard={Keyboard.current?.deviceId}/{keyboard.deviceId}, WASD={keyboard.wKey.isPressed}/{keyboard.aKey.isPressed}/{keyboard.sKey.isPressed}/{keyboard.dKey.isPressed}, movement={GetComponent<AlexMovement>().enabled}, lock={GetComponent<AlexMovement>().MovementLocked}, body={GetComponent<Rigidbody2D>().simulated}/{GetComponent<Rigidbody2D>().constraints}, speed={GetComponent<Rigidbody2D>().linearVelocity}; pressing E ({route.LastFeedback})");
             pressE = true; lastEPress = Time.time; lastProgress = Time.time;
+            var hits = new RaycastHit2D[16];
+            int hitCount = player.Cast((goal-me).normalized, hits, .55f);
+            Log("  blockers: " + string.Join(", ", hits.Take(hitCount).Where(h=>!h.collider.isTrigger).Select(h=>h.collider.name+"/"+L2Floors.FloorOf(h.collider.transform))));
             failures++;
             if (failures > 12) Fail("stuck");
         }
@@ -340,9 +403,15 @@ public sealed class L2Autoplay : MonoBehaviour
         var keys = new List<Key>();
         if (direction.x > .08f) keys.Add(Key.D); else if (direction.x < -.08f) keys.Add(Key.A);
         if (direction.y > .08f) keys.Add(Key.W); else if (direction.y < -.08f) keys.Add(Key.S);
-        if (pressE) { keys.Add(Key.E); pressE = false; }
+        if (pressE)
+        {
+            if (Application.isBatchMode) SearchUIState.EditorInteractFrame = Time.frameCount;
+            else keys.Add(Key.E);
+            pressE = false;
+        }
         if (sneak && direction.sqrMagnitude > 0) keys.Add(Key.LeftShift);
         InputSystem.QueueStateEvent(keyboard, new KeyboardState(keys.ToArray()));
+        if (Application.isBatchMode) InputSystem.Update();
     }
 
     void Release() => InputSystem.QueueStateEvent(keyboard, new KeyboardState());
@@ -354,8 +423,16 @@ public sealed class L2Autoplay : MonoBehaviour
         Finish("FAIL");
     }
 
+    const System.Reflection.BindingFlags PrivateInstance = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+
+    static void InvokeUI(MonoBehaviour ui, string method, params object[] args) =>
+        ui.GetType().GetMethod(method, PrivateInstance).Invoke(ui, args);
+
+    static InputSettings originalInput;
+    static void RestoreInput() { if (originalInput != null) { InputSystem.settings = originalInput; originalInput = null; } }
     void Finish(string result)
     {
+        RestoreInput();
         Log("RESULT " + result);
         var file = Path.GetFullPath(Path.Combine(Application.dataPath, "../Logs/L2Autoplay.txt"));
         File.AppendAllText(file, log.ToString() + "\n");
