@@ -55,8 +55,12 @@ public sealed class L1LockedDoor : MonoBehaviour
 
         inventory = ResolveInventory(nearbyPlayer);
         var keyboard = Keyboard.current;
-        if (keyboard != null && keyboard.eKey.wasPressedThisFrame)
+        if (keyboard != null && keyboard.eKey.wasPressedThisFrame &&
+            !SearchUIState.IsInteractionUsedThisFrame)
+        {
+            SearchUIState.MarkInteractionUsed();
             TryOpen();
+        }
     }
 
     private void TryOpen()
@@ -142,6 +146,8 @@ public sealed class L1LockedDoor : MonoBehaviour
 
     private void OnGUI()
     {
+        if (GetComponent<InteractablePromptEffect>() != null)
+            return;
         if (SearchContainerUI.IsOpen || SearchUIState.InteractionBlocked) return;
         if (nearbyPlayer == null) return;
 

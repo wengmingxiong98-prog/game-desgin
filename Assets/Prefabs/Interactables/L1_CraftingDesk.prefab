@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 4507668880654991149}
   - component: {fileID: 6562485928756841866}
   - component: {fileID: 1074663601247490750}
+  - component: {fileID: 8149583148842312512}
   m_Layer: 0
   m_Name: L1_CraftingDesk
   m_TagString: Untagged
@@ -153,3 +154,35 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::L1CraftingDesk
   inventory: {fileID: 0}
   interactRange: 2
+--- !u!114 &8149583148842312512
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6499684906468511231}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2e6579c13a732d34b924f9fdfb5788fa, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InteractablePromptEffect
+  anchor: {fileID: 0}
+  useTilemapCenter: 0
+  useTriggerColliderCenter: 1
+  glowOffset: {x: -0.15270805, y: 0.41088295, z: 0}
+  rangeOffset: {x: -0.15270805, y: 0.2108829, z: 0}
+  detectRange: 2
+  sparkleTexture: {fileID: 0}
+  sparkleSheet: {fileID: 2800000, guid: 03fd7142bb729634dac79d32c16c8bfb, type: 3}
+  sheetFrameCount: 4
+  frameRate: 8
+  sparkleColor: {r: 1, g: 1, b: 1, a: 1}
+  sparkleSize: 54
+  pulseSpeed: 3.2
+  bobAmplitude: 2.5
+  screenOffset: {x: 0, y: -26}
+  showE: 0
+  promptText: E
+  promptFontSize: 15
+  promptLabelOffset: {x: 0, y: -64}
+  hideWhenUIBlocked: 1

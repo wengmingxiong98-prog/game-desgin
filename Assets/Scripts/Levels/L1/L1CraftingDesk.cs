@@ -28,8 +28,12 @@ public sealed class L1CraftingDesk : MonoBehaviour
         if (inventory == null) return;
 
         var keyboard = Keyboard.current;
-        if (keyboard != null && keyboard.eKey.wasPressedThisFrame)
+        if (keyboard != null && keyboard.eKey.wasPressedThisFrame &&
+            !SearchUIState.IsInteractionUsedThisFrame)
+        {
+            SearchUIState.MarkInteractionUsed();
             Craft();
+        }
     }
 
     private void Craft()
@@ -81,6 +85,8 @@ public sealed class L1CraftingDesk : MonoBehaviour
 
     private void OnGUI()
     {
+        if (GetComponent<InteractablePromptEffect>() != null)
+            return;
         if (SearchContainerUI.IsOpen || SearchUIState.InteractionBlocked) return;
         if (nearbyPlayer == null || inventory == null) return;
 
