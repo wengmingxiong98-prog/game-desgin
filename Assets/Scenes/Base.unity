@@ -43097,7 +43097,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ac4aa1f375de914418e03a2a21de60c8, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::L1SearchContainer
+  m_EditorClassIdentifier: Assembly-CSharp::SearchContainer
   containerName: "\u8863\u67DC"
   slots: 00000000000000000000000000000000
   initializeWithHangers: 1

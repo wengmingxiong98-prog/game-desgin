@@ -7,7 +7,7 @@ using UnityEngine.InputSystem;
 /// </summary>
 public sealed class L1LockedDoor : MonoBehaviour
 {
-    [SerializeField] private L1SimpleInventory inventory;
+    [SerializeField] private PlayerBackpack inventory;
     [SerializeField] private SpriteRenderer visual;
     [SerializeField] private Sprite closedSprite;
     [SerializeField] private Sprite openSprite;
@@ -16,15 +16,19 @@ public sealed class L1LockedDoor : MonoBehaviour
     [SerializeField] private bool startsOpen;
     [SerializeField] private bool completeLevelWhenOpen;
 
+    [SerializeField, Min(0)] private int alexFreeBasicLocks = 1;
+
     private AlexMovement nearbyPlayer;
     private bool isOpen;
+    private bool alexFreeLockUsed;
 
     public bool IsOpen => isOpen;
+    public bool AlexFreeLockUsed => alexFreeLockUsed;
 
     private void Awake()
     {
         if (inventory == null)
-            inventory = Object.FindFirstObjectByType<L1SimpleInventory>();
+            inventory = Object.FindFirstObjectByType<PlayerBackpack>();
         if (visual == null)
             visual = GetComponent<SpriteRenderer>();
         if (solidCollider == null)
@@ -44,7 +48,7 @@ public sealed class L1LockedDoor : MonoBehaviour
 
     private void Update()
     {
-        if (L1ContainerUI.IsOpen || L1LevelCompletePanel.Completed) return;
+        if (SearchContainerUI.IsOpen || SearchUIState.InteractionBlocked) return;
 
         nearbyPlayer = FindNearbyPlayer();
         if (nearbyPlayer == null) return;
@@ -71,14 +75,26 @@ public sealed class L1LockedDoor : MonoBehaviour
 
         if (inventory == null || !inventory.HasLockpick)
         {
+            if (CharacterRules.HasPranksterTrait && !alexFreeLockUsed && alexFreeBasicLocks > 0)
+            {
+                alexFreeLockUsed = true;
+                OpenDoor("淘气：免道具打开了基础锁。");
+                return;
+            }
+
             inventory?.ShowMessage("门锁住了，需要开锁器。");
             return;
         }
 
         inventory.ConsumeLockpick();
+        OpenDoor("用开锁器打开了门。");
+    }
+
+    private void OpenDoor(string message)
+    {
         isOpen = true;
         ApplyState();
-        inventory.ShowMessage("用开锁器打开了门。");
+        inventory?.ShowMessage(message);
     }
 
     private void ApplyState()
@@ -89,16 +105,16 @@ public sealed class L1LockedDoor : MonoBehaviour
             solidCollider.enabled = !isOpen;
     }
 
-    private L1SimpleInventory ResolveInventory(AlexMovement player)
+    private PlayerBackpack ResolveInventory(AlexMovement player)
     {
         if (player != null)
         {
-            var onPlayer = player.GetComponent<L1SimpleInventory>();
+            var onPlayer = player.GetComponent<PlayerBackpack>();
             if (onPlayer != null) return onPlayer;
         }
 
         if (inventory != null) return inventory;
-        return Object.FindFirstObjectByType<L1SimpleInventory>();
+        return Object.FindFirstObjectByType<PlayerBackpack>();
     }
 
     private AlexMovement FindNearbyPlayer()
@@ -126,7 +142,7 @@ public sealed class L1LockedDoor : MonoBehaviour
 
     private void OnGUI()
     {
-        if (L1ContainerUI.IsOpen || L1LevelCompletePanel.Completed) return;
+        if (SearchContainerUI.IsOpen || SearchUIState.InteractionBlocked) return;
         if (nearbyPlayer == null) return;
 
         string text;
@@ -134,6 +150,8 @@ public sealed class L1LockedDoor : MonoBehaviour
             text = "门已经打开了";
         else if (inventory != null && inventory.HasLockpick)
             text = "E  使用开锁器开门";
+        else if (CharacterRules.HasPranksterTrait && !alexFreeLockUsed && alexFreeBasicLocks > 0)
+            text = "E  淘气：免道具开锁（1/1）";
         else
             text = "门锁住了：需要开锁器";
 

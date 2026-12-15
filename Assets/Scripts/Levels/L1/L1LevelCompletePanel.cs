@@ -12,15 +12,17 @@ public sealed class L1LevelCompletePanel : MonoBehaviour
     private static void ResetStaticState()
     {
         Completed = false;
+        SearchUIState.InteractionBlocked = false;
     }
 
     public static void Complete()
     {
         if (Completed) return;
         Completed = true;
+        SearchUIState.InteractionBlocked = true;
 
-        if (L1ContainerUI.Instance != null)
-            L1ContainerUI.Instance.Close();
+        if (SearchContainerUI.Instance != null)
+            SearchContainerUI.Instance.Close();
 
         var players = Object.FindObjectsByType<AlexMovement>(FindObjectsSortMode.None);
         for (int i = 0; i < players.Length; i++)

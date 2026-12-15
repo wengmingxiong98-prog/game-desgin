@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 /// </summary>
 public sealed class L1CraftingDesk : MonoBehaviour
 {
-    [SerializeField] private L1SimpleInventory inventory;
+    [SerializeField] private PlayerBackpack inventory;
     [SerializeField, Min(0.1f)] private float interactRange = 2.0f;
 
     private AlexMovement nearbyPlayer;
@@ -14,12 +14,12 @@ public sealed class L1CraftingDesk : MonoBehaviour
     private void Awake()
     {
         if (inventory == null)
-            inventory = Object.FindFirstObjectByType<L1SimpleInventory>();
+            inventory = Object.FindFirstObjectByType<PlayerBackpack>();
     }
 
     private void Update()
     {
-        if (L1ContainerUI.IsOpen || L1LevelCompletePanel.Completed) return;
+        if (SearchContainerUI.IsOpen || SearchUIState.InteractionBlocked) return;
 
         nearbyPlayer = FindNearbyPlayer();
         if (nearbyPlayer == null) return;
@@ -44,16 +44,16 @@ public sealed class L1CraftingDesk : MonoBehaviour
         inventory.ShowMessage("制作成功：简易开锁器 ×1。");
     }
 
-    private L1SimpleInventory ResolveInventory(AlexMovement player)
+    private PlayerBackpack ResolveInventory(AlexMovement player)
     {
         if (player != null)
         {
-            var onPlayer = player.GetComponent<L1SimpleInventory>();
+            var onPlayer = player.GetComponent<PlayerBackpack>();
             if (onPlayer != null) return onPlayer;
         }
 
         if (inventory != null) return inventory;
-        return Object.FindFirstObjectByType<L1SimpleInventory>();
+        return Object.FindFirstObjectByType<PlayerBackpack>();
     }
 
     private AlexMovement FindNearbyPlayer()
@@ -81,7 +81,7 @@ public sealed class L1CraftingDesk : MonoBehaviour
 
     private void OnGUI()
     {
-        if (L1ContainerUI.IsOpen || L1LevelCompletePanel.Completed) return;
+        if (SearchContainerUI.IsOpen || SearchUIState.InteractionBlocked) return;
         if (nearbyPlayer == null || inventory == null) return;
 
         string text = inventory.HasHanger ? "E  制作简易开锁器" : "E  制作（需要衣架）";

@@ -7,7 +7,7 @@ using UnityEngine.InputSystem;
 /// </summary>
 public sealed class L1SearchableCabinet : MonoBehaviour
 {
-    [SerializeField] private L1SimpleInventory inventory;
+    [SerializeField] private PlayerBackpack inventory;
     [SerializeField, Min(0.1f)] private float interactRange = 2.0f;
     [SerializeField] private bool searched;
 
@@ -17,7 +17,7 @@ public sealed class L1SearchableCabinet : MonoBehaviour
     private void Awake()
     {
         if (inventory == null)
-            inventory = Object.FindFirstObjectByType<L1SimpleInventory>();
+            inventory = Object.FindFirstObjectByType<PlayerBackpack>();
 
         interactPoint = transform.Find("InteractPoint");
     }
@@ -48,16 +48,16 @@ public sealed class L1SearchableCabinet : MonoBehaviour
         inventory.ShowMessage("在柜子里找到了衣架，已放进背包。");
     }
 
-    private L1SimpleInventory ResolveInventory(AlexMovement player)
+    private PlayerBackpack ResolveInventory(AlexMovement player)
     {
         if (player != null)
         {
-            var onPlayer = player.GetComponent<L1SimpleInventory>();
+            var onPlayer = player.GetComponent<PlayerBackpack>();
             if (onPlayer != null) return onPlayer;
         }
 
         if (inventory != null) return inventory;
-        return Object.FindFirstObjectByType<L1SimpleInventory>();
+        return Object.FindFirstObjectByType<PlayerBackpack>();
     }
 
     private AlexMovement FindNearbyPlayer()

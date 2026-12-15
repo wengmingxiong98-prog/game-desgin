@@ -444,7 +444,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 48b7149ff95aa1e4ba9bcd50332bf01d, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::L1SimpleInventory
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerBackpack
   hangerCount: 0
   lockpickCount: 0
   messageSeconds: 3

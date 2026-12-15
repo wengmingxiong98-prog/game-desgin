@@ -71,7 +71,7 @@ public sealed class Wardrobe : MonoBehaviour
 
     private void Update()
     {
-        if (L1ContainerUI.IsOpen || L1LevelCompletePanel.Completed)
+        if (SearchContainerUI.IsOpen || SearchUIState.InteractionBlocked)
             return;
 
         if (IsBusy)
@@ -363,7 +363,7 @@ public sealed class Wardrobe : MonoBehaviour
 
     private void OnGUI()
     {
-        if (L1ContainerUI.IsOpen || L1LevelCompletePanel.Completed)
+        if (SearchContainerUI.IsOpen || SearchUIState.InteractionBlocked)
             return;
 
         string text = Prompt;
