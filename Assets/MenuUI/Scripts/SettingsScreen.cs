@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -25,12 +26,65 @@ namespace HouseArrest.MenuUI
         internal static float SfxVolume => PlayerPrefs.GetFloat(SfxVolumeKey,
             PlayerPrefs.GetFloat("HouseArrest.MasterVolume", 1f));
 
+        [System.Serializable]
+        private struct PositionOverride
+        {
+            public string key;
+            public Vector2 position;
+            public bool hasTransform;
+            public Vector2 size;
+            public Quaternion rotation;
+            public Vector3 scale;
+            public float depth;
+            public bool hasAnchors;
+            public Vector2 anchorMin, anchorMax, pivot;
+            public bool hasVisibility;
+            public bool visible;
+
+            public void Apply(RectTransform element)
+            {
+                if (hasVisibility) element.gameObject.SetActive(visible);
+                if (hasAnchors)
+                {
+                    element.anchorMin = anchorMin;
+                    element.anchorMax = anchorMax;
+                    element.pivot = pivot;
+                }
+
+                element.anchoredPosition = position;
+                if (!hasTransform) return;
+                element.sizeDelta = size;
+                element.localRotation = rotation;
+                element.localScale = scale;
+                element.anchoredPosition3D = new Vector3(position.x, position.y, depth);
+            }
+        }
+
+        [SerializeField, HideInInspector] private List<PositionOverride> positionOverrides = new();
+        [SerializeField, HideInInspector] private Canvas savedCanvas;
+        [SerializeField, HideInInspector] private RectTransform savedFitRoot;
+        [SerializeField, HideInInspector] private Slider musicSlider, sfxSlider;
+        [SerializeField, HideInInspector] private Text musicPercentage, sfxPercentage;
+        [SerializeField, HideInInspector] private Button fullscreenChoice, windowedChoice, exitChoice;
+        private readonly List<System.Action> removeBindings = new();
+
         private bool returning;
         private GameObject generatedCanvas;
         private RectTransform referenceLayout;
+        private RectTransform viewportLayout;
+        private RectTransform backgroundLayout;
 
         private void OnEnable()
         {
+            returning = false;
+            if (savedCanvas != null)
+            {
+                viewportLayout = savedFitRoot;
+                if (Application.IsPlaying(gameObject)) BindRuntimeControls();
+                else RegisterEditorSave();
+                return;
+            }
+
             var canvas = new GameObject("Settings Canvas", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
             generatedCanvas = canvas;
             canvas.hideFlags = HideFlags.DontSave;
@@ -41,10 +95,13 @@ namespace HouseArrest.MenuUI
             scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
             scaler.referenceResolution = new Vector2(1920, 1080);
             var backdrop = Art("Room Background", canvas.transform, background, 0, 0, 0, 0);
-            var fit = backdrop.gameObject.AddComponent<AspectRatioFitter>();
-            fit.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
-            fit.aspectRatio = 1448f / 1086;
-            var dialog = Place("Settings Dialog", canvas.transform, 0, 0, 1672, 941);
+            backdrop.rectTransform.anchorMin = Vector2.zero;
+            backdrop.rectTransform.anchorMax = Vector2.one;
+            backdrop.rectTransform.offsetMin = Vector2.zero;
+            backdrop.rectTransform.offsetMax = Vector2.zero;
+            backgroundLayout = backdrop.rectTransform;
+            viewportLayout = Place("Resolution Fit", canvas.transform, 0, 0, 1672, 941);
+            var dialog = Place("Settings Dialog", viewportLayout, 0, 0, 1672, 941);
             referenceLayout = dialog;
             FitReferenceLayout();
 
@@ -54,13 +111,15 @@ namespace HouseArrest.MenuUI
             Art("Title Plaque", dialog, titleBanner, -9, 391, 490, 108).uvRect =
                 new Rect(45f / 2172, 124f / 724, 2080f / 2172, 490f / 724);
             var gearCrop = new Rect(162f / 1254, 171f / 1254, 930f / 1254, 908f / 1254);
-            Art("Settings Gear", dialog, gear, -135, 417, 87, 87).uvRect = gearCrop;
-            Art("Small Settings Gear", dialog, gear, -184, 381, 54, 54).uvRect = gearCrop;
-            Label("Settings", dialog, 54, Cream, 43, 400, 286, 72);
+            Art("Settings Gear", dialog, gear, -135, 365, 87, 87).uvRect = gearCrop;
+            // Keep the former gear slot so sibling indices in saved layout edits still match.
+            var reservedTitleSlot = new GameObject("Reserved Title Slot") { hideFlags = HideFlags.HideInHierarchy };
+            reservedTitleSlot.transform.SetParent(dialog, false);
+            Label("Settings", dialog, 54, Cream, 43, 365, 286, 72);
 
             AddSection(dialog, "Audio", 201, 183, audioIcon, new Rect(281, 337, 711, 553));
-            AddVolume(dialog, "Music Volume", "HouseArrest.MusicVolume", 229, MusicVolume, new Rect(341, 78, 571, 569), _ => MenuMusicVolume.RefreshAll());
-            AddVolume(dialog, "SFX Volume", SfxVolumeKey, 163, SfxVolume, new Rect(1194, 106, 660, 538), _ => MenuClickAudio.RefreshVolume());
+            AddVolume(dialog, "Music Volume", "HouseArrest.MusicVolume", 229, MusicVolume, new Rect(341, 78, 571, 569));
+            AddVolume(dialog, "SFX Volume", SfxVolumeKey, 163, SfxVolume, new Rect(1194, 106, 660, 538));
 
             AddSection(dialog, "Display", 0, 127, displayIcon, new Rect(278, 315, 699, 619));
             AddDisplayChoice(dialog);
@@ -77,11 +136,24 @@ namespace HouseArrest.MenuUI
             }
 
             AddExitButton(dialog);
+            ApplySavedPositions();
+            RegisterEditorSave();
 
-            if (Application.IsPlaying(gameObject) && EventSystem.current == null)
+            if (Application.IsPlaying(gameObject)) BindRuntimeControls();
+        }
+
+        private void BindRuntimeControls()
+        {
+            BindVolume(musicSlider, musicPercentage, "HouseArrest.MusicVolume", MusicVolume,
+                _ => MenuMusicVolume.RefreshAll());
+            BindVolume(sfxSlider, sfxPercentage, SfxVolumeKey, SfxVolume, _ => MenuClickAudio.RefreshVolume());
+            BindDisplayControls();
+            BindExit();
+            if (EventSystem.current == null)
             {
                 var eventSystem = new GameObject("Settings Event System", typeof(EventSystem));
                 eventSystem.transform.SetParent(transform, false);
+                removeBindings.Add(() => { if (eventSystem != null) Destroy(eventSystem); });
 #if ENABLE_INPUT_SYSTEM
                 eventSystem.AddComponent<InputSystemUIInputModule>();
 #else
@@ -90,15 +162,79 @@ namespace HouseArrest.MenuUI
             }
         }
 
+        private static string PositionKey(RectTransform root, RectTransform element)
+        {
+            if (element == root || !element.IsChildOf(root)) return "/" + element.name;
+            var key = element.name + "[" + element.GetSiblingIndex() + "]";
+            for (Transform parent = element.parent; parent != root; parent = parent.parent)
+                key = parent.name + "[" + parent.GetSiblingIndex() + "]/" + key;
+            return key;
+        }
+
+        private IEnumerable<RectTransform> EditableElements()
+        {
+            yield return backgroundLayout;
+            foreach (var element in referenceLayout.GetComponentsInChildren<RectTransform>(true))
+                yield return element;
+        }
+
+        private void ApplySavedPositions()
+        {
+            if (positionOverrides.Count == 0) return;
+            var saved = new Dictionary<string, PositionOverride>();
+            foreach (var position in positionOverrides)
+                saved[position.key] = position;
+
+            foreach (var element in EditableElements())
+            {
+                if (saved.TryGetValue(PositionKey(referenceLayout, element), out var position))
+                    position.Apply(element);
+            }
+        }
+
+        private void RegisterEditorSave()
+        {
+#if UNITY_EDITOR
+            if (Application.IsPlaying(gameObject)) return;
+            UnityEditor.SceneManagement.EditorSceneManager.sceneSaving += SavePositionsBeforeScene;
+            UnityEditor.EditorApplication.playModeStateChanged += CaptureBeforePlay;
+#endif
+        }
+
+#if UNITY_EDITOR
+        private void SavePositionsBeforeScene(UnityEngine.SceneManagement.Scene scene, string path)
+        {
+            if (scene != gameObject.scene || savedCanvas != null || generatedCanvas == null) return;
+            savedCanvas = generatedCanvas.GetComponent<Canvas>();
+            savedFitRoot = viewportLayout;
+            generatedCanvas.hideFlags = HideFlags.None;
+            generatedCanvas = null;
+            UnityEditor.EditorUtility.SetDirty(this);
+        }
+
+        private void CaptureBeforePlay(UnityEditor.PlayModeStateChange state)
+        {
+            if (state != UnityEditor.PlayModeStateChange.ExitingEditMode) return;
+            var scene = gameObject.scene;
+            if (!scene.IsValid() || string.IsNullOrEmpty(scene.path)) return;
+            if (savedCanvas != null && !scene.isDirty) return;
+            if (!UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scene))
+            {
+                UnityEditor.EditorApplication.isPlaying = false;
+                Debug.LogError("Unity could not save the Settings scene.", this);
+            }
+        }
+#endif
+
         private void LateUpdate() => FitReferenceLayout();
 
         private void FitReferenceLayout()
         {
-            if (referenceLayout == null) return;
-            var viewport = ((RectTransform)referenceLayout.parent).rect;
+            if (viewportLayout == null) return;
+            var viewport = ((RectTransform)viewportLayout.parent).rect;
             var scale = new Vector3(viewport.width / 1672f, viewport.height / 941f, 1f);
-            if (scale.x > 0 && scale.y > 0 && referenceLayout.localScale != scale)
-                referenceLayout.localScale = scale;
+            if (scale.x > 0 && scale.y > 0 && viewportLayout.localScale != scale)
+                viewportLayout.localScale = scale;
         }
 
         private void Update()
@@ -123,33 +259,34 @@ namespace HouseArrest.MenuUI
         {
             var image = Art("Close Settings", parent, exitNormal, 558, 374, 86, 86);
             image.raycastTarget = true;
-            var button = image.gameObject.AddComponent<Button>();
-            button.targetGraphic = image;
-            button.transition = Selectable.Transition.None;
-            button.onClick.AddListener(Return);
-
-            void SetPressed(bool pressed)
-            {
-                image.texture = pressed ? exitPressed : exitNormal;
-                image.uvRect = pressed
-                    ? new Rect(355f / 1254, 369f / 1254, 541f / 1254, 517f / 1254)
-                    : new Rect(410f / 1254, 413f / 1254, 433f / 1254, 427f / 1254);
-            }
-
-            SetPressed(false);
-            var trigger = image.gameObject.AddComponent<EventTrigger>();
-            var pointerDown = new EventTrigger.Entry { eventID = EventTriggerType.PointerDown };
-            pointerDown.callback.AddListener(data =>
-            {
-                if (data is PointerEventData pointer && pointer.button == PointerEventData.InputButton.Left)
-                    SetPressed(true);
-            });
-            trigger.triggers.Add(pointerDown);
-            AddPointerHandler(trigger, EventTriggerType.PointerUp, () => SetPressed(false));
-            AddPointerHandler(trigger, EventTriggerType.PointerExit, () => SetPressed(false));
+            exitChoice = image.gameObject.AddComponent<Button>();
+            exitChoice.targetGraphic = image;
+            exitChoice.transition = Selectable.Transition.None;
+            SetExitArtwork(image, false);
         }
 
-        private void AddVolume(Transform parent, string title, string key, float y, float initialValue, Rect iconBounds, System.Action<float> apply)
+        private void BindExit()
+        {
+            if (exitChoice == null || exitChoice.targetGraphic is not RawImage image) return;
+            var button = exitChoice;
+            button.onClick.AddListener(Return);
+            removeBindings.Add(() => { if (button != null) button.onClick.RemoveListener(Return); });
+            var trigger = image.gameObject.AddComponent<EventTrigger>();
+            removeBindings.Add(() => { if (trigger != null) Destroy(trigger); });
+            AddPointerHandler(trigger, EventTriggerType.PointerDown, () => SetExitArtwork(image, true));
+            AddPointerHandler(trigger, EventTriggerType.PointerUp, () => SetExitArtwork(image, false));
+            AddPointerHandler(trigger, EventTriggerType.PointerExit, () => SetExitArtwork(image, false));
+        }
+
+        private void SetExitArtwork(RawImage image, bool pressed)
+        {
+            image.texture = pressed ? exitPressed : exitNormal;
+            image.uvRect = pressed
+                ? new Rect(355f / 1254, 369f / 1254, 541f / 1254, 517f / 1254)
+                : new Rect(410f / 1254, 413f / 1254, 433f / 1254, 427f / 1254);
+        }
+
+        private void AddVolume(Transform parent, string title, string key, float y, float initialValue, Rect iconBounds)
         {
             var icon = Art(title + " Icon", parent, volumeIcons, -426, y,
                 45 * iconBounds.width / iconBounds.height, 45);
@@ -179,13 +316,31 @@ namespace HouseArrest.MenuUI
             slider.transition = Selectable.Transition.None;
             slider.value = initialValue;
             valueLabel.text = Mathf.RoundToInt(slider.value * 100) + "%";
-            slider.onValueChanged.AddListener(value =>
+            if (key == SfxVolumeKey)
             {
-                if (!Application.IsPlaying(gameObject)) return;
+                sfxSlider = slider;
+                sfxPercentage = valueLabel;
+            }
+            else
+            {
+                musicSlider = slider;
+                musicPercentage = valueLabel;
+            }
+        }
+
+        private void BindVolume(Slider slider, Text percentage, string key, float initial, System.Action<float> apply)
+        {
+            if (slider == null) return;
+            slider.SetValueWithoutNotify(initial);
+            if (percentage != null) percentage.text = Mathf.RoundToInt(initial * 100) + "%";
+            void Change(float value)
+            {
                 PlayerPrefs.SetFloat(key, value);
                 apply(value);
-                valueLabel.text = Mathf.RoundToInt(value * 100) + "%";
-            });
+                if (percentage != null) percentage.text = Mathf.RoundToInt(value * 100) + "%";
+            }
+            slider.onValueChanged.AddListener(Change);
+            removeBindings.Add(() => { if (slider != null) slider.onValueChanged.RemoveListener(Change); });
         }
 
         private void AddDisplayChoice(Transform parent)
@@ -193,36 +348,52 @@ namespace HouseArrest.MenuUI
             Label("Display Mode", parent, 30, Ink, -350, -1, 275, 52);
             Art("Fullscreen Icon", parent, fullscreenGlow, -148, -1, 44, 40).uvRect =
                 new Rect(260f / 1536, 64f / 1024, 1016f / 1536, 896f / 1024);
-            var fullscreen = DisplayButton(parent, "Fullscreen", 30, 300, true);
-            var windowed = DisplayButton(parent, "Windowed", 350, 300, false);
-            void SetChoice(bool full)
-            {
-                SetBlueState((RawImage)fullscreen.targetGraphic, full);
-                SetBlueState((RawImage)windowed.targetGraphic, !full);
-            }
-            void Apply(bool full)
-            {
-                if (!Application.IsPlaying(gameObject)) return;
-                MenuClickAudio.Play();
-                Screen.fullScreenMode = full ? FullScreenMode.FullScreenWindow : FullScreenMode.Windowed;
-                FullscreenPreference.Save(full);
-                SetChoice(full);
-            }
-            SetChoice(FullscreenPreference.Read());
-            fullscreen.onClick.AddListener(() => Apply(true));
-            windowed.onClick.AddListener(() => Apply(false));
+            fullscreenChoice = DisplayButton(parent, "Fullscreen", 30, 300);
+            windowedChoice = DisplayButton(parent, "Windowed", 350, 300);
+            RefreshDisplayChoice(FullscreenPreference.Read());
         }
 
-        private Button DisplayButton(Transform parent, string title, float x, float width, bool isFullscreenOption)
+        private void RefreshDisplayChoice(bool full)
+        {
+            if (fullscreenChoice != null && fullscreenChoice.targetGraphic is RawImage fullscreen)
+                SetBlueState(fullscreen, full);
+            if (windowedChoice != null && windowedChoice.targetGraphic is RawImage windowed)
+                SetBlueState(windowed, !full);
+        }
+
+        private void BindDisplayControls()
+        {
+            RefreshDisplayChoice(FullscreenPreference.Read());
+            BindDisplayChoice(fullscreenChoice, true);
+            BindDisplayChoice(windowedChoice, false);
+        }
+
+        private void BindDisplayChoice(Button button, bool fullscreen)
+        {
+            if (button == null || button.targetGraphic is not RawImage image) return;
+            void Apply()
+            {
+                MenuClickAudio.Play();
+                Screen.fullScreenMode = fullscreen ? FullScreenMode.FullScreenWindow : FullScreenMode.Windowed;
+                FullscreenPreference.Save(fullscreen);
+                RefreshDisplayChoice(fullscreen);
+            }
+            button.onClick.AddListener(Apply);
+            removeBindings.Add(() => { if (button != null) button.onClick.RemoveListener(Apply); });
+            var trigger = image.gameObject.AddComponent<EventTrigger>();
+            removeBindings.Add(() => { if (trigger != null) Destroy(trigger); });
+            AddPointerHandler(trigger, EventTriggerType.PointerDown, () => SetBlueState(image, true));
+            AddPointerHandler(trigger, EventTriggerType.PointerUp, () => RefreshDisplayChoice(FullscreenPreference.Read()));
+            AddPointerHandler(trigger, EventTriggerType.PointerExit, () => RefreshDisplayChoice(FullscreenPreference.Read()));
+        }
+
+        private Button DisplayButton(Transform parent, string title, float x, float width)
         {
             var image = Art(title, parent, sectionContent, x, -1, width, 65);
             image.raycastTarget = true;
             var button = image.gameObject.AddComponent<Button>();
             button.targetGraphic = image;
             button.transition = Selectable.Transition.None;
-            var trigger = image.gameObject.AddComponent<EventTrigger>();
-            AddPointerHandler(trigger, EventTriggerType.PointerDown, () => SetBlueState(image, true));
-            AddPointerHandler(trigger, EventTriggerType.PointerUp, () => SetBlueState(image, FullscreenPreference.Read() == isFullscreenOption));
             Label(title, image.transform, 29, Cream, 0, 0, width - 32, 52);
             return button;
         }
@@ -297,7 +468,8 @@ namespace HouseArrest.MenuUI
         {
             image.texture = active ? buttonPressed : sectionContent;
             image.uvRect = active ? LightUV : new Rect(46f / 2172, 185f / 724, 2080f / 2172, 354f / 724);
-            image.GetComponentInChildren<Text>().color = active ? Cream : Ink;
+            var label = image.GetComponentInChildren<Text>();
+            if (label != null) label.color = active ? Cream : Ink;
         }
 
         private static void AddPointerHandler(EventTrigger trigger, EventTriggerType type, System.Action action)
@@ -324,8 +496,15 @@ namespace HouseArrest.MenuUI
 
         private void OnDisable()
         {
+#if UNITY_EDITOR
+            UnityEditor.SceneManagement.EditorSceneManager.sceneSaving -= SavePositionsBeforeScene;
+            UnityEditor.EditorApplication.playModeStateChanged -= CaptureBeforePlay;
+#endif
             if (Application.IsPlaying(gameObject))
                 PlayerPrefs.Save();
+
+            foreach (var remove in removeBindings) remove();
+            removeBindings.Clear();
 
             if (generatedCanvas == null) return;
             if (Application.isPlaying)
