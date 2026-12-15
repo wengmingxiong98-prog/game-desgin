@@ -19,9 +19,9 @@ public sealed class SearchContainerUI : MonoBehaviour
     [SerializeField] private Texture2D panelTexture;       // popup_panel (drawn rotated 90 degrees)
     [SerializeField] private Texture2D backpackIcon;       // icon_folder
     [SerializeField] private Texture2D containerIcon;      // 18_Storage_Icon
-    [SerializeField] private Texture2D dragIcon;           // 22_Chevrons
     [SerializeField] private Texture2D closeIcon;          // icon_quit
-    [SerializeField] private Texture2D closeButtonTexture; // normal_button
+    [SerializeField] private Texture2D closeButtonNormalTexture;  // back_normal
+    [SerializeField] private Texture2D closeButtonPressedTexture; // back_pressed
     [SerializeField] private Texture2D emptySlotIcon;      // 14_Empty_Star
     [SerializeField] private Texture2D safeBoxIcon;        // 15_Lock_Icon
 
@@ -55,7 +55,6 @@ public sealed class SearchContainerUI : MonoBehaviour
     [SerializeField] private Vector2 multiSectionIconOffset = new Vector2(60f, 75f);
     [SerializeField] private Vector2 multiSectionTitleOffset = new Vector2(102f, 65f);
     [SerializeField] private Vector2 multiSectionCountOffset = new Vector2(320f, 69f);
-    [SerializeField] private Vector2 multiSectionDragIconOffset = new Vector2(374f, 80.5f);
     [SerializeField] private Vector2 multiSectionFirstGridPosition = new Vector2(93f, 128f);
     [SerializeField] private Vector2 secondSectionIconOffset = new Vector2(60f, 390f);
     [SerializeField] private Vector2 secondSectionTitleOffset = new Vector2(102f, 380f);
@@ -70,11 +69,16 @@ public sealed class SearchContainerUI : MonoBehaviour
     [SerializeField] private Vector2 titleOffset = new Vector2(80f, 38f);
     [SerializeField] private Vector2 titleSize = new Vector2(112f, 44f);
     [SerializeField] private int titleFontSize = 21;
+    [Tooltip("标题文字颜色（背包 / 容器标题，以及多区域面板当前选中的区域标题）。")]
+    [SerializeField] private Color titleColor = new Color32(31, 78, 121, 255);
+    [Tooltip("多区域面板（床 / Safe Box）中未选中的区域标题颜色。")]
+    [SerializeField] private Color inactiveSectionTitleColor = new Color32(102, 74, 52, 255);
     [SerializeField] private Vector2 countOffset = new Vector2(192f, 43f);
     [SerializeField] private Vector2 countSize = new Vector2(46f, 36f);
-    [SerializeField] private int countFontSize = 15;
-    [SerializeField] private Vector2 dragIconOffset = new Vector2(242f, 51f);
-    [SerializeField] private Vector2 dragIconSize = new Vector2(24f, 16f);
+    [Tooltip("x/y 数量字体是否跟随标题字体大小（titleFontSize）。")]
+    [SerializeField] private bool syncCountFontSizeWithTitle = true;
+    [Tooltip("关闭同步（syncCountFontSizeWithTitle = false）后，x/y 单独使用的字体大小。")]
+    [SerializeField] private int countFontSize = 21;
 
     [Header("Layout — Slot Grid (relative to panel top-left)")]
     [Tooltip("Top-left of the first slot.")]
@@ -98,6 +102,8 @@ public sealed class SearchContainerUI : MonoBehaviour
     [Header("Layout — Close Button (reference 1280x720 px, right-anchored)")]
     [SerializeField] private Vector2 closeButtonPosition = new Vector2(1108f, 24f);
     [SerializeField] private Vector2 closeButtonSize = new Vector2(128f, 42f);
+    [Tooltip("缩放关闭按钮背景（back_normal / back_pressed）的显示大小，1 = 原始大小；以按钮中心缩放，不影响点击区域。")]
+    [SerializeField, Min(0.1f)] private float closeButtonBackgroundScale = 1f;
     [SerializeField] private Vector2 closeIconOffset = new Vector2(18f, 8f);
     [SerializeField] private Vector2 closeIconSize = new Vector2(26f, 26f);
     [SerializeField] private Vector2 closeLabelOffset = new Vector2(44f, 0f);
@@ -117,7 +123,6 @@ public sealed class SearchContainerUI : MonoBehaviour
     [SerializeField] private float messageSeconds = 2.5f;
 
     private static readonly Color CreamText = new Color32(255, 232, 185, 255);
-    private static readonly Color TitleText = new Color32(31, 78, 121, 255);
     private static readonly Color DarkBrownText = new Color32(58, 37, 24, 255);
 
     private bool isOpen;
@@ -132,6 +137,7 @@ public sealed class SearchContainerUI : MonoBehaviour
     private bool positionsReady;
     private bool draggingInventory;
     private bool draggingContainer;
+    private bool closeButtonHeld;
     private Vector2 dragOffset;
     private float uiScale = 1f;
     private int activeContainerSection;
@@ -149,7 +155,7 @@ public sealed class SearchContainerUI : MonoBehaviour
 
     public void Open(AlexMovement activePlayer, PlayerBackpack playerInventory, SearchContainer searchContainer)
     {
-        if (isOpen || activePlayer == null || playerInventory == null || searchContainer == null)
+        if (isOpen || CraftingUI.IsOpen || activePlayer == null || playerInventory == null || searchContainer == null)
             return;
 
         player = activePlayer;
@@ -168,7 +174,7 @@ public sealed class SearchContainerUI : MonoBehaviour
     /// <summary>Opens the backpack alone (Tab / B shortcut), without any searched container.</summary>
     public void OpenBackpack(AlexMovement activePlayer, PlayerBackpack playerInventory)
     {
-        if (isOpen || activePlayer == null || playerInventory == null)
+        if (isOpen || CraftingUI.IsOpen || activePlayer == null || playerInventory == null)
             return;
 
         player = activePlayer;
@@ -391,22 +397,17 @@ public sealed class SearchContainerUI : MonoBehaviour
             fontStyle = FontStyle.Bold,
             alignment = TextAnchor.MiddleLeft,
             clipping = TextClipping.Clip,
-            normal = { textColor = TitleText }
+            normal = { textColor = titleColor }
         };
         GUI.Label(Rel(panel, titleOffset, titleSize), title, titleStyle);
 
         var countStyle = new GUIStyle(GUI.skin.label)
         {
-            fontSize = Mathf.Max(1, Mathf.RoundToInt(countFontSize * s)),
+            fontSize = Mathf.Max(1, Mathf.RoundToInt(CountFontSize() * s)),
             alignment = TextAnchor.MiddleRight,
             normal = { textColor = DarkBrownText }
         };
         GUI.Label(Rel(panel, countOffset, countSize), used + "/" + capacity, countStyle);
-
-        var dragRect = Rel(panel, dragIconOffset, dragIconSize);
-        GUI.color = new Color(1f, 1f, 1f, 0.85f);
-        DrawIcon(dragIcon, dragRect);
-        GUI.color = Color.white;
 
         int columns = Mathf.Max(1, gridColumns);
         int slotCount = isInventory ? inventory.Capacity : container.GetSectionCapacity(0);
@@ -483,25 +484,18 @@ public sealed class SearchContainerUI : MonoBehaviour
             fontStyle = FontStyle.Bold,
             alignment = TextAnchor.MiddleLeft,
             clipping = TextClipping.Clip,
-            normal = { textColor = active ? TitleText : new Color32(102, 74, 52, 255) }
+            normal = { textColor = active ? titleColor : inactiveSectionTitleColor }
         };
         GUI.Label(Rel(panel, titleOff, titleSize), container.GetSectionName(sectionIndex), titleStyle);
 
         var countStyle = new GUIStyle(GUI.skin.label)
         {
-            fontSize = Mathf.Max(1, Mathf.RoundToInt(countFontSize * s)),
+            fontSize = Mathf.Max(1, Mathf.RoundToInt(CountFontSize() * s)),
             alignment = TextAnchor.MiddleRight,
             normal = { textColor = DarkBrownText }
         };
         GUI.Label(Rel(panel, countOff, countSize),
             container.GetSectionUsedSlots(sectionIndex) + "/" + container.GetSectionCapacity(sectionIndex), countStyle);
-
-        if (sectionIndex == 0)
-        {
-            GUI.color = new Color(1f, 1f, 1f, 0.85f);
-            DrawIcon(dragIcon, Rel(panel, multiSectionDragIconOffset, dragIconSize));
-            GUI.color = Color.white;
-        }
 
         Rect clickRect = SectionTitleClickRect(panel, sectionIndex);
         if (GUI.Button(clickRect, GUIContent.none, GUIStyle.none))
@@ -538,6 +532,11 @@ public sealed class SearchContainerUI : MonoBehaviour
         float right = panel.x + (countOff.x + countSize.x + 8f) * s;
         float h = (titleSize.y + 4f) * s;
         return new Rect(x, y, Mathf.Max(0f, right - x), h);
+    }
+
+    private int CountFontSize()
+    {
+        return syncCountFontSizeWithTitle ? titleFontSize : countFontSize;
     }
 
     private bool IsOverContainerSectionTitle(Vector2 mousePosition)
@@ -624,10 +623,7 @@ public sealed class SearchContainerUI : MonoBehaviour
             closeButtonSize.x * s,
             closeButtonSize.y * s);
 
-        if (closeButtonTexture != null)
-            GUI.DrawTexture(rect, closeButtonTexture, ScaleMode.StretchToFill, true);
-        else
-            GUI.Box(rect, GUIContent.none);
+        DrawCloseButtonBackground(rect);
 
         DrawIcon(closeIcon, Rel(rect, closeIconOffset, closeIconSize));
 
@@ -642,6 +638,49 @@ public sealed class SearchContainerUI : MonoBehaviour
 
         if (GUI.Button(rect, GUIContent.none, GUIStyle.none))
             Close();
+
+        if (Event.current.type == EventType.MouseUp)
+            closeButtonHeld = false;
+    }
+
+    private void DrawCloseButtonBackground(Rect rect)
+    {
+        Event e = Event.current;
+        bool hovered = rect.Contains(e.mousePosition);
+        if (e.type == EventType.MouseDown && e.button == 0 && hovered)
+            closeButtonHeld = true;
+
+        bool mouseHeld = closeButtonHeld;
+        var mouse = Mouse.current;
+        if (mouse != null)
+            mouseHeld = mouse.leftButton.isPressed;
+
+        bool pressed = hovered && mouseHeld;
+        Texture2D tex = pressed ? closeButtonPressedTexture : closeButtonNormalTexture;
+        if (tex == null)
+            tex = pressed ? closeButtonNormalTexture : closeButtonPressedTexture;
+
+        float bgScale = Mathf.Max(0.01f, closeButtonBackgroundScale);
+        var bgRect = new Rect(
+            rect.center.x - rect.width * bgScale * 0.5f,
+            rect.center.y - rect.height * bgScale * 0.5f,
+            rect.width * bgScale,
+            rect.height * bgScale);
+
+        if (tex != null)
+        {
+            Color old = GUI.color;
+            GUI.color = Color.white;
+            GUI.DrawTexture(bgRect, tex, ScaleMode.StretchToFill, true);
+            GUI.color = old;
+        }
+        else
+        {
+            GUI.Box(bgRect, GUIContent.none);
+        }
+
+        if (e.type == EventType.MouseUp)
+            closeButtonHeld = false;
     }
 
     private void DrawRotatedPanel(Rect panel, Texture2D tex)

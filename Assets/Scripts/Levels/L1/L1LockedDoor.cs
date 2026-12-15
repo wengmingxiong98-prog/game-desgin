@@ -48,7 +48,7 @@ public sealed class L1LockedDoor : MonoBehaviour
 
     private void Update()
     {
-        if (SearchContainerUI.IsOpen || SearchUIState.InteractionBlocked) return;
+        if (SearchContainerUI.IsOpen || CraftingUI.IsOpen || SearchUIState.InteractionBlocked) return;
 
         nearbyPlayer = FindNearbyPlayer();
         if (nearbyPlayer == null) return;
@@ -148,7 +148,7 @@ public sealed class L1LockedDoor : MonoBehaviour
     {
         if (GetComponent<InteractablePromptEffect>() != null)
             return;
-        if (SearchContainerUI.IsOpen || SearchUIState.InteractionBlocked) return;
+        if (SearchContainerUI.IsOpen || CraftingUI.IsOpen || SearchUIState.InteractionBlocked) return;
         if (nearbyPlayer == null) return;
 
         string text;

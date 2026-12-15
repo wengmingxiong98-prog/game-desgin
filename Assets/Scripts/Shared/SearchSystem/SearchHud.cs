@@ -26,14 +26,15 @@ public sealed class SearchHud : MonoBehaviour
     [SerializeField] private float slotIconSize = 38f;
     [SerializeField] private Vector2 headerIconSize = new Vector2(22f, 22f);
     [SerializeField] private int titleFontSize = 16;
+    [Tooltip("HUD 物品栏标题文字颜色（背包 used/capacity）。")]
+    [SerializeField] private Color titleColor = new Color32(255, 232, 185, 255);
     [SerializeField] private int hintFontSize = 12;
 
-    private static readonly Color CreamText = new Color32(255, 232, 185, 255);
     private static readonly Color DarkBrownText = new Color32(58, 37, 24, 255);
 
     private void OnGUI()
     {
-        if (SearchContainerUI.IsOpen || SearchUIState.InteractionBlocked)
+        if (SearchContainerUI.IsOpen || CraftingUI.IsOpen || SearchUIState.InteractionBlocked)
             return;
 
         PlayerBackpack inventory = PlayerBackpack.Instance;
@@ -85,7 +86,7 @@ public sealed class SearchHud : MonoBehaviour
             fontSize = Mathf.Max(1, Mathf.RoundToInt(titleFontSize * s)),
             fontStyle = FontStyle.Bold,
             alignment = TextAnchor.MiddleLeft,
-            normal = { textColor = CreamText }
+            normal = { textColor = titleColor }
         };
         GUI.Label(new Rect(barRect.x + (padding + 26f) * s, headerY, barRect.width * 0.55f, headerHeight * s),
             "背包 " + inventory.UsedSlots + "/" + capacity, titleStyle);

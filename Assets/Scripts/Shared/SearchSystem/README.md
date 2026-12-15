@@ -15,13 +15,14 @@
 | `SearchItemDatabase.cs` + `Assets/Resources/SearchItemDatabase.asset` | 物品显示名与图标数据（Resources 加载） |
 | `CharacterRules.cs` | 角色特性入口：Alex 免锁、Leo 4 次机会、Mia 免疫、Nina 背包 +2 / Safe Box +1 |
 | `SearchUIState.cs` | 通用交互封锁开关，任何关卡在过关/过场时可以设 `InteractionBlocked = true` |
+| `Assets/Scripts/Shared/CraftingSystem/CraftingUI.cs` | 制作台界面（`CraftingRecipe` / `CraftingIngredient` 配方数据 + `CraftingUI` 界面），点击成品格进行合成 |
 
 **预制体**
 
-- `Assets/Prefabs/Shared/SearchSystem_UI.prefab`：通用 UI 预制体（含 `SearchContainerUI` + `SearchHud`，**不含** L1 专用通关面板）。
+- `Assets/Prefabs/Shared/SearchSystem_UI.prefab`：通用 UI 预制体（含 `SearchContainerUI` + `SearchHud` + `CraftingUI`，**不含** L1 专用通关面板）。
 - `Assets/Prefabs/Shared/SearchContainer_Base.prefab`：空白单区域容器模板（4 格）。
 - `Assets/Prefabs/Interactables/L1_Bed.prefab`：多区域示例（床 4 格 + Safe Box 2 格，Nina 时 Safe Box 3 格）。
-- `Assets/Prefabs/Interactables/L1_ContainerUI.prefab`：L1 专用 UI 预制体（比通用版多 `L1LevelCompletePanel`）。
+- `Assets/Prefabs/Interactables/L1_ContainerUI.prefab`：L1 专用 UI 预制体（比通用版多 `L1LevelCompletePanel`，同样带 `CraftingUI`）。
 
 ## 2. 接入步骤
 
@@ -66,6 +67,10 @@
     - `Layout — Backpack Only (Tab / B)`：单独背包面板位置
     - `Layout — Multi-Section Panel (Bed + Safe Box)`：多区域面板宽高、位置、两个标题/图标/计数位置、两组格子位置等
     - `Layout — Panel Header / Slot Grid / Slot Contents / Close Button / Hint and Status`：常规元素坐标与字号
+      - 关闭按钮背景使用 `back_normal` / `back_pressed`（由 `closeButtonNormalTexture` / `closeButtonPressedTexture` 指定），`closeButtonBackgroundScale` 可缩放背景显示大小（以按钮中心缩放，不影响点击区域）
+      - 标题文字颜色：`titleColor`（背包/容器标题及多区域面板当前选中标题）、`inactiveSectionTitleColor`（多区域面板未选中标题）；`x/y` 数量右侧不再显示图标
+      - `x/y` 字体默认跟随标题字体大小：`syncCountFontSizeWithTitle = true`（使用 `titleFontSize`）；取消勾选后单独使用 `countFontSize` 调整
+      - `SearchHud` 的 HUD 标题颜色：`titleColor`；`L1StatsHud` 顶部标题颜色：`titleColor`；`L1LevelCompletePanel` 标题颜色：`titleColor`
   - `SearchHud` 组件：`Layout — HUD Inventory Bar`（距右下角边距、格子大小、间距、内边距、标题高度、图标大小、字号）。
 - 坐标使用 **1280×720 参考分辨率**，运行时按 `屏幕高度 / 720` 等比缩放（上限 3）。
 
@@ -80,7 +85,10 @@
   - 支持 `useTilemapCenter`（自动取所在 Tilemap 所有格子的中心，适合 Collectibles Tilemap）或 `anchor + focusOffset`。
   - 可调参数：`detectRange`、`sparkleTexture`、`sparkleSize`、`pulseSpeed`、`bobAmplitude`、`screenOffset`、`promptText`、`promptFontSize`。
   - 通用预制体：`Assets/Prefabs/Shared/InteractablePromptEffect.prefab`（可挂到任意可交互物上）。
-- `Assets/Scripts/Shared/Interaction/CollectibleInteractable.cs`：挂在 Collectibles Tilemap 对象上；玩家在 `interactRange` 内按 `E` 时检查背包空间，把 `itemType`（默认 `Textbook` 教科书）放入 `PlayerBackpack`，播放获得提示并隐藏该 Tilemap 对象；与 `InteractablePromptEffect` 成对使用。同一帧内可收集物优先占用 E 交互，不会同时触发床/衣柜等搜索界面。
+  - 运行时提示文本覆盖：`SetPromptOverride(bool active, string text)` 可在保留范围判定和闪光点的同时强制显示指定提示（L1 书桌集齐教科书后用它显示 `Q 学习`）。
+- `Assets/Scripts/Shared/Interaction/CollectibleInteractable.cs`：挂在 Collectibles Tilemap 对象上；玩家在 `interactRange` 内按 `E` 时记录收集并隐藏该 Tilemap 对象；与 `InteractablePromptEffect` 成对使用。同一帧内可收集物优先占用 E 交互，不会同时触发床/衣柜等搜索界面。
+  - **默认 `addToBackpack = false`**：教科书这类收集品**不会进入背包**，只记录到 `CollectibleTracker`；需要放入背包的物品才勾选 `addToBackpack = true`（此时才检查背包容量）。
+  - `Assets/Scripts/Shared/Interaction/CollectibleTracker.cs`：按物品类型记录当前关卡已收集数量，`L1LevelStats.Collectibles` 与 HUD 直接从它读取教科书数量（无需从背包统计）。
 
 ## 7. 通用闪光提示特效（4 帧像素版）
 
@@ -95,3 +103,44 @@
   - `L1_LockedDoor.prefab`（Trigger 中心与 Transform 重合，偏移 0，范围 2.2）
   - 三个 `Collectibles1 (1..3)`（Tilemap 中心，范围 1.8）
 - 当同一物体挂有 `InteractablePromptEffect` 时，`SearchContainer`、`L1CraftingDesk`、`L1LockedDoor` 原来的底部文字提示会自动隐藏，只显示通用的像素闪光 + `E`（`Wardrobe` 的 F 躲藏提示保留）。
+
+## 8. 制作系统 UI（Crafting，共用）
+
+- **组件**：`CraftingUI`（`Assets/Scripts/Shared/CraftingSystem/CraftingUI.cs`），已挂在 `SearchSystem_UI.prefab` 与 `L1_ContainerUI.prefab` 上；`L1CraftingDesk` 在玩家靠近按 `E` 时调用 `CraftingUI.Instance.Open(player, inventory)`。
+- **界面样式**：与搜索 UI 同一套素材（`popup_panel` 旋转 90° 作为竖向面板背景、`portrait_frame` 格子、`back_normal` / `back_pressed` 关闭按钮、`18_Storage_Icon` 与容器一致的标题图标、`22_Chevrons` 箭头），支持标题栏拖动、Esc / 右上角关闭，打开时锁定玩家移动并隐藏 HUD / 交互提示，关闭时恢复。
+- **配方行布局**：
+  - 每一行：左侧材料格 → 中间向右箭头 → 右侧成品格。
+  - 1 个材料：`[材料] → [成品]`；2 个材料：在左边再加一格 `[材料][材料] → [成品]`。
+  - **每一行作为一个整体在面板内水平居中对称**（不管 1 格还是 2 格原料，左右留白相等）。行宽由 `slotSize`、`ingredientGap`、`inputArrowGap`、`arrowSize.x`、`arrowProductGap` 自动计算，`startX = (panelWidth - rowWidth) / 2 + rowCenterOffsetX`；2 格原料时整行向左右两侧同时扩展。`rowCenterOffsetX` 可整体微调居中偏移（默认 0）。
+  - **格子与搜索系统对齐**：`slotSize = 118×118`，内部坐标 `itemIconPosition = (32, 22)`、`itemIconSize = (54, 54)`、`itemLabelPosition = (6, 72)`、`itemLabelSize = (106, 26.7)`、`itemLabelFontSize = 12`，与 `SearchContainerUI` 的格子一致。
+  - **间距**：框与框 `ingredientGap = 5`，框与箭头 `inputArrowGap = 8`、`arrowProductGap = 8`（均为原来 10 / 16 / 16 的 50%）。
+- **合成操作**：**左键点击右侧成品格**即尝试合成该配方。材料足够时消耗材料并把成品放入背包，底部显示“制作成功：xxx ×1。”；材料不足时成品/缺少的材料格变暗（`disabledAlpha`），点击成品格显示“材料不足：xxx”；背包空间不足时显示提示。合成后界面保持打开，可继续点击。
+- **默认 3 个配方**（与策划案一致）：
+  1. 衣架（Hanger）×1 → 简易开锁器（Lockpick）×1
+  2. 床单（Bedsheet）×1 → 床单绳索（BedsheetRope）×1
+  3. 衣架（Hanger）+ 螺丝刀（Screwdriver）→ 强化撬锁套装（LockpickKit）×1
+- **新增物品**：`SearchItemType` 末尾新增 `BedsheetRope`、`LockpickKit`，并已在 `SearchItemDatabase.asset` 注册名称与图标（床单绳索使用已有 `Pickup_BedsheetRope`；强化撬锁套装暂用 `Pickup_ImprovisedLockpick` 图标占位，后续有专属图标在数据库替换即可）。
+- **Inspector 调排版**：选中 `L1_UI` / `SearchSystem_UI` 的 `CraftingUI` 组件：
+  - `Layout — Panel`：面板宽高（默认竖向 460×520）、`panelPosition`、标题拖动区高度；
+  - `Layout — Panel Header`：标题图标/文字坐标字号，以及标题文字颜色 `titleColor`；
+  - `Layout — Recipe Rows`：`recipeStartY`、`rowGap`、`slotSize`、`ingredientGap`、`inputArrowGap`、`arrowSize`、`arrowProductGap`、`rowCenterOffsetX`；
+  - `Layout — Slot Contents`：格子内图标、名称、数量位置字号，`disabledAlpha` 变暗透明度；
+  - `Close Button` / `Hint and Status`：与搜索 UI 相同，参考 1280×720 等比缩放；`Close Button` 里 `closeButtonBackgroundScale` 可调 `back_normal` / `back_pressed` 背景大小（默认 1；以按钮中心缩放，不影响点击区域）。
+- **加新配方**：在 `CraftingUI` 的 `Recipes` 列表添加一项，填 `displayName`、`ingredients`（`type` + `amount`，可 1 个或多个）、`result`、`resultAmount`；新物品先在 `PlayerBackpack.cs` 枚举和 `SearchItemDatabase.asset` 里加好即可。
+- **输入互斥**：`CraftingUI.IsOpen` 为 true 时，背包 Tab/B、搜索容器、收集物、门、衣柜、通用提示、HUD 都会暂停响应；`SearchContainerUI` 与 `CraftingUI` 不会同时打开。
+- **学习/Q 提示**：`L1CraftingDesk` 同时处理 `Q` 键学习（见第 9 节），`CraftingUI` 面板本身不再显示学习按钮。
+
+## 9. L1 好学生（Good Student）隐藏线占位
+
+- **教科书收集**：L1 三个教科书收集品默认 `addToBackpack = false`，按 `E` 收集后只增加 `L1LevelStats.Collectibles`，不占背包格；HUD/评分面板读取该数量。
+- **书桌解锁学习（Q 提示）**：`L1CraftingDesk` 检查 `L1LevelStats.Collectibles >= 3`；集齐后书桌的通用提示会通过 `InteractablePromptEffect.SetPromptOverride(true, studyPromptText)` 显示 **`Q 学习`**（`studyPromptText` 可改）；未集齐时保持普通闪光提示。玩家在书桌范围内按 `Q` 开始学习，按 `E` 仍打开制作面板。
+- **学习状态（后台计时、无进度条）**：
+  - 按 `Q` 后 `L1GoodStudentEnding.BeginStudy(player)` 进入学习状态：设置 `SearchUIState.InteractionBlocked = true`，并调用 `AlexMovement.SetStudyState(true)` 让玩家切换到占位学习动作（锁定移动，使用 SpriteResolver 的占位姿势：`studyPlaceholderCategory = "Interact"`、`studyPlaceholderLabel = "Interact_0"`，等组员完成真正 Study 动作后在 `AlexMovement` 上替换即可）。
+  - **隐藏路线不在界面上显示进度条/学习面板**，仅在后台用 `studyDurationSeconds`（默认 3 秒，在 `L1_UI → L1GoodStudentEnding` 里可改）计时。
+  - **随时按任意键打断**：学习期间任意键盘按键或鼠标按键都会立即取消学习，玩家恢复 Idle、移动与交互（`AlexMovement.SetStudyState(false)`、清除 `InteractionBlocked`、重新显示 Q 提示）。
+  - 计时满后自动进入 Good Student 结局占位。
+- **Good Student 结局占位**：结局面板显示占位标题与说明文字（`endingTitle`、`endingDescription` 可改），具体画面等待组员制作。
+- **结局后处理**：结局面板提供两个按钮：
+  - **返回主菜单**：清除 `SearchUIState.InteractionBlocked` 后调用 `MenuSceneNavigation.OpenMainMenu()`；
+  - **退出游戏**：`Application.Quit()`（编辑器中会结束 Play Mode）。
+- 该组件 `L1GoodStudentEnding` 挂在 `L1_ContainerUI.prefab` 根节点（随 `L1_UI` 出现在 Level1 场景），所有文字、颜色、布局坐标均在 Inspector 中可调（`titleColor` 等同样支持改色）。

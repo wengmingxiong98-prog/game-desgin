@@ -37,3 +37,9 @@ MonoBehaviour:
   - type: 14
     displayName: "\u5E8A\u5355"
     icon: {fileID: 21300000, guid: 66cfb15bb42f48345b0b88a2a7872478, type: 3}
+  - type: 15
+    displayName: "\u5E8A\u5355\u7EF3\u7D22"
+    icon: {fileID: 21300000, guid: 1e7f3ddc94c900541ae93d28853893a2, type: 3}
+  - type: 16
+    displayName: "\u5F3A\u5316\u64AC\u9501\u5957\u88C5"
+    icon: {fileID: 21300000, guid: 8bd65bbe13486214f8f5acf17b145695, type: 3}

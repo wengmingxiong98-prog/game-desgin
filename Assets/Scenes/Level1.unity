@@ -153,9 +153,9 @@ Transform:
   - {fileID: 1727696488}
   - {fileID: 1592551551}
   - {fileID: 1992614282}
+  - {fileID: 703576112}
   - {fileID: 1926059430}
   - {fileID: 2105869497}
-  - {fileID: 703576112}
   m_Father: {fileID: 1011675329}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!483693784 &180531994
@@ -1385,15 +1385,15 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 7501570603247965014, guid: 9e49ecf28ffc3db41847483be54f83be, type: 3}
       propertyPath: glowOffset.y
-      value: -1.24
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8185767456930829050, guid: 9e49ecf28ffc3db41847483be54f83be, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 11.5
+      value: 11.1
       objectReference: {fileID: 0}
     - target: {fileID: 8185767456930829050, guid: 9e49ecf28ffc3db41847483be54f83be, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -8
+      value: -8.75
       objectReference: {fileID: 0}
     - target: {fileID: 8185767456930829050, guid: 9e49ecf28ffc3db41847483be54f83be, type: 3}
       propertyPath: m_LocalPosition.z
@@ -4608,29 +4608,19 @@ Tilemap:
       m_TileObjectToInstantiateIndex: 65535
       dummyAlignment: 0
       m_AllTileFlags: 1073741825
-  - first: {x: 11, y: -7, z: 0}
-    second:
-      serializedVersion: 2
-      m_TileIndex: 1
-      m_TileSpriteIndex: 0
-      m_TileMatrixIndex: 0
-      m_TileColorIndex: 0
-      m_TileObjectToInstantiateIndex: 65535
-      dummyAlignment: 0
-      m_AllTileFlags: 1073741825
   m_AnimatedTiles: {}
   m_TileAssetArray:
   - m_RefCount: 1
-    m_Data: {fileID: 11400000, guid: 38a1da014f8ad41408d336ab4a1d2f1e, type: 2}
-  - m_RefCount: 1
-    m_Data: {fileID: 11400000, guid: 74547ec4fc1777b4e82f03f112243242, type: 2}
+    m_Data: {fileID: 11400000, guid: 3ebbbc7a887068e4ea925cfeda1a27a7, type: 2}
+  - m_RefCount: 0
+    m_Data: {fileID: 0}
   m_TileSpriteArray:
+  - m_RefCount: 0
+    m_Data: {fileID: 0}
   - m_RefCount: 1
-    m_Data: {fileID: -1147352332, guid: 50d59ac440420524f987aafad8a13b7c, type: 3}
-  - m_RefCount: 1
-    m_Data: {fileID: 2120354457, guid: 50d59ac440420524f987aafad8a13b7c, type: 3}
+    m_Data: {fileID: -186408405760711636, guid: 28f7a0b1f811d6549a983d93f9081903, type: 3}
   m_TileMatrixArray:
-  - m_RefCount: 2
+  - m_RefCount: 1
     m_Data:
       e00: 1
       e01: 0
@@ -4649,7 +4639,7 @@ Tilemap:
       e32: 0
       e33: 1
   m_TileColorArray:
-  - m_RefCount: 2
+  - m_RefCount: 1
     m_Data: {r: 1, g: 1, b: 1, a: 1}
   m_TileObjectToInstantiateArray: []
   m_AnimationFrameRate: 1
@@ -4721,6 +4711,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CollectibleInteractable
   itemType: 12
   amount: 1
+  addToBackpack: 0
   interactRange: 1.8
   useTilemapCenter: 1
   focusOffset: {x: 0, y: 0, z: 0}
@@ -5417,11 +5408,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5147313763823601927, guid: 9d61ef152cac78b4186a358060cc86f1, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 11.945417
+      value: 11.99
       objectReference: {fileID: 0}
     - target: {fileID: 5147313763823601927, guid: 9d61ef152cac78b4186a358060cc86f1, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -1.4567463
+      value: -1.62
       objectReference: {fileID: 0}
     - target: {fileID: 5147313763823601927, guid: 9d61ef152cac78b4186a358060cc86f1, type: 3}
       propertyPath: m_LocalPosition.z
@@ -5804,6 +5795,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CollectibleInteractable
   itemType: 12
   amount: 1
+  addToBackpack: 0
   interactRange: 1.8
   useTilemapCenter: 1
   focusOffset: {x: 0, y: 0, z: 0}
@@ -6016,6 +6008,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CollectibleInteractable
   itemType: 12
   amount: 1
+  addToBackpack: 0
   interactRange: 1.8
   useTilemapCenter: 1
   focusOffset: {x: 0, y: 0, z: 0}
@@ -6779,6 +6772,54 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 2364271517756195743, guid: 2466765932a1a744880aed0baa390516, type: 3}
+      propertyPath: titleText
+      value: Crafting Desk
+      objectReference: {fileID: 0}
+    - target: {fileID: 2364271517756195743, guid: 2466765932a1a744880aed0baa390516, type: 3}
+      propertyPath: panelHeight
+      value: 620
+      objectReference: {fileID: 0}
+    - target: {fileID: 2364271517756195743, guid: 2466765932a1a744880aed0baa390516, type: 3}
+      propertyPath: recipeStartY
+      value: 130
+      objectReference: {fileID: 0}
+    - target: {fileID: 2364271517756195743, guid: 2466765932a1a744880aed0baa390516, type: 3}
+      propertyPath: titleColor.b
+      value: 0.18431373
+      objectReference: {fileID: 0}
+    - target: {fileID: 2364271517756195743, guid: 2466765932a1a744880aed0baa390516, type: 3}
+      propertyPath: titleColor.g
+      value: 0.32156864
+      objectReference: {fileID: 0}
+    - target: {fileID: 2364271517756195743, guid: 2466765932a1a744880aed0baa390516, type: 3}
+      propertyPath: titleColor.r
+      value: 0.5411765
+      objectReference: {fileID: 0}
+    - target: {fileID: 2364271517756195743, guid: 2466765932a1a744880aed0baa390516, type: 3}
+      propertyPath: ingredientGap
+      value: -10
+      objectReference: {fileID: 0}
+    - target: {fileID: 2364271517756195743, guid: 2466765932a1a744880aed0baa390516, type: 3}
+      propertyPath: inputArrowGap
+      value: -5
+      objectReference: {fileID: 0}
+    - target: {fileID: 2364271517756195743, guid: 2466765932a1a744880aed0baa390516, type: 3}
+      propertyPath: titleOffset.y
+      value: 67.4
+      objectReference: {fileID: 0}
+    - target: {fileID: 2364271517756195743, guid: 2466765932a1a744880aed0baa390516, type: 3}
+      propertyPath: arrowProductGap
+      value: -3
+      objectReference: {fileID: 0}
+    - target: {fileID: 2364271517756195743, guid: 2466765932a1a744880aed0baa390516, type: 3}
+      propertyPath: headerIconOffset.y
+      value: 75.7
+      objectReference: {fileID: 0}
+    - target: {fileID: 2364271517756195743, guid: 2466765932a1a744880aed0baa390516, type: 3}
+      propertyPath: closeButtonPosition.x
+      value: 865
+      objectReference: {fileID: 0}
     - target: {fileID: 3257919625765081630, guid: 2466765932a1a744880aed0baa390516, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -6818,6 +6859,46 @@ PrefabInstance:
     - target: {fileID: 3257919625765081630, guid: 2466765932a1a744880aed0baa390516, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3412350733888494723, guid: 2466765932a1a744880aed0baa390516, type: 3}
+      propertyPath: titleColor.b
+      value: 0.18431373
+      objectReference: {fileID: 0}
+    - target: {fileID: 3412350733888494723, guid: 2466765932a1a744880aed0baa390516, type: 3}
+      propertyPath: titleColor.g
+      value: 0.32156864
+      objectReference: {fileID: 0}
+    - target: {fileID: 3412350733888494723, guid: 2466765932a1a744880aed0baa390516, type: 3}
+      propertyPath: titleColor.r
+      value: 0.5411765
+      objectReference: {fileID: 0}
+    - target: {fileID: 4225774418452173465, guid: 2466765932a1a744880aed0baa390516, type: 3}
+      propertyPath: titleColor.b
+      value: 0.18431373
+      objectReference: {fileID: 0}
+    - target: {fileID: 4225774418452173465, guid: 2466765932a1a744880aed0baa390516, type: 3}
+      propertyPath: titleColor.g
+      value: 0.32156864
+      objectReference: {fileID: 0}
+    - target: {fileID: 4225774418452173465, guid: 2466765932a1a744880aed0baa390516, type: 3}
+      propertyPath: titleColor.r
+      value: 0.5411765
+      objectReference: {fileID: 0}
+    - target: {fileID: 7036302311557762091, guid: 2466765932a1a744880aed0baa390516, type: 3}
+      propertyPath: titleColor.b
+      value: 0.18431373
+      objectReference: {fileID: 0}
+    - target: {fileID: 7036302311557762091, guid: 2466765932a1a744880aed0baa390516, type: 3}
+      propertyPath: titleColor.g
+      value: 0.32156864
+      objectReference: {fileID: 0}
+    - target: {fileID: 7036302311557762091, guid: 2466765932a1a744880aed0baa390516, type: 3}
+      propertyPath: titleColor.r
+      value: 0.5411765
+      objectReference: {fileID: 0}
+    - target: {fileID: 7036302311557762091, guid: 2466765932a1a744880aed0baa390516, type: 3}
+      propertyPath: headerIconOffset.y
+      value: 71
       objectReference: {fileID: 0}
     - target: {fileID: 8830845550568527373, guid: 2466765932a1a744880aed0baa390516, type: 3}
       propertyPath: m_Name
