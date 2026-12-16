@@ -44,8 +44,8 @@ public static class L2RouteBuilder
         var snackSprite = Kenney("kenney_food_biscuit.png");
         var screwdriverSprite = Kenney("kenney_generic_screwdriver.png");
         AddIcon("Assets/Prefabs/L2FrontRoute/Screwdriver.prefab", screwdriverSprite);
-        var gf = GameObject.Find("GF").transform;
-        var f1 = GameObject.Find("1F").transform;
+        var gf = GameObject.Find("1F").transform;
+        var f1 = GameObject.Find("GF").transform;
 
         DoorController Door(string prefix) => UnityEngine.Object.FindObjectsByType<DoorController>(FindObjectsSortMode.None).First(d => d.name.StartsWith(prefix));
 
@@ -168,7 +168,7 @@ public static class L2RouteBuilder
         foreach (var rp in UnityEngine.Object.FindObjectsByType<L2RoutePoint>(FindObjectsInactive.Include, FindObjectsSortMode.None))
         {
             if (rp.transform.root.name != "FrontDoorRoute" || rp.Kind == L2RoutePoint.Action.Stairs) continue;
-            string f = rp.Kind == L2RoutePoint.Action.FrontDoor || rp.Kind == L2RoutePoint.Action.Exit ? "1F" : "GF";
+            string f = rp.Kind == L2RoutePoint.Action.FrontDoor || rp.Kind == L2RoutePoint.Action.Exit ? "GF" : "1F";
             var m = rp.GetComponent<L2FloorMember>();
             if (m == null) m = Undo.AddComponent<L2FloorMember>(rp.gameObject);   // == null, not ?? (Unity fake null)
             m.floor = f;
@@ -386,18 +386,18 @@ public static class L2RouteBuilder
         Report.AppendLine("--- reachability from the bedroom spawn (locked doors block, unlocked doors open) ---");
         var points = UnityEngine.Object.FindObjectsByType<L2RoutePoint>(FindObjectsSortMode.None);
         Vector2 spawn = GameObject.Find("L2_Player_Alex").transform.position;
-        // GF part: bedroom -> platform (still GF); 1F part: platform -> the point (floor switched).
+        // 1F part: bedroom -> platform (still 1F); GF part: platform -> the point (floor switched).
         var landing = GameObject.Find("Landing_Mid");
         Vector2 landing1F = landing != null ? (Vector2)landing.transform.position : spawn;
         bool toUpstairs = landing == null || FindPath(gf, spawn, landing1F, false).Count > 0;
-        Report.AppendLine("GF bedroom -> 1F stair landing: " + (toUpstairs ? "reachable" : "NOT REACHABLE"));
+        Report.AppendLine("1F bedroom -> GF stair landing: " + (toUpstairs ? "reachable" : "NOT REACHABLE"));
         foreach (var p in points)
         {
             bool locked = p.Kind == L2RoutePoint.Action.Exit || p.Kind == L2RoutePoint.Action.YardExit;
-            bool on1F = L2Floors.FloorOf(p.transform) == "1F";
+            bool on1F = L2Floors.FloorOf(p.transform) == "GF";
             bool ok = on1F ? toUpstairs && FindPath(f1, landing1F, p.transform.position, ignoreAllDoors: locked).Count > 0
                            : FindPath(gf, spawn, p.transform.position, ignoreAllDoors: locked).Count > 0;
-            Report.AppendLine($"{p.Kind} '{p.name}' ({(on1F ? "1F" : "GF")}): {(ok ? "reachable" : "NOT REACHABLE")}{(locked ? " (with its locked door opened)" : "")}");
+            Report.AppendLine($"{p.Kind} '{p.name}' ({(on1F ? "GF" : "1F")}): {(ok ? "reachable" : "NOT REACHABLE")}{(locked ? " (with its locked door opened)" : "")}");
         }
         var yard = points.First(p => p.Kind == L2RoutePoint.Action.YardExit).transform.position;
         bool bypass = FindPath(f1, landing1F, yard, ignoreAllDoors: false).Count > 0;

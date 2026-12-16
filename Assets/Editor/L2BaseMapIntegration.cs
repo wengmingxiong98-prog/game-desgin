@@ -16,20 +16,20 @@ public static class L2BaseMapIntegration
     struct Room { public string oldName, floor; public Rect oldRect, target; public Room(string n,string f,Rect a,Rect b){oldName=n;floor=f;oldRect=a;target=b;} }
     static Rect R(float x,float y,float w,float h)=>new Rect(x,y,w,h);
     static readonly Room[] Rooms = {
-        new Room("Bathroom1F","1F",R(0,-14,10,14),R(25,9,8,9)),
-        new Room("Kitchen","1F",R(0,-28,10,14),R(25,-1,8,9)),
-        new Room("StairNook1F","1F",R(0,-40,10,12),R(25,-9,8,7)),
-        new Room("Foyer","1F",R(10,-40,8,40),R(35,-9,7,27)),
-        new Room("Living","1F",R(18,-28,16,28),R(42,-9,13,27)),
-        new Room("Backyard_1","1F",R(34,-37,9,23),R(56,-19,8,26)),
-        new Room("Backyard_2","1F",R(22,-37,12,9),R(45,-19,10,8)),
-        new Room("ParentsRoom","GF",R(60,-14,14,14),R(-21,6,14,11)),
-        new Room("Bathroom2F","GF",R(60,-28,14,14),R(-13,-2,6,7)),
-        new Room("StairNook2F","GF",R(60,-40,14,12),R(-5,-10,6,7)),
-        new Room("Hallway","GF",R(74,-40,8,40),R(-5,-10,6,27)),
-        new Room("AliceRoom","GF",R(82,-16,12,16),R(3,8,10,9)),
-        new Room("Study","GF",R(82,-26,12,10),R(3,0,10,7)),
-        new Room("Bedroom","GF",R(82,-40,12,14),R(3,-10,10,8))
+        new Room("Bathroom1F","GF",R(0,-14,10,14),R(25,9,8,9)),
+        new Room("Kitchen","GF",R(0,-28,10,14),R(25,-1,8,9)),
+        new Room("StairNook1F","GF",R(0,-40,10,12),R(25,-9,8,7)),
+        new Room("Foyer","GF",R(10,-40,8,40),R(35,-9,7,27)),
+        new Room("Living","GF",R(18,-28,16,28),R(42,-9,13,27)),
+        new Room("Backyard_1","GF",R(34,-37,9,23),R(56,-19,8,26)),
+        new Room("Backyard_2","GF",R(22,-37,12,9),R(45,-19,10,8)),
+        new Room("ParentsRoom","1F",R(60,-14,14,14),R(-21,6,14,11)),
+        new Room("Bathroom2F","1F",R(60,-28,14,14),R(-13,-2,6,7)),
+        new Room("StairNook2F","1F",R(60,-40,14,12),R(-5,-10,6,7)),
+        new Room("Hallway","1F",R(74,-40,8,40),R(-5,-10,6,27)),
+        new Room("AliceRoom","1F",R(82,-16,12,16),R(3,8,10,9)),
+        new Room("Study","1F",R(82,-26,12,10),R(3,0,10,7)),
+        new Room("Bedroom","1F",R(82,-40,12,14),R(3,-10,10,8))
     };
     static T[] All<T>(Scene s) where T:Component=>s.GetRootGameObjects().SelectMany(g=>g.GetComponentsInChildren<T>(true)).ToArray();
     static Room RoomFor(Vector2 p,string floor)=>Rooms.Where(r=>r.floor==floor).OrderBy(r=>r.oldRect.Contains(p)?-1:Vector2.Distance(p,new Vector2(Mathf.Clamp(p.x,r.oldRect.xMin,r.oldRect.xMax),Mathf.Clamp(p.y,r.oldRect.yMin,r.oldRect.yMax)))).First();
@@ -39,11 +39,17 @@ public static class L2BaseMapIntegration
     public static void Run()
     {
         var old=EditorSceneManager.OpenScene(Target);
-        if(old.GetRootGameObjects().Any(g=>g.name=="GF"))throw new Exception("Base map already integrated. Restore the saved pre-integration scene to repeat this conversion.");
+        if(old.GetRootGameObjects().Any(g=>g.name=="1F"))throw new Exception("Base map already integrated. Restore the saved pre-integration scene to repeat this conversion.");
         var oldPlayer=All<AlexMovement>(old).Single(m=>m.name=="L2_Player_Alex").gameObject;
         var oldDoors=All<DoorController>(old);
         var oldFloors=All<Transform>(old).Where(t=>t.name=="Floor_1F"||t.name=="Floor_2F").ToArray();
         var source=EditorSceneManager.OpenScene("Assets/Scenes/Base.unity",OpenSceneMode.Additive);
+        // Older local Base scenes have the two root labels reversed.
+        var roots = source.GetRootGameObjects();
+        var kitchenFloor = roots.Single(g => g.transform.Find("Kitchen") != null);
+        var bedroomFloor = roots.Single(g => g.transform.Find("PlayerRoom") != null);
+        kitchenFloor.name = "GF";
+        bedroomFloor.name = "1F";
         var sourcePlayer=All<AlexMovement>(source).Single();var spawn=sourcePlayer.transform.position;
         Object.DestroyImmediate(sourcePlayer.gameObject);
         foreach(var c in source.GetRootGameObjects().Where(g=>g.GetComponent<Camera>()||g.GetComponent<CinemachineCamera>()).ToArray())Object.DestroyImmediate(c);
@@ -70,13 +76,13 @@ public static class L2BaseMapIntegration
             FitDoor(d,floor.TransformPoint(centres[room]),false);
         }
         var front=oldDoors.Single(d=>d.name.StartsWith("Door_Front"));Move(front.gameObject,source);
-        var downstairs=source.GetRootGameObjects().Single(g=>g.name=="1F").transform;
+        var downstairs=source.GetRootGameObjects().Single(g=>g.name=="GF").transform;
         front.transform.SetParent(downstairs,true);FitDoor(front,downstairs.TransformPoint(new Vector3(40.5f,18.5f)),true);
         // The locked front door occupies the opening; a second invisible barrier beyond it prevents leaving the map.
         var air=downstairs.Find("AirWall").GetComponent<Tilemap>();var wallTile=air.GetTile(new Vector3Int(40,18));
         for(int x=39;x<=41;x++){air.SetTile(new Vector3Int(x,18),null);air.SetTile(new Vector3Int(x,19),wallTile);}
         foreach(var f in oldFloors){
-            string level=f.name=="Floor_2F"?"GF":"1F";
+            string level=f.name=="Floor_2F"?"1F":"GF";
             var dest=source.GetRootGameObjects().Single(g=>g.name==level).transform;
             var content=new GameObject("L2_Content");SceneManager.MoveGameObjectToScene(content,source);content.transform.SetParent(dest,false);
             foreach(var group in f.Cast<Transform>().Where(t=>new[]{"Items","Interactables","HidingSpots","Markers","Waypoints_Dad","Waypoints_Mom","Zones","Rooms","Furniture","Decor"}.Contains(t.name)).ToArray()){
@@ -116,7 +122,7 @@ public static class L2BaseMapIntegration
         Validate();Debug.Log("[L2Base] SAVED Base Map 4982a5f integrated into L2_House; old L2 content retained; L3 excluded.");
     }
     static void AlignBedroomItems(Scene scene){
-        var floor=scene.GetRootGameObjects().Single(g=>g.name=="GF").transform;
+        var floor=scene.GetRootGameObjects().Single(g=>g.name=="1F").transform;
         foreach(var t in All<Transform>(scene)){
             if(t.name.StartsWith("SafeBox_UnderBed"))t.position=floor.TransformPoint(new Vector3(12,-9.8f,0));
             if(t.name.StartsWith("Item_Bedsheet")){t.position=floor.TransformPoint(new Vector3(12,-9.2f,0));foreach(var sr in t.GetComponentsInChildren<SpriteRenderer>())sr.sortingOrder=12;}
@@ -199,7 +205,7 @@ public static class L2BaseMapIntegration
     }
     public static void Validate(){
         var s=SceneManager.GetActiveScene();var ts=All<Transform>(s);
-        if(!s.GetRootGameObjects().Any(g=>g.name=="GF")||!s.GetRootGameObjects().Any(g=>g.name=="1F"))throw new Exception("Base floors missing");
+        if(!s.GetRootGameObjects().Any(g=>g.name=="1F")||!s.GetRootGameObjects().Any(g=>g.name=="GF"))throw new Exception("Base floors missing");
         if(All<AlexMovement>(s).Length!=1||All<Camera>(s).Length!=1||All<CinemachineCamera>(s).Length!=1)throw new Exception("Player/camera duplicate or missing");
         if(All<DoorController>(s).Length!=9)throw new Exception("Expected 8 base room doors plus L2 front door");
         if(!ts.Any(t=>t.name.StartsWith("Item_Hanger_01"))||!ts.Any(t=>t.name.StartsWith("SafeBox_UnderBed")))throw new Exception("L2 interaction content missing");

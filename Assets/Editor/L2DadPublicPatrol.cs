@@ -26,7 +26,7 @@ public static class L2DadPublicPatrol
     {
         var scene=EditorSceneManager.GetActiveScene();if(scene.name!="L2_House"||EditorApplication.isPlaying)return;
         var ai=UnityEngine.Object.FindFirstObjectByType<L2DadAI>();
-        var gf=GameObject.Find("GF").transform;
+        var gf=GameObject.Find("1F").transform;
         var ground=gf.Find("Ground").GetComponent<Tilemap>();
         var room=GameObject.Find("DadTVRoom").transform;
         var door=room.GetComponentInChildren<DoorController>(true);

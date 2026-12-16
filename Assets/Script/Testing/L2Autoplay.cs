@@ -25,7 +25,7 @@ public sealed class L2Autoplay : MonoBehaviour
         // Backyard route: snack -> bribe at the back door -> key appears -> unlock -> fence.
         // Mom: run down into the kitchen; she should hear, see, chase and catch the player.
         ["mom"] = new[] { "Snack", "Wait" },
-        // Hide in the 1F bathroom with the door shut: Mom must not see through the door; when the
+        // Hide in the GF bathroom with the door shut: Mom must not see through the door; when the
         // player runs around inside she hears it, opens the door, sees and catches the player.
         ["door"] = new[] { "Hanger", "Craft:lockpick", "Goto:Room_Bathroom1F", "CloseDoor:Door_Bathroom1F", "Hide", "Jog" },
         // Doge fetches the key after the bribe, so wait for it to appear.

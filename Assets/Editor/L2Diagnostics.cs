@@ -46,7 +46,7 @@ public static class L2Diagnostics
             var block = Physics2D.OverlapPointAll(p).Where(h => !h.isTrigger).Select(h => h.name);
             sb.AppendLine($"MARK {floor.name}/{t.name} at {p} floor={onFloor} solid=[{string.Join(",", block)}]");
         }
-        foreach (var name in new[] { "GF", "1F" })
+        foreach (var name in new[] { "1F", "GF" })
         {
             var f = GameObject.Find(name);
             if (!f) continue;

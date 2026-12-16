@@ -12,7 +12,7 @@ using UnityEngine.Rendering;
 public sealed class L2Floors : MonoBehaviour
 {
     public static readonly string[] FloorNames = { "GF", "1F" };
-    public string startFloor = "GF";
+    public string startFloor = "1F";
 
     public static string Current { get; private set; } = "";
     public static event Action<string> Changed;

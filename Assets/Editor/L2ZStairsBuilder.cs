@@ -7,28 +7,28 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 
-// Stacked floors + Z-shaped stairwell going DOWN from GF (spawn floor) to 1F.
-//  * 1F is moved so it overlaps GF, a bit lower; L2Floors shows only the floor the player is on.
-//  * Cells/units relative to GF (x right, y up), slope 1:3 (about 18 degrees):
-//      flight A (GF)  from the GF doorway (x -6, y -10..-7) down-left to x -15 (y -13..-10)
+// Stacked floors + Z-shaped stairwell going DOWN from 1F (spawn floor) to GF.
+//  * GF is moved so it overlaps 1F, a bit lower; L2Floors shows only the floor the player is on.
+//  * Cells/units relative to 1F (x right, y up), slope 1:3 (about 18 degrees):
+//      flight A (1F)  from the 1F doorway (x -6, y -10..-7) down-left to x -15 (y -13..-10)
 //      platform       x -18..-15, y -17..-10 (turn point, plain floor)
-//      flight B (1F)  from the platform (x -15, y -17..-14) down-right to the 1F doorway (x -6, y -20..-17)
+//      flight B (GF)  from the platform (x -15, y -17..-14) down-right to the GF doorway (x -6, y -20..-17)
 //    Flights use the angled stair art (a copy of "Angled Stair Grid"), mirrored for flight B.
-//    Trigger_GF = flight A + upper platform, Trigger_1F = flight B + lower platform; crossing the
+//    Trigger_1F = flight A + upper platform, Trigger_GF = flight B + lower platform; crossing the
 //    middle of the platform switches the floor and the stairs turn back (Z).
 //  * The old StairCorridor stays switched off, not deleted.
 public static class L2ZStairsBuilder
 {
     const float RunLen = 9f, Drop = 3f, Width = 3f;        // flight length 9 (1.5x the first version)
     const float DoorX = -6f, PlatX0 = -18f, PlatX1 = -15f;
-    const float ATop = -7f;                              // top of the GF doorway
+    const float ATop = -7f;                              // top of the 1F doorway
     static float ABotEnd => ATop - Drop;                 // top edge of flight A at the platform (-10)
     static float BTopEnd => ABotEnd - Width - 1f;        // top edge of flight B at the platform (-14)
-    static float BDoorTop => BTopEnd - Drop;             // top of the 1F doorway (-17)
+    static float BDoorTop => BTopEnd - Drop;             // top of the GF doorway (-17)
     static float PlatTop => ABotEnd;                      // -10
     static float PlatBot => BTopEnd - Width;             // -17
     static float Mid => ABotEnd - Width;                 // -13: below = neutral band down to -14
-    static Vector2Int Offset1F => new Vector2Int(-30, Mathf.RoundToInt(BDoorTop) - (-6 + 1));   // 1F row -6 top -> -17
+    static Vector2Int Offset1F => new Vector2Int(-30, Mathf.RoundToInt(BDoorTop) - (-6 + 1));   // GF row -6 top -> -17
 
     [MenuItem("House Arrest/L2/Build Stacked Floors + Z Stairs")]
     public static void Run()
@@ -37,14 +37,14 @@ public static class L2ZStairsBuilder
         if (scene.name != "L2_House") { Debug.LogError("Open L2_House first."); return; }
         if (EditorApplication.isPlaying) { Debug.LogError("Stop Play mode first."); return; }
         var report = new StringBuilder();
-        var gf = GameObject.Find("GF").transform;
-        var f1 = GameObject.Find("1F").transform;
+        var gf = GameObject.Find("1F").transform;
+        var f1 = GameObject.Find("GF").transform;
         var gfAir = gf.Find("AirWall").GetComponent<Tilemap>();
         var f1Air = f1.Find("AirWall").GetComponent<Tilemap>();
         var gfGround = gf.Find("Ground").GetComponent<Tilemap>();
         TileBase solid = FirstTile(gfAir);
 
-        // ---- 1. overlap 1F with GF, a little lower ----
+        // ---- 1. overlap GF with 1F, a little lower ----
         Vector3 target = gf.position + new Vector3(Offset1F.x, Offset1F.y, 0);
         Vector3 delta = target - f1.position;
         if (delta.sqrMagnitude > 1e-6f)
@@ -54,12 +54,12 @@ public static class L2ZStairsBuilder
             {
                 Undo.RecordObject(t, "Stack floors"); t.position += delta;
                 PrefabUtility.RecordPrefabInstancePropertyModifications(t);
-                report.AppendLine($"moved {t.name} with 1F");
+                report.AppendLine($"moved {t.name} with GF");
             }
         }
-        report.AppendLine($"1F root at {f1.position} (GF {gf.position}), delta {delta}");
+        report.AppendLine($"GF root at {f1.position} (1F {gf.position}), delta {delta}");
 
-        // ---- 2. nook walls: only the flight doorways stay open (GF rows -10..-8, 1F rows -8..-6) ----
+        // ---- 2. nook walls: only the flight doorways stay open (1F rows -10..-8, GF rows -8..-6) ----
         Undo.RecordObject(gfAir, "Z stairs"); Undo.RecordObject(f1Air, "Z stairs");
         foreach (var c in new[] { (-6, -11), (-6, -7), (-6, -6), (-6, -5), (-6, -4), (-5, -11), (-4, -11), (-3, -11), (-2, -11), (-1, -11), (0, -11), (1, -11) })
             gfAir.SetTile(new Vector3Int(c.Item1, c.Item2, 0), solid);
@@ -105,8 +105,8 @@ public static class L2ZStairsBuilder
         var art = Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None).FirstOrDefault(t => t.name == "Angled Stair Grid" && t.root.name == "StairCorridor");
         if (art != null)
         {
-            FitArt(art.gameObject, root.transform, "Flight_A (GF)", flightA, mirror: false, report);
-            FitArt(art.gameObject, root.transform, "Flight_B (1F)", flightB, mirror: true, report);
+            FitArt(art.gameObject, root.transform, "Flight_A (1F)", flightA, mirror: false, report);
+            FitArt(art.gameObject, root.transform, "Flight_B (GF)", flightB, mirror: true, report);
         }
         else report.AppendLine("Angled Stair Grid not found: flights have no art!");
 
@@ -117,16 +117,16 @@ public static class L2ZStairsBuilder
         walls.AddComponent<EdgeCollider2D>().points = new[] { flightA[3], flightA[2], flightB[0], flightB[1] };
 
         // Floor triggers: centre of the player decides.
-        PolyTrigger(root.transform, "Trigger_GF", "GF", flightA);
-        PolyTrigger(root.transform, "Trigger_GF_platform", "GF", RectPts(PlatX0, Mid, PlatX1, PlatTop));
-        PolyTrigger(root.transform, "Trigger_1F", "1F", flightB);
-        PolyTrigger(root.transform, "Trigger_1F_platform", "1F", RectPts(PlatX0, PlatBot, PlatX1, Mid - 1));
-        PolyTrigger(root.transform, "Trigger_GF_door", "GF", RectPts(DoorX, ATop - Width, DoorX + 1, ATop));
-        PolyTrigger(root.transform, "Trigger_1F_door", "1F", RectPts(DoorX, BDoorTop - Width, DoorX + 1, BDoorTop));
+        PolyTrigger(root.transform, "Trigger_1F", "1F", flightA);
+        PolyTrigger(root.transform, "Trigger_1F_platform", "1F", RectPts(PlatX0, Mid, PlatX1, PlatTop));
+        PolyTrigger(root.transform, "Trigger_GF", "GF", flightB);
+        PolyTrigger(root.transform, "Trigger_GF_platform", "GF", RectPts(PlatX0, PlatBot, PlatX1, Mid - 1));
+        PolyTrigger(root.transform, "Trigger_1F_door", "1F", RectPts(DoorX, ATop - Width, DoorX + 1, ATop));
+        PolyTrigger(root.transform, "Trigger_GF_door", "GF", RectPts(DoorX, BDoorTop - Width, DoorX + 1, BDoorTop));
 
         // Landing marks on the platform (autoplay bot and the route check).
         float cx = (PlatX0 + PlatX1) / 2f;
-        foreach (var (n, y) in new[] { ("Landing_GF", PlatTop - 1.5f), ("Landing_Mid", Mid - .5f), ("Landing_1F", PlatBot + 1.5f) })
+        foreach (var (n, y) in new[] { ("Landing_1F", PlatTop - 1.5f), ("Landing_Mid", Mid - .5f), ("Landing_GF", PlatBot + 1.5f) })
         {
             var mark = new GameObject(n);
             mark.transform.SetParent(root.transform, false);
@@ -137,7 +137,7 @@ public static class L2ZStairsBuilder
         // ---- 4. floor manager, old stairs and blockers off ----
         var mgr = Object.FindFirstObjectByType<L2Floors>();
         if (mgr == null) { var m = new GameObject("L2Floors"); Undo.RegisterCreatedObjectUndo(m, "Z stairs"); mgr = m.AddComponent<L2Floors>(); }
-        mgr.startFloor = "GF";
+        mgr.startFloor = "1F";
         var corridor = GameObject.Find("StairCorridor");
         if (corridor != null) { Undo.RecordObject(corridor, "Z stairs"); corridor.SetActive(false); report.AppendLine("StairCorridor (angled ramp) switched off"); }
         foreach (var t in gf.GetComponentsInChildren<Transform>(true).Concat(f1.GetComponentsInChildren<Transform>(true)))
@@ -192,9 +192,9 @@ public static class L2ZStairsBuilder
         float slope = Mathf.Atan2(Mathf.Abs(axis.y), Mathf.Abs(axis.x)) * Mathf.Rad2Deg;   // ~18.4
         wrap.localRotation = Quaternion.Euler(0, 0, mirror ? -slope : slope);
         wrap.localScale = new Vector3(mirror ? -1 : 1, 1, 1);
-        // Each flight's art belongs to its floor: on 1F the GF flight is hidden and vice versa
+        // Each flight's art belongs to its floor: on GF the 1F flight is hidden and vice versa
         // (the platform, walls and triggers stay shared).
-        wrap.gameObject.AddComponent<L2FloorMember>().floor = mirror ? "1F" : "GF";
+        wrap.gameObject.AddComponent<L2FloorMember>().floor = mirror ? "GF" : "1F";
 
         // align (scale along/across the flight) -> copy (rotated so the art's long axis is along x)
         var align = new GameObject("Fit").transform;
@@ -240,7 +240,7 @@ public static class L2ZStairsBuilder
     public static void Diagnose()
     {
         var sb = new StringBuilder();
-        var gf = GameObject.Find("GF").transform;
+        var gf = GameObject.Find("1F").transform;
         Physics2D.SyncTransforms();
         foreach (var c in Object.FindObjectsByType<CompositeCollider2D>(FindObjectsSortMode.None)) c.GenerateGeometry();
         var grounds = Object.FindObjectsByType<Tilemap>(FindObjectsSortMode.None).Where(m => m.name.StartsWith("Ground")).ToArray();
@@ -248,10 +248,10 @@ public static class L2ZStairsBuilder
         var player = GameObject.Find("L2_Player_Alex");
         var pc = player != null ? player.GetComponent<Collider2D>() : null;
         if (pc != null) { probe = (Vector2)pc.bounds.size * .95f; sb.AppendLine("probe " + probe); }
-        foreach (var floor in new[] { "GF", "1F" })
+        foreach (var floor in new[] { "1F", "GF" })
         {
             sb.AppendLine("== " + floor);
-            var rows = floor == "GF" ? new[] { -9f, -8.5f } : new[] { -5f, -4.5f };
+            var rows = floor == "1F" ? new[] { -9f, -8.5f } : new[] { -5f, -4.5f };
             foreach (var ry in rows)
             for (float x = -15f; x <= 2f; x += 1f)
             {
@@ -262,26 +262,26 @@ public static class L2ZStairsBuilder
                 sb.AppendLine($"cell x {x} y {ry}: ground {ground} blocked by [{string.Join(", ", hits)}]");
             }
         }
-        sb.AppendLine("== GF door column, small probe");
+        sb.AppendLine("== 1F door column, small probe");
         var small = probe * .7f;
         for (float y = -11f; y <= -3f; y += .5f)
             for (float x = -1f; x <= 3f; x += .5f)
             {
                 var w = (Vector2)gf.position + new Vector2(x, y);
-                var hits = Physics2D.OverlapBoxAll(w, small, 0).Where(h => !h.isTrigger && h != pc && L2Floors.CountsOn(h, "GF"))
+                var hits = Physics2D.OverlapBoxAll(w, small, 0).Where(h => !h.isTrigger && h != pc && L2Floors.CountsOn(h, "1F"))
                     .Select(h => h.name).Distinct();
                 sb.AppendLine($"({x},{y}) [{string.Join(", ", hits)}]");
             }
-        // BFS like the route builder (GF context) from the player; report reached cells near the stairwell.
+        // BFS like the route builder (1F context) from the player; report reached cells near the stairwell.
         {
             const float cs = .25f;
             var start = new Vector2Int(Mathf.RoundToInt(player.transform.position.x / cs), Mathf.RoundToInt(player.transform.position.y / cs));
             bool Walk(Vector2 w)
             {
-                if (!grounds.Any(m => L2Floors.CountsOn(m, "GF") && m.HasTile(m.WorldToCell(w)))) return false;
+                if (!grounds.Any(m => L2Floors.CountsOn(m, "1F") && m.HasTile(m.WorldToCell(w)))) return false;
                 foreach (var h in Physics2D.OverlapBoxAll(w, small, 0))
                 {
-                    if (h.isTrigger || h == pc || !L2Floors.CountsOn(h, "GF")) continue;
+                    if (h.isTrigger || h == pc || !L2Floors.CountsOn(h, "1F")) continue;
                     var dc = h.GetComponentInParent<DoorController>();
                     if (dc != null && !dc.isLocked) continue;
                     return false;
@@ -303,8 +303,8 @@ public static class L2ZStairsBuilder
         foreach (var rx in new[] { -5.73f, -5.98f, -6.23f, -6.48f, -7f, -8f })
         {
             var w = (Vector2)gf.position + new Vector2(rx, -9f);
-            var hits = Physics2D.OverlapBoxAll(w, small, 0).Where(h => !h.isTrigger && h != pc).Select(h => $"{h.transform.root.name}/{h.name}({h.GetType().Name}, counts GF {L2Floors.CountsOn(h, "GF")})");
-            bool g = grounds.Any(m => L2Floors.CountsOn(m, "GF") && m.HasTile(m.WorldToCell(w)));
+            var hits = Physics2D.OverlapBoxAll(w, small, 0).Where(h => !h.isTrigger && h != pc).Select(h => $"{h.transform.root.name}/{h.name}({h.GetType().Name}, counts 1F {L2Floors.CountsOn(h, "1F")})");
+            bool g = grounds.Any(m => L2Floors.CountsOn(m, "1F") && m.HasTile(m.WorldToCell(w)));
             sb.AppendLine($"probe x {rx}: ground {g} [{string.Join(", ", hits)}] grounds: {string.Join(",", grounds.Where(m => m.HasTile(m.WorldToCell(w))).Select(m => m.transform.root.name + "/" + m.name))}");
         }
         var door = GameObject.Find("Door_PlayerRoom");
@@ -368,7 +368,7 @@ public static class L2ZStairsBuilder
         return t1 - t0 > 1e-4f;
     }
 
-    // Root objects that stand on 1F but are not children of it.
+    // Root objects that stand on GF but are not children of it.
     static IEnumerable<Transform> OneFloorExtras()
     {
         var mom = GameObject.Find("L2_Mom");
@@ -418,7 +418,7 @@ public static class L2ZStairsBuilder
         return count.OrderByDescending(kv => kv.Value).Select(kv => kv.Key).FirstOrDefault();
     }
 
-    // The team's stair art from the GF stair tilemap.
+    // The team's stair art from the 1F stair tilemap.
     static TileBase StepTile(Transform gf)
     {
         var stairs = Object.FindObjectsByType<Tilemap>(FindObjectsInactive.Include, FindObjectsSortMode.None)

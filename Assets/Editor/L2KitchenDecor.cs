@@ -4,7 +4,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 
-// Kitchen (1F/Kitchen) dressing. Art: user-supplied kitchen reference picture and kitchen furniture sheet (user states
+// Kitchen (GF/Kitchen) dressing. Art: user-supplied kitchen reference picture and kitchen furniture sheet (user states
 // they are open source; author/licence not verified).
 // Same pipeline as the garage props: one single-tile Tilemap per prop, bottom-centre pivot at the foot line.
 //   Stand = Characters layer, depth from its foot (Y-sorted with the player)
@@ -54,7 +54,7 @@ public static class L2KitchenDecor
     {
         var scene = EditorSceneManager.GetActiveScene();
         if (EditorApplication.isPlaying || scene.name != "L2_House") { Debug.LogError("Open L2_House (not playing)."); return; }
-        var floor = GameObject.Find("1F").transform;
+        var floor = GameObject.Find("GF").transform;
         var room = floor.Find("Kitchen");
         Material material = null;
         foreach (var m in room.GetComponentsInChildren<TilemapRenderer>(true)) { material = m.sharedMaterial; break; }

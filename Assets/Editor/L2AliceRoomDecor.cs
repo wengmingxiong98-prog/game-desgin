@@ -4,7 +4,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 
-// Alice room (GF/AliceRoom) pink makeover. Art: furniture cropped from a user-supplied pink bedroom picture (user states
+// Alice room (1F/AliceRoom) pink makeover. Art: furniture cropped from a user-supplied pink bedroom picture (user states
 // it is open source; author/licence not verified). No characters/plush toys from that picture are used.
 // Same pipeline as the garage props: one single-tile Tilemap per prop, bottom-centre pivot at the foot line.
 //   Stand = Characters layer, depth from its foot (Y-sorted with the player)
@@ -67,7 +67,7 @@ public static class L2AliceRoomDecor
     public static void Revert()
     {
         var scene = EditorSceneManager.GetActiveScene();
-        var room = GameObject.Find("GF").transform.Find("AliceRoom");
+        var room = GameObject.Find("1F").transform.Find("AliceRoom");
         var pink = room.Find(RootName);
         if (pink != null) Undo.DestroyObjectImmediate(pink.gameObject);
         int n = 0;
@@ -86,7 +86,7 @@ public static class L2AliceRoomDecor
     {
         var scene = EditorSceneManager.GetActiveScene();
         if (EditorApplication.isPlaying || scene.name != "L2_House") { Debug.LogError("Open L2_House (not playing)."); return; }
-        var floor = GameObject.Find("GF").transform;
+        var floor = GameObject.Find("1F").transform;
         var room = floor.Find("AliceRoom");
         Material material = null;
         foreach (var m in room.GetComponentsInChildren<TilemapRenderer>(true)) { material = m.sharedMaterial; break; }

@@ -5,7 +5,7 @@ using UnityEngine;
 using P = L2ScholarAndGarden.P;
 using M = L2ScholarAndGarden.M;
 
-// Backyard garden (1F/yard) built from Idylwild's Foliage Pack (OpenGameArt, CC0; see IdylwildFoliage/CREDITS.md).
+// Backyard garden (GF/yard) built from Idylwild's Foliage Pack (OpenGameArt, CC0; see IdylwildFoliage/CREDITS.md).
 // Trees along the fences, fruit trees and a flower border on the lower lawn. The strip between the back door and
 // the yard exit (y -7.6 .. -2.4) is left empty so the escape route and Doge stay clear.
 [InitializeOnLoad]
@@ -63,7 +63,7 @@ public static class L2IdylwildGarden
     public static void Run()
     {
         var log = new System.Text.StringBuilder("PASS\n");
-        L2ScholarAndGarden.Furnish("1F", "yard", "Garden Dressing", Garden, null, log);
+        L2ScholarAndGarden.Furnish("GF", "yard", "Garden Dressing", Garden, null, log);
         Physics2D.SyncTransforms();
         AssetDatabase.SaveAssets();
         var scene = EditorSceneManager.GetActiveScene();

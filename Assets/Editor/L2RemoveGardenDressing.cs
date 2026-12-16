@@ -4,7 +4,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 
 // Removes the garden props cut from the user's garden picture (user found them poor): the scene's
-// "Garden Dressing" under 1F/yard and the GardenReference art folder.
+// "Garden Dressing" under GF/yard and the GardenReference art folder.
 [InitializeOnLoad]
 public static class L2RemoveGardenDressing
 {
@@ -17,7 +17,7 @@ public static class L2RemoveGardenDressing
         File.Delete(Request);
         try
         {
-            var yard = GameObject.Find("1F").transform.Find("yard");
+            var yard = GameObject.Find("GF").transform.Find("yard");
             var g = yard.Find("Garden Dressing");
             if (g != null) Undo.DestroyObjectImmediate(g.gameObject);
             var scene = EditorSceneManager.GetActiveScene();

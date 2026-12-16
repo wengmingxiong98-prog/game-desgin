@@ -85,9 +85,9 @@ public sealed class L2FrontDoorRoute : MonoBehaviour
         doors = FindObjectsByType<DoorController>(FindObjectsSortMode.None);
         // One E handler for the whole level: route points first, then the nearest door.
         foreach (var door in doors) door.interactionHandledExternally = true;
-        spawnFloor = spawnPoint != null ? spawnPoint.root.name : "GF";
+        spawnFloor = spawnPoint != null ? spawnPoint.root.name : "1F";
         CurrentFloor = spawnFloor;
-        // Floors are the scene's root objects with a "Ground" tilemap (GF, 1F). Anywhere else
+        // Floors are the scene's root objects with a "Ground" tilemap (1F, GF). Anywhere else
         // (the stair corridor) counts as "Corridor".
         foreach (var root in gameObject.scene.GetRootGameObjects())
         {

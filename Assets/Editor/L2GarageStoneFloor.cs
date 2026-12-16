@@ -11,7 +11,7 @@ public static class L2GarageStoneFloor
     {
         var scene = EditorSceneManager.GetActiveScene();
         if (EditorApplication.isPlaying || scene.name != "L2_House") { Debug.LogError("Open L2_House (not playing)."); return; }
-        var dressing = GameObject.Find("1F").transform.Find("Garage/Screenshot Garage Dressing");
+        var dressing = GameObject.Find("GF").transform.Find("Garage/Screenshot Garage Dressing");
         if (dressing == null) { Debug.LogError("Garage dressing not found"); return; }
         var mats = dressing.Cast<Transform>().Where(t => t.name.EndsWith("Service Mat") || t.name.EndsWith("Service Mats")).ToList();
         foreach (var m in mats) Undo.DestroyObjectImmediate(m.gameObject);
@@ -27,7 +27,7 @@ public static class L2GarageStoneFloor
     {
         var scene = EditorSceneManager.GetActiveScene();
         if (EditorApplication.isPlaying || scene.name != "L2_House") { Debug.LogError("Open L2_House (not playing)."); return; }
-        var t = GameObject.Find("1F").transform.Find("Garage/Screenshot Garage Dressing/Tyre_Changer");
+        var t = GameObject.Find("GF").transform.Find("Garage/Screenshot Garage Dressing/Tyre_Changer");
         if (t != null) Undo.DestroyObjectImmediate(t.gameObject);
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
@@ -47,7 +47,7 @@ public static class L2GarageStoneFloor
         PrefabUtility.SaveAsPrefabAsset(root, prefabPath);
         PrefabUtility.UnloadPrefabContents(root);
         // also remove any scene-only leftovers with those names
-        var st = GameObject.Find("1F").transform.Find("Garage/Screenshot Garage Dressing/BlackCar_On_Lift");
+        var st = GameObject.Find("GF").transform.Find("Garage/Screenshot Garage Dressing/BlackCar_On_Lift");
         int extra = 0;
         if (st != null) foreach (var t in st.GetComponentsInChildren<Transform>(true).Where(t => names.Contains(t.name)).ToList())
             { if (!PrefabUtility.IsPartOfPrefabInstance(t.gameObject) || PrefabUtility.IsAddedGameObjectOverride(t.gameObject)) { Undo.DestroyObjectImmediate(t.gameObject); extra++; } }

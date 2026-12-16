@@ -63,7 +63,7 @@ public static class L2ComputerDeskImport
         var size=Vector2.Scale(cap.size,new Vector2(Mathf.Abs(cap.transform.lossyScale.x),Mathf.Abs(cap.transform.lossyScale.y)));
         var start=new Vector2(-46,33.6f);var end=new Vector2(-49.6f,33.6f);var direction=end-start;
         var hits=Physics2D.CapsuleCastAll(start,size,cap.direction,0,direction.normalized,direction.magnitude)
-            .Where(h=>!h.collider.isTrigger&&L2Floors.CountsOn(h.collider,"GF")&&h.collider.GetComponentInParent<L2FrontDoorRoute>()==null&&h.collider.GetComponentInParent<DoorController>()==null).ToArray();
+            .Where(h=>!h.collider.isTrigger&&L2Floors.CountsOn(h.collider,"1F")&&h.collider.GetComponentInParent<L2FrontDoorRoute>()==null&&h.collider.GetComponentInParent<DoorController>()==null).ToArray();
         if(hits.Length>0)throw new Exception("Desk blocks central passage: "+string.Join(",",hits.Select(h=>h.collider.name)));
         EditorSceneManager.MarkSceneDirty(scene);EditorSceneManager.SaveScene(scene);AssetDatabase.SaveAssets();
         Directory.CreateDirectory("Logs");File.WriteAllText("Logs/L2ComputerDeskImport.txt",$"PASS computer desk sprite imported, transparent alpha, original padding trimmed by sprite rect {rect}; drawn as Tilemap, width 1.7; old bookcase hidden including collider; floor footprint only; actual-player capsule passage clear. Position {grid.transform.position}.");

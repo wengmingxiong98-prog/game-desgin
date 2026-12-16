@@ -43,7 +43,7 @@ public static class L2GarageMoreProps
     {
         var scene = EditorSceneManager.GetActiveScene();
         if (EditorApplication.isPlaying || scene.name != "L2_House") { Debug.LogError("Open L2_House (not playing)."); return; }
-        var floor = GameObject.Find("1F").transform;
+        var floor = GameObject.Find("GF").transform;
         var root = floor.Find("Garage/Screenshot Garage Dressing");
         if (root == null) { Debug.LogError("Garage dressing not found"); return; }
         var wall = floor.Find("Garage").GetComponentsInChildren<Tilemap>(true);

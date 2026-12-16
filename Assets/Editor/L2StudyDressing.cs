@@ -33,7 +33,7 @@ public static class L2StudyDressing
         if (scene.path != ScenePath || EditorApplication.isPlaying)
             throw new InvalidOperationException("Open L2_House in edit mode.");
 
-        var floor = scene.GetRootGameObjects().Single(g => g.name == "GF").transform;
+        var floor = scene.GetRootGameObjects().Single(g => g.name == "1F").transform;
         var room = floor.Find("StudyRoom");
         var wall = room.GetComponentsInChildren<TilemapRenderer>().Single(r => r.name == "Wall");
         var points = UnityEngine.Object.FindObjectsByType<L2RoutePoint>(FindObjectsInactive.Include, FindObjectsSortMode.None);

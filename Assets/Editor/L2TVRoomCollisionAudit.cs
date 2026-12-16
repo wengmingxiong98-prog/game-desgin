@@ -29,12 +29,12 @@ public static class L2TVRoomCollisionAudit
             sb.Append($"GRID {y:F1} ");
             for(float x=-52.5f;x<=-45.5f;x+=.5f)
             {
-                var hits=Physics2D.OverlapBoxAll(new Vector2(x,y),new Vector2(.6f,1.7f),0).Where(c=>!c.isTrigger&&L2Floors.CountsOn(c,"GF")&&c.GetComponentInParent<L2FrontDoorRoute>()==null).ToArray();
+                var hits=Physics2D.OverlapBoxAll(new Vector2(x,y),new Vector2(.6f,1.7f),0).Where(c=>!c.isTrigger&&L2Floors.CountsOn(c,"1F")&&c.GetComponentInParent<L2FrontDoorRoute>()==null).ToArray();
                 sb.Append(hits.Length==0?'.':hits.Any(c=>c.GetComponent<CompositeCollider2D>()!=null||c.GetComponent<EdgeCollider2D>()!=null)?'W':'F');
             }
             sb.AppendLine();
         }
-        var source=GameObject.Find("GF").transform.Find("PlayerRoom").GetComponentsInChildren<Tilemap>(true).First(m=>m.name=="Wall");
+        var source=GameObject.Find("1F").transform.Find("PlayerRoom").GetComponentsInChildren<Tilemap>(true).First(m=>m.name=="Wall");
         sb.AppendLine("SOURCE "+source.cellBounds);
         foreach(var cell in source.cellBounds.allPositionsWithin)if(source.HasTile(cell))sb.AppendLine($"SOURCE_TILE {cell} {source.GetTile(cell).name}");
         File.WriteAllText("Logs/L2TVRoomAudit.txt",sb.ToString());

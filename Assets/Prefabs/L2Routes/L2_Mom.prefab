@@ -110,14 +110,6 @@ PrefabInstance:
       value: NPC_Mom
       objectReference: {fileID: 0}
     - target: {fileID: 5717648912836343428, guid: 73e3179846a02db44a29460fffe3d5b3, type: 3}
-      propertyPath: m_LocalScale.x
-      value: 0.36534196
-      objectReference: {fileID: 0}
-    - target: {fileID: 5717648912836343428, guid: 73e3179846a02db44a29460fffe3d5b3, type: 3}
-      propertyPath: m_LocalScale.y
-      value: 0.36534196
-      objectReference: {fileID: 0}
-    - target: {fileID: 5717648912836343428, guid: 73e3179846a02db44a29460fffe3d5b3, type: 3}
       propertyPath: m_LocalScale.z
       value: 0.36534196
       objectReference: {fileID: 0}

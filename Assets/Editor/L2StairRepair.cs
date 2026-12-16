@@ -8,19 +8,19 @@ using UnityEngine;
 using UnityEngine.Tilemaps;
 
 // Small, separate repair (does not touch the stair art or L2StairCorridorBuilder):
-//  1. puts back the 1F garage wall band corner cleared by an early corridor version;
+//  1. puts back the GF garage wall band corner cleared by an early corridor version;
 //  2. rebuilds the side collision (StairCorridor/AirWall) around the angled ramp and the
 //     corridor floor, leaving both map entrances open.
 public static class L2StairRepair
 {
-    [MenuItem("House Arrest/L2/Repair Stair Walls + 1F Wall Corner")]
+    [MenuItem("House Arrest/L2/Repair Stair Walls + GF Wall Corner")]
     public static void Run()
     {
         var scene = EditorSceneManager.GetActiveScene();
         if (scene.name != "L2_House") { Debug.LogError("Open L2_House first."); return; }
         var report = new StringBuilder();
-        var gf = GameObject.Find("GF").transform;
-        var f1 = GameObject.Find("1F").transform;
+        var gf = GameObject.Find("1F").transform;
+        var f1 = GameObject.Find("GF").transform;
         var corridor = GameObject.Find("StairCorridor").transform;
         var grounds = new[] { gf.Find("Ground").GetComponent<Tilemap>(), f1.Find("Ground").GetComponent<Tilemap>() };
         var ramp = corridor.GetComponentsInChildren<Tilemap>(true).First(m => m.transform.parent != null && m.transform.parent.name == "Angled Stair Grid");
@@ -34,7 +34,7 @@ public static class L2StairRepair
             foreach (var (cell, guid) in new[] { (new Vector3Int(24, -8, 0), "11441567c7a6bf64a9c68a5b6e0292c5"), (new Vector3Int(25, -8, 0), "83bc57f9a541bf343824ea44c7abb5e1") })
             {
                 var tile = AssetDatabase.LoadAssetAtPath<TileBase>(AssetDatabase.GUIDToAssetPath(guid));
-                if (tile != null && !garageWall.HasTile(cell)) { garageWall.SetTile(cell, tile); report.AppendLine($"Restored wall tile {tile.name} at 1F cell {cell}"); }
+                if (tile != null && !garageWall.HasTile(cell)) { garageWall.SetTile(cell, tile); report.AppendLine($"Restored wall tile {tile.name} at GF cell {cell}"); }
             }
         }
         else report.AppendLine("Garage wall tilemap not found");

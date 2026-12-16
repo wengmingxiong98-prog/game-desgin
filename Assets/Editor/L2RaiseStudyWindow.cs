@@ -23,7 +23,7 @@ public static class L2RaiseStudyWindow
     public static void Run()
     {
         var log = new System.Text.StringBuilder("PASS\n");
-        var dressing = GameObject.Find("GF").transform.Find("StudyRoom/Study Dressing");
+        var dressing = GameObject.Find("1F").transform.Find("StudyRoom/Study Dressing");
         foreach (var n in new[] { "Glazed window and curtains", "Window sill top", "Window sill shadow" })
         {
             var t = dressing.Find(n);

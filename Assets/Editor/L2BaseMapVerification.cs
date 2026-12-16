@@ -12,7 +12,7 @@ public static class L2BaseMapVerification {
   var player=all.Single(t=>t.name=="L2_Player_Alex");var body=player.GetComponent<Rigidbody2D>();var capsule=player.GetComponent<CapsuleCollider2D>();
   Physics2D.SyncTransforms();Vector2 offset=(Vector2)capsule.bounds.center-body.position;var previous=Physics2D.simulationMode;Physics2D.simulationMode=SimulationMode2D.Script;
   try{
-   var ground=scene.GetRootGameObjects().Single(g=>g.name=="GF").transform.Find("Ground").GetComponent<Tilemap>();
+   var ground=scene.GetRootGameObjects().Single(g=>g.name=="1F").transform.Find("Ground").GetComponent<Tilemap>();
    Check(ground.HasTile(ground.WorldToCell(player.position)),"Player spawn is on the new bedroom floor");
    foreach(var door in all.Select(t=>t.GetComponent<DoorController>()).Where(d=>d!=null)){
     bool open=door.isOpen;var centre=(Vector2)door.solidCollider.bounds.center;bool front=door.name.StartsWith("Door_Front");var normal=front?Vector2.up:Vector2.right;
@@ -23,7 +23,7 @@ public static class L2BaseMapVerification {
     if(!front){door.isOpen=true;door.ApplyDoorState();Reset();Walk();float crossed=Vector2.Dot((Vector2)capsule.bounds.center-centre,normal);Check(crossed>.3f,"Open doorway crosses without wall obstruction: "+door.name+" distance="+crossed);}
     door.isOpen=open;door.ApplyDoorState();
    }
-   foreach(var floor in scene.GetRootGameObjects().Where(g=>g.name=="GF"||g.name=="1F")){
+   foreach(var floor in scene.GetRootGameObjects().Where(g=>g.name=="1F"||g.name=="GF")){
     var wall=floor.transform.Find("AirWall").GetComponent<Tilemap>();var composite=wall.GetComponent<CompositeCollider2D>();Check(composite.pathCount>0,"Solid merged collision exists on "+floor.name);
     // The lowest perimeter row is continuous on both floors.
     wall.CompressBounds();int y=wall.cellBounds.yMin;var cells=wall.cellBounds.allPositionsWithin;Vector3Int selected=default;bool found=false;

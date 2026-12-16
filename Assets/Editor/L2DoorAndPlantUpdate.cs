@@ -41,7 +41,7 @@ public static class L2DoorAndPlantUpdate
         if (source == null || source.closedSprite == null || source.openSprite == null)
             throw new InvalidOperationException("The Main up/down door source is incomplete.");
 
-        var livingRoom = scene.GetRootGameObjects().Single(o => o.name == "1F").transform
+        var livingRoom = scene.GetRootGameObjects().Single(o => o.name == "GF").transform
             .Find("MeetingRoom/Living Room Dressing");
         var plant = livingRoom.Find("BigPlant");
         var plantMap = plant.GetComponentInChildren<Tilemap>(true);

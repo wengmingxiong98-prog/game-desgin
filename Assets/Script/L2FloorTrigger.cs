@@ -3,13 +3,13 @@ using UnityEngine;
 // Stair landing trigger: while the player's body centre is inside it, that floor is the one shown.
 // (Centre, not any overlap, so two triggers next to each other never flicker.)
 // The two door triggers (name ends in "_door") sit where a floor's room meets the stairwell, and because the
-// floors are stacked a door trigger can also lie under the OTHER floor's rooms (GF door is under a 1F room).
+// floors are stacked a door trigger can also lie under the OTHER floor's rooms (1F door is under a GF room).
 // So a door trigger only switches floors when the player has just come off the stairs (touched a flight /
 // platform trigger a moment ago); walking past it inside the other floor's room does nothing.
 [RequireComponent(typeof(Collider2D))]
 public sealed class L2FloorTrigger : MonoBehaviour
 {
-    public string floor = "GF";
+    public string floor = "1F";
     Collider2D area;
     bool isDoor;
     static float lastOnStairs = -10f;

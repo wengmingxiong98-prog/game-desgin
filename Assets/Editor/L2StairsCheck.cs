@@ -5,7 +5,7 @@ using UnityEditor;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 
-// Read-only: samples points along the GF -> 1F stairs and lists what blocks each one.
+// Read-only: samples points along the 1F -> GF stairs and lists what blocks each one.
 public static class L2StairsCheck
 {
     [MenuItem("House Arrest/L2/Diagnostics: Stairs Walk Check")]

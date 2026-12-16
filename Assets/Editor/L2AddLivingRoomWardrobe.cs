@@ -3,7 +3,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 
-// Places one more hide-and-search wardrobe in the 1F living room (under the wall right of the stair exit, left of the grand piano), then runs the shared
+// Places one more hide-and-search wardrobe in the GF living room (under the wall right of the stair exit, left of the grand piano), then runs the shared
 // search/crafting setup so it gets SearchContainer + F-hide + pixel prompt like the other wardrobes.
 [InitializeOnLoad]
 public static class L2AddLivingRoomWardrobe
@@ -22,8 +22,8 @@ public static class L2AddLivingRoomWardrobe
     [MenuItem("House Arrest/L2/Living Room: Add Hiding Wardrobe")]
     public static void Run()
     {
-        var floor = GameObject.Find("1F").transform;
-        var parent = floor.Find("MeetingRoom");   // active parent (L2_Content/HidingSpots on 1F is switched off); not inside "Living Room Dressing", which the decor tool rebuilds
+        var floor = GameObject.Find("GF").transform;
+        var parent = floor.Find("MeetingRoom");   // active parent (L2_Content/HidingSpots on GF is switched off); not inside "Living Room Dressing", which the decor tool rebuilds
         // keep a wardrobe that is already there (and wherever it was moved to); only re-place it if missing
         Vector3? kept = null;
         foreach (var t in floor.GetComponentsInChildren<Transform>(true))

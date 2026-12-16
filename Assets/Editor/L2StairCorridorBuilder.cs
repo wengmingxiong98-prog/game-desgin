@@ -17,8 +17,8 @@ public static class L2StairCorridorBuilder
 
         var corridor = GameObject.Find("StairCorridor").transform;
         var stairs = corridor.Find("Angled Stair Grid").GetComponentInChildren<Tilemap>();
-        var gf = GameObject.Find("GF").transform;
-        var f1 = GameObject.Find("1F").transform;
+        var gf = GameObject.Find("1F").transform;
+        var f1 = GameObject.Find("GF").transform;
         var grounds = new[] { gf.Find("Ground").GetComponent<Tilemap>(), f1.Find("Ground").GetComponent<Tilemap>() };
         var bounds = stairs.cellBounds;
         const float extension = 2f;

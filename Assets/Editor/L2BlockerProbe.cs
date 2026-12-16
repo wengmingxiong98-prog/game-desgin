@@ -16,7 +16,7 @@ public static class L2BlockerProbe
             var scene=UnityEditor.SceneManagement.EditorSceneManager.GetActiveScene();
             if(scene.name!="L2_House")return;
             var desk=Object.FindObjectsByType<Transform>(FindObjectsInactive.Include,FindObjectsSortMode.None)
-                .First(t=>t.name.StartsWith("CraftingDesk (") && t.root.name=="GF");
+                .First(t=>t.name.StartsWith("CraftingDesk (") && t.root.name=="1F");
             var boxes=desk.GetComponents<Collider2D>();
             foreach(var box in boxes){Undo.RecordObject(box,"Remove obsolete desk obstruction");box.isTrigger=true;PrefabUtility.RecordPrefabInstancePropertyModifications(box);}
             Physics2D.SyncTransforms();

@@ -53,16 +53,16 @@ public static class L2DadTVRoom
         var target=centre+new Vector3(.85f,.5f,0);
         Undo.SetTransformParent(sofa,room,"Move original white sofa");
         Undo.RecordObject(sofa,"Move original white sofa");sofa.position+=target-sofaRenderer.bounds.center;
-        // Put the sofa marker on GF before fitting: Dad and the TV then inherit the correct floor.
+        // Put the sofa marker on 1F before fitting: Dad and the TV then inherit the correct floor.
         var spawn=all.First(t=>t.name.StartsWith("DadSpawn"));
-        Undo.SetTransformParent(spawn,room,"Move Dad sofa anchor to GF");
+        Undo.SetTransformParent(spawn,room,"Move Dad sofa anchor to 1F");
         var tvMarker=all.First(t=>t.name=="TV");
-        Undo.SetTransformParent(tvMarker,room,"Move television anchor to GF");
+        Undo.SetTransformParent(tvMarker,room,"Move television anchor to 1F");
         L2LivingRoomFit.Run();
         var art=GameObject.Find("Dad Living Room Tiles").transform;
         Undo.SetTransformParent(art,room,"Group television cabinet in TV room");
         var ai=UnityEngine.Object.FindFirstObjectByType<L2DadAI>();
-        var member=ai.GetComponent<L2FloorMember>();if(member!=null){Undo.RecordObject(member,"Set Dad floor");member.floor="GF";}
+        var member=ai.GetComponent<L2FloorMember>();if(member!=null){Undo.RecordObject(member,"Set Dad floor");member.floor="1F";}
         var route=room.Find("Dad TV Room Patrol");if(route!=null)Undo.DestroyObjectImmediate(route.gameObject);
         route=new GameObject("Dad TV Room Patrol").transform;route.SetParent(room,false);Undo.RegisterCreatedObjectUndo(route.gameObject,"Create TV room patrol");
         var positions=new[]{spawn.position,centre+new Vector3(.1f,-2.1f,0),centre+new Vector3(-1.15f,-1.9f,0),centre+new Vector3(.5f,-1.3f,0)};
@@ -89,7 +89,7 @@ public static class L2DadTVRoom
         var snackPrefab=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/L2Routes/Snack.prefab");
         var snack=(GameObject)PrefabUtility.InstantiatePrefab(snackPrefab,room);Undo.RegisterCreatedObjectUndo(snack,"Place snack pickup");snack.name="TVRoom_Snack";
         snack.transform.position=centre+new Vector3(2.1f,-2.1f,0);
-        var snackMember=snack.GetComponent<L2FloorMember>();if(snackMember!=null){snackMember.floor="GF";PrefabUtility.RecordPrefabInstancePropertyModifications(snackMember);}
+        var snackMember=snack.GetComponent<L2FloorMember>();if(snackMember!=null){snackMember.floor="1F";PrefabUtility.RecordPrefabInstancePropertyModifications(snackMember);}
         PrefabUtility.RecordPrefabInstancePropertyModifications(snack.transform);
         // Sofa back and arms, leaving the seat front free for Dad to get up.
         Box("Sofa Back",target+Vector3.up*.7f,new Vector2(2.6f,.2f));
@@ -97,9 +97,9 @@ public static class L2DadTVRoom
         Box("Sofa Right Arm",target+new Vector3(1.35f,-.05f,0),new Vector2(.18f,.8f));
         void Box(string n,Vector3 p,Vector2 size){var go=new GameObject(n);go.transform.SetParent(decor,false);go.transform.position=p;go.AddComponent<BoxCollider2D>().size=size;}
         Physics2D.SyncTransforms();
-        if(spawn.root.name!="GF"||ai.tv.root.name!="GF"||snack.GetComponent<L2RoutePoint>()==null)throw new Exception("TV room bindings invalid");
+        if(spawn.root.name!="1F"||ai.tv.root.name!="1F"||snack.GetComponent<L2RoutePoint>()==null)throw new Exception("TV room bindings invalid");
         EditorSceneManager.MarkSceneDirty(scene);EditorSceneManager.SaveScene(scene);AssetDatabase.SaveAssets();
-        Directory.CreateDirectory("Logs");File.WriteAllText("Logs/L2DadTVRoom.txt",$"PASS GF room={room.name}; bounds={region}; sofa centre={target}; Dad={spawn.position}; TV={ai.tv.position}; patrol={points.Length}; floor tiles={floorCount}; snack prefab connected={PrefabUtility.IsPartOfPrefabInstance(snack)}. TV remains scenery.");
+        Directory.CreateDirectory("Logs");File.WriteAllText("Logs/L2DadTVRoom.txt",$"PASS 1F room={room.name}; bounds={region}; sofa centre={target}; Dad={spawn.position}; TV={ai.tv.position}; patrol={points.Length}; floor tiles={floorCount}; snack prefab connected={PrefabUtility.IsPartOfPrefabInstance(snack)}. TV remains scenery.");
         Selection.activeGameObject=room.gameObject;SceneView.lastActiveSceneView?.Frame(region,false);
     }
 }

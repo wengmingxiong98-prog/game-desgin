@@ -4,7 +4,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 
-// Living room (1F/MeetingRoom) dressing. Art: user-supplied living-room furniture sheet (user states it is open source;
+// Living room (GF/MeetingRoom) dressing. Art: user-supplied living-room furniture sheet (user states it is open source;
 // author/licence not verified) + OpenGameArt pool table (Lil Pie, CC-BY 3.0) and grand piano (FroFox, CC-BY 4.0).
 // Same pipeline as the garage props: one single-tile Tilemap per prop, bottom-centre pivot at the foot line.
 //   Stand = Characters layer, depth from its foot (Y-sorted with the player)
@@ -15,7 +15,7 @@ using UnityEngine.Tilemaps;
 public static class L2LivingRoomDecor
 {
     const string Art = "Assets/Art/L2/UserProvided/LivingRoomReference";
-    const string Request = "Temp/L2LivingRoomDecor.v10.request";
+    const string Request = "Temp/L2LivingRoomDecor.v11.request";
     const string LogPath = "Logs/L2LivingRoomDecor.txt";
     const string RootName = "Living Room Dressing";
     enum M { Stand, Wall, On, Floor }
@@ -59,8 +59,8 @@ public static class L2LivingRoomDecor
         new P("LR_BlockBlue","Block_Blue",156.0f,53.0f,10.2f,0f,0f,M.Stand,0f,0),
         new P("LR_ToyHouse","ToyHouse",134.2f,54.2f,9.6f,0f,0f,M.Stand,0f,0),
         new P("LR_SmallPlant","SmallPlant",83.8f,54.3f,14.6f,0.7f,0.4f,M.Stand,0f,0),
-        new P("LR_BigPlant","BigPlant_2",67.8f,31.7f,-3.74f,1.0f,0.4f,M.Stand,0f,0),
-        new P("Assets/Art/L2/ThirdParty/OGA/Piano_FroFox","GrandPiano",32.0f,29.0f,-3.71f,2.6f,1.1f,M.Stand,0f,0),
+        new P("LR_BigPlant","BigPlant_2",67.8f,31.7f,-3.74f,0f,0f,M.Stand,0f,0),
+        new P("Assets/Art/L2/ThirdParty/OGA/Piano_FroFox","GrandPiano",32.0f,29.0f,-3.71f,0f,0f,M.Stand,0f,0),
     };
 
     static L2LivingRoomDecor() { EditorApplication.update += Poll; }
@@ -77,7 +77,7 @@ public static class L2LivingRoomDecor
     {
         var scene = EditorSceneManager.GetActiveScene();
         if (EditorApplication.isPlaying || scene.name != "L2_House") { Debug.LogError("Open L2_House (not playing)."); return; }
-        var floor = GameObject.Find("1F").transform;
+        var floor = GameObject.Find("GF").transform;
         var room = floor.Find("MeetingRoom");
         Material material = null;
         foreach (var m in room.GetComponentsInChildren<TilemapRenderer>(true)) { material = m.sharedMaterial; break; }

@@ -6,7 +6,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 
-// Dad's TV room (GF): proper frame round the floor (cells x -14..-7, y -2..3 on the GF Ground grid),
+// Dad's TV room (1F): proper frame round the floor (cells x -14..-7, y -2..3 on the 1F Ground grid),
 // with the team's floors-walls02 border tiles. The left and right border cells are shared with the
 // neighbouring rooms' borders, so the frame goes on its own tilemap ("TV Room Frame") above Ground.
 // Right side keeps the door opening (rows 0..1).
@@ -20,7 +20,7 @@ public static class L2TvRoomFrame
         var scene = EditorSceneManager.GetActiveScene();
         if (EditorApplication.isPlaying || scene.name != "L2_House") { Debug.LogError("Open L2_House (not playing)."); return; }
         TileBase T(int i) => AssetDatabase.LoadAssetAtPath<TileBase>(Tiles + i + ".asset");
-        var gf = GameObject.Find("GF").transform;
+        var gf = GameObject.Find("1F").transform;
         var ground = gf.Find("Ground").GetComponent<Tilemap>();
         var room = gf.Find("DadTVRoom");
         var report = new StringBuilder();

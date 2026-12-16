@@ -48,10 +48,10 @@ public static class L2ScholarAndGarden
     public static void Run()
     {
         var log = new System.Text.StringBuilder("PASS\n");
-        var noteR = GameObject.Find("GF").transform.Find("StudyRoom/Study Dressing/Open notebook").GetComponentInChildren<Renderer>();
+        var noteR = GameObject.Find("1F").transform.Find("StudyRoom/Study Dressing/Open notebook").GetComponentInChildren<Renderer>();
         log.AppendLine($"desk ref: {noteR.sortingLayerName} {noteR.sortingOrder}");
-        Furnish("GF", "StudyRoom", "Scholar Dressing", Study, noteR, log);
-        Furnish("GF", "MainBedRoom", "Scholar Dressing", Bedroom, null, log);
+        Furnish("1F", "StudyRoom", "Scholar Dressing", Study, noteR, log);
+        Furnish("1F", "MainBedRoom", "Scholar Dressing", Bedroom, null, log);
         Physics2D.SyncTransforms();
         AssetDatabase.SaveAssets();
         var scene = EditorSceneManager.GetActiveScene();

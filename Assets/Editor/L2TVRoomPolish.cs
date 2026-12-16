@@ -96,7 +96,7 @@ public static class L2TVRoomPolish
         int clear=0;
         foreach(var p in openPoints)
         {
-            bool blocked=Physics2D.OverlapBoxAll(p,new Vector2(.6f,1.65f),0).Any(c=>!c.isTrigger&&L2Floors.CountsOn(c,"GF")&&c.GetComponentInParent<L2FrontDoorRoute>()==null&&c.GetComponentInParent<DoorController>()==null);
+            bool blocked=Physics2D.OverlapBoxAll(p,new Vector2(.6f,1.65f),0).Any(c=>!c.isTrigger&&L2Floors.CountsOn(c,"1F")&&c.GetComponentInParent<L2FrontDoorRoute>()==null&&c.GetComponentInParent<DoorController>()==null);
             if(!blocked)clear++;
         }
         if(clear!=openPoints.Length)throw new Exception($"TV room free-space samples {clear}/{openPoints.Length}");
@@ -108,7 +108,7 @@ public static class L2TVRoomPolish
         {
             var d=passage[i+1]-passage[i];
             var blocked=Physics2D.CapsuleCastAll(passage[i],actualSize,capsule.direction,0,d.normalized,d.magnitude)
-                .Where(h=>!h.collider.isTrigger&&L2Floors.CountsOn(h.collider,"GF")&&h.collider.GetComponentInParent<L2FrontDoorRoute>()==null&&h.collider.GetComponentInParent<DoorController>()==null).ToArray();
+                .Where(h=>!h.collider.isTrigger&&L2Floors.CountsOn(h.collider,"1F")&&h.collider.GetComponentInParent<L2FrontDoorRoute>()==null&&h.collider.GetComponentInParent<DoorController>()==null).ToArray();
             if(blocked.Length==0)traversable++;
             else throw new Exception("Blocked passage "+i+": "+string.Join(",",blocked.Select(h=>h.collider.name)));
         }
