@@ -143,8 +143,19 @@ namespace HouseArrest.MenuUI
                 StartCoroutine(OpenCharacterSelectionAfterClick(clickDuration));
             }
             else if (index == 2 && Application.isPlaying) MenuSceneNavigation.OpenSettings();
+            else if (index == 3 && Application.isPlaying && MenuSceneNavigation.CanLoadScene("Credits"))
+            {
+                isStartingGame = true;
+                StartCoroutine(OpenCreditsAfterClick(clickDuration));
+            }
             else if (index == 4 && exitDialog != null) exitDialog.Open();
             else entries[index].onPressed.Invoke();
+        }
+
+        private System.Collections.IEnumerator OpenCreditsAfterClick(float duration)
+        {
+            yield return new WaitForSecondsRealtime(duration);
+            MenuSceneNavigation.LoadSceneAsync("Credits");
         }
 
         private System.Collections.IEnumerator OpenCharacterSelectionAfterClick(float duration)
