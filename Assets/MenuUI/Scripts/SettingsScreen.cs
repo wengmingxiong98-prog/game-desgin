@@ -68,7 +68,17 @@ namespace HouseArrest.MenuUI
         [SerializeField, HideInInspector] private Button fullscreenChoice, windowedChoice, exitChoice;
         private readonly List<System.Action> removeBindings = new();
 
+        private System.Action overlayReturn;
         private bool returning;
+
+        public void ConfigureOverlayReturn(System.Action close)
+        {
+            overlayReturn = close;
+            var canvas = savedCanvas != null ? savedCanvas : generatedCanvas != null ? generatedCanvas.GetComponent<Canvas>() : null;
+            if (canvas == null) return;
+            canvas.overrideSorting = true;
+            canvas.sortingOrder = 200;
+        }
         private GameObject generatedCanvas;
         private RectTransform referenceLayout;
         private RectTransform viewportLayout;
@@ -252,7 +262,8 @@ namespace HouseArrest.MenuUI
             if (!Application.IsPlaying(gameObject) || returning) return;
             returning = true;
             MenuClickAudio.Play();
-            MenuSceneNavigation.OpenMainMenu();
+            if (overlayReturn != null) overlayReturn();
+            else MenuSceneNavigation.OpenMainMenu();
         }
 
         private void AddExitButton(Transform parent)
