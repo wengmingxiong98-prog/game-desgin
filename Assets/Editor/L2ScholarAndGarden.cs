@@ -4,7 +4,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 
-// Calligraphy scrolls (study + main bedroom walls), scholar tools on the study writing desk, and the backyard garden.
+// Calligraphy scrolls (study + main bedroom walls), scholar tools on the study writing desk.
 // Art: ScholarReference (user-supplied Chinese furniture sheet) and GardenReference (user-supplied garden picture,
 // cut out and pixelated). The user states both are open source; author/licence not verified.
 // Same prop pipeline as the living room: one single-tile Tilemap per prop, bottom-centre pivot at the foot line.
@@ -14,8 +14,8 @@ public static class L2ScholarAndGarden
     const string Request = "Temp/L2ScholarAndGarden.v2.request";
     const string LogPath = "Logs/L2ScholarAndGarden.txt";
     const string SC = "Assets/Art/L2/UserProvided/ScholarReference/", GD = "Assets/Art/L2/UserProvided/GardenReference/";
-    enum M { Stand, Wall, OnRef, Floor }
-    struct P
+    internal enum M { Stand, Wall, OnRef, Floor }
+    internal struct P
     {
         public string file, name; public float ppu, x, foot, cw, ch; public M mode; public bool flip;
         public P(string f, string n, float ppu, float x, float foot, float cw, float ch, M mode, bool flip = false)
@@ -33,24 +33,6 @@ public static class L2ScholarAndGarden
     {
         new P(SC+"SC_Scroll_A","Scroll_Couplet_L",115f,-14.95f,17.0f,0,0,M.Wall),
         new P(SC+"SC_Scroll_B","Scroll_Couplet_R",115f,-13.95f,17.0f,0,0,M.Wall),
-    };
-    static readonly P[] Garden =
-    {
-        new P(GD+"GD_PineA","Pine_1",20f,58.6f,2.3f,0.5f,0.3f,M.Stand),
-        new P(GD+"GD_PineA","Pine_2",20f,62.9f,0.6f,0.5f,0.3f,M.Stand,true),
-        new P(GD+"GD_PineA","Pine_3",20f,58.3f,-10.3f,0.5f,0.3f,M.Stand,true),
-        new P(GD+"GD_PineA","Pine_4",20f,62.9f,-11.4f,0.5f,0.3f,M.Stand),
-        new P(GD+"GD_PineA","Pine_5",20f,47.7f,-13.8f,0.5f,0.3f,M.Stand),
-        new P(GD+"GD_PineA","Pine_6",20f,51.5f,-13.5f,0.5f,0.3f,M.Stand,true),
-        new P(GD+"GD_Fountain","Fountain",20f,55.5f,-15.6f,2.0f,0.9f,M.Stand),
-        new P(GD+"GD_Umbrella","UmbrellaTable",20f,60.6f,-15.4f,1.0f,0.4f,M.Stand),
-        new P(GD+"GD_FlowersRed","Flowers_Red_1",20f,58.2f,-0.8f,0,0,M.Stand),
-        new P(GD+"GD_FlowersYellow","Flowers_Yellow_1",20f,61.6f,-9.0f,0,0,M.Stand),
-        new P(GD+"GD_FlowersBlue","Flowers_Blue_1",20f,63.2f,-1.6f,0,0,M.Stand),
-        new P(GD+"GD_FlowersRed","Flowers_Red_2",20f,49.2f,-17.1f,0,0,M.Stand,true),
-        new P(GD+"GD_FlowersYellow","Flowers_Yellow_2",20f,52.6f,-17.2f,0,0,M.Stand),
-        new P(GD+"GD_FlowersBlue","Flowers_Blue_2",20f,58.9f,-17.2f,0,0,M.Stand,true),
-        new P(GD+"GD_FlowersRed","Flowers_Red_3",20f,62.7f,-17.0f,0,0,M.Stand),
     };
 
     static L2ScholarAndGarden() { EditorApplication.update += Poll; }
@@ -70,7 +52,6 @@ public static class L2ScholarAndGarden
         log.AppendLine($"desk ref: {noteR.sortingLayerName} {noteR.sortingOrder}");
         Furnish("GF", "StudyRoom", "Scholar Dressing", Study, noteR, log);
         Furnish("GF", "MainBedRoom", "Scholar Dressing", Bedroom, null, log);
-        Furnish("1F", "yard", "Garden Dressing", Garden, null, log);
         Physics2D.SyncTransforms();
         AssetDatabase.SaveAssets();
         var scene = EditorSceneManager.GetActiveScene();
@@ -78,7 +59,7 @@ public static class L2ScholarAndGarden
         File.WriteAllText(LogPath, log.ToString());
     }
 
-    static void Furnish(string floorName, string roomName, string rootName, P[] props, Renderer refR, System.Text.StringBuilder log)
+    internal static void Furnish(string floorName, string roomName, string rootName, P[] props, Renderer refR, System.Text.StringBuilder log)
     {
         var floor = GameObject.Find(floorName).transform;
         var room = floor.Find(roomName);

@@ -50,6 +50,7 @@ public static class L2RouteBuilder
         DoorController Door(string prefix) => UnityEngine.Object.FindObjectsByType<DoorController>(FindObjectsSortMode.None).First(d => d.name.StartsWith(prefix));
 
         Directory.CreateDirectory(PrefabFolder);
+        var gatePosition = UnityEngine.Object.FindFirstObjectByType<L2WoodenGate>(FindObjectsInactive.Include)?.transform.position ?? new Vector3(-7.52f, 4.01f, 0);
         var old = GameObject.Find("L2ExtraRoutes");
         if (old != null) Undo.DestroyObjectImmediate(old);
         var root = new GameObject("L2ExtraRoutes");
@@ -64,7 +65,7 @@ public static class L2RouteBuilder
         var yardKeyP = PointPrefab("YardKey", L2RoutePoint.Action.YardKey, .7f, icon: keySprite);
         var windowP = PointPrefab("StudyWindow", L2RoutePoint.Action.StudyWindow, .9f, sprite, true);
         var backDoorP = PointPrefab("BackDoor", L2RoutePoint.Action.BackDoor, .9f);
-        var yardExitP = PointPrefab("YardExit", L2RoutePoint.Action.YardExit, 1.1f);
+        var yardExitP = AssetDatabase.LoadAssetAtPath<GameObject>($"{PrefabFolder}/YardExit.prefab");
 
         // Study window route.
         Place(bedsheetP, root, gf, Mark("Item_Bedsheet").position, "Bedsheet");
@@ -98,7 +99,7 @@ public static class L2RouteBuilder
         var so = new SerializedObject(backDoor);
         so.FindProperty("interactionHandledExternally").boolValue = true;
         so.ApplyModifiedProperties();
-        Place(yardExitP, root, f1, Mark("ExitZone_YardFence").position, "YardExit");
+        Place(yardExitP, root, f1, gatePosition, "YardExit");
         // Hidden until Doge is bribed; then it appears just inside the back door.
         var yardKey = Place(yardKeyP, root, f1, doorCentre + new Vector2(inside * 2f, -.6f), "YardKey");
         yardKey.SetActive(false);

@@ -21,6 +21,7 @@ public class DoorController : MonoBehaviour
     public GameObject promptUI;       // 门前提示图标或文字对象（可留空）
 
     [SerializeField] private SpriteRenderer compactOpenVisual;
+    [SerializeField] private SpriteRenderer fittedClosedVisual;
 
     private SpriteRenderer sr;
     private bool playerInRange = false;
@@ -86,11 +87,10 @@ public class DoorController : MonoBehaviour
         if (sr != null)
         {
             sr.sprite = isOpen ? openSprite : closedSprite;
-            if (compactOpenVisual != null)
-            {
-                sr.enabled = !isOpen;
-                compactOpenVisual.enabled = isOpen;
-            }
+            if (fittedClosedVisual != null || compactOpenVisual != null)
+                sr.enabled = isOpen ? compactOpenVisual == null : fittedClosedVisual == null;
+            if (compactOpenVisual != null) compactOpenVisual.enabled = isOpen;
+            if (fittedClosedVisual != null) fittedClosedVisual.enabled = !isOpen;
         }
 
         if (solidCollider != null)

@@ -11,7 +11,6 @@ using UnityEngine.SceneManagement;
 public sealed class L2FrontDoorRoute : MonoBehaviour
 {
     [SerializeField] private Transform spawnPoint;
-    [SerializeField] private bool keepItemsWhenCaught = true;
     [SerializeField] private float grilleNoiseRadius = 14f;
     [SerializeField] private float doorAssistSpeed = 5f;
 
@@ -39,7 +38,6 @@ public sealed class L2FrontDoorRoute : MonoBehaviour
     private string feedback;
     private float feedbackUntil;
     private float frozenUntil;
-    private Vector2 spawn;
     private string spawnFloor;
     private readonly List<UnityEngine.Tilemaps.Tilemap> floorGrounds = new List<UnityEngine.Tilemaps.Tilemap>();
 
@@ -87,7 +85,6 @@ public sealed class L2FrontDoorRoute : MonoBehaviour
         doors = FindObjectsByType<DoorController>(FindObjectsSortMode.None);
         // One E handler for the whole level: route points first, then the nearest door.
         foreach (var door in doors) door.interactionHandledExternally = true;
-        spawn = spawnPoint != null ? (Vector2)spawnPoint.position : body.position;
         spawnFloor = spawnPoint != null ? spawnPoint.root.name : "GF";
         CurrentFloor = spawnFloor;
         // Floors are the scene's root objects with a "Ground" tilemap (GF, 1F). Anywhere else
@@ -137,11 +134,6 @@ public sealed class L2FrontDoorRoute : MonoBehaviour
                     return;
                 }
                 continue;
-            }
-            if (point.Kind == L2RoutePoint.Action.YardExit)
-            {
-                if (backUnlocked) Escape("Climbed over the backyard fence.");
-                return;
             }
             float distance = ((Vector2)point.transform.position - body.position).sqrMagnitude;
             if (distance >= closest || !CanReach(point)) continue;
@@ -246,6 +238,10 @@ public sealed class L2FrontDoorRoute : MonoBehaviour
 
         switch (point.Kind)
         {
+            case L2RoutePoint.Action.YardExit:
+                if (!backUnlocked) { Notify("Unlock the back door first."); return; }
+                StartCoroutine(LeaveThroughGate(point.GetComponent<L2WoodenGate>()));
+                return;
             case L2RoutePoint.Action.Hanger:
                 hanger = true;
                 point.gameObject.SetActive(false);
@@ -329,7 +325,7 @@ public sealed class L2FrontDoorRoute : MonoBehaviour
             yardKey = false;
             backUnlocked = true;
             OpenDoor(point.Door);
-            Notify("Back door unlocked. Climb the yard fence!");
+            Notify("Back door unlocked. Open the southeast garden gate!");
             return;
         }
         if (dogeBribed) { Notify("The Yard Key is on the floor by the door."); return; }
@@ -355,21 +351,35 @@ public sealed class L2FrontDoorRoute : MonoBehaviour
         door.ApplyDoorState();
     }
 
+    private System.Collections.IEnumerator LeaveThroughGate(L2WoodenGate gate)
+    {
+        SearchUIState.InteractionBlocked = true;
+        frozenUntil = float.PositiveInfinity;
+        movement.enabled = false;
+        body.linearVelocity = Vector2.zero;
+        yield return gate.SwingOpen();
+        Escape("Escaped through the wooden garden gate.");
+    }
+
     public void Caught(string by)
     {
         if (escaped || Time.time < frozenUntil) return;
-        SearchContainerUI.Instance?.Close(); CraftingUI.Instance?.Close();
-        if (!keepItemsWhenCaught) for(int i=0;i<Inventory.Capacity;i++) Inventory.TryRemoveAt(i,out _);
-        body.linearVelocity = Vector2.zero;
-        body.position = spawn;
-        transform.position = spawn;
-        Physics2D.SyncTransforms();
-        CurrentFloor = spawnFloor;
-        L2Floors.Set(spawnFloor);
+
+        SearchContainerUI.Instance?.Close();
+        CraftingUI.Instance?.Close();
+        SearchUIState.InteractionBlocked = true;
         movement.enabled = false;
-        frozenUntil = Time.time + 1.5f;
-        Notify(by + " caught you! Back to your room.");
+        body.linearVelocity = Vector2.zero;
+        frozenUntil = float.PositiveInfinity;
+        Notify(by + " caught you! Restarting Level 2...");
         PlayerWasCaught?.Invoke();
+        StartCoroutine(RestartAfterCatch());
+    }
+
+    private System.Collections.IEnumerator RestartAfterCatch()
+    {
+        yield return new WaitForSecondsRealtime(1.5f);
+        SceneManager.LoadScene(gameObject.scene.name);
     }
 
     private void Escape(string how)
@@ -399,6 +409,7 @@ public sealed class L2FrontDoorRoute : MonoBehaviour
         L2RoutePoint.Action.Stairs => "E  Use stairs",
         L2RoutePoint.Action.FrontDoor => "E  Unlock front door",
         L2RoutePoint.Action.StudyWindow => grilleRemoved ? "E  Climb out with rope" : "E  Loosen window bars",
+        L2RoutePoint.Action.YardExit => "E  Open garden gate",
         L2RoutePoint.Action.BackDoor => yardKey ? "E  Unlock back door" : "E  Back door (give Doge a snack)",
         _ => ""
     };
@@ -408,6 +419,7 @@ public sealed class L2FrontDoorRoute : MonoBehaviour
         L2RoutePoint.Action.Craft => "Crafting desk",
         L2RoutePoint.Action.FrontDoor => "Front door",
         L2RoutePoint.Action.StudyWindow => "Study window",
+        L2RoutePoint.Action.YardExit => "Garden gate",
         L2RoutePoint.Action.BackDoor => "Back door",
         L2RoutePoint.Action.YardKey => "Yard Key",
         _ => action.ToString()
@@ -437,14 +449,14 @@ public sealed class L2FrontDoorRoute : MonoBehaviour
         }
         string front = frontUnlocked ? "walk out the front door" : kit ? "unlock the front door" : "hanger + screwdriver > Lockpick Kit";
         string window = grilleRemoved ? (rope ? "climb out the study window" : "craft a Bedsheet Rope") : "loosen the study window bars";
-        string yard = backUnlocked ? "climb the yard fence" : yardKey ? "unlock the back door" : dogeBribed ? "pick up the Yard Key" : snack ? "bribe Doge at the back door" : "find a snack for Doge";
+        string yard = backUnlocked ? "open the southeast garden gate" : yardKey ? "unlock the back door" : dogeBribed ? "pick up the Yard Key" : snack ? "bribe Doge at the back door" : "find a snack for Doge";
         GUI.Box(new Rect(12, 12, 440, 112), "LEVEL 2  /  ESCAPE THE HOUSE\nFront: " + front + "\nWindow: " + window +
             "\nYard: " + yard + "\nItems: " + Items() + "\nWASD Move   Shift Sneak   E Interact / open doors");
         var camera = Camera.main;
         foreach (var point in points)
         {
             if (camera == null || point == null || !point.isActiveAndEnabled || !L2Floors.CountsOn(point, CurrentFloor)) continue;
-            if (point.Kind == L2RoutePoint.Action.Exit || point.Kind == L2RoutePoint.Action.YardExit || point.GetComponent<InteractablePromptEffect>() != null) continue;
+            if (point.Kind == L2RoutePoint.Action.Exit || point.GetComponent<InteractablePromptEffect>() != null) continue;
             if ((point.transform.position - transform.position).sqrMagnitude > 49) continue;
             var pixel = camera.WorldToScreenPoint(point.transform.position + Vector3.up * .7f);
             if (pixel.z <= 0) continue;

@@ -29,7 +29,7 @@ public sealed class L2Autoplay : MonoBehaviour
         // player runs around inside she hears it, opens the door, sees and catches the player.
         ["door"] = new[] { "Hanger", "Craft:lockpick", "Goto:Room_Bathroom1F", "CloseDoor:Door_Bathroom1F", "Hide", "Jog" },
         // Doge fetches the key after the bribe, so wait for it to appear.
-        ["yard"] = new[] { "Snack", "BackDoor:bribe", "WaitFor:YardKey", "YardKey", "BackDoor:unlock", "YardExit" },
+        ["yard"] = new[] { "Hanger", "Craft:lockpick", "Snack", "BackDoor:bribe", "WaitFor:YardKey", "YardKey", "BackDoor:unlock", "YardExit" },
         // Dad watching TV sees the player walk in front of him and catches the player.
         ["dad"] = new[] { "DadTV", "Goto:DadView", "Wait" },
         // Dad dozing: the player walks right in front of him and is not caught.
@@ -321,6 +321,11 @@ public sealed class L2Autoplay : MonoBehaviour
             return;
         }
         if (route.IsEscaped) { Log("ESCAPED: " + route.EscapeText); Release(); step = null; Finish("PASS"); return; }
+        if (step == "GateOpening")
+        {
+            if (Time.time - lastEPress > 3) Fail("Gate did not open");
+            return;
+        }
         if (Time.time - stepStarted > 100) { Fail("timeout"); return; }
         var target = Target();
         var closet = HangerContainer();
@@ -337,7 +342,7 @@ public sealed class L2Autoplay : MonoBehaviour
             Log($"  floor now {route.CurrentFloor}, re-planned ({path.Count} nodes)");
         }
         while (path.Count > 0 && (path[0] - me).sqrMagnitude < .04f) path.RemoveAt(0);
-        bool inRange = onTargetFloor && !step.Split(':')[0].EndsWith("Exit") &&
+        bool inRange = onTargetFloor && step != "Exit" &&
             (container != null ? Vector2.Distance(transform.position, anchor.position) <= 2.2f : target.IsInRange(player));
         if (inRange && path.Count < 6 && Time.time - lastEPress > .6f)
         {
@@ -350,7 +355,7 @@ public sealed class L2Autoplay : MonoBehaviour
                 {
                     var ui = SearchContainerUI.Instance;
                     if (!SearchContainerUI.IsOpen) { Fail($"E did not open {container.name} at {anchor.position}; range={Vector2.Distance(transform.position,anchor.position)}, canUse={SearchUIState.Allows(container)}, enabled={container.enabled}, blocked={SearchUIState.InteractionBlocked}, E={keyboard.eKey.isPressed}"); return; }
-                    SearchItemType wanted = interaction == "Hanger" ? SearchItemType.Hanger : SearchItemType.Bedsheet;
+                    SearchItemType wanted = interaction == "Hanger" ? SearchItemType.Hanger : interaction == "Screwdriver" ? SearchItemType.Screwdriver : SearchItemType.Bedsheet;
                     int slot = Enumerable.Range(0, container.Capacity).Where(i => container.GetSlot(i) == wanted).DefaultIfEmpty(-1).First();
                     if (slot < 0) { Fail("container missing " + wanted); return; }
                     InvokeUI(ui, "MoveFromContainer", 0, slot);
@@ -368,6 +373,7 @@ public sealed class L2Autoplay : MonoBehaviour
                     ui.Close();
                 }
                 Log($"  E at {anchor.name}: {route.LastFeedback}; items: {itemsBefore} -> {route.ItemsText}");
+                if (interaction == "YardExit") { step = "GateOpening"; return; }
                 Next();
             }));
             step = "waiting";

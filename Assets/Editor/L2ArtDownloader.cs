@@ -3,16 +3,18 @@ using UnityEditor;
 using UnityEngine;
 using UnityEngine.Networking;
 
-// Downloads the third-party furniture art (OpenGameArt, CC-BY) into ArtSource/OGA/ (outside Assets, raw files kept for provenance).
+// Downloads the third-party furniture art (OpenGameArt: CC-BY furniture, CC0 garden foliage / Kenney Tiny Town) into ArtSource/OGA/ (outside Assets, raw files kept for provenance).
 [InitializeOnLoad]
 public static class L2ArtDownloader
 {
-    const string Request = "Temp/L2ArtDownloader.request";
+    const string Request = "Temp/L2ArtDownloader.garden.request";
     const string LogPath = "Logs/L2ArtDownloader.txt";
     static readonly string[,] Files =
     {
         { "https://opengameart.org/sites/default/files/decoration_8.png", "ArtSource/OGA/FroFox_VintageDecor/decoration_8.png" },
         { "https://opengameart.org/sites/default/files/saloon-pub_assets.zip", "ArtSource/OGA/LilPie_SaloonPub/saloon-pub_assets.zip" },
+        { "https://opengameart.org/sites/default/files/idylwilds_foliage_pack.zip", "ArtSource/OGA/Idylwild_FoliagePack/idylwilds_foliage_pack.zip" },
+        { "https://opengameart.org/sites/default/files/kenney_tiny-town.zip", "ArtSource/OGA/Kenney_TinyTown/kenney_tiny-town.zip" },
     };
     static L2ArtDownloader() { EditorApplication.update += Poll; }
     static void Poll()
@@ -25,7 +27,7 @@ public static class L2ArtDownloader
     public static void Run()
     {
         var log = new System.Text.StringBuilder();
-        for (int i = 0; i < Files.GetLength(0); i++)
+        for (int i = 2; i < Files.GetLength(0); i++)   // first two were fetched earlier (living room)
         {
             using (var req = UnityWebRequest.Get(Files[i, 0]))
             {

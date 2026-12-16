@@ -15,7 +15,7 @@ using UnityEngine.Tilemaps;
 public static class L2LivingRoomDecor
 {
     const string Art = "Assets/Art/L2/UserProvided/LivingRoomReference";
-    const string Request = "Temp/L2LivingRoomDecor.v9.request";
+    const string Request = "Temp/L2LivingRoomDecor.v10.request";
     const string LogPath = "Logs/L2LivingRoomDecor.txt";
     const string RootName = "Living Room Dressing";
     enum M { Stand, Wall, On, Floor }
@@ -29,7 +29,7 @@ public static class L2LivingRoomDecor
     {
         new P("LR_Window","Window",95.3f,36.7f,17.15f,0f,0f,M.Wall,0f,0),
         new P("LR_FamilyPhoto","FamilyPhoto",114.0f,38.9f,18.2f,0f,0f,M.Wall,0f,0),
-        new P("LR_BigPlant","BigPlant",67.8f,38.4f,16.0f,1.0f,0.4f,M.Stand,0f,0),
+        new P("LR_SmallPlant","BigPlant",83.8f,38.4f,16.0f,0.7f,0.4f,M.Stand,0f,0),
         new P("LR_Sconce","Sconce_L",110.0f,44.6f,17.9f,0f,0f,M.Wall,0f,0),
         new P("LR_Fireplace","Fireplace",74.5f,46.9f,16.95f,2.6f,0.4f,M.Stand,0f,0),
         new P("LR_MantelClock","MantelClock",150.0f,46.4f,18.85f,0f,0f,M.On,16.95f,1),
@@ -59,8 +59,8 @@ public static class L2LivingRoomDecor
         new P("LR_BlockBlue","Block_Blue",156.0f,53.0f,10.2f,0f,0f,M.Stand,0f,0),
         new P("LR_ToyHouse","ToyHouse",134.2f,54.2f,9.6f,0f,0f,M.Stand,0f,0),
         new P("LR_SmallPlant","SmallPlant",83.8f,54.3f,14.6f,0.7f,0.4f,M.Stand,0f,0),
-        new P("LR_BigPlant","BigPlant_2",67.8f,31.7f,-3.05f,1.0f,0.4f,M.Stand,0f,0),
-        new P("Assets/Art/L2/ThirdParty/OGA/Piano_FroFox","GrandPiano",32.0f,29.0f,-3.05f,2.6f,1.1f,M.Stand,0f,0),
+        new P("LR_BigPlant","BigPlant_2",67.8f,31.7f,-3.74f,1.0f,0.4f,M.Stand,0f,0),
+        new P("Assets/Art/L2/ThirdParty/OGA/Piano_FroFox","GrandPiano",32.0f,29.0f,-3.71f,2.6f,1.1f,M.Stand,0f,0),
     };
 
     static L2LivingRoomDecor() { EditorApplication.update += Poll; }

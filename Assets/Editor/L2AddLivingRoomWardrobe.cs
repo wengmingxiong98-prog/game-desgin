@@ -8,7 +8,7 @@ using UnityEngine;
 [InitializeOnLoad]
 public static class L2AddLivingRoomWardrobe
 {
-    const string Request = "Temp/L2AddLivingRoomWardrobe.v4.request";
+    const string Request = "Temp/L2AddLivingRoomWardrobe.v5.request";
     const string Name = "HidingSpot_Wardrobe_LivingRoom";
     static L2AddLivingRoomWardrobe() { EditorApplication.update += Poll; }
     static void Poll()
@@ -37,7 +37,7 @@ public static class L2AddLivingRoomWardrobe
         Undo.RegisterCreatedObjectUndo(w, "Living room wardrobe");
         w.name = Name;
         // prefab ground point sits 1.4375 below its root; put the feet on the piano's foot line, left of the piano
-        w.transform.position = kept ?? floor.TransformPoint(new Vector3(26.0f, -3.05f + 1.4375f, 0));
+        w.transform.position = kept ?? floor.TransformPoint(new Vector3(26.08f, -2.3025f, 0));
         // Y-sorted like the player, on the Characters layer so it draws above floor/wall tiles in the editor too
         foreach (var g in w.GetComponentsInChildren<UnityEngine.Rendering.SortingGroup>(true)) { g.sortingLayerName = L2Floors.CharacterLayer; PrefabUtility.RecordPrefabInstancePropertyModifications(g); }
         L2SharedSystemSetup.Run();   // adds SearchContainer (empty), L2BedroomWardrobeInput, prompt; saves the scene
