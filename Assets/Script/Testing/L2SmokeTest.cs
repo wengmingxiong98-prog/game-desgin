@@ -47,6 +47,7 @@ public sealed class L2SmokeTest : MonoBehaviour
     {
         float t = Time.realtimeSinceStartup - started;
         string scene = SceneManager.GetActiveScene().name;
+        if (phase == "l2win") { WinTest(t, scene); return; }
         if (phase == "l1hud") { HudL1(t); return; }
         if (phase == "l2hud") { HudL2(t, scene); return; }
         if (phase == "level1")
@@ -104,6 +105,36 @@ public sealed class L2SmokeTest : MonoBehaviour
         route.Caught("Mom"); catches++;
         nextAt = t + 4;
         if (catches > 6) Finish("no Game Over after 6 catches");
+    }
+
+    int wstep, oldL2;
+    void WinTest(float t, string scene)
+    {
+        if (wstep == 0 && scene == "L2_House" && t > 3)
+        {
+            oldL2 = PlayerPrefs.GetInt("HouseArrest.MenuUI.Level.2.Stars", 0);
+            var route = FindFirstObjectByType<L2FrontDoorRoute>();
+            typeof(L2FrontDoorRoute).GetMethod("Escape", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
+                .Invoke(route, new object[] { "Escaped through the front door." });
+            log.AppendLine($"  escaped: panel shown {L2LevelCompletePanel.Completed}, L2 stars saved {LevelProgress.Stars(2)}, L3 unlocked {LevelProgress.IsUnlocked(3)}");
+            wstep = 1; started = Time.realtimeSinceStartup;
+        }
+        else if (wstep == 1 && t > 2)
+        {
+            var panel = FindFirstObjectByType<L2LevelCompletePanel>();
+            log.AppendLine("  pressing 继续");
+            typeof(L2LevelCompletePanel).GetMethod("Go", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
+                .Invoke(panel, new object[] { (System.Action)(() => LoadingScreenController.OpenLoadingScene("LevelSelection")) });
+            wstep = 2; started = Time.realtimeSinceStartup;
+        }
+        else if (wstep == 2 && scene == "LevelSelection" && t > 2)
+        {
+            log.AppendLine($"  继续 -> {scene}; interaction unblocked {!SearchUIState.InteractionBlocked}");
+            if (oldL2 > 0) PlayerPrefs.SetInt("HouseArrest.MenuUI.Level.2.Stars", oldL2); else PlayerPrefs.DeleteKey("HouseArrest.MenuUI.Level.2.Stars");
+            PlayerPrefs.Save();
+            Finish($"restored L2 stars to {LevelProgress.Stars(2)}");
+        }
+        else if (t > 40) Finish($"TIMEOUT at step {wstep} in {scene}");
     }
 
     void Finish(string line)

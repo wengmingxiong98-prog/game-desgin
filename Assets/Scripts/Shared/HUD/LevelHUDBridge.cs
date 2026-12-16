@@ -39,6 +39,7 @@ public sealed class LevelHUDBridge : MonoBehaviour
     private string inventorySignature;
     public HUDController Hud => hud;
     public int RemainingChances => remaining;
+    public int MaximumChances => maximum;
     public bool IsGameOver { get; private set; }
 
     private void Awake() { Instance = this; }

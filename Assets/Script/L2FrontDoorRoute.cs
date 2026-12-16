@@ -112,7 +112,8 @@ public sealed class L2FrontDoorRoute : MonoBehaviour
         var keyboard = Keyboard.current;
         if (escaped)
         {
-            if (keyboard != null && keyboard.rKey.wasPressedThisFrame)
+            // Without the completion panel in the scene, R still restarts.
+            if (!L2LevelCompletePanel.Completed && keyboard != null && keyboard.rKey.wasPressedThisFrame)
                 SceneManager.LoadScene(gameObject.scene.name);
             return;
         }
@@ -391,6 +392,7 @@ public sealed class L2FrontDoorRoute : MonoBehaviour
         escapeRoute = how;
         movement.enabled = false;
         body.linearVelocity = Vector2.zero;
+        L2LevelCompletePanel.Complete(how);   // stars + 继续 / 重玩 / 退出, like Level 1
     }
 
     private void Notify(string message)
@@ -445,6 +447,7 @@ public sealed class L2FrontDoorRoute : MonoBehaviour
         if (SearchContainerUI.IsOpen || CraftingUI.IsOpen) return;
         if (escaped)
         {
+            if (L2LevelCompletePanel.Completed && FindFirstObjectByType<L2LevelCompletePanel>() != null) return;
             GUI.Box(new Rect(Screen.width / 2f - 170, Screen.height / 2f - 48, 340, 96),
                 "LEVEL 2 COMPLETE\n" + escapeRoute + "\n\nR  Restart Level 2");
             return;
