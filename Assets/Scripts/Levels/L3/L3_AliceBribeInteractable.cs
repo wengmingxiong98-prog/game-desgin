@@ -23,8 +23,11 @@ namespace HouseArrest.L3
         private L3_CoreBridge _bridge;
         private L3_PlayerAgent _playerAgent;
         private L3_WhiteboxPlayer _player;
+        private Animator _animator;
         private readonly RaycastHit2D[] _hits = new RaycastHit2D[8];
         private ContactFilter2D _wallFilter;
+        private Vector3 _initialPosition;
+        private Color _initialColor = Color.white;
         private int _waypointIndex;
         private Vector2 _facing = Vector2.down;
         private float _snitchCooldownTimer;
@@ -46,8 +49,19 @@ namespace HouseArrest.L3
             _bridge = FindFirstObjectByType<L3_CoreBridge>();
             _playerAgent = FindFirstObjectByType<L3_PlayerAgent>();
             _player = FindFirstObjectByType<L3_WhiteboxPlayer>();
+            _animator = GetComponentInChildren<Animator>();
             if (bodyRenderer == null) bodyRenderer = GetComponentInChildren<SpriteRenderer>();
+            if (bodyRenderer != null) _initialColor = bodyRenderer.color;
+            _initialPosition = transform.position;
             _wallFilter = new ContactFilter2D { useTriggers = false };
+        }
+
+        public void ResetForNewRun()
+        {
+            transform.position = _initialPosition;
+            _waypointIndex = 0;
+            _snitchCooldownTimer = 0f;
+            if (bodyRenderer != null) bodyRenderer.color = _initialColor;
         }
 
         private void Update()
@@ -102,6 +116,10 @@ namespace HouseArrest.L3
             }
 
             _facing = dir;
+            if (bodyRenderer != null && Mathf.Abs(_facing.x) > 0.05f)
+            {
+                bodyRenderer.flipX = _facing.x > 0f;
+            }
             transform.position = new Vector3(next.x, next.y, transform.position.z);
         }
 
@@ -152,6 +170,11 @@ namespace HouseArrest.L3
                 }
 
                 _snitchCooldownTimer = snitchCooldown;
+                if (_animator != null && _animator.runtimeAnimatorController != null)
+                {
+                    _animator.SetTrigger("Spot");
+                    _animator.SetTrigger("Shout");
+                }
                 _bridge.TriggerAlert("Alice 看到你了，正在跑去向爸妈告状！", transform.position);
             }
         }

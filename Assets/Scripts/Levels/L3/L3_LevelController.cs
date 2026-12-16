@@ -26,9 +26,11 @@ namespace HouseArrest.L3
         public UnityEvent onCaughtRestartLevel;
 
         private readonly List<L3_ItemPickup> _registeredPickups = new();
+        private float _elapsedLevelSeconds;
 
         public string CurrentObjective => currentObjective;
         public L3_CoreBridge Bridge => coreBridge;
+        public float ElapsedLevelSeconds => _elapsedLevelSeconds;
 
         public void ConfigureReferences(L3_CoreBridge bridge, Transform player, Transform spawnPoint, Camera cam)
         {
@@ -72,20 +74,51 @@ namespace HouseArrest.L3
 
         private void Start()
         {
+            _elapsedLevelSeconds = 0f;
             onObjectiveUpdated?.Invoke(currentObjective);
             coreBridge?.Notify($"L3 道高一尺 开始！目标：{currentObjective}");
         }
 
+        private void Update()
+        {
+            if (coreBridge != null && !coreBridge.IsLevelCleared && coreBridge.RemainingChances > 0)
+            {
+                _elapsedLevelSeconds += Time.deltaTime;
+            }
+        }
+
+        private void CloseAllActiveModalsAndHide()
+        {
+            foreach (var kp in FindObjectsByType<L3_KeypadOverlay>(FindObjectsSortMode.None))
+                kp?.Close();
+            foreach (var sb in FindObjectsByType<L3_SafeBoxInteractable>(FindObjectsSortMode.None))
+                sb?.ClosePanel();
+            foreach (var cd in FindObjectsByType<L3_CraftingDesk>(FindObjectsSortMode.None))
+                cd?.ClosePanel();
+            if (SearchContainerUI.IsOpen && SearchContainerUI.Instance != null)
+                SearchContainerUI.Instance.Close();
+            if (CraftingUI.IsOpen && CraftingUI.Instance != null)
+                CraftingUI.Instance.Close();
+
+            var agent = playerTransform != null ? playerTransform.GetComponent<L3_PlayerAgent>() : FindFirstObjectByType<L3_PlayerAgent>();
+            agent?.ForceExitHide();
+        }
+
         private void HandlePlayerCaught(string reason, bool isFinalCapture)
         {
+            CloseAllActiveModalsAndHide();
+
             if (isFinalCapture)
             {
+                // Pause and block search/backpack input so UI-11 Level Failed modal takes control
+                Time.timeScale = 0f;
+                SearchUIState.InteractionBlocked = true;
                 onCaughtRestartLevel?.Invoke();
-                RestartLevel();
                 return;
             }
 
             // Respawn player in bedroom (unlocked locks stay open!)
+            L3_FloorController.SetFloor(L3_FloorId.Upstairs);
             if (playerTransform != null && bedroomSpawnPoint != null)
             {
                 Vector3 delta = bedroomSpawnPoint.position - playerTransform.position;
@@ -98,16 +131,19 @@ namespace HouseArrest.L3
                 }
             }
 
-            // Prevent soft-locks when ConfiscatedSafe is disabled: return confiscated pickups to their original spawns
+            // Prevent soft-locks when ConfiscatedSafe is disabled: return confiscated pickups & container rewards
             if (coreBridge != null && !coreBridge.GetConfig().keepConfiscatedSafe)
             {
                 foreach (var pickup in _registeredPickups)
                 {
-                    if (pickup != null)
-                    {
-                        pickup.RespawnIfConfiscated(coreBridge);
-                    }
+                    if (pickup != null) pickup.RespawnIfConfiscated(coreBridge);
                 }
+                foreach (var cab in FindObjectsByType<L3_KitchenCabinet>(FindObjectsSortMode.None))
+                    cab?.RespawnRewardIfConfiscated(coreBridge);
+                foreach (var safe in FindObjectsByType<L3_SafeCodePuzzle>(FindObjectsSortMode.None))
+                    safe?.RespawnRewardIfConfiscated(coreBridge);
+                foreach (var parentNpc in FindObjectsByType<L3_PickpocketWindowScheduler>(FindObjectsSortMode.None))
+                    parentNpc?.RespawnRewardIfConfiscated(coreBridge);
             }
 
             onCaughtRespawn?.Invoke(reason);
@@ -116,6 +152,8 @@ namespace HouseArrest.L3
         public void RestartLevel()
         {
             Time.timeScale = 1f;
+            SearchUIState.InteractionBlocked = false;
+            _elapsedLevelSeconds = 0f;
             Scene active = SceneManager.GetActiveScene();
             if (active.buildIndex >= 0)
             {
@@ -129,6 +167,8 @@ namespace HouseArrest.L3
                 coreBridge.ResetAllForRestart();
             }
 
+            CloseAllActiveModalsAndHide();
+            L3_FloorController.SetFloor(L3_FloorId.Upstairs);
             if (playerTransform != null && bedroomSpawnPoint != null)
             {
                 Vector3 delta = bedroomSpawnPoint.position - playerTransform.position;
@@ -150,6 +190,18 @@ namespace HouseArrest.L3
                 safe?.ResetForNewRun();
             foreach (var parentNpc in FindObjectsByType<L3_PickpocketWindowScheduler>(FindObjectsSortMode.None))
                 parentNpc?.ResetForNewRun();
+            foreach (var cam in FindObjectsByType<L3_SecurityCamera>(FindObjectsSortMode.None))
+                cam?.ResetForNewRun();
+            foreach (var alice in FindObjectsByType<L3_AliceBribeInteractable>(FindObjectsSortMode.None))
+                alice?.ResetForNewRun();
+            foreach (var doge in FindObjectsByType<L3_DogeBribeInteractable>(FindObjectsSortMode.None))
+                doge?.ResetForNewRun();
+            foreach (var front in FindObjectsByType<L3_FrontDoorExit>(FindObjectsSortMode.None))
+                front?.ResetForNewRun();
+            foreach (var garage in FindObjectsByType<L3_GarageGateExit>(FindObjectsSortMode.None))
+                garage?.ResetForNewRun();
+            foreach (var yard in FindObjectsByType<L3_YardDoorExit>(FindObjectsSortMode.None))
+                yard?.ResetForNewRun();
 
             currentObjective = "逃出家门，冲向派对";
             onObjectiveUpdated?.Invoke(currentObjective);

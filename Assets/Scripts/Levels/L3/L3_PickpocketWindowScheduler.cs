@@ -22,6 +22,7 @@ namespace HouseArrest.L3
 
         [Header("Patrol & Window Points")]
         [SerializeField] private Transform[] patrolWaypoints;
+        [SerializeField] private Transform windowDoorway;
         [SerializeField] private Transform windowSpot;
         [SerializeField] private Vector2 windowFacingDirection = Vector2.up;
         [SerializeField] private float moveSpeed = 2.0f;
@@ -32,30 +33,38 @@ namespace HouseArrest.L3
         [SerializeField] private float momHearingRange = 5.5f;
         [SerializeField] private float hearingAlertCooldown = 4f;
         [SerializeField] private SpriteRenderer bodyRenderer;
+        [SerializeField] private LineRenderer visionConeLine;
         [SerializeField] private Color patrolColor = Color.white;
         [SerializeField] private Color windowOpenColor = new Color(1f, 0.9f, 0.55f);
+        [SerializeField] private Color patrolConeColor = new Color(1f, 0.42f, 0.22f, 0.72f);
 
         private L3_CoreBridge _bridge;
         private L3_PlayerAgent _playerAgent;
         private L3_WhiteboxPlayer _player;
+        private Animator _animator;
+        private Material _runtimeConeMat;
         private readonly RaycastHit2D[] _sightHits = new RaycastHit2D[8];
         private ContactFilter2D _sightFilter;
         private Vector3 _initialPosition;
         private int _waypointIndex;
         private bool _inPickpocketWindow;
+        private bool _hasReachedWindowDoorway;
+        private bool _returningViaDoorway;
         private bool _alreadyPickpocketed;
         private float _stateTimer;
         private float _hearingCooldownTimer;
+        private float _currentMoveSpeed;
         private Vector2 _facingDirection = Vector2.down;
 
         public bool IsPickpocketWindowActive => _inPickpocketWindow && !_alreadyPickpocketed;
         public Vector2 FacingDirection => _facingDirection;
 
-        public void Configure(L3_ParentRole role, L3_ItemId reward, Transform[] waypoints, Transform spot, Vector2 spotFacing)
+        public void Configure(L3_ParentRole role, L3_ItemId reward, Transform[] waypoints, Transform spot, Vector2 spotFacing, Transform doorway = null)
         {
             parentRole = role;
             pickpocketReward = reward;
             patrolWaypoints = waypoints;
+            windowDoorway = doorway;
             windowSpot = spot;
             windowFacingDirection = spotFacing.sqrMagnitude > 0.001f ? spotFacing.normalized : Vector2.up;
         }
@@ -65,13 +74,45 @@ namespace HouseArrest.L3
             _bridge = FindFirstObjectByType<L3_CoreBridge>();
             _playerAgent = FindFirstObjectByType<L3_PlayerAgent>();
             _player = FindFirstObjectByType<L3_WhiteboxPlayer>();
+            _animator = GetComponentInChildren<Animator>();
             if (bodyRenderer == null) bodyRenderer = GetComponentInChildren<SpriteRenderer>();
+            _initialPosition = transform.position;
             _sightFilter = new ContactFilter2D { useTriggers = false };
+            SetupVisionConeRenderer();
+        }
+
+        private void OnDestroy()
+        {
+            if (_runtimeConeMat != null) Destroy(_runtimeConeMat);
+        }
+
+        private void SetupVisionConeRenderer()
+        {
+            if (visionConeLine == null)
+            {
+                visionConeLine = GetComponent<LineRenderer>();
+                if (visionConeLine == null) visionConeLine = gameObject.AddComponent<LineRenderer>();
+            }
+            visionConeLine.useWorldSpace = true;
+            visionConeLine.loop = true;
+            visionConeLine.startWidth = 0.045f;
+            visionConeLine.endWidth = 0.045f;
+            visionConeLine.sortingLayerName = "Default";
+            visionConeLine.sortingOrder = 1510;
+            if (visionConeLine.sharedMaterial == null)
+            {
+                Shader shader = Shader.Find("Sprites/Default");
+                if (shader != null)
+                {
+                    _runtimeConeMat = new Material(shader);
+                    visionConeLine.sharedMaterial = _runtimeConeMat;
+                }
+            }
+            visionConeLine.positionCount = 0;
         }
 
         private void Start()
         {
-            _initialPosition = transform.position;
             _stateTimer = GetPatrolDuration();
             UpdateColor();
         }
@@ -81,10 +122,30 @@ namespace HouseArrest.L3
             transform.position = _initialPosition;
             _waypointIndex = 0;
             _inPickpocketWindow = false;
+            _hasReachedWindowDoorway = false;
+            _returningViaDoorway = false;
             _alreadyPickpocketed = false;
             _stateTimer = GetPatrolDuration();
             _hearingCooldownTimer = 0f;
+            _currentMoveSpeed = 0f;
+            SetBoolIfExists("IsCooking", false);
+            SetBoolIfExists("IsWatchingTV", false);
+            SetBoolIfExists("IsDozing", false);
+            SetBoolIfExists("IsChasing", false);
+            SetFloatIfExists("Speed", 0f);
             UpdateColor();
+            UpdateVisionConeVisual();
+        }
+
+        public void RespawnRewardIfConfiscated(L3_CoreBridge bridge)
+        {
+            if (!_alreadyPickpocketed || bridge == null) return;
+            bool inSafe = bridge.SafeBoxSnapshot.TryGetValue(pickpocketReward, out int cnt) && cnt > 0;
+            if (!bridge.HasItem(pickpocketReward) && !inSafe)
+            {
+                _alreadyPickpocketed = false;
+                UpdateColor();
+            }
         }
 
         private void Update()
@@ -97,17 +158,20 @@ namespace HouseArrest.L3
             {
                 _inPickpocketWindow = !_inPickpocketWindow;
                 _stateTimer = _inPickpocketWindow ? GetWindowDuration() : GetPatrolDuration();
+                _hasReachedWindowDoorway = windowDoorway == null;
+                _returningViaDoorway = !_inPickpocketWindow && windowDoorway != null;
                 UpdateColor();
 
                 if (_inPickpocketWindow && !_alreadyPickpocketed)
                 {
                     string hint = parentRole == L3_ParentRole.Mom
-                        ? "【扒窃窗口】Mom 正在厨房背身做饭！静步(Shift)绕后按 E 可偷备用钥匙。"
+                        ? "【扒窃窗口】Mom 正在前往厨房背身做饭！静步(Shift)绕后按 E 可偷备用钥匙。"
                         : "【扒窃窗口】Dad 正在客厅看电视打瞌睡！静步(Shift)绕后按 E 可偷车库遥控器。";
                     _bridge.Notify(hint);
                 }
             }
 
+            _currentMoveSpeed = 0f;
             if (_inPickpocketWindow)
             {
                 MoveTowardWindowSpot();
@@ -121,6 +185,106 @@ namespace HouseArrest.L3
                     CheckMomHearing();
                 }
             }
+
+            UpdateAnimatorAndFacing();
+            UpdateVisionConeVisual();
+        }
+
+        private float RaycastWallDistance(Vector2 origin, Vector2 dir, float maxDistance)
+        {
+            int hitCount = Physics2D.Raycast(origin, dir, _sightFilter, _sightHits, maxDistance);
+            float nearest = maxDistance;
+            for (int i = 0; i < hitCount; i++)
+            {
+                var col = _sightHits[i].collider;
+                if (col == null || col.gameObject == gameObject || col.CompareTag(L3_Constants.PlayerTag)) continue;
+                if (_sightHits[i].distance < nearest) nearest = _sightHits[i].distance;
+            }
+            return nearest;
+        }
+
+        private void UpdateVisionConeVisual()
+        {
+            if (visionConeLine == null) return;
+
+            // Hide danger sight cone during cooking/dozing pickpocket window so blind spot is unmistakable
+            if (_inPickpocketWindow)
+            {
+                visionConeLine.positionCount = 0;
+                return;
+            }
+
+            const int segments = 12;
+            visionConeLine.positionCount = segments + 2;
+            Vector3 origin = transform.position;
+            visionConeLine.SetPosition(0, origin);
+
+            Vector2 forward = _facingDirection.sqrMagnitude > 0.001f ? _facingDirection.normalized : Vector2.down;
+            float baseDeg = Mathf.Atan2(forward.y, forward.x) * Mathf.Rad2Deg;
+
+            for (int i = 0; i <= segments; i++)
+            {
+                float t = (float)i / segments;
+                float rad = (baseDeg - visionHalfAngle + t * (visionHalfAngle * 2f)) * Mathf.Deg2Rad;
+                Vector2 dir = new Vector2(Mathf.Cos(rad), Mathf.Sin(rad));
+                float rayDist = RaycastWallDistance(origin, dir, visionRange);
+                visionConeLine.SetPosition(i + 1, origin + (Vector3)(dir * rayDist));
+            }
+
+            visionConeLine.startColor = patrolConeColor;
+            visionConeLine.endColor = patrolConeColor;
+        }
+
+        private void UpdateAnimatorAndFacing()
+        {
+            if (bodyRenderer != null && Mathf.Abs(_facingDirection.x) > 0.05f)
+            {
+                // Base NPC sprites face left; flipX when moving right
+                bodyRenderer.flipX = _facingDirection.x > 0f;
+            }
+
+            if (_animator == null || _animator.runtimeAnimatorController == null) return;
+
+            bool atWindowSpot = _inPickpocketWindow
+                && windowSpot != null
+                && Vector2.Distance(transform.position, windowSpot.position) <= 0.6f
+                && _currentMoveSpeed < 0.05f;
+
+            SetFloatIfExists("Speed", _currentMoveSpeed);
+            if (parentRole == L3_ParentRole.Mom)
+            {
+                SetBoolIfExists("IsCooking", atWindowSpot);
+            }
+            else
+            {
+                // Dad.controller requires Idle -> WatchTV (IsWatchingTV) -> doze (IsDozing)
+                SetBoolIfExists("IsWatchingTV", atWindowSpot);
+                SetBoolIfExists("IsDozing", atWindowSpot);
+            }
+        }
+
+        private void SetFloatIfExists(string paramName, float val)
+        {
+            if (_animator == null) return;
+            foreach (var p in _animator.parameters)
+                if (p.name == paramName && p.type == AnimatorControllerParameterType.Float)
+                { _animator.SetFloat(paramName, val); return; }
+        }
+
+        private void SetBoolIfExists(string paramName, bool val)
+        {
+            if (_animator == null) return;
+            foreach (var p in _animator.parameters)
+                if (p.name == paramName && p.type == AnimatorControllerParameterType.Bool)
+                { _animator.SetBool(paramName, val); return; }
+        }
+
+        private void TriggerIfExists(string paramName)
+        {
+            if (_animator == null) return;
+            foreach (var p in _animator.parameters)
+                if (p.name == paramName && p.type == AnimatorControllerParameterType.Trigger)
+                { _animator.SetTrigger(paramName); return; }
         }
 
         private void CheckMomHearing()
@@ -153,6 +317,7 @@ namespace HouseArrest.L3
             if (Vector2.Distance(transform.position, playerTf.position) <= momHearingRange)
             {
                 _hearingCooldownTimer = hearingAlertCooldown;
+                TriggerIfExists("Alert");
                 _bridge.TriggerAlert("Mom 听到了你的脚步声（请按住 Shift 静步）！", playerTf.position);
             }
         }
@@ -186,24 +351,18 @@ namespace HouseArrest.L3
         private void MoveTowardWindowSpot()
         {
             if (windowSpot == null) return;
-            Vector2 pos = transform.position;
-            Vector2 target = windowSpot.position;
-            Vector2 delta = target - pos;
-            if (delta.magnitude > 0.15f)
+
+            // Route through doorway first (e.g., Mom enters Kitchen via open doorway instead of hitting Kitchen wall)
+            if (windowDoorway != null && !_hasReachedWindowDoorway)
             {
-                Vector2 dir = delta.normalized;
-                float step = moveSpeed * Time.deltaTime;
-                if (!IsBlockedByWall(pos, dir, step + 0.35f))
+                if (MoveStepToward(windowDoorway.position))
                 {
-                    _facingDirection = dir;
-                    transform.position = Vector2.MoveTowards(pos, target, step);
+                    _hasReachedWindowDoorway = true;
                 }
-                else
-                {
-                    _facingDirection = windowFacingDirection.normalized;
-                }
+                return;
             }
-            else
+
+            if (MoveStepToward(windowSpot.position))
             {
                 _facingDirection = windowFacingDirection.normalized;
             }
@@ -211,29 +370,57 @@ namespace HouseArrest.L3
 
         private void PatrolStep()
         {
+            // Exit room cleanly through doorway first when leaving windowSpot
+            if (_returningViaDoorway && windowDoorway != null)
+            {
+                if (MoveStepToward(windowDoorway.position))
+                {
+                    _returningViaDoorway = false;
+                }
+                return;
+            }
+
             if (patrolWaypoints == null || patrolWaypoints.Length == 0) return;
             Transform wp = patrolWaypoints[_waypointIndex];
             if (wp == null) return;
 
-            Vector2 pos = transform.position;
-            Vector2 target = wp.position;
-            Vector2 delta = target - pos;
-            if (delta.magnitude < 0.2f)
+            if (MoveStepToward(wp.position, advanceOnBlock: true))
             {
                 _waypointIndex = (_waypointIndex + 1) % patrolWaypoints.Length;
             }
-            else
+        }
+
+        private bool MoveStepToward(Vector2 target, bool advanceOnBlock = false)
+        {
+            Vector2 pos = transform.position;
+            Vector2 delta = target - pos;
+            if (delta.magnitude < 0.25f) return true;
+
+            Vector2 dir = delta.normalized;
+            float step = moveSpeed * Time.deltaTime;
+            if (IsBlockedByWall(pos, dir, step + 0.35f))
             {
-                Vector2 dir = delta.normalized;
-                float step = moveSpeed * Time.deltaTime;
-                if (IsBlockedByWall(pos, dir, step + 0.35f))
+                // Try sliding along X or Y axis individually to clear doorframes smoothly
+                Vector2 altX = new Vector2(Mathf.Sign(delta.x), 0f);
+                Vector2 altY = new Vector2(0f, Mathf.Sign(delta.y));
+                if (Mathf.Abs(delta.x) > 0.1f && !IsBlockedByWall(pos, altX, step + 0.35f))
                 {
-                    _waypointIndex = (_waypointIndex + 1) % patrolWaypoints.Length;
-                    return;
+                    dir = altX;
                 }
-                _facingDirection = dir;
-                transform.position = Vector2.MoveTowards(pos, target, step);
+                else if (Mathf.Abs(delta.y) > 0.1f && !IsBlockedByWall(pos, altY, step + 0.35f))
+                {
+                    dir = altY;
+                }
+                else
+                {
+                    return advanceOnBlock;
+                }
             }
+
+            _facingDirection = dir;
+            _currentMoveSpeed = moveSpeed;
+            transform.position = new Vector3(pos.x + dir.x * step, pos.y + dir.y * step, transform.position.z);
+            return false;
         }
 
         private void CheckDirectSightCapture()
@@ -269,6 +456,7 @@ namespace HouseArrest.L3
                     if (col == null || col.gameObject == gameObject || col.CompareTag(L3_Constants.PlayerTag)) continue;
                     return; // Blocked by a solid wall
                 }
+                TriggerIfExists("Catch");
                 _bridge.TriggerCaught($"{parentRole} 巡逻时正面抓到你");
             }
         }
@@ -344,6 +532,11 @@ namespace HouseArrest.L3
             }
             else
             {
+                // Avoid freezing Mom in anim_mom_alert_left when Speed == 0 at cooking spot
+                if (parentRole != L3_ParentRole.Mom || _currentMoveSpeed > 0.1f)
+                {
+                    TriggerIfExists("Alert");
+                }
                 bridge.TriggerAlert(reason, transform.position);
             }
         }

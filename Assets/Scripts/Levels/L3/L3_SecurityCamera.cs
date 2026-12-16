@@ -92,12 +92,21 @@ namespace HouseArrest.L3
             coneOutline.loop = true;
             coneOutline.startWidth = 0.05f;
             coneOutline.endWidth = 0.05f;
-            coneOutline.sortingOrder = 5;
+            coneOutline.sortingLayerName = "Default";
+            coneOutline.sortingOrder = 1510;
             if (coneOutline.sharedMaterial == null)
             {
                 Shader shader = Shader.Find("Sprites/Default");
                 if (shader != null) coneOutline.sharedMaterial = new Material(shader);
             }
+        }
+
+        public void ResetForNewRun()
+        {
+            _blindRemainingSeconds = 0f;
+            _suspicionSeconds = 0f;
+            _alertSentThisSpotting = false;
+            UpdateVisuals(false);
         }
 
         private void Update()

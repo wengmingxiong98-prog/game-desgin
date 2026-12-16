@@ -24,6 +24,12 @@ namespace HouseArrest.L3
             amount = count;
         }
 
+        private void Awake()
+        {
+            var controller = FindFirstObjectByType<L3_LevelController>();
+            controller?.RegisterPickup(this);
+        }
+
         private void Start()
         {
             var controller = FindFirstObjectByType<L3_LevelController>();

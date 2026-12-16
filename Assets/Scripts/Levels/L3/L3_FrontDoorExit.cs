@@ -16,11 +16,19 @@ namespace HouseArrest.L3
         [SerializeField] private Color partiallyUnlockedColor = new Color(0.95f, 0.75f, 0.2f);
         [SerializeField] private Color fullyUnlockedColor = new Color(0.25f, 0.85f, 0.35f);
 
+        private Color _initialColor = Color.white;
+
         public L3_LockType LockType => lockType;
 
         private void Awake()
         {
             if (visualRenderer == null) visualRenderer = GetComponent<SpriteRenderer>();
+            if (visualRenderer != null) _initialColor = visualRenderer.color;
+        }
+
+        public void ResetForNewRun()
+        {
+            if (visualRenderer != null) visualRenderer.color = _initialColor;
         }
 
         public string GetPromptText(L3_CoreBridge bridge)

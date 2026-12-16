@@ -4,6 +4,7 @@
 // Does NOT modify AlexMovement.cs or any shared character prefabs.
 
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.U2D.Animation;
 
 namespace HouseArrest.L3
@@ -20,7 +21,7 @@ namespace HouseArrest.L3
         [SerializeField] private SpriteLibraryAsset leoLibrary;
         [SerializeField] private SpriteLibraryAsset miaLibrary;
         [SerializeField] private SpriteLibraryAsset ninaLibrary;
-        [SerializeField] private int visualSortingOrder = 12;
+        [SerializeField] private int visualSortingOrder = 1500;
 
         private AlexMovement _alexMovement;
         private Animator _animator;
@@ -30,13 +31,14 @@ namespace HouseArrest.L3
         private bool _isHidden;
         private bool _isSneaking;
         private bool _isMoving;
+        private bool _lockedMovementByL3;
         private Vector3 _positionBeforeHide;
         private IL3_Interactable _currentTarget;
         private string _currentPrompt = "";
 
-        public bool IsHidden => _isHidden;
+        public bool IsHidden => _isHidden || (_alexMovement != null && (_alexMovement.IsHiding || _alexMovement.IsHidden));
         public bool IsSneaking => _isSneaking;
-        public bool IsMakingNoise => !_isHidden && !_isSneaking && _isMoving;
+        public bool IsMakingNoise => !IsHidden && !_isSneaking && _isMoving;
         public string CurrentPrompt => _currentPrompt;
 
         public void Configure(
@@ -106,12 +108,24 @@ namespace HouseArrest.L3
         {
             if (coreBridge == null) return;
 
-            bool modalOpen = (keypadOverlay != null && keypadOverlay.IsOpen) || IsAnyPanelOpen();
-            bool lockMovement = modalOpen || _isHidden || coreBridge.IsLevelCleared;
+            bool l3ModalOpen = (keypadOverlay != null && keypadOverlay.IsOpen) || IsAnyPanelOpen();
+            bool lockForL3 = l3ModalOpen || _isHidden || coreBridge.IsLevelCleared;
 
-            SetMovementEnabled(!lockMovement);
+            // Only toggle AlexMovement.SetMovementLocked when our own L3 state changes,
+            // so we never overwrite SearchContainerUI's movement lock!
+            SyncL3MovementLock(lockForL3);
+            SearchUIState.InteractionBlocked = lockForL3;
 
-            if (modalOpen || coreBridge.IsLevelCleared)
+            // Yield input completely while the shared SearchContainerUI, CraftingUI, or Wardrobe hiding is active
+            if (SearchContainerUI.IsOpen || CraftingUI.IsOpen || (_alexMovement != null && _alexMovement.IsHiding))
+            {
+                _isMoving = false;
+                _isSneaking = false;
+                _currentPrompt = "";
+                return;
+            }
+
+            if (l3ModalOpen || coreBridge.IsLevelCleared)
             {
                 _isMoving = false;
                 _isSneaking = false;
@@ -138,32 +152,50 @@ namespace HouseArrest.L3
 
             if (L3_InputHelper.InteractPressedThisFrame() && _currentTarget != null && _currentTarget.CanInteract(coreBridge))
             {
-                if (_animator != null) _animator.SetTrigger("Interact");
+                if (_alexMovement != null) _alexMovement.PlayInteract();
+                else if (_animator != null) _animator.SetTrigger("Interact");
                 _currentTarget.Interact(gameObject, coreBridge);
             }
         }
 
-        private void SetMovementEnabled(bool enabledState)
+        private void SyncL3MovementLock(bool shouldLock)
         {
-            if (_alexMovement == null) return;
-            if (_alexMovement.enabled != enabledState)
+            if (_alexMovement == null || _lockedMovementByL3 == shouldLock) return;
+            _lockedMovementByL3 = shouldLock;
+            // Do not unlock movement if the shared SearchContainerUI or CraftingUI currently holds the lock
+            if (shouldLock || (!SearchContainerUI.IsOpen && !CraftingUI.IsOpen))
             {
-                _alexMovement.enabled = enabledState;
-                if (!enabledState && _animator != null)
-                {
-                    _animator.SetBool("IsMoving", false);
-                    _animator.SetBool("IsSneaking", false);
-                }
+                _alexMovement.SetMovementLocked(shouldLock);
             }
         }
 
         private void ApplySortingOrder()
         {
+            // Disable GroundYSort on this L3 scene instance: Base.unity floors sit at sortingOrder 0..11,
+            // so GroundYSort's formula (-y * 100) pushes the player behind the floor whenever y > 0!
+            foreach (var mb in GetComponentsInChildren<MonoBehaviour>(true))
+            {
+                if (mb != null && mb.GetType().Name == "GroundYSort")
+                {
+                    mb.enabled = false;
+                }
+            }
+
+            foreach (var sg in GetComponentsInChildren<SortingGroup>(true))
+            {
+                if (sg != null)
+                {
+                    sg.sortingLayerName = "Default";
+                    sg.sortingOrder = visualSortingOrder;
+                }
+            }
+
             if (_renderers == null) return;
             foreach (var sr in _renderers)
             {
                 if (sr == null) continue;
                 bool isShadow = sr.gameObject.name.ToLowerInvariant().Contains("shadow");
+                sr.sortingLayerName = "Default";
                 sr.sortingOrder = isShadow ? visualSortingOrder - 1 : visualSortingOrder;
             }
         }
@@ -245,6 +277,19 @@ namespace HouseArrest.L3
             _isHidden = true;
             SetVisualAlpha(0.35f);
             bridge?.Notify($"已躲进 {spotName}（监控和父母暂时看不到你）。");
+        }
+
+        public void ForceExitHide()
+        {
+            if (_isHidden)
+            {
+                _isHidden = false;
+                SetVisualAlpha(1f);
+            }
+            if (_alexMovement != null && _alexMovement.IsHiding)
+            {
+                _alexMovement.EndHiding();
+            }
         }
 
         private void ExitHide(L3_CoreBridge bridge)

@@ -17,10 +17,18 @@ namespace HouseArrest.L3
         [SerializeField] private SpriteRenderer visualRenderer;
         [SerializeField] private Color unlockedColor = new Color(0.25f, 0.85f, 0.35f);
 
+        private Color _initialColor = Color.white;
+
         private void Awake()
         {
             if (keypadOverlay == null) keypadOverlay = FindFirstObjectByType<L3_KeypadOverlay>();
             if (visualRenderer == null) visualRenderer = GetComponent<SpriteRenderer>();
+            if (visualRenderer != null) _initialColor = visualRenderer.color;
+        }
+
+        public void ResetForNewRun()
+        {
+            if (visualRenderer != null) visualRenderer.color = _initialColor;
         }
 
         public string GetPromptText(L3_CoreBridge bridge)

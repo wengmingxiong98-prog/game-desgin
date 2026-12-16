@@ -17,6 +17,8 @@ namespace HouseArrest.L3
         private L3_CoreBridge _bridge;
         private L3_PlayerAgent _playerAgent;
         private L3_WhiteboxPlayer _player;
+        private Animator _animator;
+        private Color _initialColor = Color.white;
         private float _barkCooldownTimer;
 
         private void Awake()
@@ -24,7 +26,15 @@ namespace HouseArrest.L3
             _bridge = FindFirstObjectByType<L3_CoreBridge>();
             _playerAgent = FindFirstObjectByType<L3_PlayerAgent>();
             _player = FindFirstObjectByType<L3_WhiteboxPlayer>();
+            _animator = GetComponentInChildren<Animator>();
             if (bodyRenderer == null) bodyRenderer = GetComponentInChildren<SpriteRenderer>();
+            if (bodyRenderer != null) _initialColor = bodyRenderer.color;
+        }
+
+        public void ResetForNewRun()
+        {
+            _barkCooldownTimer = 0f;
+            if (bodyRenderer != null) bodyRenderer.color = _initialColor;
         }
 
         private void Update()
@@ -64,6 +74,11 @@ namespace HouseArrest.L3
             if (dist <= _bridge.GetConfig().dogeHearingRange && makingNoise)
             {
                 _barkCooldownTimer = barkCooldown;
+                if (_animator != null && _animator.runtimeAnimatorController != null)
+                {
+                    _animator.SetTrigger("Spot");
+                    _animator.SetTrigger("Bark");
+                }
                 _bridge.TriggerAlert("Doge 听见脚步声开始狂吠，正在引来父母！", transform.position);
             }
         }

@@ -60,19 +60,27 @@ namespace HouseArrest.L3
         private void Awake()
         {
             var doors = FindObjectsByType<DoorController>(FindObjectsInactive.Include, FindObjectsSortMode.None);
-            var keptPositions = new System.Collections.Generic.List<Vector2>();
+            var keptEntries = new System.Collections.Generic.List<(Transform root, Vector2 pos)>();
 
             foreach (var door in doors)
             {
                 if (door == null) continue;
                 door.enabled = false;
 
-                // Deduplicate doors stacked at the exact same world coordinates
+                // Front door exit is managed by L3_FrontDoorExit (double-lock / Mom backup key)
+                if (door.gameObject.name.Contains("Door_Front"))
+                {
+                    door.ApplyDoorState();
+                    continue;
+                }
+
+                // Deduplicate doors stacked at the exact same world coordinates on the SAME floor
+                Transform floorRoot = door.transform.root;
                 Vector2 pos = door.transform.position;
                 bool isDuplicate = false;
-                for (int i = 0; i < keptPositions.Count; i++)
+                for (int i = 0; i < keptEntries.Count; i++)
                 {
-                    if (Vector2.SqrMagnitude(keptPositions[i] - pos) < 0.25f)
+                    if (keptEntries[i].root == floorRoot && Vector2.SqrMagnitude(keptEntries[i].pos - pos) < 0.25f)
                     {
                         isDuplicate = true;
                         break;
@@ -85,7 +93,7 @@ namespace HouseArrest.L3
                     continue;
                 }
 
-                keptPositions.Add(pos);
+                keptEntries.Add((floorRoot, pos));
                 if (door.GetComponent<L3_DoorAdapter>() == null)
                 {
                     door.gameObject.AddComponent<L3_DoorAdapter>();

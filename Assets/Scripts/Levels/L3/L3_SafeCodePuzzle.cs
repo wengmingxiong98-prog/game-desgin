@@ -38,6 +38,17 @@ namespace HouseArrest.L3
             if (visualRenderer != null) visualRenderer.color = _initialColor;
         }
 
+        public void RespawnRewardIfConfiscated(L3_CoreBridge bridge)
+        {
+            if (isConfiscatedSafe || !_rewardTaken || bridge == null) return;
+            if (bridge.GetFlag(L3_Constants.FlagFrontLock2Open)) return;
+            bool inSafe = bridge.SafeBoxSnapshot.TryGetValue(rewardItem, out int cnt) && cnt > 0;
+            if (!bridge.HasItem(rewardItem) && !inSafe)
+            {
+                _rewardTaken = false;
+            }
+        }
+
         public string GetPromptText(L3_CoreBridge bridge)
         {
             if (isConfiscatedSafe)
