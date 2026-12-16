@@ -15,8 +15,11 @@ public sealed class PrefabInteractionDemo : MonoBehaviour
     private void Update()
     {
         current = System.Array.Find(characters, player => player != null && player.isActiveAndEnabled);
-        if (current == null)
+        if (current == null || current.IsStudying)
+        {
+            nearWardrobe = nearToolbox = false;
             return;
+        }
 
         Vector2 position = current.transform.position;
         nearWardrobe = current.IsHiding ||

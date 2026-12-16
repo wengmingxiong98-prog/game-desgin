@@ -35,7 +35,7 @@ public sealed class SecurityCameraDemo : MonoBehaviour
 
     private bool IsInRange()
     {
-        return activeCharacter != null && !activeCharacter.IsHiding &&
+        return activeCharacter != null && !activeCharacter.IsHiding && !activeCharacter.IsStudying &&
             Vector2.Distance(activeCharacter.transform.position, securityCamera.transform.position) <= interactionRange;
     }
 

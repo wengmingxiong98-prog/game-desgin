@@ -96,7 +96,7 @@ public sealed class L1GoodStudentEnding : MonoBehaviour
 
     /// <summary>
     /// Starts the hidden study timer. Requires all 3 L1 textbooks collected.
-    /// The player switches to the placeholder study action and is locked in place.
+    /// The player switches to the real Study animation state and is locked in place.
     /// </summary>
     public void BeginStudy(AlexMovement player = null)
     {
@@ -113,14 +113,14 @@ public sealed class L1GoodStudentEnding : MonoBehaviour
         if (SearchContainerUI.IsOpen && SearchContainerUI.Instance != null)
             SearchContainerUI.Instance.Close();
 
+        if (!player.SetStudyState(true)) return;
+
         studyingPlayer = player;
         studyStartedAt = Time.unscaledTime;
         studyStartedFrame = Time.frameCount;
         navigating = false;
         state = State.Studying;
-
         SearchUIState.InteractionBlocked = true;
-        studyingPlayer.SetStudyState(true);
     }
 
     private void CancelStudy()

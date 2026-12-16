@@ -1,0 +1,549 @@
+fileFormatVersion: 2
+guid: 2376bba08c085534aba45bef9c368f54
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 5239484040709396047
+    second: Nina_Study_0
+  - first:
+      213: 7459872290311747182
+    second: Nina_Study_1
+  - first:
+      213: -8177130195684213539
+    second: Nina_Study_2
+  - first:
+      213: 3347757469651020992
+    second: Nina_Study_3
+  - first:
+      213: 5601608463217933433
+    second: Nina_Study_4
+  - first:
+      213: 5668172832109343970
+    second: Nina_Study_5
+  - first:
+      213: 7246785024882806372
+    second: Nina_Study_6
+  - first:
+      213: -4051393978507072022
+    second: Nina_Study_7
+  - first:
+      213: -4426897290139243910
+    second: Nina_Study_8
+  - first:
+      213: 6781940344270932717
+    second: Nina_Study_9
+  - first:
+      213: 718005402363765946
+    second: Nina_Study_10
+  - first:
+      213: 1127230373349329631
+    second: Nina_Study_11
+  - first:
+      213: -316925170900757368
+    second: Nina_Study_12
+  - first:
+      213: -7326333870229649154
+    second: Nina_Study_13
+  - first:
+      213: 5065613684038784626
+    second: Nina_Study_14
+  - first:
+      213: 4117232485226098149
+    second: Nina_Study_15
+  - first:
+      213: -7797182737595540967
+    second: Nina_Study_16
+  - first:
+      213: -7844882513874005754
+    second: Nina_Study_17
+  - first:
+      213: -2564672350623897294
+    second: Nina_Study_18
+  - first:
+      213: 3994808794202515578
+    second: Nina_Study_19
+  - first:
+      213: -5091531943162731116
+    second: Nina_Study_20
+  - first:
+      213: -3983792592581502332
+    second: Nina_Study_21
+  - first:
+      213: 2133581043424594649
+    second: Nina_Study_22
+  - first:
+      213: 1538722212718357992
+    second: Nina_Study_23
+  - first:
+      213: -5481231164851200032
+    second: Nina_Study_24
+  - first:
+      213: 3083511737111106218
+    second: Nina_Study_25
+  - first:
+      213: 571251756433101507
+    second: Nina_Study_26
+  - first:
+      213: -8799861493733607857
+    second: Nina_Study_27
+  - first:
+      213: 982104714731798638
+    second: Nina_Study_28
+  - first:
+      213: -8416423342982244745
+    second: Nina_Study_29
+  - first:
+      213: 7154191338455684066
+    second: Nina_Study_30
+  - first:
+      213: 3699290205982039653
+    second: Nina_Study_31
+  - first:
+      213: 6972642233447786272
+    second: Nina_Study_32
+  - first:
+      213: 1375262253469733016
+    second: Nina_Study_33
+  - first:
+      213: -8644106404153232744
+    second: Nina_Study_34
+  - first:
+      213: 5711478905411417951
+    second: Nina_Study_35
+  - first:
+      213: 6027397142644889554
+    second: Nina_Study_36
+  - first:
+      213: 3476908398144242893
+    second: Nina_Study_37
+  - first:
+      213: 1146859498432532654
+    second: Nina_Study_38
+  - first:
+      213: -890202639342363548
+    second: Nina_Study_39
+  - first:
+      213: -99830525799375076
+    second: Nina_Study_40
+  - first:
+      213: 8098341038258584532
+    second: Nina_Study_41
+  - first:
+      213: -3527901537628657261
+    second: Nina_Study_42
+  - first:
+      213: 1393425907339026256
+    second: Nina_Study_43
+  - first:
+      213: -5392708077669362513
+    second: Nina_Study_44
+  - first:
+      213: 10657566551420436
+    second: Nina_Study_45
+  - first:
+      213: -7050953282512493746
+    second: Nina_Study_46
+  - first:
+      213: -8630084287082868932
+    second: Nina_Study_47
+  - first:
+      213: 2513223768534657183
+    second: Nina_Study_48
+  - first:
+      213: 7043133689099452186
+    second: Nina_Study_49
+  - first:
+      213: -3781841636825108756
+    second: Nina_Study_50
+  - first:
+      213: -2885035430687245733
+    second: Nina_Study_51
+  - first:
+      213: -1254880669384559172
+    second: Nina_Study_52
+  - first:
+      213: -9077414341769303599
+    second: Nina_Study_53
+  - first:
+      213: 436069349559377522
+    second: Nina_Study_54
+  - first:
+      213: -4497372375272431208
+    second: Nina_Study_55
+  - first:
+      213: 7551120065364472109
+    second: Nina_Study_56
+  - first:
+      213: 1086147334816664320
+    second: Nina_Study_57
+  - first:
+      213: 1766777342673886638
+    second: Nina_Study_58
+  - first:
+      213: 255697998801405145
+    second: Nina_Study_59
+  - first:
+      213: 5540730844960174899
+    second: Nina_Study_60
+  - first:
+      213: 3040924027768395886
+    second: Nina_Study_61
+  - first:
+      213: -5521761224448558691
+    second: Nina_Study_62
+  - first:
+      213: -1027180882521827418
+    second: Nina_Study_63
+  - first:
+      213: 7134726034007206534
+    second: Nina_Study_64
+  - first:
+      213: -4004136983991716846
+    second: Nina_Study_65
+  - first:
+      213: -1733982170058153621
+    second: Nina_Study_66
+  - first:
+      213: -4937639424103851994
+    second: Nina_Study_67
+  - first:
+      213: -3825991636777818430
+    second: Nina_Study_68
+  - first:
+      213: -6611360386540306177
+    second: Nina_Study_69
+  - first:
+      213: 6346198734363838052
+    second: Nina_Study_70
+  - first:
+      213: 8927037651844961960
+    second: Nina_Study_71
+  - first:
+      213: -7457402778282607254
+    second: Nina_Study_72
+  - first:
+      213: -5688989707684944216
+    second: Nina_Study_73
+  - first:
+      213: 7537045215160050263
+    second: Nina_Study_74
+  - first:
+      213: -4115660289685120983
+    second: Nina_Study_75
+  - first:
+      213: 911972803358308458
+    second: Nina_Study_76
+  - first:
+      213: 4914350373101904891
+    second: Nina_Study_77
+  - first:
+      213: -6903242959327739343
+    second: Nina_Study_78
+  - first:
+      213: -2615502490369666474
+    second: Nina_Study_79
+  - first:
+      213: -3865185241782632005
+    second: Nina_Study_80
+  - first:
+      213: -8805237105488275408
+    second: Nina_Study_81
+  - first:
+      213: 109076959399098653
+    second: Nina_Study_82
+  - first:
+      213: -6964651439069702010
+    second: Nina_Study_83
+  - first:
+      213: -4187857984601952787
+    second: Nina_Study_84
+  - first:
+      213: -5732823297062338617
+    second: Nina_Study_85
+  - first:
+      213: 1580602773781257665
+    second: Nina_Study_86
+  - first:
+      213: 2582148549206710752
+    second: Nina_Study_87
+  - first:
+      213: -6489334264865791006
+    second: Nina_Study_88
+  - first:
+      213: 723949858403842159
+    second: Nina_Study_89
+  - first:
+      213: -4865524321462265168
+    second: Nina_Study_90
+  - first:
+      213: 2557587170333480919
+    second: Nina_Study_91
+  - first:
+      213: 5831205330742800815
+    second: Nina_Study_92
+  - first:
+      213: 1247751717346053486
+    second: Nina_Study_93
+  - first:
+      213: -2950364089995202798
+    second: Nina_Study_94
+  - first:
+      213: 4444412861316895288
+    second: Nina_Study_95
+  - first:
+      213: 8972041634590645248
+    second: Nina_Study_96
+  - first:
+      213: -3300155826850761075
+    second: Nina_Study_97
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 170
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 2
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Nina_Study_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 724
+        width: 362
+        height: 724
+      alignment: 9
+      pivot: {x: 0.49171272, y: 0.4678177}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 64a89199304f01949ac42323aec6697a
+      internalID: 5239484040709396047
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Nina_Study_1
+      rect:
+        serializedVersion: 2
+        x: 362
+        y: 724
+        width: 362
+        height: 724
+      alignment: 9
+      pivot: {x: 0.49171272, y: 0.4678177}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 78e7258bf094dee44a7dcfe3d5d03c2f
+      internalID: 7459872290311747182
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Nina_Study_2
+      rect:
+        serializedVersion: 2
+        x: 724
+        y: 724
+        width: 362
+        height: 724
+      alignment: 9
+      pivot: {x: 0.49171272, y: 0.4678177}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8fcbebfe564803948bdd0e7087461850
+      internalID: -8177130195684213539
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Nina_Study_3
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 362
+        height: 724
+      alignment: 9
+      pivot: {x: 0.49171272, y: 0.4678177}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9a32683a278f98e4793740cd7da4c367
+      internalID: 3347757469651020992
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Nina_Study_4
+      rect:
+        serializedVersion: 2
+        x: 362
+        y: 0
+        width: 362
+        height: 724
+      alignment: 9
+      pivot: {x: 0.49171272, y: 0.4678177}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5fb46e542ba7e9d459cefc5c0e9c88a4
+      internalID: 5601608463217933433
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Nina_Study_5
+      rect:
+        serializedVersion: 2
+        x: 724
+        y: 0
+        width: 362
+        height: 724
+      alignment: 9
+      pivot: {x: 0.49171272, y: 0.4678177}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 957c536cffa12b949bd76a930b17dfcf
+      internalID: 5668172832109343970
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 755af1451d4e7294a80f9f72c945e4c2
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Nina_Study_0: 5239484040709396047
+      Nina_Study_1: 7459872290311747182
+      Nina_Study_2: -8177130195684213539
+      Nina_Study_3: 3347757469651020992
+      Nina_Study_4: 5601608463217933433
+      Nina_Study_5: 5668172832109343970
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
