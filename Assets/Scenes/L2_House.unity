@@ -21941,7 +21941,7 @@ TilemapRenderer:
   m_SortingOrder: -2236
   m_MaskInteraction: 0
   m_ChunkSize: {x: 32, y: 32, z: 32}
-  m_ChunkCullingBounds: {x: 0, y: 0, z: 0}
+  m_ChunkCullingBounds: {x: 0, y: 0.34432715, z: 0}
   m_MaxChunkCount: 16
   m_MaxFrameAge: 16
   m_SortOrder: 0
@@ -45704,6 +45704,14 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5752662827156167560, guid: b04e75593f502604e9b166c43d806b7d, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.18
+      objectReference: {fileID: 0}
+    - target: {fileID: 5752662827156167560, guid: b04e75593f502604e9b166c43d806b7d, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.18
+      objectReference: {fileID: 0}
+    - target: {fileID: 5752662827156167560, guid: b04e75593f502604e9b166c43d806b7d, type: 3}
       propertyPath: m_LocalScale.z
       value: 0.14
       objectReference: {fileID: 0}
@@ -45925,8 +45933,8 @@ CapsuleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: -0.039, y: -0.565}
-  m_Size: {x: 5.0185, y: 12.7248}
+  m_Offset: {x: -0.03888889, y: -0.565}
+  m_Size: {x: 5.018333, y: 12.724999}
   m_Direction: 0
 --- !u!50 &595947528
 Rigidbody2D:
@@ -64552,7 +64560,7 @@ TilemapRenderer:
   m_SortingOrder: -3036
   m_MaskInteraction: 0
   m_ChunkSize: {x: 32, y: 32, z: 32}
-  m_ChunkCullingBounds: {x: 0, y: 0, z: 0}
+  m_ChunkCullingBounds: {x: 0.19999999, y: 0.3695652, z: 0}
   m_MaxChunkCount: 16
   m_MaxFrameAge: 16
   m_SortOrder: 0
@@ -80586,7 +80594,7 @@ TilemapRenderer:
   m_SortingOrder: -2691
   m_MaskInteraction: 0
   m_ChunkSize: {x: 32, y: 32, z: 32}
-  m_ChunkCullingBounds: {x: 0, y: 0, z: 0}
+  m_ChunkCullingBounds: {x: 0, y: 0.61918604, z: 0}
   m_MaxChunkCount: 16
   m_MaxFrameAge: 16
   m_SortOrder: 0
@@ -80747,7 +80755,7 @@ TilemapRenderer:
   m_SortingOrder: -2856
   m_MaskInteraction: 0
   m_ChunkSize: {x: 32, y: 32, z: 32}
-  m_ChunkCullingBounds: {x: 0, y: 0, z: 0}
+  m_ChunkCullingBounds: {x: 0.059954762, y: 1.4230769, z: 0}
   m_MaxChunkCount: 16
   m_MaxFrameAge: 16
   m_SortOrder: 0
@@ -85718,7 +85726,7 @@ TilemapRenderer:
   m_SortingOrder: -2486
   m_MaskInteraction: 0
   m_ChunkSize: {x: 32, y: 32, z: 32}
-  m_ChunkCullingBounds: {x: 0, y: 0, z: 0}
+  m_ChunkCullingBounds: {x: 0.71001387, y: 1.0438108, z: 0}
   m_MaxChunkCount: 16
   m_MaxFrameAge: 16
   m_SortOrder: 0
@@ -88664,7 +88672,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4418767726201342164, guid: 16c6621cd9598a648b4334973e66f2cd, type: 3}
       propertyPath: m_SpriteTilingProperty.oldSize.x
-      value: 0.25
+      value: 6.12
+      objectReference: {fileID: 0}
+    - target: {fileID: 4418767726201342164, guid: 16c6621cd9598a648b4334973e66f2cd, type: 3}
+      propertyPath: m_SpriteTilingProperty.oldSize.y
+      value: 10.27
       objectReference: {fileID: 0}
     - target: {fileID: 6009532908206748974, guid: 16c6621cd9598a648b4334973e66f2cd, type: 3}
       propertyPath: m_LocalScale.x
@@ -88740,7 +88752,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7224275055482442839, guid: 16c6621cd9598a648b4334973e66f2cd, type: 3}
       propertyPath: m_SpriteTilingProperty.oldSize.x
-      value: 0.25
+      value: 6.12
+      objectReference: {fileID: 0}
+    - target: {fileID: 7224275055482442839, guid: 16c6621cd9598a648b4334973e66f2cd, type: 3}
+      propertyPath: m_SpriteTilingProperty.oldSize.y
+      value: 10.27
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -91789,7 +91805,7 @@ TilemapRenderer:
   m_SortingOrder: -2241
   m_MaskInteraction: 0
   m_ChunkSize: {x: 32, y: 32, z: 32}
-  m_ChunkCullingBounds: {x: 0, y: 0, z: 0}
+  m_ChunkCullingBounds: {x: 0, y: 0.40529245, z: 0}
   m_MaxChunkCount: 16
   m_MaxFrameAge: 16
   m_SortOrder: 0
@@ -95652,7 +95668,7 @@ TilemapRenderer:
   m_SortingOrder: -2856
   m_MaskInteraction: 0
   m_ChunkSize: {x: 32, y: 32, z: 32}
-  m_ChunkCullingBounds: {x: 0, y: 0, z: 0}
+  m_ChunkCullingBounds: {x: 1.3115125, y: 1.7573364, z: 0}
   m_MaxChunkCount: 16
   m_MaxFrameAge: 16
   m_SortOrder: 0
@@ -96089,7 +96105,7 @@ TilemapRenderer:
   m_SortingOrder: -3036
   m_MaskInteraction: 0
   m_ChunkSize: {x: 32, y: 32, z: 32}
-  m_ChunkCullingBounds: {x: 0, y: 0, z: 0}
+  m_ChunkCullingBounds: {x: 0.16489363, y: 0.13829786, z: 0}
   m_MaxChunkCount: 16
   m_MaxFrameAge: 16
   m_SortOrder: 0
@@ -101019,7 +101035,7 @@ TilemapRenderer:
   m_SortingOrder: -2231
   m_MaskInteraction: 0
   m_ChunkSize: {x: 32, y: 32, z: 32}
-  m_ChunkCullingBounds: {x: 0, y: 0, z: 0}
+  m_ChunkCullingBounds: {x: 0, y: 0.5518732, z: 0}
   m_MaxChunkCount: 16
   m_MaxFrameAge: 16
   m_SortOrder: 0
@@ -117291,7 +117307,7 @@ TilemapRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_ChunkSize: {x: 32, y: 32, z: 32}
-  m_ChunkCullingBounds: {x: 0, y: 0, z: 0}
+  m_ChunkCullingBounds: {x: 1.1990291, y: 1.1116505, z: 0}
   m_MaxChunkCount: 16
   m_MaxFrameAge: 16
   m_SortOrder: 0
@@ -119973,7 +119989,7 @@ TilemapRenderer:
   m_SortingOrder: -2856
   m_MaskInteraction: 0
   m_ChunkSize: {x: 32, y: 32, z: 32}
-  m_ChunkCullingBounds: {x: 0, y: 0, z: 0}
+  m_ChunkCullingBounds: {x: 1.1158192, y: 1.1949153, z: 0}
   m_MaxChunkCount: 16
   m_MaxFrameAge: 16
   m_SortOrder: 0
