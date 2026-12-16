@@ -10,6 +10,9 @@ using UnityEngine.SceneManagement;
 public sealed class L2LevelCompletePanel : MonoBehaviour
 {
     public static bool Completed { get; private set; }
+    /// <summary>Time target for the time star; the HUD countdown counts down from it.</summary>
+    public static float TimeTargetSeconds { get; private set; } = 300f;
+    public static float EscapeSeconds => seconds;
     static string route; static int stars; static float seconds; static bool neverCaught;
 
     [Header("UI Art")]
@@ -33,7 +36,7 @@ public sealed class L2LevelCompletePanel : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     static void ResetStatics() { Completed = false; }
 
-    void Awake() { instance = this; Completed = false; SearchUIState.InteractionBlocked = false; }
+    void Awake() { instance = this; Completed = false; SearchUIState.InteractionBlocked = false; TimeTargetSeconds = timeTargetSeconds; }
 
     /// <summary>Called by L2FrontDoorRoute when the player gets out.</summary>
     public static void Complete(string how)
@@ -41,10 +44,10 @@ public sealed class L2LevelCompletePanel : MonoBehaviour
         if (Completed) return;
         Completed = true;
         route = how;
-        seconds = Time.timeSinceLevelLoad;
+        seconds = L2HUD.ElapsedSeconds;
         var bridge = LevelHUDBridge.Instance;
         neverCaught = bridge == null || bridge.RemainingChances >= bridge.MaximumChances;
-        float target = instance ? instance.timeTargetSeconds : 300f;
+        float target = TimeTargetSeconds;
         stars = 1 + (neverCaught ? 1 : 0) + (seconds <= target ? 1 : 0);
         LevelProgress.CompleteLevel(2, stars);
     }

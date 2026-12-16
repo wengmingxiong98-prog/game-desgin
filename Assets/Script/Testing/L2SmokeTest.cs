@@ -112,7 +112,7 @@ public sealed class L2SmokeTest : MonoBehaviour
     {
         if (wstep == 0 && scene == "L2_House" && t > 3)
         {
-            oldL2 = PlayerPrefs.GetInt("HouseArrest.MenuUI.Level.2.Stars", 0);
+            oldL2 = PlayerPrefs.GetInt("HouseArrest.MenuUI.Level.2.Stars", 0); log.AppendLine($"  countdown before escape {LevelHUDBridge.Instance?.Countdown?.Invoke():0.0} s (elapsed {L2HUD.ElapsedSeconds:0.0})");
             var route = FindFirstObjectByType<L2FrontDoorRoute>();
             typeof(L2FrontDoorRoute).GetMethod("Escape", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
                 .Invoke(route, new object[] { "Escaped through the front door." });
