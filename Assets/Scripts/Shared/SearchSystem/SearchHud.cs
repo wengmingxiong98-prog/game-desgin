@@ -36,6 +36,7 @@ public sealed class SearchHud : MonoBehaviour
     {
         if (SearchContainerUI.IsOpen || CraftingUI.IsOpen || SearchUIState.InteractionBlocked)
             return;
+        if (LevelHUDBridge.IsActive) return;   // the shared HUD shows the inventory
 
         PlayerBackpack inventory = PlayerBackpack.Instance;
         if (inventory == null || !inventory.isActiveAndEnabled)

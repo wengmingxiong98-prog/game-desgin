@@ -29,6 +29,7 @@ public sealed class L2SmokeTest : MonoBehaviour
             if (type == LogType.Error || type == LogType.Exception || type == LogType.Assert)
             { errors++; if (errors <= 15) log.AppendLine($"  {type}: {msg.Split('\n')[0]}"); }
         };
+        if (phase == "l2hud") GameSession.selectedCharacter = AssetDatabase.LoadAssetAtPath<CharacterData>("Assets/MenuUI/Data/Characters/Leo.asset");
         if (phase == "menu")
         {
             GameSession.selectedCharacter = AssetDatabase.LoadAssetAtPath<CharacterData>("Assets/MenuUI/Data/Characters/Leo.asset");
@@ -39,13 +40,15 @@ public sealed class L2SmokeTest : MonoBehaviour
         log.AppendLine($"PHASE {phase}, character {(GameSession.selectedCharacter ? GameSession.selectedCharacter.id : "none")}, scene {SceneManager.GetActiveScene().name}");
     }
 
-    void Start() { started = Time.realtimeSinceStartup; }
+    void Start() { started = Time.realtimeSinceStartup; nextAt = 4; }
     bool pressed;
 
     void Update()
     {
         float t = Time.realtimeSinceStartup - started;
         string scene = SceneManager.GetActiveScene().name;
+        if (phase == "l1hud") { HudL1(t); return; }
+        if (phase == "l2hud") { HudL2(t, scene); return; }
         if (phase == "level1")
         {
             if (t > 6) Finish($"Level1 ran 6 s; player {(FindFirstObjectByType<AlexMovement>() ? "ok" : "MISSING")}");
@@ -67,6 +70,40 @@ public sealed class L2SmokeTest : MonoBehaviour
             return;
         }
         if (t > 40) Finish($"TIMEOUT in scene {scene} (pressed {pressed})");
+    }
+
+    int step; int catches; float nextAt;
+    static string HudState()
+    {
+        var b = LevelHUDBridge.Instance; if (b == null || b.Hud == null) return "no HUD";
+        var h = b.Hud;
+        return $"level '{h.CurrentLevelName}' badge '{h.levelBadge?.text}', objective '{h.objective?.text}', countdown '{h.countdown?.text}', character '{h.DisplayedCharacter?.id}', chances {h.RemainingStrikes}/{h.MaximumStrikes}, '{h.inventoryCount?.text}'";
+    }
+    void HudL1(float t)
+    {
+        if (step == 0 && t > 9) { log.AppendLine("  " + HudState()); LevelHUDBridge.Instance.Hud.OnPauseButtonClicked(); step = 1; nextAt = t + 1; }
+        else if (step == 1 && t > nextAt)
+        {
+            var pm = LevelHUDBridge.Instance.Hud.GetComponent<HouseArrest.HUDUI.HUDPauseMenu>();
+            log.AppendLine($"  pause open {pm.IsOpen}, timeScale {Time.timeScale}");
+            pm.Resume(); step = 2; nextAt = t + 1;
+        }
+        else if (step == 2 && t > nextAt)
+        {
+            log.AppendLine($"  after resume: open {LevelHUDBridge.Instance.Hud.GetComponent<HouseArrest.HUDUI.HUDPauseMenu>().IsOpen}, timeScale {Time.timeScale}; {HudState()}");
+            Finish("Level 1 HUD checked");
+        }
+    }
+    void HudL2(float t, string scene)
+    {
+        if (scene == "GameOver") { if (t > nextAt) Finish($"Game Over scene opened after {catches} catches"); return; }
+        if (scene != "L2_House" || LevelHUDBridge.Instance == null || !LevelHUDBridge.IsActive) { if (t > 60) Finish("TIMEOUT " + scene); return; }
+        if (t < nextAt) return;
+        var route = FindFirstObjectByType<L2FrontDoorRoute>();
+        log.AppendLine($"  [{catches} catches] {HudState()}");
+        route.Caught("Mom"); catches++;
+        nextAt = t + 4;
+        if (catches > 6) Finish("no Game Over after 6 catches");
     }
 
     void Finish(string line)

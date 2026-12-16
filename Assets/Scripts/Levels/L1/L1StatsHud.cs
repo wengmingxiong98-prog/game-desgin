@@ -68,6 +68,7 @@ public sealed class L1StatsHud : MonoBehaviour
             return;
 
         L1LevelStats.Tick(FindActiveBackpack());
+        if (LevelHUDBridge.IsActive) return;   // the shared HUD shows these stats; timing above keeps running
 
         float s = Mathf.Clamp(Screen.height / Mathf.Max(1f, referenceScreenHeight), minScale, maxScale);
         var panel = new Rect(leftMargin * s, topMargin * s, panelWidth * s, panelHeight * s);
