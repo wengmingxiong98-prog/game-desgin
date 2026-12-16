@@ -135,7 +135,7 @@
 - **教科书收集**：L1 三个教科书收集品默认 `addToBackpack = false`，按 `E` 收集后只增加 `L1LevelStats.Collectibles`，不占背包格；HUD/评分面板读取该数量。
 - **书桌解锁学习（Q 提示）**：`L1CraftingDesk` 检查 `L1LevelStats.Collectibles >= 3`；集齐后书桌的通用提示会通过 `InteractablePromptEffect.SetPromptOverride(true, studyPromptText)` 显示 **`Q 学习`**（`studyPromptText` 可改）；未集齐时保持普通闪光提示。玩家在书桌范围内按 `Q` 开始学习，按 `E` 仍打开制作面板。
 - **学习状态（后台计时、无进度条）**：
-  - 按 `Q` 后 `L1GoodStudentEnding.BeginStudy(player)` 进入学习状态：设置 `SearchUIState.InteractionBlocked = true`，并调用 `AlexMovement.SetStudyState(true)` 让玩家切换到占位学习动作（锁定移动，使用 SpriteResolver 的占位姿势：`studyPlaceholderCategory = "Interact"`、`studyPlaceholderLabel = "Interact_0"`，等组员完成真正 Study 动作后在 `AlexMovement` 上替换即可）。
+  - 按 `Q` 后 `L1GoodStudentEnding.BeginStudy(player)` 进入学习状态：设置 `SearchUIState.InteractionBlocked = true`，并调用 `AlexMovement.SetStudyState(true)`，通过 Animator 的 `IsStudying` Bool 切换到真实 Study 动画状态（`Character_Controller`：`StudyEnter` 0.34s → `Study` 7s 循环 → `StudyExit` 0.32s，Tag 为 `Study`；四个角色的 SpriteLibrary 已包含 `Study/Study_0..5`，美术资源在 `Assets/Characters/Study/`）。`SetStudyState(false)` 调用 `EndStudy()` 请求 `StudyExit` 并恢复移动；学习期间会阻止躲藏与交互。
   - **隐藏路线不在界面上显示进度条/学习面板**，仅在后台用 `studyDurationSeconds`（默认 3 秒，在 `L1_UI → L1GoodStudentEnding` 里可改）计时。
   - **随时按任意键打断**：学习期间任意键盘按键或鼠标按键都会立即取消学习，玩家恢复 Idle、移动与交互（`AlexMovement.SetStudyState(false)`、清除 `InteractionBlocked`、重新显示 Q 提示）。
   - 计时满后自动进入 Good Student 结局占位。
