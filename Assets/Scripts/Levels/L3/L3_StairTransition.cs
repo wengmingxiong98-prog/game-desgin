@@ -27,9 +27,7 @@ namespace HouseArrest.L3
         {
             if (interactor == null || destinationPoint == null) return;
 
-            Vector3 delta = destinationPoint.position - interactor.transform.position;
             interactor.transform.position = destinationPoint.position;
-            NotifyCinemachineWarp(interactor.transform, delta);
 
             Camera cam = followCamera != null ? followCamera : Camera.main;
             if (cam != null)
@@ -39,24 +37,6 @@ namespace HouseArrest.L3
             }
 
             bridge?.Notify($"已切换楼层：{promptLabel.Replace("[E] ", "")}");
-        }
-
-        /// <summary>
-        /// Notifies any CinemachineCamera in the scene that the follow target teleported,
-        /// preventing long damping pans across empty space between 1F and GF.
-        /// Uses reflection to avoid hard assembly dependencies.
-        /// </summary>
-        public static void NotifyCinemachineWarp(Transform target, Vector3 positionDelta)
-        {
-            if (target == null) return;
-            var allBehaviours = FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None);
-            for (int i = 0; i < allBehaviours.Length; i++)
-            {
-                var mb = allBehaviours[i];
-                if (mb == null || mb.GetType().Name != "CinemachineCamera") continue;
-                var method = mb.GetType().GetMethod("OnTargetObjectWarped", new[] { typeof(Transform), typeof(Vector3) });
-                method?.Invoke(mb, new object[] { target, positionDelta });
-            }
         }
     }
 }

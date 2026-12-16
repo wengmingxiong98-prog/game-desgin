@@ -91,16 +91,6 @@ namespace HouseArrest.L3
             OnInventoryChanged?.Invoke();
         }
 
-        public void ResetAllForRestart()
-        {
-            _inventory.Clear();
-            _safeBox.Clear();
-            _confiscatedSafe.Clear();
-            _flags.Clear();
-            InitializeSessionState();
-            Notify("已重置 L3 关卡状态，重新开始挑战！");
-        }
-
         public void SwitchCharacterForTesting(L3_CharacterId character)
         {
             activeCharacter = character;
