@@ -15,7 +15,7 @@ using UnityEngine.Tilemaps;
 public static class L2KitchenDecor
 {
     const string Art = "Assets/Art/L2/UserProvided/KitchenReference";
-    const string Request = "Temp/L2KitchenDecor.v3.request";
+    const string Request = "Temp/L2KitchenDecor.v4.request";
     const string LogPath = "Logs/L2KitchenDecor.txt";
     const string RootName = "Kitchen Dressing";
     enum M { Stand, Wall, On, Floor }
@@ -35,8 +35,8 @@ public static class L2KitchenDecor
         new P("KS_RugRed","Rug",51.5f,30.0f,2.55f,0f,0f,M.Floor,0f,0),
         new P("KS_Island","Island",71.9f,30.0f,3.3f,2.2f,0.45f,M.Stand,0f,0),
         new P("KS_Plant","Plant_Corner",69.4f,25.35f,0.75f,0.5f,0.3f,M.Stand,0f,0),
-        new P("KS_AppleBasket","AppleBasket",75.8f,31.15f,0.8f,0.8f,0.3f,M.Stand,0f,0),
-        new P("KS_FlourSack","FlourSack",71.8f,32.25f,0.85f,0.7f,0.3f,M.Stand,0f,0),
+        new P("KS_AppleBasket","AppleBasket",75.8f,31.15f,0.8f,0f,0f,M.Stand,0f,0),
+        new P("KS_FlourSack","FlourSack",71.8f,32.25f,0.85f,0f,0f,M.Stand,0f,0),
         new P("KS_PlantLeafy","Plant_Door",68.8f,32.45f,5.35f,0.5f,0.3f,M.Stand,0f,0),
     };
 

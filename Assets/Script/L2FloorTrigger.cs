@@ -13,6 +13,7 @@ public sealed class L2FloorTrigger : MonoBehaviour
     Collider2D area;
     bool isDoor;
     static float lastOnStairs = -10f;
+    public static string LastSetBy = "";
     const float StairMemory = 0.6f;
 
     void Awake()
@@ -23,8 +24,10 @@ public sealed class L2FloorTrigger : MonoBehaviour
 
     void OnTriggerStay2D(Collider2D other)
     {
-        if (other.GetComponentInParent<L2FrontDoorRoute>() == null) return;
+        // Only the player's solid body (foot capsule) counts; the larger trigger box on the sprite has another centre.
+        if (other.isTrigger || other.GetComponent<L2FrontDoorRoute>() == null) return;
         if (!area.OverlapPoint(other.bounds.center)) return;
+        if (L2Floors.Current != floor) LastSetBy = $"{name} by {other.name}/{other.GetType().Name} centre {(Vector2)other.bounds.center}";
         if (!isDoor) { lastOnStairs = Time.time; L2Floors.Set(floor); return; }
         if (L2Floors.Current == floor || Time.time - lastOnStairs <= StairMemory) { lastOnStairs = Time.time; L2Floors.Set(floor); }
     }

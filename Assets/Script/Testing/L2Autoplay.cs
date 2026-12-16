@@ -339,7 +339,7 @@ public sealed class L2Autoplay : MonoBehaviour
         {
             pathFloor = route.CurrentFloor;
             path = FindPath(me, Aim(anchor.position, anchor));
-            Log($"  floor now {route.CurrentFloor}, re-planned ({path.Count} nodes)");
+            Log($"  floor now {route.CurrentFloor}, re-planned ({path.Count} nodes) [{L2FloorTrigger.LastSetBy}] me {me} goal {(path.Count>0?path[path.Count-1]:Vector2.zero)}");
         }
         while (path.Count > 0 && (path[0] - me).sqrMagnitude < .04f) path.RemoveAt(0);
         bool inRange = onTargetFloor && step != "Exit" &&

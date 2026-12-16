@@ -1,0 +1,92 @@
+// SWE 305 House Arrest - Level 3
+// Bedroom Safe Box interactable (2 slots base, 3 slots for Nina; items survive capture).
+
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace HouseArrest.L3
+{
+    [RequireComponent(typeof(Collider2D))]
+    public class L3_SafeBoxInteractable : MonoBehaviour, IL3_Interactable
+    {
+        private bool _panelOpen;
+        private L3_CoreBridge _bridge;
+
+        public bool IsPanelOpen => _panelOpen;
+
+        public string GetPromptText(L3_CoreBridge bridge)
+            => $"[E] 打开床底安全箱（已存 {bridge.UsedSafeBoxSlots}/{bridge.MaxSafeBoxSlots}，被抓不没收）";
+
+        public bool CanInteract(L3_CoreBridge bridge) => bridge != null;
+
+        public void Interact(GameObject interactor, L3_CoreBridge bridge)
+        {
+            _bridge = bridge;
+            _panelOpen = !_panelOpen;
+        }
+
+        private void Update()
+        {
+            if (_panelOpen && L3_InputHelper.EscapePressedThisFrame())
+            {
+                _panelOpen = false;
+            }
+        }
+
+        private void OnGUI()
+        {
+            if (!_panelOpen || _bridge == null) return;
+
+            float w = 440f;
+            float h = 320f;
+            Rect box = new Rect((Screen.width - w) * 0.5f, (Screen.height - h) * 0.5f, w, h);
+            GUI.Box(box, "");
+
+            GUILayout.BeginArea(new Rect(box.x + 14f, box.y + 12f, w - 28f, h - 24f));
+            GUILayout.Label($"<b>床底安全箱（{_bridge.UsedSafeBoxSlots}/{_bridge.MaxSafeBoxSlots} 格）</b>");
+            GUILayout.Space(6f);
+
+            GUILayout.BeginHorizontal();
+
+            // Left column: Inventory -> Store
+            GUILayout.BeginVertical(GUILayout.Width(195f));
+            GUILayout.Label("背包（点击存入）");
+            var invKeys = new List<L3_ItemId>(_bridge.InventorySnapshot.Keys);
+            foreach (var item in invKeys)
+            {
+                if (L3_Constants.IsZeroSlotNonConfiscatable(item)) continue;
+                int cnt = _bridge.InventorySnapshot[item];
+                if (GUILayout.Button($"{L3_Constants.GetItemDisplayName(item)} x{cnt} →"))
+                {
+                    _bridge.TryStoreInSafeBox(item);
+                    break;
+                }
+            }
+            GUILayout.EndVertical();
+
+            // Right column: SafeBox -> Withdraw
+            GUILayout.BeginVertical(GUILayout.Width(195f));
+            GUILayout.Label("安全箱（点击取出）");
+            var safeKeys = new List<L3_ItemId>(_bridge.SafeBoxSnapshot.Keys);
+            foreach (var item in safeKeys)
+            {
+                int cnt = _bridge.SafeBoxSnapshot[item];
+                if (GUILayout.Button($"← {L3_Constants.GetItemDisplayName(item)} x{cnt}"))
+                {
+                    _bridge.TryWithdrawFromSafeBox(item);
+                    break;
+                }
+            }
+            GUILayout.EndVertical();
+
+            GUILayout.EndHorizontal();
+
+            GUILayout.FlexibleSpace();
+            if (GUILayout.Button("关闭 (ESC)", GUILayout.Height(28f)))
+            {
+                _panelOpen = false;
+            }
+            GUILayout.EndArea();
+        }
+    }
+}

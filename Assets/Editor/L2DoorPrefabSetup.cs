@@ -10,7 +10,7 @@ public static class L2DoorPrefabSetup
     public static void Run()
     {
         var scene = EditorSceneManager.OpenScene("Assets/Scenes/L2_House.unity");
-        var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Door.prefab");
+        var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Door-left_right.prefab");
         if (prefab == null) throw new Exception("Level 1 Door.prefab missing");
         var originals = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<Transform>(true))
             .Where(t => t.name.StartsWith("Door_") && t.parent != null && t.parent.name == "Doors").ToArray();

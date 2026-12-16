@@ -1,0 +1,108 @@
+// SWE 305 House Arrest - Level 3
+// Doge (Yard noise alarm & bribe helper).
+// In L3, Doge only accepts Premium Sausage (#18) from the Kitchen Locked Cabinet.
+// Hearing un-sneaked movement triggers barking alert unless bribed or player is Mia.
+
+using UnityEngine;
+
+namespace HouseArrest.L3
+{
+    [RequireComponent(typeof(Collider2D))]
+    public class L3_DogeBribeInteractable : MonoBehaviour, IL3_Interactable
+    {
+        [SerializeField] private float barkCooldown = 4f;
+        [SerializeField] private SpriteRenderer bodyRenderer;
+        [SerializeField] private Color happyColor = new Color(0.45f, 0.85f, 0.55f);
+
+        private L3_CoreBridge _bridge;
+        private L3_PlayerAgent _playerAgent;
+        private L3_WhiteboxPlayer _player;
+        private float _barkCooldownTimer;
+
+        private void Awake()
+        {
+            _bridge = FindFirstObjectByType<L3_CoreBridge>();
+            _playerAgent = FindFirstObjectByType<L3_PlayerAgent>();
+            _player = FindFirstObjectByType<L3_WhiteboxPlayer>();
+            if (bodyRenderer == null) bodyRenderer = GetComponent<SpriteRenderer>();
+        }
+
+        private void Update()
+        {
+            if (_bridge == null) _bridge = FindFirstObjectByType<L3_CoreBridge>();
+            if (_bridge == null || _bridge.IsLevelCleared) return;
+
+            if (_barkCooldownTimer > 0f)
+            {
+                _barkCooldownTimer -= Time.deltaTime;
+                return;
+            }
+
+            if (_bridge.GetFlag(L3_Constants.FlagDogeBribed) || _bridge.IsImmuneToAliceAndDoge())
+                return;
+
+            if (_playerAgent == null) _playerAgent = FindFirstObjectByType<L3_PlayerAgent>();
+            if (_playerAgent == null && _player == null) _player = FindFirstObjectByType<L3_WhiteboxPlayer>();
+
+            Transform playerTf = null;
+            bool makingNoise = false;
+            if (_playerAgent != null)
+            {
+                if (_playerAgent.IsHidden) return;
+                playerTf = _playerAgent.transform;
+                makingNoise = _playerAgent.IsMakingNoise;
+            }
+            else if (_player != null)
+            {
+                if (_player.IsHidden) return;
+                playerTf = _player.transform;
+                makingNoise = _player.IsMakingNoise;
+            }
+            if (playerTf == null) return;
+
+            float dist = Vector2.Distance(transform.position, playerTf.position);
+            if (dist <= _bridge.GetConfig().dogeHearingRange && makingNoise)
+            {
+                _barkCooldownTimer = barkCooldown;
+                _bridge.TriggerAlert("Doge 听见脚步声开始狂吠，正在引来父母！", transform.position);
+            }
+        }
+
+        public string GetPromptText(L3_CoreBridge bridge)
+        {
+            if (bridge.GetFlag(L3_Constants.FlagDogeBribed))
+                return "Doge（正在开心吃高级香肠，已安全）";
+
+            if (bridge.HasItem(L3_ItemId.PremiumSausage))
+                return "[E] 喂【高级香肠】收买 Doge";
+
+            return bridge.IsImmuneToAliceAndDoge()
+                ? "Doge（Mia 特性生效：不会对你吠叫告警）"
+                : "Doge（只认厨房上锁储物柜里的【高级香肠】！）";
+        }
+
+        public bool CanInteract(L3_CoreBridge bridge) => bridge != null;
+
+        public void Interact(GameObject interactor, L3_CoreBridge bridge)
+        {
+            if (bridge == null) return;
+
+            if (bridge.GetFlag(L3_Constants.FlagDogeBribed))
+            {
+                bridge.Notify("Doge 摇着尾巴啃香肠，不会再叫了。");
+                return;
+            }
+
+            if (!bridge.HasItem(L3_ItemId.PremiumSausage))
+            {
+                bridge.Notify("Doge 嫌弃普通零食，L3 必须用厨房上锁储物柜里的【高级香肠】收买！");
+                return;
+            }
+
+            bridge.ConsumeItem(L3_ItemId.PremiumSausage);
+            bridge.SetFlag(L3_Constants.FlagDogeBribed, true);
+            if (bodyRenderer != null) bodyRenderer.color = happyColor;
+            bridge.Notify("成功用【高级香肠】收买 Doge！后院路线已安全。");
+        }
+    }
+}

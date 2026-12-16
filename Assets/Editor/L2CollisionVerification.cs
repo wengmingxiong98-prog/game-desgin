@@ -68,7 +68,7 @@ public static class L2CollisionVerification
         Check(doors.Length == 6, "Exactly six original Level 2 doors replaced");
         foreach (var door in doors)
         {
-            var source = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Door.prefab").GetComponent<DoorController>();
+            var source = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Door-left_right.prefab").GetComponent<DoorController>();
             Check(door.closedSprite == source.closedSprite && door.openSprite == source.openSprite, "Uses Level 1 prefab: " + door.name);
             var triggerEnter = typeof(DoorController).GetMethod("OnTriggerEnter2D", Private);
             var triggerExit = typeof(DoorController).GetMethod("OnTriggerExit2D", Private);

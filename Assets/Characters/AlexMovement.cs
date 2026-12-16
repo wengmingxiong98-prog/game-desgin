@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.U2D.Animation;
 
-[RequireComponent(typeof(Animator), typeof(Rigidbody2D))]
+[RequireComponent(typeof(Animator))]
 public class AlexMovement : MonoBehaviour
 {
     [SerializeField] private float speed = 3f;
@@ -11,22 +11,43 @@ public class AlexMovement : MonoBehaviour
     [SerializeField] private SpriteRenderer testTarget;
     [SerializeField] private float interactRange = 1.5f;
 
+    [Header("Hide Pose")]
+    [Tooltip("Visual scale multiplier when fully tucked inside the wardrobe.")]
+    [SerializeField] private Vector2 hidePoseScale = new Vector2(0.66f, 0.62f);
+
+    [Header("Study Placeholder")]
+    [Tooltip("占位学习动作：SpriteResolver 使用的分类与标签；等组员制作 Study 动作后替换。")]
+    [SerializeField] private string studyPlaceholderCategory = "Interact";
+    [SerializeField] private string studyPlaceholderLabel = "Interact_0";
+
+    [Header("Solid Obstacles")]
+    [SerializeField] private Vector2 blockCheckSize = new Vector2(0.8f, 0.45f);
+    [SerializeField] private Vector2 blockCheckOffset = Vector2.zero;
+
     private static readonly int IsMoving = Animator.StringToHash("IsMoving");
     private static readonly int IsSneaking = Animator.StringToHash("IsSneaking");
     private static readonly int Interact = Animator.StringToHash("Interact");
 
     private Animator animator;
-    private Rigidbody2D body;
-    private Vector2 desiredVelocity;
     private SpriteResolver spriteResolver;
+    private Rigidbody2D body;
+    private bool bodyWasSimulated;
     private Renderer[] hideRenderers;
     private bool[] priorVisibility;
     private Vector3 standingScale;
 
     public bool IsHiding { get; private set; }
     public bool IsHidden { get; private set; }
+    public bool IsStudying { get; private set; }
     public bool MovementLocked { get; private set; }
-    public void SetMovementLocked(bool locked) { MovementLocked = locked; if (locked) { desiredVelocity = Vector2.zero; if(body != null) body.linearVelocity = Vector2.zero; animator.SetBool(IsMoving,false); animator.SetBool(IsSneaking,false); } }
+
+    /// <summary>
+    /// Physics movement (Level 2): the player is moved by Rigidbody2D velocity so edge colliders, stacked-floor
+    /// collision filtering and doorway steering work. Off by default: other levels keep the transform movement
+    /// with the overlap-box block check below.
+    /// </summary>
+    public bool UsePhysicsMovement { get; set; }
+    private Vector2 desiredVelocity;
 
     private static readonly string[] HideFrames = { "Sneak_0", "Sneak_1", "Sneak_2" };
 
@@ -34,10 +55,6 @@ public class AlexMovement : MonoBehaviour
     {
         animator = GetComponent<Animator>();
         body = GetComponent<Rigidbody2D>();
-        body.gravityScale = 0f;
-        body.constraints |= RigidbodyConstraints2D.FreezeRotation;
-        body.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
-        body.interpolation = RigidbodyInterpolation2D.Interpolate;
         if (visualRenderer != null)
             spriteResolver = visualRenderer.GetComponent<SpriteResolver>();
         hideRenderers = GetComponentsInChildren<Renderer>(true);
@@ -48,7 +65,7 @@ public class AlexMovement : MonoBehaviour
     {
         if (IsHiding || MovementLocked)
         {
-            desiredVelocity = Vector2.zero;   // stay put while hiding (Rigidbody movement)
+            desiredVelocity = Vector2.zero;
             return;
         }
 
@@ -72,7 +89,16 @@ public class AlexMovement : MonoBehaviour
             (keyboard.leftShiftKey.isPressed || keyboard.rightShiftKey.isPressed);
 
         float currentSpeed = sneaking ? sneakSpeed : speed;
-        desiredVelocity = (Vector2)direction * currentSpeed;
+        if (UsePhysicsMovement && body != null)
+        {
+            desiredVelocity = (Vector2)direction * currentSpeed;
+        }
+        else
+        {
+            Vector3 nextPosition = transform.position + direction * currentSpeed * Time.deltaTime;
+            if (!IsBlocked(nextPosition))
+                transform.position = nextPosition;
+        }
 
         animator.SetBool(IsMoving, moving);
         animator.SetBool(IsSneaking, sneaking);
@@ -90,14 +116,18 @@ public class AlexMovement : MonoBehaviour
 
     private void FixedUpdate()
     {
+        if (!UsePhysicsMovement || body == null || !body.simulated) return;
         body.linearVelocity = (MovementLocked || IsHiding) ? Vector2.zero : desiredVelocity;
     }
 
     private void OnDisable()
     {
         desiredVelocity = Vector2.zero;
-        if (body != null) body.linearVelocity = Vector2.zero;
+        if (UsePhysicsMovement && body != null) body.linearVelocity = Vector2.zero;
     }
+
+    /// <summary>Called by a level that adds a Rigidbody2D at runtime after Awake.</summary>
+    public void RefreshBody() => body = GetComponent<Rigidbody2D>();
 
     private void TryInteract()
     {
@@ -123,6 +153,53 @@ public class AlexMovement : MonoBehaviour
             animator.SetTrigger(Interact);
     }
 
+    /// <summary>Locks movement during a multi-step interaction without disabling this component.</summary>
+    public void SetMovementLocked(bool locked)
+    {
+        MovementLocked = locked;
+        if (locked)
+        {
+            desiredVelocity = Vector2.zero;
+            if (UsePhysicsMovement && body != null) body.linearVelocity = Vector2.zero;
+            animator.SetBool(IsMoving, false);
+            animator.SetBool(IsSneaking, false);
+        }
+    }
+
+    /// <summary>
+    /// Placeholder study state switch: locks movement and shows a held study pose until a real
+    /// Study animation is added by the animation owner. Call with false to return to Idle.
+    /// </summary>
+    public void SetStudyState(bool studying)
+    {
+        if (studying)
+        {
+            if (!isActiveAndEnabled || IsHiding || IsStudying) return;
+
+            IsStudying = true;
+            SetMovementLocked(true);
+            animator.SetBool(IsMoving, false);
+            animator.SetBool(IsSneaking, false);
+            animator.ResetTrigger(Interact);
+            if (spriteResolver != null)
+            {
+                animator.enabled = false;
+                spriteResolver.SetCategoryAndLabel(studyPlaceholderCategory, studyPlaceholderLabel);
+            }
+            return;
+        }
+
+        if (!IsStudying) return;
+
+        IsStudying = false;
+        if (spriteResolver != null)
+        {
+            animator.enabled = true;
+            animator.Play("Idle", 0, 0f);
+        }
+        MovementLocked = false;
+    }
+
     public bool BeginHiding(Vector3 hidePosition)
     {
         if (IsHiding || !isActiveAndEnabled || spriteResolver == null)
@@ -134,6 +211,11 @@ public class AlexMovement : MonoBehaviour
         animator.ResetTrigger(Interact);
         animator.enabled = false;
         standingScale = visualRenderer.transform.localScale;
+        if (body != null)
+        {
+            bodyWasSimulated = body.simulated;
+            body.simulated = false;
+        }
         float x = hidePosition.x - transform.position.x;
         if (Mathf.Abs(x) > 0.01f)
             visualRenderer.flipX = x > 0f;
@@ -148,10 +230,12 @@ public class AlexMovement : MonoBehaviour
             return;
 
         progress = Mathf.Clamp01(progress);
-        int frame = Mathf.Min((int)(progress * HideFrames.Length), HideFrames.Length - 1);
+        float eased = Mathf.SmoothStep(0f, 1f, progress);
+        int frame = Mathf.Min((int)(eased * HideFrames.Length), HideFrames.Length - 1);
         spriteResolver.SetCategoryAndLabel("Sneak", HideFrames[frame]);
         Vector3 scale = standingScale;
-        scale.y *= Mathf.Lerp(1f, 0.82f, progress);
+        scale.x *= Mathf.Lerp(1f, hidePoseScale.x, eased);
+        scale.y *= Mathf.Lerp(1f, hidePoseScale.y, eased);
         visualRenderer.transform.localScale = scale;
     }
 
@@ -165,6 +249,22 @@ public class AlexMovement : MonoBehaviour
             hideRenderers[i].forceRenderingOff = hidden || priorVisibility[i];
     }
 
+    private bool IsBlocked(Vector3 candidatePosition)
+    {
+        Vector2 center = (Vector2)candidatePosition + blockCheckOffset;
+        Collider2D[] hits = Physics2D.OverlapBoxAll(center, blockCheckSize, 0f);
+        for (int i = 0; i < hits.Length; i++)
+        {
+            Collider2D hit = hits[i];
+            if (hit == null || hit.isTrigger)
+                continue;
+            if (hit.transform == transform || hit.transform.IsChildOf(transform))
+                continue;
+            return true;
+        }
+        return false;
+    }
+
     public void EndHiding()
     {
         if (!IsHiding)
@@ -172,7 +272,10 @@ public class AlexMovement : MonoBehaviour
 
         SetHidden(false);
         IsHiding = false;
+        MovementLocked = false;
         visualRenderer.transform.localScale = standingScale;
+        if (body != null)
+            body.simulated = bodyWasSimulated;
         spriteResolver.SetCategoryAndLabel("Idle", "Idle_0");
         animator.enabled = true;
         animator.Play("Idle", 0, 0f);

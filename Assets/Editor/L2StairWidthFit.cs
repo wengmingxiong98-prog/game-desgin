@@ -12,7 +12,7 @@ using UnityEngine.Tilemaps;
 [InitializeOnLoad]
 public static class L2StairWidthFit
 {
-    const string Request = "Temp/L2StairWidthFit.request";
+    const string Request = "Temp/L2StairWidthFit.v2.request";
     const string LogPath = "Logs/L2StairWidthFit.txt";
     const float UpperInset = .42f, LowerInset = -.17f;
     static L2StairWidthFit() { EditorApplication.update += Poll; }
@@ -65,6 +65,8 @@ public static class L2StairWidthFit
         void Poly(string n, params Vector2[] pts) { var pc = root.Find(n).GetComponent<PolygonCollider2D>(); Undo.RecordObject(pc, "Fit trigger"); pc.points = pts; }
         Poly("Trigger_1F", A0, A1, A2, A3);
         Poly("Trigger_GF", B0, B1, B2, B3);
+        // keep a band on the platform between the two floor triggers (no switching there), as wide as before
+        Poly("Trigger_1F_platform", new Vector2(-18, -12.6f), new Vector2(-15, -12.6f), new Vector2(-15, A1.y), new Vector2(-18, A1.y));
         Poly("Trigger_GF_platform", new Vector2(-18, B3.y), new Vector2(-15, B3.y), new Vector2(-15, -14), new Vector2(-18, -14));
         Poly("Trigger_GF_door", new Vector2(-6, B2.y), new Vector2(-5, B2.y), new Vector2(-5, B1.y), new Vector2(-6, B1.y));
 

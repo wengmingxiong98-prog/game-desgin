@@ -1,0 +1,357 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &8830845550568527373
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3257919625765081630}
+  - component: {fileID: 7036302311557762091}
+  - component: {fileID: 4225774418452173465}
+  - component: {fileID: 4965594045481440731}
+  - component: {fileID: 4391369820024942059}
+  - component: {fileID: 2364271517756195743}
+  - component: {fileID: 3412350733888494723}
+  m_Layer: 0
+  m_Name: L1_ContainerUI
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3257919625765081630
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8830845550568527373}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7036302311557762091
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8830845550568527373}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d6b434c1fca1df048a5d12506f8e6201, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SearchContainerUI
+  slotFrameTexture: {fileID: 2800000, guid: 9b5dea80f2dc46f794b00c55a79232fa, type: 3}
+  panelTexture: {fileID: 2800000, guid: b25cede7de2bc134196ff61f3a4534c7, type: 3}
+  backpackIcon: {fileID: 2800000, guid: 06074d88a7d075b4280fd5b4cf3698f5, type: 3}
+  containerIcon: {fileID: 2800000, guid: 3b66bf476a4158b48b942e0bd0f972ec, type: 3}
+  closeIcon: {fileID: 2800000, guid: 131d1c1745443644d81db201dacd19bc, type: 3}
+  closeButtonNormalTexture: {fileID: 2800000, guid: 5ec0d1c2bfa64769ab701eaeac80bbb6, type: 3}
+  closeButtonPressedTexture: {fileID: 2800000, guid: aaa70ba8c6b246f087316a6dc74e2f20, type: 3}
+  emptySlotIcon: {fileID: 2800000, guid: 657c34196a03b7c49a301ed4fcb66ae6, type: 3}
+  safeBoxIcon: {fileID: 2800000, guid: 5da0580ef82d177438686a2e7a9f087f, type: 3}
+  referenceScreenWidth: 1280
+  referenceScreenHeight: 720
+  minScale: 0.8
+  maxScale: 3
+  panelWidth: 304
+  panelHeight: 423
+  leftPanelPosition: {x: 48, y: 93}
+  rightPanelPosition: {x: 928, y: 93}
+  titleDragHeight: 98
+  sixSlotPanelHeight: 555
+  sixSlotPanelPosition: {x: 48, y: 82}
+  backpackOnlyPanelPosition: {x: 488, y: 93}
+  multiSectionPanelWidth: 436
+  multiSectionPanelHeight: 587
+  multiSectionPanelPosition: {x: 796, y: 66}
+  multiSectionIconOffset: {x: 60, y: 75}
+  multiSectionTitleOffset: {x: 102, y: 65}
+  multiSectionCountOffset: {x: 320, y: 69}
+  multiSectionFirstGridPosition: {x: 93, y: 128}
+  secondSectionIconOffset: {x: 60, y: 390}
+  secondSectionTitleOffset: {x: 102, y: 380}
+  secondSectionCountOffset: {x: 320, y: 384}
+  secondSectionGridY: 424
+  secondSectionGridXOffset: 0
+  secondSectionMaxColumns: 3
+  headerIconOffset: {x: 38, y: 75}
+  headerIconSize: {x: 34, y: 36}
+  titleOffset: {x: 80, y: 65}
+  titleSize: {x: 112, y: 44}
+  titleFontSize: 21
+  titleColor: {r: 0.12156863, g: 0.30588236, b: 0.4745098, a: 1}
+  inactiveSectionTitleColor: {r: 0.4, g: 0.2901961, b: 0.20392157, a: 1}
+  countOffset: {x: 192, y: 69.1}
+  countSize: {x: 46, y: 41.3}
+  syncCountFontSizeWithTitle: 1
+  countFontSize: 21
+  gridPosition: {x: 27, y: 128}
+  slotSize: {x: 118, y: 118}
+  slotGap: 14
+  gridColumns: 2
+  emptyIconPosition: {x: 44, y: 45}
+  emptyIconSize: 30
+  emptyLabelPosition: {x: 4, y: 71}
+  emptyLabelSize: {x: 110, y: 22}
+  emptyLabelFontSize: 0
+  itemIconPosition: {x: 32, y: 22}
+  itemIconSize: {x: 54, y: 54}
+  itemLabelPosition: {x: 6, y: 72}
+  itemLabelSize: {x: 106, y: 26.7}
+  itemLabelFontSize: 12
+  closeButtonPosition: {x: 1108, y: 24}
+  closeButtonSize: {x: 128, y: 42}
+  closeButtonBackgroundScale: 1
+  closeIconOffset: {x: 18, y: 8}
+  closeIconSize: {x: 26, y: 26}
+  closeLabelOffset: {x: 44, y: 0}
+  closeLabelSize: {x: 78, y: 42}
+  closeLabelFontSize: 17
+  hintOffsetFromBottom: 58
+  hintHeight: 28
+  hintFontSize: 17
+  statusOffsetFromBottom: 118
+  statusWidth: 430
+  statusHeight: 42
+  statusFontSize: 20
+  messageSeconds: 2.5
+--- !u!114 &4225774418452173465
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8830845550568527373}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 899e71d86d64a5442896743c3f5a0972, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::L1LevelCompletePanel
+  panelTexture: {fileID: 2800000, guid: b25cede7de2bc134196ff61f3a4534c7, type: 3}
+  normalButtonTexture: {fileID: 2800000, guid: 20c0e2ca63bbef74c8904dbc8df42f2a, type: 3}
+  selectedButtonTexture: {fileID: 2800000, guid: 2efb1ef55f8243a4092a633c17016c45, type: 3}
+  filledStarTexture: {fileID: 2800000, guid: 4e4dbde99ca3a6943989e16b0060276f, type: 3}
+  emptyStarTexture: {fileID: 2800000, guid: 657c34196a03b7c49a301ed4fcb66ae6, type: 3}
+  titleText: "L1 \u901A\u5173 \xB7 \u8BC4\u5206\u9762\u677F\uFF08\u5360\u4F4D\uFF09"
+  titleColor: {r: 0.12156863, g: 0.30588236, b: 0.4745098, a: 1}
+  continueLabel: "\u7EE7\u7EED"
+  replayLabel: "\u91CD\u73A9"
+  exitLabel: "\u9000\u51FA"
+  referenceScreenHeight: 720
+  minScale: 0.8
+  maxScale: 3
+  panelWidth: 620
+  panelHeight: 355
+  titleTop: 24
+  titleFontSize: 30
+  starRowTop: 78
+  starSize: 40
+  starGap: 14
+  statsRowTop: 134
+  statsFontSize: 20
+  noteTop: 170
+  noteFontSize: 14
+  buttonWidth: 150
+  buttonHeight: 46
+  buttonGap: 20
+  buttonBottomMargin: 28
+  buttonFontSize: 20
+--- !u!114 &4965594045481440731
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8830845550568527373}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 568b673a0bd353c4eb544e02d481f551, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SearchHud
+  slotFrameTexture: {fileID: 2800000, guid: 9b5dea80f2dc46f794b00c55a79232fa, type: 3}
+  emptySlotIcon: {fileID: 2800000, guid: 657c34196a03b7c49a301ed4fcb66ae6, type: 3}
+  backpackIcon: {fileID: 2800000, guid: 06074d88a7d075b4280fd5b4cf3698f5, type: 3}
+  referenceScreenHeight: 720
+  minScale: 0.8
+  maxScale: 3
+  rightMargin: 32
+  bottomMargin: 24
+  padding: 10
+  slotSize: {x: 56, y: 56}
+  slotGap: 6
+  headerHeight: 26
+  headerGap: 4
+  slotIconSize: 38
+  headerIconSize: {x: 22, y: 22}
+  titleFontSize: 16
+  titleColor: {r: 1, g: 0.9098039, b: 0.7254902, a: 1}
+  hintFontSize: 12
+--- !u!114 &4391369820024942059
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8830845550568527373}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b5b0eb14cd076a42a309d007fa30beb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::L1StatsHud
+  filledStarTexture: {fileID: 2800000, guid: 4e4dbde99ca3a6943989e16b0060276f, type: 3}
+  emptyStarTexture: {fileID: 2800000, guid: 657c34196a03b7c49a301ed4fcb66ae6, type: 3}
+  heartTexture: {fileID: 2800000, guid: 124930e51dfd3cd45a6c9ddbc0d201b7, type: 3}
+  levelTitle: "L1 \u5367\u5BA4\u7A81\u56F4"
+  objectiveText: "\u76EE\u6807\uFF1A\u9003\u51FA\u5367\u5BA4"
+  titleColor: {r: 1, g: 0.9098039, b: 0.7254902, a: 1}
+  referenceScreenHeight: 720
+  minScale: 0.8
+  maxScale: 3
+  leftMargin: 24
+  topMargin: 18
+  panelWidth: 336
+  panelHeight: 138
+  padding: 10
+  rowGap: 6
+  titleFontSize: 16
+  bodyFontSize: 15
+  smallFontSize: 11
+  starSize: 19
+  heartSize: 16
+--- !u!114 &2364271517756195743
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8830845550568527373}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9bc3a7b0a95f43ea96d324c760a10381, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CraftingUI
+  slotFrameTexture: {fileID: 2800000, guid: 9b5dea80f2dc46f794b00c55a79232fa, type: 3}
+  panelTexture: {fileID: 2800000, guid: b25cede7de2bc134196ff61f3a4534c7, type: 3}
+  craftingIcon: {fileID: 2800000, guid: 3b66bf476a4158b48b942e0bd0f972ec, type: 3}
+  arrowIcon: {fileID: 2800000, guid: 0dcbc30b1648da64f948894902270660, type: 3}
+  closeIcon: {fileID: 2800000, guid: 131d1c1745443644d81db201dacd19bc, type: 3}
+  closeButtonNormalTexture: {fileID: 2800000, guid: 5ec0d1c2bfa64769ab701eaeac80bbb6, type: 3}
+  closeButtonPressedTexture: {fileID: 2800000, guid: aaa70ba8c6b246f087316a6dc74e2f20, type: 3}
+  recipes:
+  - displayName: "\u7B80\u6613\u5F00\u9501\u5668"
+    ingredients:
+    - type: 1
+      amount: 1
+    result: 2
+    resultAmount: 1
+  - displayName: "\u5E8A\u5355\u7EF3\u7D22"
+    ingredients:
+    - type: 14
+      amount: 1
+    result: 15
+    resultAmount: 1
+  - displayName: "\u5F3A\u5316\u64AC\u9501\u5957\u88C5"
+    ingredients:
+    - type: 1
+      amount: 1
+    - type: 3
+      amount: 1
+    result: 16
+    resultAmount: 1
+  referenceScreenWidth: 1280
+  referenceScreenHeight: 720
+  minScale: 0.8
+  maxScale: 3
+  panelWidth: 460
+  panelHeight: 520
+  panelPosition: {x: 410, y: 32}
+  titleDragHeight: 96
+  headerIconOffset: {x: 40, y: 38}
+  headerIconSize: {x: 32, y: 34}
+  titleOffset: {x: 82, y: 34}
+  titleSize: {x: 240, y: 44}
+  titleFontSize: 23
+  titleColor: {r: 0.12156863, g: 0.30588236, b: 0.4745098, a: 1}
+  titleText: "\u5236\u4F5C\u53F0"
+  recipeStartY: 106
+  rowGap: 10
+  slotSize: {x: 118, y: 118}
+  ingredientGap: 5
+  inputArrowGap: 8
+  arrowSize: {x: 32, y: 22}
+  arrowProductGap: 8
+  rowCenterOffsetX: 0
+  itemIconPosition: {x: 32, y: 22}
+  itemIconSize: {x: 54, y: 54}
+  itemLabelPosition: {x: 6, y: 72}
+  itemLabelSize: {x: 106, y: 26.7}
+  itemLabelFontSize: 12
+  quantityOffset: {x: 84, y: 8}
+  quantitySize: {x: 30, y: 18}
+  quantityFontSize: 11
+  disabledAlpha: 0.45
+  closeButtonPosition: {x: 1108, y: 24}
+  closeButtonSize: {x: 128, y: 42}
+  closeButtonBackgroundScale: 1
+  closeIconOffset: {x: 18, y: 8}
+  closeIconSize: {x: 26, y: 26}
+  closeLabelOffset: {x: 44, y: 0}
+  closeLabelSize: {x: 78, y: 42}
+  closeLabelFontSize: 17
+  hintOffsetFromBottom: 58
+  hintHeight: 28
+  hintFontSize: 17
+  statusOffsetFromBottom: 118
+  statusWidth: 430
+  statusHeight: 42
+  statusFontSize: 20
+  messageSeconds: 2.5
+--- !u!114 &3412350733888494723
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8830845550568527373}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd7a794b20f34669ac92c856f646d18d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::L1GoodStudentEnding
+  studyDurationSeconds: 3
+  panelTexture: {fileID: 2800000, guid: b25cede7de2bc134196ff61f3a4534c7, type: 3}
+  normalButtonTexture: {fileID: 2800000, guid: 20c0e2ca63bbef74c8904dbc8df42f2a, type: 3}
+  selectedButtonTexture: {fileID: 2800000, guid: 2efb1ef55f8243a4092a633c17016c45, type: 3}
+  endingTitle: "Good Student \xB7 \u597D\u5B66\u751F\u7ED3\u5C40\uFF08\u5360\u4F4D\uFF09"
+  endingDescription: "\u4F60\u6CA1\u6709\u7FFB\u7A97\uFF0C\u4E5F\u6CA1\u6709\u64AC\u9501\u3002\nMom
+    \u67E5\u623F\u65F6\u88AB\u611F\u52A8\uFF0C\u5F53\u573A\u89E3\u9664\u7981\u8DB3\u3002\n\uFF08\u5177\u4F53\u7ED3\u5C40\u753B\u9762\u4E0E\u6F14\u51FA\u7B49\u5F85\u7EC4\u5458\u5B9E\u73B0\uFF09"
+  mainMenuLabel: "\u8FD4\u56DE\u4E3B\u83DC\u5355"
+  exitLabel: "\u9000\u51FA\u6E38\u620F"
+  titleColor: {r: 0.12156863, g: 0.30588236, b: 0.4745098, a: 1}
+  bodyColor: {r: 0.22745098, g: 0.14509805, b: 0.09411765, a: 1}
+  buttonTextColor: {r: 1, g: 0.9098039, b: 0.7254902, a: 1}
+  overlayAlpha: 0.68
+  referenceScreenHeight: 720
+  minScale: 0.8
+  maxScale: 3
+  panelWidth: 620
+  panelHeight: 355
+  titleTop: 24
+  titleFontSize: 28
+  endingBodyTop: 96
+  endingBodyHeight: 120
+  endingBodyFontSize: 18
+  buttonWidth: 180
+  buttonHeight: 46
+  buttonGap: 24
+  buttonBottomMargin: 30
+  buttonFontSize: 20
