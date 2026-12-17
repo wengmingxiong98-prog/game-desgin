@@ -250,7 +250,7 @@ namespace HouseArrest.MenuUI.Editor
         private static Text Label(string name,Transform parent,string text,float x,float y,float w,float h,int size,Color color,TextAnchor align=TextAnchor.MiddleCenter)
         {
             var label=Rect(name,parent,x/2,y/2,w/2,h/2).gameObject.AddComponent<Text>();
-            label.font=AssetDatabase.LoadAssetAtPath<Font>(Root+"Fonts/NotoSans-Bold.ttf");
+            label.font=AssetDatabase.LoadAssetAtPath<Font>("Assets/Fonts/FusionPixel/fusion-pixel-12px-proportional-zh_hans.ttf");
             label.text=text;label.fontSize=size;label.color=color;label.alignment=align;
             label.raycastTarget=false;label.horizontalOverflow=HorizontalWrapMode.Overflow;label.verticalOverflow=VerticalWrapMode.Overflow;
             return label;

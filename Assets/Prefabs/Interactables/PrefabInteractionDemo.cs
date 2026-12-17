@@ -45,7 +45,7 @@ public sealed class PrefabInteractionDemo : MonoBehaviour
 
     private void OnGUI()
     {
-        if (current == null || (!nearWardrobe && !nearToolbox))
+        GameUIFont.Apply(); if (current == null || (!nearWardrobe && !nearToolbox))
             return;
 
         string prompt;

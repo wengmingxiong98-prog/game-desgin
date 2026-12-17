@@ -41,7 +41,7 @@ public sealed class L2BedroomWardrobeInput : MonoBehaviour
 
     private void OnGUI()
     {
-        if (Blocked || !CanUseWardrobe()) return;
+        GameUIFont.Apply(); if (Blocked || !CanUseWardrobe()) return;
         if (worldCamera == null) worldCamera = Camera.main;
         if (worldCamera == null) return;
 

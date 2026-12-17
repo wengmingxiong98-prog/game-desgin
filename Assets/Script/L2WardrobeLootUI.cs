@@ -83,7 +83,7 @@ public sealed class L2WardrobeLootUI : MonoBehaviour
 
     private void OnGUI()
     {
-        if (!isOpen || inventory == null || container == null)
+        GameUIFont.Apply(); if (!isOpen || inventory == null || container == null)
             return;
 
         GUI.color = new Color(0f, 0f, 0f, 0.62f);

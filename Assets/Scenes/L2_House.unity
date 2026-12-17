@@ -34476,7 +34476,7 @@ MonoBehaviour:
   useTriggerColliderCenter: 0
   glowOffset: {x: 0, y: 0, z: 0}
   rangeOffset: {x: 0, y: 0, z: 0}
-  detectRange: 1.05
+  detectRange: 2.8
   sparkleTexture: {fileID: 0}
   sparkleSheet: {fileID: 2800000, guid: 03fd7142bb729634dac79d32c16c8bfb, type: 3}
   sheetFrameCount: 4
@@ -34507,8 +34507,16 @@ MonoBehaviour:
   slots: 0e000000000000000000000000000000
   initializeWithHangers: 0
   interactPoint: {fileID: 0}
-  interactRange: 2.2
-  sections: []
+  interactRange: 2.8
+  sections:
+  - name: "\u5E8A"
+    slots: 0e000000000000000000000000000000
+    initializeWithHangers: 0
+    expandForNina: 0
+  - name: Safe Box
+    slots: 0000000000000000
+    initializeWithHangers: 0
+    expandForNina: 1
 --- !u!1 &388113169
 GameObject:
   m_ObjectHideFlags: 0
@@ -61889,84 +61897,6 @@ Grid:
   m_CellGap: {x: 0, y: 0, z: 0}
   m_CellLayout: 0
   m_CellSwizzle: 0
---- !u!1 &965265903
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 965265904}
-  - component: {fileID: 965265905}
-  m_Layer: 0
-  m_Name: "SafeBox_UnderBed (\u5E8A\u5E95\u5B89\u5168\u7BB1 2 \u683C)"
-  m_TagString: Untagged
-  m_Icon: {fileID: 3936346786652291628, guid: 0000000000000000d000000000000000, type: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &965265904
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 965265903}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 12, y: -9.8, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1970676856}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!61 &965265905
-BoxCollider2D:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 965265903}
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Density: 1
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_ForceSendLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_ForceReceiveLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_ContactCaptureLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_CallbackLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_IsTrigger: 1
-  m_UsedByEffector: 0
-  m_CompositeOperation: 0
-  m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 1}
-  m_SpriteTilingProperty:
-    border: {x: 0, y: 0, z: 0, w: 0}
-    pivot: {x: 0, y: 0}
-    oldSize: {x: 0, y: 0}
-    newSize: {x: 0, y: 0}
-    adaptiveTilingThreshold: 0
-    drawMode: 0
-    adaptiveTiling: 0
-  m_AutoTiling: 0
-  m_Size: {x: 3, y: 2}
-  m_EdgeRadius: 0
 --- !u!1 &966489106
 GameObject:
   m_ObjectHideFlags: 0
@@ -118308,7 +118238,6 @@ Transform:
   - {fileID: 611727173}
   - {fileID: 477465314}
   - {fileID: 7724135}
-  - {fileID: 965265904}
   m_Father: {fileID: 287075322}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1972013500

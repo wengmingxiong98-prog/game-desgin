@@ -218,7 +218,7 @@ public sealed class SearchContainerUI : MonoBehaviour
 
     private void OnGUI()
     {
-        if (!isOpen || inventory == null)
+        GameUIFont.Apply(); if (!isOpen || inventory == null)
             return;
 
         bool hasContainer = container != null;

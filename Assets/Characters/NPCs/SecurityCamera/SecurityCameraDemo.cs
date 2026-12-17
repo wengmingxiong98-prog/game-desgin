@@ -41,7 +41,7 @@ public sealed class SecurityCameraDemo : MonoBehaviour
 
     private void OnGUI()
     {
-        if (securityCamera == null)
+        GameUIFont.Apply(); if (securityCamera == null)
             return;
 
         string state = securityCamera.IsBlinded

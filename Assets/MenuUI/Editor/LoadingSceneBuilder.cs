@@ -62,7 +62,7 @@ namespace HouseArrest.MenuUI.Editor
             Art("Game Logo", design, "Branding/game_logo.png", 476,156,720,376);
             var labelRect = Rect("LOADING - Noto Sans", design, 623.5f/2, 596f/2, 425f/2, 85f/2);
             var label = labelRect.gameObject.AddComponent<Text>();
-            label.font = AssetDatabase.LoadAssetAtPath<Font>(Root + "Fonts/NotoSans-Bold.ttf");
+            label.font = AssetDatabase.LoadAssetAtPath<Font>("Assets/Fonts/FusionPixel/fusion-pixel-12px-proportional-zh_hans.ttf");
             label.fontSize = 30;
             label.text = "LOADING...";
             label.alignment = TextAnchor.MiddleCenter;

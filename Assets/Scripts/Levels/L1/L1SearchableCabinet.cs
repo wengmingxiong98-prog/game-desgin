@@ -85,7 +85,7 @@ public sealed class L1SearchableCabinet : MonoBehaviour
 
     private void OnGUI()
     {
-        if (nearbyPlayer == null || inventory == null) return;
+        GameUIFont.Apply(); if (nearbyPlayer == null || inventory == null) return;
 
         string text = searched ? "柜子已经搜过了" : "E  搜索柜子";
         var style = new GUIStyle(GUI.skin.box)

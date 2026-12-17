@@ -363,7 +363,7 @@ public sealed class Wardrobe : MonoBehaviour
 
     private void OnGUI()
     {
-        if (SearchContainerUI.IsOpen || CraftingUI.IsOpen || SearchUIState.InteractionBlocked)
+        GameUIFont.Apply(); if (SearchContainerUI.IsOpen || CraftingUI.IsOpen || SearchUIState.InteractionBlocked)
             return;
 
         string text = Prompt;

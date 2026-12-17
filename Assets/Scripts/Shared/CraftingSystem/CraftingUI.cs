@@ -253,7 +253,7 @@ public sealed class CraftingUI : MonoBehaviour
 
     private void OnGUI()
     {
-        if (!isOpen || inventory == null)
+        GameUIFont.Apply(); if (!isOpen || inventory == null)
             return;
 
         EnsureRecipes();

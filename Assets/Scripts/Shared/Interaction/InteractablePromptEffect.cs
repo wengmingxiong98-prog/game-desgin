@@ -135,7 +135,7 @@ public sealed class InteractablePromptEffect : MonoBehaviour
 
     private void OnGUI()
     {
-        if (!SearchUIState.Allows(this)) return;
+        GameUIFont.Apply(); if (!SearchUIState.Allows(this)) return;
         if (!IsPlayerInRange) return;
         if (hideWhenUIBlocked && (SearchContainerUI.IsOpen || CraftingUI.IsOpen || SearchUIState.InteractionBlocked))
             return;

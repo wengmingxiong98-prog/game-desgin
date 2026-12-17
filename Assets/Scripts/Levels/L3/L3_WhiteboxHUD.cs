@@ -99,7 +99,7 @@ namespace HouseArrest.L3
 
         private void OnGUI()
         {
-            if (coreBridge == null) return;
+            GameUIFont.Apply(); if (coreBridge == null) return;
 
             // 1. Top Status Bar
             float sec = coreBridge.RemainingPartySeconds;

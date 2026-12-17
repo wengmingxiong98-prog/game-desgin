@@ -83,7 +83,7 @@ namespace HouseArrest.L3
 
         private void OnGUI()
         {
-            if (!_isOpen) return;
+            GameUIFont.Apply(); if (!_isOpen) return;
 
             float w = 320f;
             float h = 340f;
