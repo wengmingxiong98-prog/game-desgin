@@ -1,0 +1,246 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Tilemaps;
+
+public enum RoomSortSlot
+{
+    Wall = 0,
+    FurnitureLow = 1,
+    DecorationsLow = 2,
+    Player = 3,
+    FurnitureHigh = 4,
+    DecorationsHigh = 5
+}
+
+/// <summary>
+/// Room-band depth sorting:
+/// lower rooms (smaller world Y) get a higher block than upper rooms, and inside each room:
+/// Decorations-High > Furniture-High > Player > Decorations-Low > Furniture-Low > Wall.
+/// Tilemaps / plain renderers are configured statically in the scene; this runtime component
+/// switches character SortingGroups to the current room's Player slot and keeps prop
+/// SortingGroups (wardrobes, pickups, ...) on their room slot despite GroundYSort updates.
+/// </summary>
+[DefaultExecutionOrder(100)]
+public sealed class RoomSlotSortingManager : MonoBehaviour
+{
+    [Serializable]
+    public sealed class RoomBand
+    {
+        public string roomName = "";
+        public Collider2D[] zones = new Collider2D[0];
+        public int baseOrder = 0;
+        public float centerY = 0f;
+    }
+
+    private sealed class GroupEntry
+    {
+        public SortingGroup group;
+        public bool isCharacter;
+        public bool hasFixedOrder;
+        public int fixedOrder;
+    }
+
+    [Header("Room bands (lower rooms must have higher baseOrder)")]
+    [SerializeField] private RoomBand[] rooms = new RoomBand[0];
+    [Tooltip("Only match zones on the object's current floor (stacked floors such as L2_House).")]
+    [SerializeField] private bool restrictToFloor = false;
+
+    [Header("Slot offsets inside one room band")]
+    [SerializeField] private int wallOffset = 0;
+    [SerializeField] private int furnitureLowOffset = 10;
+    [SerializeField] private int decorationsLowOffset = 20;
+    [SerializeField] private int playerOffset = 30;
+    [SerializeField] private int furnitureHighOffset = 40;
+    [SerializeField] private int decorationsHighOffset = 50;
+
+    private readonly List<GroupEntry> groupEntries = new List<GroupEntry>();
+    private bool initialized;
+
+    public RoomBand[] Rooms => rooms;
+
+    private void Awake()
+    {
+        Initialize();
+    }
+
+    private void Initialize()
+    {
+        if (initialized) return;
+        initialized = true;
+        groupEntries.Clear();
+
+        var groups = FindObjectsByType<SortingGroup>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        for (int i = 0; i < groups.Length; i++)
+        {
+            var group = groups[i];
+            if (group == null) continue;
+            var go = group.gameObject;
+            bool character = IsCharacterObject(go);
+            var entry = new GroupEntry { group = group, isCharacter = character, hasFixedOrder = false };
+            if (!character)
+            {
+                var room = FindRoomFor(group.transform, group.transform.position);
+                if (room != null)
+                {
+                    RoomSortSlot slot = ClassifyObjectSlot(go, room, group.transform.position.y);
+                    entry.fixedOrder = SlotOrder(room, slot);
+                    entry.hasFixedOrder = true;
+                }
+            }
+            groupEntries.Add(entry);
+        }
+    }
+
+    private void LateUpdate()
+    {
+        if (!initialized) Initialize();
+
+        for (int i = 0; i < groupEntries.Count; i++)
+        {
+            var entry = groupEntries[i];
+            if (entry == null || entry.group == null) continue;
+
+            if (entry.isCharacter)
+            {
+                var room = FindRoomFor(entry.group.transform, entry.group.transform.position);
+                if (room == null) continue; // outside room zones: let GroundYSort handle the fallback order
+                entry.group.sortingLayerName = "Characters";
+                entry.group.sortingOrder = SlotOrder(room, RoomSortSlot.Player);
+            }
+            else if (entry.hasFixedOrder)
+            {
+                entry.group.sortingLayerName = "Characters";
+                entry.group.sortingOrder = entry.fixedOrder;
+            }
+        }
+    }
+
+    public int SlotOrder(RoomBand room, RoomSortSlot slot)
+    {
+        if (room == null) return 0;
+        int offset;
+        switch (slot)
+        {
+            case RoomSortSlot.Wall: offset = wallOffset; break;
+            case RoomSortSlot.FurnitureLow: offset = furnitureLowOffset; break;
+            case RoomSortSlot.DecorationsLow: offset = decorationsLowOffset; break;
+            case RoomSortSlot.Player: offset = playerOffset; break;
+            case RoomSortSlot.FurnitureHigh: offset = furnitureHighOffset; break;
+            case RoomSortSlot.DecorationsHigh: offset = decorationsHighOffset; break;
+            default: offset = 0; break;
+        }
+        return room.baseOrder + offset;
+    }
+
+    public RoomBand FindRoomFor(Transform t, Vector2 point)
+    {
+        string floor = GetFloorFor(t);
+        return FindRoomAt(point, floor);
+    }
+
+    public RoomBand FindRoomAt(Vector2 point, string floor = null)
+    {
+        if (rooms == null) return null;
+        RoomBand best = null;
+        float bestArea = float.MaxValue;
+        for (int i = 0; i < rooms.Length; i++)
+        {
+            var room = rooms[i];
+            if (room == null || room.zones == null) continue;
+            for (int j = 0; j < room.zones.Length; j++)
+            {
+                var zone = room.zones[j];
+                if (zone == null || !zone.enabled || !zone.gameObject.activeInHierarchy) continue;
+                if (restrictToFloor && !string.IsNullOrEmpty(floor))
+                {
+                    string zf = L2Floors.FloorOf(zone.transform);
+                    if (!string.IsNullOrEmpty(zf) && zf != floor) continue;
+                }
+                Bounds b = zone.bounds;
+                if (point.x < b.min.x || point.x > b.max.x || point.y < b.min.y || point.y > b.max.y) continue;
+                float area = b.size.x * b.size.y;
+                if (area < bestArea)
+                {
+                    bestArea = area;
+                    best = room;
+                }
+            }
+        }
+        return best;
+    }
+
+    private string GetFloorFor(Transform t)
+    {
+        if (!restrictToFloor) return "";
+        string f = L2Floors.FloorOf(t);
+        if (!string.IsNullOrEmpty(f)) return f;
+        return L2Floors.Current;
+    }
+
+    public static bool IsCharacterObject(GameObject go)
+    {
+        if (go == null) return false;
+        if (go.GetComponent<AlexMovement>() != null) return true;
+        var mbs = go.GetComponents<MonoBehaviour>();
+        for (int i = 0; i < mbs.Length; i++)
+        {
+            var mb = mbs[i];
+            if (mb == null) continue;
+            string n = mb.GetType().Name;
+            if (n == "AlexMovement" || n.EndsWith("AI") || n.StartsWith("L3_PlayerAgent"))
+                return true;
+        }
+        string lower = go.name.ToLowerInvariant();
+        return lower.StartsWith("npc_") || lower.Contains("player");
+    }
+
+    public static RoomSortSlot ClassifyTilemapSlot(Tilemap tm)
+    {
+        if (tm == null) return RoomSortSlot.FurnitureHigh;
+        string n = tm.name.ToLowerInvariant();
+        if (n == "wall" || n.StartsWith("wall_strip")) return RoomSortSlot.Wall;
+        if (n.Contains("decorations-high") || n.Contains("decorations_high") || n.Contains("decorations high")) return RoomSortSlot.DecorationsHigh;
+        if (n.Contains("furniture-high") || n.Contains("furniture_high") || n.Contains("furniture high") || n.Contains("furnitures-high") || n.Contains("furnitures_high")) return RoomSortSlot.FurnitureHigh;
+        if (n.Contains("decorations-low") || n.Contains("decorations_low") || n.Contains("decorations low")) return RoomSortSlot.DecorationsLow;
+        if (n.Contains("furniture-low") || n.Contains("furniture_low") || n.Contains("furniture low") || n.Contains("furnitures-low") || n.Contains("furnitures_low")) return RoomSortSlot.FurnitureLow;
+        // L2 room dressing tilemaps have no folder slot yet: put them all in Furniture-High for now.
+        return RoomSortSlot.FurnitureHigh;
+    }
+
+    public static RoomSortSlot ClassifyObjectSlot(GameObject owner, RoomBand room, float pointY)
+    {
+        if (owner == null) return RoomSortSlot.FurnitureLow;
+        var names = new List<string>();
+        for (var t = owner.transform; t != null; t = t.parent)
+            names.Add(t.name.ToLowerInvariant());
+
+        bool pickup = false, wardrobe = false, bed = false, desk = false, door = false, decoration = false;
+        for (int i = 0; i < names.Count; i++)
+        {
+            string n = names[i];
+            if (n.StartsWith("item_") || n.StartsWith("pickup_") || n.Contains("pickup") || n.Contains("collectible") || n.Contains("snack"))
+                pickup = true;
+            if (n.Contains("wardrobe") || n.Contains("衣柜") || n.StartsWith("hidingspot") || n.Contains("hiding spot") || n.Contains("closet"))
+                wardrobe = true;
+            if ((n.Contains("bed") || n.Contains("床")) && !n.Contains("bedroom") && !n.Contains("bedside") && !n.Contains("床单"))
+                bed = true;
+            if (n.Contains("desk") || n.Contains("书桌")) desk = true;
+            if (n.Contains("door") || n.Contains("门")) door = true;
+            if (n.Contains("decor") || n.Contains("painting") || n.Contains("rug") || n.Contains("clock") || n.Contains("lamp") || n.Contains("vase") || n.Contains("flower") || n.Contains("frame") || n.Contains("sconce") || n.Contains("plant"))
+                decoration = true;
+        }
+
+        if (pickup) return RoomSortSlot.DecorationsLow;
+        if (wardrobe) return RoomSortSlot.FurnitureLow;
+        if (bed) return RoomSortSlot.FurnitureHigh;
+        if (desk) return RoomSortSlot.FurnitureLow;
+        if (door) return RoomSortSlot.Wall;
+
+        bool high = room == null || pointY <= room.centerY;
+        if (decoration)
+            return high ? RoomSortSlot.DecorationsHigh : RoomSortSlot.DecorationsLow;
+        return high ? RoomSortSlot.FurnitureHigh : RoomSortSlot.FurnitureLow;
+    }
+}
