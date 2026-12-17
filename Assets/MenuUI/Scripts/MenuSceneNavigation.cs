@@ -23,6 +23,8 @@ namespace HouseArrest.MenuUI
 
         public static void OpenMainMenu() => Open("MainMenu");
 
+        public static void OpenSettings() => Open("Settings");
+
         public static bool CanLoadScene(string sceneName)
         {
             if (Application.CanStreamedLevelBeLoaded(sceneName)) return true;

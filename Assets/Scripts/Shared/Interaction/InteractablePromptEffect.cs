@@ -110,6 +110,7 @@ public sealed class InteractablePromptEffect : MonoBehaviour
     private void Update()
     {
         bool nowInRange = false;
+        if (!SearchUIState.Allows(this)) { IsPlayerInRange = false; wasInRange = false; return; }
 
         if (!(hideWhenUIBlocked && (SearchContainerUI.IsOpen || CraftingUI.IsOpen || SearchUIState.InteractionBlocked)))
         {
@@ -134,6 +135,7 @@ public sealed class InteractablePromptEffect : MonoBehaviour
 
     private void OnGUI()
     {
+        if (!SearchUIState.Allows(this)) return;
         if (!IsPlayerInRange) return;
         if (hideWhenUIBlocked && (SearchContainerUI.IsOpen || CraftingUI.IsOpen || SearchUIState.InteractionBlocked))
             return;

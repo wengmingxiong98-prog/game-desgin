@@ -286,8 +286,7 @@ public sealed class SearchContainer : MonoBehaviour
         nearbyInventory = nearbyPlayer.GetComponent<PlayerBackpack>();
         if (nearbyInventory == null) return;
 
-        var keyboard = Keyboard.current;
-        if (keyboard != null && keyboard.eKey.wasPressedThisFrame &&
+        if (SearchUIState.InteractPressed &&
             !SearchUIState.IsInteractionUsedThisFrame)
         {
             SearchUIState.MarkInteractionUsed();
@@ -300,6 +299,7 @@ public sealed class SearchContainer : MonoBehaviour
         var players = UnityEngine.Object.FindObjectsByType<AlexMovement>(FindObjectsSortMode.None);
         AlexMovement best = null;
         float bestDistance = float.MaxValue;
+        if (!SearchUIState.Allows(this)) return null;
         Vector2 point = interactPoint != null ? interactPoint.position : transform.position;
 
         for (int i = 0; i < players.Length; i++)

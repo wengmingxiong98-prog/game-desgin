@@ -19,7 +19,8 @@ public enum SearchItemType
     Generic,
     Bedsheet,
     BedsheetRope,
-    LockpickKit
+    LockpickKit,
+    YardKey
 }
 
 public static class SearchItemNames
@@ -43,6 +44,7 @@ public static class SearchItemNames
             case SearchItemType.Generic: return "道具";
             case SearchItemType.Bedsheet: return "床单";
             case SearchItemType.BedsheetRope: return "床单绳索";
+            case SearchItemType.YardKey: return "后院钥匙";
             case SearchItemType.LockpickKit: return "强化撬锁套装";
             default: return "空";
         }

@@ -41,6 +41,14 @@ public class AlexMovement : MonoBehaviour
     public bool IsStudying { get; private set; }
     public bool MovementLocked { get; private set; }
 
+    /// <summary>
+    /// Physics movement (Level 2): the player is moved by Rigidbody2D velocity so edge colliders, stacked-floor
+    /// collision filtering and doorway steering work. Off by default: other levels keep the transform movement
+    /// with the overlap-box block check below.
+    /// </summary>
+    public bool UsePhysicsMovement { get; set; }
+    private Vector2 desiredVelocity;
+
     private static readonly string[] HideFrames = { "Sneak_0", "Sneak_1", "Sneak_2" };
 
     private void Awake()
@@ -56,11 +64,15 @@ public class AlexMovement : MonoBehaviour
     private void Update()
     {
         if (IsHiding || MovementLocked)
+        {
+            desiredVelocity = Vector2.zero;
             return;
+        }
 
         var keyboard = Keyboard.current;
         if (keyboard == null)
         {
+            desiredVelocity = Vector2.zero;
             animator.SetBool(IsMoving, false);
             animator.SetBool(IsSneaking, false);
             return;
@@ -77,9 +89,16 @@ public class AlexMovement : MonoBehaviour
             (keyboard.leftShiftKey.isPressed || keyboard.rightShiftKey.isPressed);
 
         float currentSpeed = sneaking ? sneakSpeed : speed;
-        Vector3 nextPosition = transform.position + direction * currentSpeed * Time.deltaTime;
-        if (!IsBlocked(nextPosition))
-            transform.position = nextPosition;
+        if (UsePhysicsMovement && body != null)
+        {
+            desiredVelocity = (Vector2)direction * currentSpeed;
+        }
+        else
+        {
+            Vector3 nextPosition = transform.position + direction * currentSpeed * Time.deltaTime;
+            if (!IsBlocked(nextPosition))
+                transform.position = nextPosition;
+        }
 
         animator.SetBool(IsMoving, moving);
         animator.SetBool(IsSneaking, sneaking);
@@ -94,6 +113,21 @@ public class AlexMovement : MonoBehaviour
             TryInteract();
         }
     }
+
+    private void FixedUpdate()
+    {
+        if (!UsePhysicsMovement || body == null || !body.simulated) return;
+        body.linearVelocity = (MovementLocked || IsHiding) ? Vector2.zero : desiredVelocity;
+    }
+
+    private void OnDisable()
+    {
+        desiredVelocity = Vector2.zero;
+        if (UsePhysicsMovement && body != null) body.linearVelocity = Vector2.zero;
+    }
+
+    /// <summary>Called by a level that adds a Rigidbody2D at runtime after Awake.</summary>
+    public void RefreshBody() => body = GetComponent<Rigidbody2D>();
 
     private void TryInteract()
     {
@@ -125,6 +159,8 @@ public class AlexMovement : MonoBehaviour
         MovementLocked = locked;
         if (locked)
         {
+            desiredVelocity = Vector2.zero;
+            if (UsePhysicsMovement && body != null) body.linearVelocity = Vector2.zero;
             animator.SetBool(IsMoving, false);
             animator.SetBool(IsSneaking, false);
         }

@@ -373,7 +373,7 @@ namespace HouseArrest.MenuUI.Editor
             if (buttonName == "SETTINGS")
             {
                 icon.texture = Texture("Icons/icon_settings.png");
-                icon.uvRect = new Rect(76f / 1254, 84f / 1254, 1102f / 1254, 1070f / 1254);
+                icon.uvRect = new Rect(58f / 1261, 35f / 1247, 1146f / 1261, 1135f / 1247);
                 icon.rectTransform.anchoredPosition = new Vector2(31, -11.5f);
                 icon.rectTransform.sizeDelta = new Vector2(36, 35);
             }

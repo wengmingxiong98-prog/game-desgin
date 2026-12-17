@@ -243,6 +243,11 @@ namespace HouseArrest.L3
                 : "结局：Miss the Party（超时错过派对）";
             onObjectiveUpdated?.Invoke(currentObjective);
             onLevelCleared?.Invoke(exitId, ending);
+
+            if (ending == L3_EndingType.Party)
+                HouseArrest.HUDUI.MissThePartyScreen.OpenPartyEnding();
+            else
+                HouseArrest.HUDUI.MissThePartyScreen.Open();
         }
     }
 }

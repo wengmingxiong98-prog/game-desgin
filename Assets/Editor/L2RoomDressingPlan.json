@@ -1,0 +1,455 @@
+{
+  "rooms": [
+    {
+      "name": "MainBedRoom",
+      "floor": "GF",
+      "pieces": [
+        {
+          "name": "Double Bed",
+          "sheet": "furniture03",
+          "sx": 0,
+          "sy": 5,
+          "w": 3,
+          "h": 3,
+          "x": -18,
+          "y": 12,
+          "order": 1,
+          "solid": true
+        },
+        {
+          "name": "Left Bedside Cabinet",
+          "sheet": "Furniture",
+          "sx": 14,
+          "sy": 3,
+          "w": 1,
+          "h": 2,
+          "x": -19,
+          "y": 12,
+          "order": 1,
+          "solid": false
+        },
+        {
+          "name": "Right Bedside Cabinet",
+          "sheet": "Furniture",
+          "sx": 14,
+          "sy": 3,
+          "w": 1,
+          "h": 2,
+          "x": -15,
+          "y": 12,
+          "order": 1,
+          "solid": false
+        },
+        {
+          "name": "Chest Of Drawers",
+          "sheet": "furniture03",
+          "sx": 8,
+          "sy": 8,
+          "w": 3,
+          "h": 2,
+          "x": -19,
+          "y": 7,
+          "order": 1,
+          "solid": true
+        },
+        {
+          "name": "Dressing Table",
+          "sheet": "Interiors_free_16x16",
+          "sx": 2,
+          "sy": 49,
+          "w": 2,
+          "h": 2,
+          "x": -12,
+          "y": 7,
+          "order": 1,
+          "solid": true
+        },
+        {
+          "name": "Vanity Stool",
+          "sheet": "Interiors_free_16x16",
+          "sx": 4,
+          "sy": 21,
+          "w": 1,
+          "h": 2,
+          "x": -11,
+          "y": 6,
+          "order": 1,
+          "solid": false
+        },
+        {
+          "name": "Bedroom Rug",
+          "sheet": "furniture03",
+          "sx": 3,
+          "sy": 9,
+          "w": 3,
+          "h": 2,
+          "x": -16,
+          "y": 8,
+          "order": 0,
+          "solid": false
+        },
+        {
+          "name": "Corner Plant",
+          "sheet": "Furniture",
+          "sx": 3,
+          "sy": 4,
+          "w": 1,
+          "h": 2,
+          "x": -21,
+          "y": 7,
+          "order": 1,
+          "solid": false
+        },
+        {
+          "name": "Wall Window",
+          "sheet": "Furniture",
+          "sx": 1,
+          "sy": 2,
+          "w": 2,
+          "h": 2,
+          "x": -18,
+          "y": 17,
+          "order": 11,
+          "solid": false
+        },
+        {
+          "name": "Family Picture",
+          "sheet": "Interiors_free_16x16",
+          "sx": 0,
+          "sy": 21,
+          "w": 2,
+          "h": 1,
+          "x": -12,
+          "y": 17,
+          "order": 11,
+          "solid": false
+        },
+        {
+          "name": "Wall Clock",
+          "sheet": "Interior",
+          "sx": 0,
+          "sy": 1,
+          "w": 1,
+          "h": 1,
+          "x": -9,
+          "y": 18,
+          "order": 11,
+          "solid": false
+        },
+        {
+          "name": "Left Bedside Lamp",
+          "sheet": "Furniture",
+          "sx": 15,
+          "sy": 2,
+          "w": 1,
+          "h": 1,
+          "x": -19,
+          "y": 13.7,
+          "order": 2,
+          "solid": false
+        },
+        {
+          "name": "Right Bedside Lamp",
+          "sheet": "Furniture",
+          "sx": 15,
+          "sy": 2,
+          "w": 1,
+          "h": 1,
+          "x": -15,
+          "y": 13.7,
+          "order": 2,
+          "solid": false
+        }
+      ],
+      "wardrobes": [
+        {
+          "x": -10,
+          "y": 14
+        }
+      ]
+    },
+    {
+      "name": "AliceRoom",
+      "floor": "GF",
+      "pieces": [
+        {
+          "name": "Single Bed",
+          "sheet": "Furniture",
+          "sx": 8,
+          "sy": 0,
+          "w": 2,
+          "h": 3,
+          "x": 10,
+          "y": 12,
+          "order": 1,
+          "solid": true
+        },
+        {
+          "name": "Homework Desk",
+          "sheet": "Furniture",
+          "sx": 8,
+          "sy": 3,
+          "w": 3,
+          "h": 2,
+          "x": 4,
+          "y": 9,
+          "order": 1,
+          "solid": true
+        },
+        {
+          "name": "Desk Chair",
+          "sheet": "Furniture",
+          "sx": 4,
+          "sy": 4,
+          "w": 1,
+          "h": 2,
+          "x": 5,
+          "y": 8,
+          "order": 2,
+          "solid": false
+        },
+        {
+          "name": "Desk Plant",
+          "sheet": "Furniture",
+          "sx": 0,
+          "sy": 1,
+          "w": 1,
+          "h": 1,
+          "x": 4,
+          "y": 10,
+          "order": 2,
+          "solid": false
+        },
+        {
+          "name": "Desk Book",
+          "sheet": "Interiors_free_16x16",
+          "sx": 11,
+          "sy": 11,
+          "w": 1,
+          "h": 1,
+          "x": 6,
+          "y": 10,
+          "order": 2,
+          "solid": false
+        },
+        {
+          "name": "Play Corner Rug",
+          "sheet": "furniture03",
+          "sx": 3,
+          "sy": 9,
+          "w": 3,
+          "h": 2,
+          "x": 8,
+          "y": 9,
+          "order": 0,
+          "solid": false
+        },
+        {
+          "name": "Small Pouf",
+          "sheet": "furniture03",
+          "sx": 6,
+          "sy": 7,
+          "w": 1,
+          "h": 1,
+          "x": 9,
+          "y": 9,
+          "order": 1,
+          "solid": false
+        },
+        {
+          "name": "Bedside Cabinet",
+          "sheet": "Furniture",
+          "sx": 14,
+          "sy": 3,
+          "w": 1,
+          "h": 2,
+          "x": 12,
+          "y": 12,
+          "order": 1,
+          "solid": false
+        },
+        {
+          "name": "Floor Lamp",
+          "sheet": "Furniture",
+          "sx": 15,
+          "sy": 0,
+          "w": 1,
+          "h": 2,
+          "x": 12,
+          "y": 9,
+          "order": 1,
+          "solid": false
+        },
+        {
+          "name": "Landscape Picture",
+          "sheet": "Interiors_free_16x16",
+          "sx": 0,
+          "sy": 23,
+          "w": 2,
+          "h": 1,
+          "x": 9,
+          "y": 17,
+          "order": 11,
+          "solid": false
+        },
+        {
+          "name": "Wall Clock",
+          "sheet": "Interior",
+          "sx": 0,
+          "sy": 1,
+          "w": 1,
+          "h": 1,
+          "x": 6,
+          "y": 18,
+          "order": 11,
+          "solid": false
+        },
+        {
+          "name": "Bookcase",
+          "sheet": "Interiors_free_16x16",
+          "sx": 10,
+          "sy": 69,
+          "w": 2,
+          "h": 2,
+          "x": 7,
+          "y": 14,
+          "order": 1,
+          "solid": true
+        }
+      ],
+      "wardrobes": [
+        {
+          "x": 5,
+          "y": 15
+        }
+      ]
+    },
+    {
+      "name": "WashRoom",
+      "floor": "1F",
+      "pieces": [
+        {
+          "name": "Bath Tub",
+          "sheet": "Furniture",
+          "sx": 0,
+          "sy": 8,
+          "w": 3,
+          "h": 2,
+          "x": 25,
+          "y": 10,
+          "order": 1,
+          "solid": true
+        },
+        {
+          "name": "Wash Basin",
+          "sheet": "Furniture",
+          "sx": 3,
+          "sy": 8,
+          "w": 2,
+          "h": 2,
+          "x": 26,
+          "y": 15,
+          "order": 1,
+          "solid": true
+        },
+        {
+          "name": "Toilet",
+          "sheet": "Furniture",
+          "sx": 1,
+          "sy": 6,
+          "w": 1,
+          "h": 2,
+          "x": 30,
+          "y": 15,
+          "order": 1,
+          "solid": true
+        },
+        {
+          "name": "Linen Cabinet",
+          "sheet": "Furniture",
+          "sx": 5,
+          "sy": 8,
+          "w": 1,
+          "h": 2,
+          "x": 29,
+          "y": 10,
+          "order": 1,
+          "solid": true
+        },
+        {
+          "name": "Vanity Mirror",
+          "sheet": "Furniture",
+          "sx": 5,
+          "sy": 6,
+          "w": 1,
+          "h": 2,
+          "x": 26,
+          "y": 18,
+          "order": 11,
+          "solid": false
+        },
+        {
+          "name": "Towel Rail",
+          "sheet": "furniture03",
+          "sx": 4,
+          "sy": 7,
+          "w": 2,
+          "h": 1,
+          "x": 29,
+          "y": 18,
+          "order": 11,
+          "solid": false
+        },
+        {
+          "name": "Sink Bath Mat",
+          "sheet": "Interiors_free_16x16",
+          "sx": 13,
+          "sy": 23,
+          "w": 2,
+          "h": 1,
+          "x": 26,
+          "y": 13,
+          "order": 0,
+          "solid": false
+        },
+        {
+          "name": "Tub Bath Mat",
+          "sheet": "Interiors_free_16x16",
+          "sx": 13,
+          "sy": 23,
+          "w": 2,
+          "h": 1,
+          "x": 25,
+          "y": 9,
+          "order": 0,
+          "solid": false
+        },
+        {
+          "name": "Bathroom Plant",
+          "sheet": "Furniture",
+          "sx": 0,
+          "sy": 1,
+          "w": 1,
+          "h": 1,
+          "x": 31,
+          "y": 10,
+          "order": 1,
+          "solid": false
+        },
+        {
+          "name": "Laundry Basket",
+          "sheet": "Interiors_free_16x16",
+          "sx": 0,
+          "sy": 71,
+          "w": 1,
+          "h": 1,
+          "x": 31,
+          "y": 11,
+          "order": 1,
+          "solid": false
+        }
+      ],
+      "wardrobes": []
+    }
+  ]
+}

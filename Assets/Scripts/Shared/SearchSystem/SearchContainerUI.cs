@@ -247,6 +247,9 @@ public sealed class SearchContainerUI : MonoBehaviour
         }
 
         DrawCloseButton();
+        // The close button (or a click on an item) can close the panel during this OnGUI pass.
+        if (!isOpen || inventory == null) return;
+        hasContainer = container != null;
 
         var hintStyle = new GUIStyle(GUI.skin.label)
         {

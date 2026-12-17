@@ -8,6 +8,7 @@ public sealed class CraftingIngredient
 {
     public SearchItemType type = SearchItemType.Hanger;
     [Min(1)] public int amount = 1;
+    [Tooltip("Required tool; checked but retained after crafting.")] public bool retainAfterCraft;
 }
 
 [Serializable]
@@ -710,7 +711,7 @@ public sealed class CraftingUI : MonoBehaviour
         for (int i = 0; i < ingredients.Length; i++)
         {
             var ing = ingredients[i];
-            if (ing != null && ing.type != SearchItemType.None)
+            if (ing != null && ing.type != SearchItemType.None && !ing.retainAfterCraft)
                 consumed += Mathf.Max(1, ing.amount);
         }
         return consumed;
@@ -732,7 +733,7 @@ public sealed class CraftingUI : MonoBehaviour
         {
             var ing = ingredients[i];
             if (ing == null || ing.type == SearchItemType.None) continue;
-            if (!inventory.ConsumeItem(ing.type, Mathf.Max(1, ing.amount)))
+            if (!ing.retainAfterCraft && !inventory.ConsumeItem(ing.type, Mathf.Max(1, ing.amount)))
                 return false;
         }
         return true;

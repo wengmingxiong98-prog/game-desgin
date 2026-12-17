@@ -1,4 +1,6 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
+using System.Collections.Generic;
 
 public class DoorController : MonoBehaviour
 {
@@ -10,13 +12,20 @@ public class DoorController : MonoBehaviour
     public Collider2D solidCollider;  // 物理阻挡碰撞体（不勾选 Is Trigger）
     public bool isOpen = false;       // 当前是否开启
     public bool isLocked = false;     // 是否上锁
+    public bool interactionHandledExternally;
     public string requiredItem = "";  // 开锁所需道具名称（如 Lockpick）
+    [Tooltip("只锁玩家：玩家第一次要消耗一个简易开锁器才能打开，之后随意开关。NPC 不受影响。")]
+    public bool needsLockpick;
 
     [Header("可选：交互提示 UI")]
     public GameObject promptUI;       // 门前提示图标或文字对象（可留空）
 
+    [SerializeField] private SpriteRenderer compactOpenVisual;
+    [SerializeField] private SpriteRenderer fittedClosedVisual;
+
     private SpriteRenderer sr;
     private bool playerInRange = false;
+    private readonly HashSet<Collider2D> nearbyPlayers = new HashSet<Collider2D>();
 
     void Awake()
     {
@@ -34,7 +43,16 @@ public class DoorController : MonoBehaviour
 
     void Update()
     {
-        if (playerInRange && Input.GetKeyDown(KeyCode.E))
+        nearbyPlayers.RemoveWhere(c => c == null || !c.enabled || !c.gameObject.activeInHierarchy);
+        playerInRange = false;
+        foreach (var c in nearbyPlayers)
+        {
+            var movement = c.GetComponentInParent<AlexMovement>();
+            if (movement != null ? movement.isActiveAndEnabled : c.CompareTag("Player"))
+                playerInRange = true;
+        }
+        if (promptUI != null) promptUI.SetActive(playerInRange);
+        if (!interactionHandledExternally && playerInRange && Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
         {
             TryToggleDoor();
         }
@@ -52,6 +70,7 @@ public class DoorController : MonoBehaviour
 
     public void TryToggleDoor()
     {
+        if (needsLockpick) return;   // the player's E handler consumes a Lockpick first and clears this
         if (isLocked)
         {
             // TODO: 后续接入背包/道具检查后将 isLocked 设为 false
@@ -68,6 +87,10 @@ public class DoorController : MonoBehaviour
         if (sr != null)
         {
             sr.sprite = isOpen ? openSprite : closedSprite;
+            if (fittedClosedVisual != null || compactOpenVisual != null)
+                sr.enabled = isOpen ? compactOpenVisual == null : fittedClosedVisual == null;
+            if (compactOpenVisual != null) compactOpenVisual.enabled = isOpen;
+            if (fittedClosedVisual != null) fittedClosedVisual.enabled = !isOpen;
         }
 
         if (solidCollider != null)
@@ -78,8 +101,9 @@ public class DoorController : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D other)
     {
-        if (other.CompareTag("Player"))
+        if (other.GetComponentInParent<AlexMovement>() != null || other.CompareTag("Player"))
         {
+            nearbyPlayers.Add(other);
             playerInRange = true;
             if (promptUI != null)
             {
@@ -90,9 +114,10 @@ public class DoorController : MonoBehaviour
 
     private void OnTriggerExit2D(Collider2D other)
     {
-        if (other.CompareTag("Player"))
+        if (other.GetComponentInParent<AlexMovement>() != null || other.CompareTag("Player"))
         {
-            playerInRange = false;
+            nearbyPlayers.Remove(other);
+            playerInRange = nearbyPlayers.Count > 0;
             if (promptUI != null)
             {
                 promptUI.SetActive(false);

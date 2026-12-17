@@ -1,0 +1,173 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &6975868393992704651
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2659525757968888079}
+  - component: {fileID: 1221573377985455388}
+  - component: {fileID: 4407099951368290413}
+  - component: {fileID: 6717949313412460720}
+  m_Layer: 0
+  m_Name: L2_Doge
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2659525757968888079
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6975868393992704651}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 2433893232174380799}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1221573377985455388
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6975868393992704651}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 06b6ae70fc1d6774cb463c6aea4ea023, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::L2DogeAI
+  dogZone: {fileID: 0}
+  dogHouse: {fileID: 0}
+  bribeSpot: {fileID: 0}
+  walkSpeed: 1.1
+  runSpeed: 2.4
+  hearRunningRadius: 6
+  spotTime: 0.6
+  barkQuietTime: 2.5
+  summonEvery: 4
+  carriedKey: {fileID: 0}
+  barkClip: {fileID: 0}
+--- !u!114 &4407099951368290413
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6975868393992704651}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 87b565088fe5f274aa7126bd5276d923, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::L2Emote
+  question: {fileID: 21300000, guid: 804c4bbce8254ccfab433613750b3cb6, type: 3}
+  alert: {fileID: 21300000, guid: 6fa06a16aaf7402bad48394aa7f6cdae, type: 3}
+  sleep: {fileID: 21300000, guid: 8b18df7418614a8e9e520944fd4e79e8, type: 3}
+  heart: {fileID: 21300000, guid: 7d887e0202d241d28c89635a6c4cb99b, type: 3}
+  bark: {fileID: 21300000, guid: 6aa14db7bf9f472592c3d62ffd655682, type: 3}
+  height: 0.89536923
+--- !u!114 &6717949313412460720
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6975868393992704651}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d6dae6a0574f88e439aa12a661277467, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::L2Sound
+  hearDistance: 12
+--- !u!1001 &7016358733588407383
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 2659525757968888079}
+    m_Modifications:
+    - target: {fileID: 531973108717102559, guid: fc55a77bfb01ce647b845a3693d96b89, type: 3}
+      propertyPath: m_SortingOrder
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 4655017667940586152, guid: fc55a77bfb01ce647b845a3693d96b89, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 0.30445164
+      objectReference: {fileID: 0}
+    - target: {fileID: 4655017667940586152, guid: fc55a77bfb01ce647b845a3693d96b89, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 4655017667940586152, guid: fc55a77bfb01ce647b845a3693d96b89, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 8222532467107557678, guid: fc55a77bfb01ce647b845a3693d96b89, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4655017667940586152, guid: fc55a77bfb01ce647b845a3693d96b89, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4655017667940586152, guid: fc55a77bfb01ce647b845a3693d96b89, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4655017667940586152, guid: fc55a77bfb01ce647b845a3693d96b89, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4655017667940586152, guid: fc55a77bfb01ce647b845a3693d96b89, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4655017667940586152, guid: fc55a77bfb01ce647b845a3693d96b89, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4655017667940586152, guid: fc55a77bfb01ce647b845a3693d96b89, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4655017667940586152, guid: fc55a77bfb01ce647b845a3693d96b89, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4655017667940586152, guid: fc55a77bfb01ce647b845a3693d96b89, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4655017667940586152, guid: fc55a77bfb01ce647b845a3693d96b89, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4655017667940586152, guid: fc55a77bfb01ce647b845a3693d96b89, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5616623188820609600, guid: fc55a77bfb01ce647b845a3693d96b89, type: 3}
+      propertyPath: m_Name
+      value: NPC_Doge
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: fc55a77bfb01ce647b845a3693d96b89, type: 3}
+--- !u!4 &2433893232174380799 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4655017667940586152, guid: fc55a77bfb01ce647b845a3693d96b89, type: 3}
+  m_PrefabInstance: {fileID: 7016358733588407383}
+  m_PrefabAsset: {fileID: 0}
