@@ -161,6 +161,7 @@ namespace HouseArrest.MenuUI
         private System.Collections.IEnumerator OpenCharacterSelectionAfterClick(float duration)
         {
             yield return new WaitForSecondsRealtime(duration);
+            LevelProgress.ResetForNewGame();
             MenuSceneNavigation.OpenCharacterSelection("LevelSelection");
         }
     }
