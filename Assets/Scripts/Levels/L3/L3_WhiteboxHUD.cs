@@ -115,6 +115,16 @@ namespace HouseArrest.L3
             SearchUIState.InteractionBlocked = false;
         }
 
+        public void ResetOverlaysForRestart()
+        {
+            _hasEnding = false;
+            _hasFailed = false;
+            _isPaused = false;
+            _alertFlashRemaining = 0f;
+            Time.timeScale = 1f;
+            SearchUIState.InteractionBlocked = false;
+        }
+
         private void HandleAlertTriggered(string source, Vector2 pos)
         {
             _alertFlashRemaining = AlertFlashDuration;
@@ -227,14 +237,17 @@ namespace HouseArrest.L3
             GUILayout.Label($"<b>L3 道高一尺</b>{floorLabel} | 目标：{obj} | 派对倒计时：{min:00}:{rem:00} | 机会：{coreBridge.RemainingChances}/{coreBridge.MaxChances} | 当前角色：{coreBridge.ActiveCharacter}", GUILayout.Height(26f));
             GUILayout.EndHorizontal();
 
-            // Character Switcher Row (for quick trait testing)
+            // Character Switcher Row (for quick trait testing; disabled during modals to prevent life-reset exploits)
             GUILayout.BeginHorizontal();
             GUILayout.Space(10f);
+            bool prevGuiEnabled = GUI.enabled;
+            GUI.enabled = !_hasFailed && !_hasEnding && !_isPaused;
             GUILayout.Label("测试切换角色：", GUILayout.Width(95f));
             if (GUILayout.Button("Leo (4机会)", GUILayout.Width(95f))) coreBridge.SwitchCharacterForTesting(L3_CharacterId.Leo);
             if (GUILayout.Button("Mia (免疫妹/狗)", GUILayout.Width(115f))) coreBridge.SwitchCharacterForTesting(L3_CharacterId.Mia);
             if (GUILayout.Button("Alex (免开基础锁)", GUILayout.Width(120f))) coreBridge.SwitchCharacterForTesting(L3_CharacterId.Alex);
             if (GUILayout.Button("Nina (6格/3箱)", GUILayout.Width(110f))) coreBridge.SwitchCharacterForTesting(L3_CharacterId.Nina);
+            GUI.enabled = prevGuiEnabled;
             GUILayout.EndHorizontal();
             GUILayout.EndArea();
 

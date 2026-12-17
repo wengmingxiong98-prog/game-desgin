@@ -75,6 +75,7 @@ namespace HouseArrest.L3
                 "nina" => L3_CharacterId.Nina,
                 _ => L3_CharacterId.Alex
             };
+            OnCharacterChanged?.Invoke(activeCharacter);
         }
 
         private void Update()
@@ -117,6 +118,7 @@ namespace HouseArrest.L3
             _confiscatedSafe.Clear();
             _flags.Clear();
             ClearSharedBackpack(includeTextbook: true);
+            _captureGraceUntil = -10f;
             SearchUIState.InteractionBlocked = false;
             InitializeSessionState();
             Notify("已重置 L3 关卡状态，重新开始挑战！");
@@ -127,6 +129,20 @@ namespace HouseArrest.L3
             activeCharacter = character;
             _remainingChances = MaxChances;
             _alexMischiefChargesRemaining = activeCharacter == L3_CharacterId.Alex ? 1 : 0;
+
+            // Before shrinking from Nina (6 slots) to a 4-slot character, rescue overflow slots 4..5 into _inventory
+            if (PlayerBackpack.Instance != null && character != L3_CharacterId.Nina && PlayerBackpack.Instance.Capacity > GetConfig().baseInventorySlots)
+            {
+                int cap = PlayerBackpack.Instance.Capacity;
+                for (int i = GetConfig().baseInventorySlots; i < cap; i++)
+                {
+                    if (PlayerBackpack.Instance.TryRemoveAt(i, out SearchItemType overflow) && TryMapFromSearchItem(overflow, out var l3Overflow))
+                    {
+                        _inventory.TryGetValue(l3Overflow, out int c);
+                        _inventory[l3Overflow] = c + 1;
+                    }
+                }
+            }
 
             // Sync with shared GameSession / CharacterRules so PlayerBackpack & SearchHud update (e.g. Nina 6 slots)
             if (_runtimeTestCharacterData == null)
@@ -234,11 +250,17 @@ namespace HouseArrest.L3
         {
             if (item == L3_ItemId.None || amount <= 0) return false;
 
+            bool zeroSlot = L3_Constants.IsZeroSlotNonConfiscatable(item);
+
             // Route shared items directly into PlayerBackpack so they appear in SearchHud & Tab/B Backpack UI
             if (PlayerBackpack.Instance != null && TryMapToSearchItem(item, out var st))
             {
+                // Enforce unified capacity across both PlayerBackpack AND L3-only items (e.g. GarageRemote)
+                int freeUnified = zeroSlot ? amount : Mathf.Max(0, MaxInventorySlots - UsedInventorySlots);
+                int toAdd = Mathf.Min(amount, freeUnified);
+
                 int added = 0;
-                for (int i = 0; i < amount; i++)
+                for (int i = 0; i < toAdd; i++)
                 {
                     if (!PlayerBackpack.Instance.TryAddItem(st)) break;
                     added++;
@@ -246,7 +268,7 @@ namespace HouseArrest.L3
 
                 if (added == 0)
                 {
-                    string fullMsg = $"背包已满（{PlayerBackpack.Instance.UsedSlots}/{PlayerBackpack.Instance.Capacity}），请先存入安全箱！";
+                    string fullMsg = $"背包已满（{UsedInventorySlots}/{MaxInventorySlots}），请先存入安全箱！";
                     PlayerBackpack.Instance.ShowMessage(fullMsg);
                     Notify(fullMsg);
                     return false;
@@ -259,8 +281,7 @@ namespace HouseArrest.L3
                 return true;
             }
 
-            // L3-exclusive items (clues taking 0 slots, GarageRemote, ReinforcedLockpickKit, etc.)
-            bool zeroSlot = L3_Constants.IsZeroSlotNonConfiscatable(item);
+            // L3-exclusive items (clues taking 0 slots, GarageRemote, etc.)
             bool alreadyHasStack = _inventory.TryGetValue(item, out int current) && current > 0;
 
             if (!zeroSlot && !alreadyHasStack && UsedInventorySlots >= MaxInventorySlots)
@@ -403,12 +424,15 @@ namespace HouseArrest.L3
             var items = new List<L3_ItemId>(_confiscatedSafe.Keys);
             foreach (var item in items)
             {
-                int count = _confiscatedSafe[item];
-                if (TryAddItem(item, count))
+                int remaining = _confiscatedSafe[item];
+                while (remaining > 0 && TryAddItem(item, 1))
                 {
-                    _confiscatedSafe.Remove(item);
-                    recovered += count;
+                    remaining--;
+                    recovered++;
                 }
+
+                if (remaining <= 0) _confiscatedSafe.Remove(item);
+                else _confiscatedSafe[item] = remaining;
             }
             OnInventoryChanged?.Invoke();
             return recovered;

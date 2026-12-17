@@ -18,6 +18,12 @@ namespace HouseArrest.L3
         private static float _lastOnStairsTime = -10f;
         private const float StairMemorySeconds = 0.7f;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            _lastOnStairsTime = -10f;
+        }
+
         public void Configure(L3_FloorId floor, bool doorTrigger)
         {
             targetFloor = floor;

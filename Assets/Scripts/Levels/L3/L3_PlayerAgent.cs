@@ -32,9 +32,12 @@ namespace HouseArrest.L3
         private bool _isSneaking;
         private bool _isMoving;
         private bool _lockedMovementByL3;
+        private bool _botDriving;
         private Vector3 _positionBeforeHide;
+        private Vector2 _lastFramePosition;
         private IL3_Interactable _currentTarget;
         private string _currentPrompt = "";
+        private SpriteRenderer _bodyVisualRenderer;
 
         public bool IsHidden => _isHidden || (_alexMovement != null && (_alexMovement.IsHiding || _alexMovement.IsHidden));
         public bool IsSneaking => _isSneaking;
@@ -71,6 +74,14 @@ namespace HouseArrest.L3
             _animator = GetComponent<Animator>();
             _spriteLibrary = GetComponent<SpriteLibrary>();
             _renderers = GetComponentsInChildren<SpriteRenderer>(true);
+            foreach (var sr in _renderers)
+            {
+                if (sr != null && !sr.gameObject.name.ToLowerInvariant().Contains("shadow"))
+                {
+                    _bodyVisualRenderer = sr;
+                    break;
+                }
+            }
 
             if (coreBridge == null) coreBridge = FindFirstObjectByType<L3_CoreBridge>();
             if (keypadOverlay == null) keypadOverlay = FindFirstObjectByType<L3_KeypadOverlay>();
@@ -85,6 +96,15 @@ namespace HouseArrest.L3
             }
 
             ApplySortingOrder();
+            _lastFramePosition = transform.position;
+        }
+
+        private void Start()
+        {
+            if (coreBridge != null)
+            {
+                ApplyCharacterVisual(coreBridge.ActiveCharacter);
+            }
         }
 
         private void OnEnable()
@@ -144,8 +164,18 @@ namespace HouseArrest.L3
                 return;
             }
 
-            Vector2 move = L3_InputHelper.GetMoveVector();
-            _isMoving = move.sqrMagnitude > 0.05f;
+            if (_botDriving)
+            {
+                _lastFramePosition = transform.position;
+                return;
+            }
+
+            // Compute actual physical movement from position delta so ignored Arrow keys never create phantom noise
+            Vector2 curPos = transform.position;
+            bool physicallyMoved = (curPos - _lastFramePosition).sqrMagnitude > 0.00001f;
+            _lastFramePosition = curPos;
+
+            _isMoving = physicallyMoved;
             _isSneaking = _isMoving && L3_InputHelper.IsSneaking();
 
             UpdateNearestInteractable();
@@ -279,11 +309,44 @@ namespace HouseArrest.L3
             bridge?.Notify($"已躲进 {spotName}（监控和父母暂时看不到你）。");
         }
 
+        /// <summary>
+        /// Allows L3_AutoPlaytest to drive real Animator Walk/Sneak states and sprite facing
+        /// while keeping manual keyboard movement locked.
+        /// </summary>
+        public void SetBotDriveState(bool botActive, bool moving, bool sneaking, float moveDirX)
+        {
+            _botDriving = botActive;
+            _isMoving = botActive && moving;
+            _isSneaking = botActive && moving && sneaking;
+
+            if (_animator != null)
+            {
+                if (!_isHidden && (_alexMovement == null || !_alexMovement.IsHiding))
+                {
+                    _animator.enabled = true;
+                }
+                _animator.SetBool("IsMoving", _isMoving);
+                _animator.SetBool("IsSneaking", _isSneaking);
+            }
+
+            if (botActive && _bodyVisualRenderer != null && Mathf.Abs(moveDirX) > 0.05f)
+            {
+                _bodyVisualRenderer.flipX = moveDirX > 0f;
+            }
+        }
+
+        public void TriggerInteractAnimation()
+        {
+            if (_alexMovement != null) _alexMovement.PlayInteract();
+            else if (_animator != null) _animator.SetTrigger("Interact");
+        }
+
         public void ForceExitHide()
         {
             if (_isHidden)
             {
                 _isHidden = false;
+                transform.position = _positionBeforeHide;
                 SetVisualAlpha(1f);
             }
             if (_alexMovement != null && _alexMovement.IsHiding)

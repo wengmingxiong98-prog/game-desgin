@@ -42,6 +42,9 @@ namespace HouseArrest.L3
             if (bridge.HasItem(L3_ItemId.MomBackupKey))
                 return "[E] 使用【妈妈备用钥匙】直接打开双锁大门逃出！";
 
+            if (!lock1 && !lock2 && bridge.HasItem(L3_ItemId.Key1) && bridge.HasItem(L3_ItemId.Key2))
+                return "[E] 使用【钥匙 #1 + 钥匙 #2】同时打开双锁大门逃出！";
+
             if (!lock1 && bridge.HasItem(L3_ItemId.Key1))
                 return "[E] 使用【钥匙 #1】打开第一道门锁";
 

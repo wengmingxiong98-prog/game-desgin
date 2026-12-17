@@ -26,6 +26,21 @@ namespace HouseArrest.L3
         public static L3_FloorId CurrentFloor { get; private set; } = L3_FloorId.Upstairs;
         public static event Action<L3_FloorId> OnFloorChanged;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            Instance = null;
+            CurrentFloor = L3_FloorId.Upstairs;
+            OnFloorChanged = null;
+        }
+
+        public static void ForceRefresh()
+        {
+            if (Instance == null) return;
+            Instance.CollectMembers();
+            Instance.ApplyFloorState();
+        }
+
         private readonly List<(L3_FloorId floor, Renderer renderer)> _renderers = new();
         private readonly List<(L3_FloorId floor, Collider2D collider)> _colliders = new();
         private readonly List<(L3_FloorId floor, Behaviour behaviour)> _behaviours = new();

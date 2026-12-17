@@ -146,6 +146,9 @@ namespace HouseArrest.L3
                     parentNpc?.RespawnRewardIfConfiscated(coreBridge);
             }
 
+            // Re-sync floor visibility immediately so re-activated downstairs pickups never flash on Upstairs
+            L3_FloorController.ForceRefresh();
+
             onCaughtRespawn?.Invoke(reason);
         }
 
@@ -161,7 +164,19 @@ namespace HouseArrest.L3
                 return;
             }
 
-            // Fallback when L3_Countermeasures is played directly in Editor without being added to Build Settings
+            ResetInPlaceWithoutReload();
+        }
+
+        /// <summary>
+        /// Resets all L3 state, pickups, containers, NPCs, cameras, exits, and floor back to a fresh run
+        /// without unloading the scene (used as Editor fallback and by automated multi-route tests).
+        /// </summary>
+        public void ResetInPlaceWithoutReload()
+        {
+            Time.timeScale = 1f;
+            SearchUIState.InteractionBlocked = false;
+            _elapsedLevelSeconds = 0f;
+
             if (coreBridge != null)
             {
                 coreBridge.ResetAllForRestart();
@@ -202,6 +217,20 @@ namespace HouseArrest.L3
                 garage?.ResetForNewRun();
             foreach (var yard in FindObjectsByType<L3_YardDoorExit>(FindObjectsSortMode.None))
                 yard?.ResetForNewRun();
+
+            // Close interior doors cleanly on in-place reset
+            foreach (var adapter in FindObjectsByType<L3_DoorAdapter>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                var dc = adapter != null ? adapter.GetComponent<DoorController>() : null;
+                if (dc != null && dc.isOpen)
+                {
+                    dc.isOpen = false;
+                    dc.ApplyDoorState();
+                }
+            }
+
+            FindFirstObjectByType<L3_WhiteboxHUD>()?.ResetOverlaysForRestart();
+            L3_FloorController.ForceRefresh();
 
             currentObjective = "逃出家门，冲向派对";
             onObjectiveUpdated?.Invoke(currentObjective);
