@@ -149,6 +149,8 @@ public sealed class L1GoodStudentEnding : MonoBehaviour
             studyingPlayer.SetStudyState(false);
             studyingPlayer.SetMovementLocked(true);
         }
+
+        HouseArrest.HUDUI.MissThePartyScreen.OpenGoodStudentEnding();
     }
 
     private void Update()

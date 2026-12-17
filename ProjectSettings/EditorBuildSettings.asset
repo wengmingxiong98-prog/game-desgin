@@ -29,6 +29,21 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/HUD UI/Scenes/GameOver.unity
     guid: ad7b1ad41ca075f40bcacf4b0a8869fb
+  - enabled: 1
+    path: Assets/MenuUI/Scenes/Credits.unity
+    guid: 6444e5d6cb40e944ebb29bfb2ff7b297
+  - enabled: 1
+    path: Assets/HUD UI/Scenes/GoodStudentEnding.unity
+    guid: 46a0a932f2ae48a3ab49b16eae4924de
+  - enabled: 1
+    path: Assets/HUD UI/Scenes/PartyEnding.unity
+    guid: 321ad6ae8bcf43b5a0d610d9fe2cd522
+  - enabled: 1
+    path: Assets/HUD UI/Scenes/MissTheParty.unity
+    guid: 9515dddd19a8d7b4ebda6048e4f0822e
+  - enabled: 1
+    path: Assets/Scenes/L3_Countermeasures.unity
+    guid: 09704a53d71a9458fbc6ff775e9d5501
   m_configObjects:
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
