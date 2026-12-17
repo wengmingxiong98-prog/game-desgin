@@ -8,11 +8,14 @@ public sealed class GroundYSort : MonoBehaviour
     [SerializeField] private Transform groundPoint;
 
     private const float OrdersPerUnit = 100f;
+    private const string CharacterLayer = "Characters";
     private SortingGroup sortingGroup;
 
     private void OnEnable()
     {
         sortingGroup = GetComponent<SortingGroup>();
+        if (!string.IsNullOrEmpty(CharacterLayer) && SortingLayer.NameToID(CharacterLayer) != 0)
+            sortingGroup.sortingLayerName = CharacterLayer;
         UpdateSortingOrder();
     }
 
