@@ -89,6 +89,7 @@ namespace HouseArrest.L3
         public const string FlagFrontLock2Open = "L3_FrontLock2_Open";
         public const string FlagSafeOpen = "L3_Safe_Open";
         public const string FlagKitchenCabinetOpen = "L3_KitchenCabinet_Open";
+        public const string FlagKitchenFridgeOpen = "L3_KitchenFridge_Open";
         public const string FlagYardDoorPried = "L3_YardDoor_Pried";
         public const string FlagGarageUnlocked = "L3_Garage_Unlocked";
 

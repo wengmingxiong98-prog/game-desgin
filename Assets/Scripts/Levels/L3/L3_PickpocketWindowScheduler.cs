@@ -22,7 +22,10 @@ namespace HouseArrest.L3
             Patrol,
             MovingToWindow,
             AtWindowSpot,
-            Investigating
+            Investigating,
+            Alert,
+            Chase,
+            Catch
         }
 
         [Header("Role & Loot")]
@@ -34,14 +37,18 @@ namespace HouseArrest.L3
         [SerializeField] private Transform windowDoorway;
         [SerializeField] private Transform windowSpot;
         [SerializeField] private Vector2 windowFacingDirection = Vector2.up;
-        [SerializeField] private float moveSpeed = 2.0f;
+        [SerializeField] private float moveSpeed = 1.8f;
+        [SerializeField] private float chaseSpeed = 2.65f;
 
-        [Header("Detection & Visuals")]
-        [SerializeField] private float visionRange = 3.6f;
+        [Header("Detection & Chase (Aligned with L2)")]
+        [SerializeField] private float visionRange = 3.8f;
         [SerializeField] private float visionHalfAngle = 45f;
         [SerializeField] private float momHearingRange = 5.5f;
         [SerializeField] private float hearingAlertCooldown = 4f;
-        [SerializeField] private float alertInvestigateDuration = 5.0f;
+        [SerializeField] private float alertPauseDuration = 0.45f;
+        [SerializeField] private float loseSightDuration = 2.0f;
+        [SerializeField] private float catchDistance = 0.95f;
+        [SerializeField] private float alertInvestigateDuration = 4.5f;
         [SerializeField] private float sightResumeGraceSeconds = 0.8f;
         [SerializeField] private SpriteRenderer bodyRenderer;
         [SerializeField] private LineRenderer visionConeLine;
@@ -49,6 +56,13 @@ namespace HouseArrest.L3
         [SerializeField] private Color windowOpenColor = new Color(1f, 0.9f, 0.55f);
         [SerializeField] private Color patrolConeColor = new Color(1f, 0.42f, 0.22f, 0.72f);
         [SerializeField] private Color alertConeColor = new Color(1f, 0.15f, 0.15f, 0.88f);
+
+        [Header("Emotes & Audio Feedback")]
+        [SerializeField] private Sprite emoteAlertSprite;
+        [SerializeField] private Sprite emoteQuestionSprite;
+        [SerializeField] private Sprite emoteSleepSprite;
+        [SerializeField] private AudioClip footstepClip;
+        [SerializeField] private AudioClip snoreClip;
 
         private L3_CoreBridge _bridge;
         private L3_PlayerAgent _playerAgent;
@@ -69,10 +83,18 @@ namespace HouseArrest.L3
         private float _hearingCooldownTimer;
         private float _sightResumeGraceTimer;
         private float _currentMoveSpeed;
+        private float _lastSeenPlayerTime = -99f;
+        private float _nextStepSoundTime;
+        private float _lastAlertNotifyTime = -99f;
         private Vector2 _investigateTarget;
+        private Vector2 _lastSeenPlayerPos;
         private Vector2 _facingDirection = Vector2.down;
+        private SpriteRenderer _emoteRenderer;
+        private AudioSource _sfxSource;
+        private AudioSource _loopSource;
 
         public bool IsPickpocketWindowActive => _phase == ParentPhase.AtWindowSpot && !_alreadyPickpocketed;
+        public bool IsChasingOrAlert => _phase == ParentPhase.Alert || _phase == ParentPhase.Chase || _phase == ParentPhase.Catch;
         public Vector2 FacingDirection => _facingDirection;
 
         public void Configure(L3_ParentRole role, L3_ItemId reward, Transform[] waypoints, Transform spot, Vector2 spotFacing, Transform doorway = null)
@@ -85,6 +107,15 @@ namespace HouseArrest.L3
             windowFacingDirection = spotFacing.sqrMagnitude > 0.001f ? spotFacing.normalized : Vector2.up;
         }
 
+        public void ConfigureFeedback(Sprite alertSprite, Sprite questionSprite, Sprite sleepSprite, AudioClip stepAudio, AudioClip snoreAudio = null)
+        {
+            emoteAlertSprite = alertSprite;
+            emoteQuestionSprite = questionSprite;
+            emoteSleepSprite = sleepSprite;
+            footstepClip = stepAudio;
+            snoreClip = snoreAudio;
+        }
+
         private void Awake()
         {
             _bridge = FindFirstObjectByType<L3_CoreBridge>();
@@ -95,6 +126,28 @@ namespace HouseArrest.L3
             _initialPosition = transform.position;
             _sightFilter = new ContactFilter2D { useTriggers = false };
             SetupVisionConeRenderer();
+            SetupEmoteAndAudio();
+        }
+
+        private void SetupEmoteAndAudio()
+        {
+            var emoteGo = new GameObject("L3_EmoteBubble");
+            emoteGo.transform.SetParent(transform, false);
+            float invScale = Mathf.Abs(transform.lossyScale.y) > 0.01f ? 1f / Mathf.Abs(transform.lossyScale.y) : 1f;
+            emoteGo.transform.localPosition = new Vector3(0f, 1.35f * invScale, 0f);
+            _emoteRenderer = emoteGo.AddComponent<SpriteRenderer>();
+            _emoteRenderer.sortingLayerName = "Default";
+            _emoteRenderer.sortingOrder = 1525;
+            _emoteRenderer.enabled = false;
+
+            _sfxSource = gameObject.AddComponent<AudioSource>();
+            _sfxSource.playOnAwake = false;
+            _sfxSource.spatialBlend = 0f;
+
+            _loopSource = gameObject.AddComponent<AudioSource>();
+            _loopSource.loop = true;
+            _loopSource.playOnAwake = false;
+            _loopSource.spatialBlend = 0f;
         }
 
         private void OnEnable()
@@ -154,6 +207,7 @@ namespace HouseArrest.L3
         private void HandleAlertTriggered(string source, Vector2 alertWorldPos)
         {
             if (!enabled || _bridge == null || _bridge.IsLevelCleared) return;
+            if (_phase == ParentPhase.Alert || _phase == ParentPhase.Chase || _phase == ParentPhase.Catch) return;
 
             // Respond to alerts by aborting current window/patrol and investigating the alert position
             bool wasInKitchen = (_phase == ParentPhase.AtWindowSpot || _phase == ParentPhase.MovingToWindow) && _hasReachedWindowDoorway;
@@ -170,7 +224,8 @@ namespace HouseArrest.L3
             SetBoolIfExists("IsCooking", false);
             SetBoolIfExists("IsWatchingTV", false);
             SetBoolIfExists("IsDozing", false);
-            SetBoolIfExists("IsChasing", true);
+            SetBoolIfExists("IsChasing", false);
+            TriggerIfExists("Investigate");
             UpdateColor();
         }
 
@@ -187,7 +242,10 @@ namespace HouseArrest.L3
             _movingToWindowElapsed = 0f;
             _hearingCooldownTimer = 0f;
             _sightResumeGraceTimer = 0f;
+            _lastSeenPlayerTime = -99f;
             _currentMoveSpeed = 0f;
+            if (_loopSource != null && _loopSource.isPlaying) _loopSource.Stop();
+            if (_emoteRenderer != null) _emoteRenderer.enabled = false;
             SetBoolIfExists("IsCooking", false);
             SetBoolIfExists("IsWatchingTV", false);
             SetBoolIfExists("IsDozing", false);
@@ -303,10 +361,163 @@ namespace HouseArrest.L3
                         UpdateColor();
                     }
                     break;
+
+                case ParentPhase.Alert:
+                    _stateTimer -= Time.deltaTime;
+                    if (CanSeePlayer(out Vector2 alertSeenPos))
+                    {
+                        _lastSeenPlayerPos = alertSeenPos;
+                        _lastSeenPlayerTime = Time.time;
+                        Vector2 toP = alertSeenPos - (Vector2)transform.position;
+                        if (toP.sqrMagnitude > 0.01f) _facingDirection = toP.normalized;
+                    }
+                    if (_stateTimer <= 0f)
+                    {
+                        if (Time.time - _lastSeenPlayerTime <= 0.35f)
+                        {
+                            EnterChase();
+                        }
+                        else
+                        {
+                            _phase = ParentPhase.Investigating;
+                            _investigateTarget = _lastSeenPlayerPos;
+                            _stateTimer = alertInvestigateDuration;
+                            UpdateColor();
+                        }
+                    }
+                    break;
+
+                case ParentPhase.Chase:
+                    if (CanSeePlayer(out Vector2 chaseSeenPos))
+                    {
+                        _lastSeenPlayerPos = chaseSeenPos;
+                        _lastSeenPlayerTime = Time.time;
+                    }
+
+                    Transform activePlayer = GetActivePlayerTransform(out bool playerHidden);
+                    if (activePlayer != null && !playerHidden && Vector2.Distance(transform.position, activePlayer.position) <= catchDistance)
+                    {
+                        _phase = ParentPhase.Catch;
+                        _stateTimer = 0.25f;
+                        SetBoolIfExists("IsChasing", false);
+                        TriggerIfExists("Catch");
+                        UpdateColor();
+                        break;
+                    }
+
+                    if (Time.time - _lastSeenPlayerTime > loseSightDuration)
+                    {
+                        _phase = ParentPhase.Investigating;
+                        _investigateTarget = _lastSeenPlayerPos;
+                        _stateTimer = alertInvestigateDuration;
+                        SetBoolIfExists("IsChasing", false);
+                        UpdateColor();
+                        break;
+                    }
+
+                    MoveStepToward(_lastSeenPlayerPos, chaseSpeed, advanceOnBlock: false);
+                    break;
+
+                case ParentPhase.Catch:
+                    _stateTimer -= Time.deltaTime;
+                    if (_stateTimer <= 0f)
+                    {
+                        _phase = ParentPhase.Patrol;
+                        _stateTimer = GetPatrolDuration();
+                        SetBoolIfExists("IsChasing", false);
+                        _bridge.TriggerCaught($"{parentRole} 追捕抓到你");
+                        UpdateColor();
+                    }
+                    break;
             }
 
             UpdateAnimatorAndFacing();
             UpdateVisionConeVisual();
+            UpdateEmoteAndAudioFeedback();
+        }
+
+        private void EnterAlert(Vector2 seenPos)
+        {
+            _phase = ParentPhase.Alert;
+            _inPickpocketWindow = false;
+            _lastSeenPlayerPos = seenPos;
+            _lastSeenPlayerTime = Time.time;
+            _stateTimer = alertPauseDuration;
+            Vector2 toP = seenPos - (Vector2)transform.position;
+            if (toP.sqrMagnitude > 0.01f) _facingDirection = toP.normalized;
+
+            SetBoolIfExists("IsCooking", false);
+            SetBoolIfExists("IsWatchingTV", false);
+            SetBoolIfExists("IsDozing", false);
+            TriggerIfExists("Alert");
+            if (Time.time - _lastAlertNotifyTime >= 3.0f)
+            {
+                _lastAlertNotifyTime = Time.time;
+                _bridge?.Notify($"【警觉】{parentRole} 发现你了！快跑或找柜子躲起来！");
+            }
+            UpdateColor();
+        }
+
+        private void EnterChase()
+        {
+            _phase = ParentPhase.Chase;
+            _inPickpocketWindow = false;
+            SetBoolIfExists("IsChasing", true);
+            UpdateColor();
+        }
+
+        private void UpdateEmoteAndAudioFeedback()
+        {
+            if (_emoteRenderer != null)
+            {
+                Sprite want = null;
+                if (_phase == ParentPhase.Alert || _phase == ParentPhase.Chase || _phase == ParentPhase.Catch)
+                    want = emoteAlertSprite;
+                else if (_phase == ParentPhase.Investigating)
+                    want = emoteQuestionSprite;
+                else if (_phase == ParentPhase.AtWindowSpot && parentRole == L3_ParentRole.Dad)
+                    want = emoteSleepSprite;
+
+                _emoteRenderer.sprite = want;
+                _emoteRenderer.enabled = want != null;
+                if (want != null)
+                {
+                    float maxDim = Mathf.Max(0.01f, Mathf.Max(want.bounds.size.x, want.bounds.size.y));
+                    float invScale = Mathf.Abs(transform.lossyScale.x) > 0.01f ? 1f / Mathf.Abs(transform.lossyScale.x) : 1f;
+                    float s = (0.65f / maxDim) * invScale;
+                    _emoteRenderer.transform.localScale = new Vector3(s, s, 1f);
+                }
+            }
+
+            float falloff = ComputeAudioFalloff();
+            if (_sfxSource != null && footstepClip != null && _currentMoveSpeed > 0.1f && Time.time >= _nextStepSoundTime)
+            {
+                float vol = (_phase == ParentPhase.Chase ? 0.85f : 0.55f) * falloff;
+                if (vol > 0.02f) _sfxSource.PlayOneShot(footstepClip, vol);
+                _nextStepSoundTime = Time.time + (_phase == ParentPhase.Chase ? 0.28f : 0.45f);
+            }
+
+            if (_loopSource != null)
+            {
+                bool shouldSnore = _phase == ParentPhase.AtWindowSpot && parentRole == L3_ParentRole.Dad && snoreClip != null && falloff > 0.02f;
+                if (shouldSnore)
+                {
+                    if (_loopSource.clip != snoreClip) _loopSource.clip = snoreClip;
+                    _loopSource.volume = 0.55f * falloff;
+                    if (!_loopSource.isPlaying) _loopSource.Play();
+                }
+                else if (_loopSource.isPlaying)
+                {
+                    _loopSource.Stop();
+                }
+            }
+        }
+
+        private float ComputeAudioFalloff()
+        {
+            Transform p = GetActivePlayerTransform(out _);
+            if (p == null) return 0f;
+            return Mathf.Clamp01(1f - Vector2.Distance(transform.position, p.position) / 12f);
         }
 
         private void CheckActiveDetection()
@@ -376,7 +587,8 @@ namespace HouseArrest.L3
                 visionConeLine.SetPosition(i + 1, origin + (Vector3)(dir * rayDist));
             }
 
-            Color coneCol = _phase == ParentPhase.Investigating ? alertConeColor : patrolConeColor;
+            Color coneCol = (_phase == ParentPhase.Investigating || _phase == ParentPhase.Alert || _phase == ParentPhase.Chase || _phase == ParentPhase.Catch)
+                ? alertConeColor : patrolConeColor;
             visionConeLine.startColor = coneCol;
             visionConeLine.endColor = coneCol;
         }
@@ -392,7 +604,7 @@ namespace HouseArrest.L3
 
             bool atWindowSpot = _phase == ParentPhase.AtWindowSpot;
             SetFloatIfExists("Speed", _currentMoveSpeed);
-            SetBoolIfExists("IsChasing", _phase == ParentPhase.Investigating);
+            SetBoolIfExists("IsChasing", _phase == ParentPhase.Chase);
 
             if (parentRole == L3_ParentRole.Mom)
             {
@@ -490,7 +702,9 @@ namespace HouseArrest.L3
                 var door = col.GetComponentInParent<DoorController>();
                 if (door != null && !door.isLocked && !door.isOpen && !door.gameObject.name.Contains("Door_Front"))
                 {
-                    door.TryToggleDoor();
+                    // NPCs ignore needsLockpick just like L2: open the door physically without unlocking player lockpick requirement
+                    door.isOpen = true;
+                    door.ApplyDoorState();
                 }
             }
 
@@ -574,40 +788,55 @@ namespace HouseArrest.L3
             return false;
         }
 
-        private void CheckDirectSightCapture()
+        private Transform GetActivePlayerTransform(out bool isHidden)
         {
+            isHidden = false;
             if (_playerAgent == null) _playerAgent = FindFirstObjectByType<L3_PlayerAgent>();
             if (_playerAgent == null && _player == null) _player = FindFirstObjectByType<L3_WhiteboxPlayer>();
 
-            Transform playerTf = null;
             if (_playerAgent != null)
             {
-                if (_playerAgent.IsHidden) return;
-                playerTf = _playerAgent.transform;
+                isHidden = _playerAgent.IsHidden;
+                return _playerAgent.transform;
             }
-            else if (_player != null)
+            if (_player != null)
             {
-                if (_player.IsHidden) return;
-                playerTf = _player.transform;
+                isHidden = _player.IsHidden;
+                return _player.transform;
             }
-            if (playerTf == null) return;
+            return null;
+        }
+
+        private bool CanSeePlayer(out Vector2 playerPos)
+        {
+            playerPos = Vector2.zero;
+            Transform playerTf = GetActivePlayerTransform(out bool isHidden);
+            if (playerTf == null || isHidden) return false;
 
             Vector2 toPlayer = (Vector2)playerTf.position - (Vector2)transform.position;
             float dist = toPlayer.magnitude;
-            if (dist > visionRange || dist < 0.01f) return;
+            if (dist > visionRange || dist < 0.01f) return false;
 
             float angle = Vector2.Angle(_facingDirection, toPlayer.normalized);
-            if (angle <= visionHalfAngle)
+            if (angle > visionHalfAngle) return false;
+
+            int hitCount = Physics2D.Raycast(transform.position, toPlayer.normalized, _sightFilter, _sightHits, dist);
+            for (int i = 0; i < hitCount; i++)
             {
-                int hitCount = Physics2D.Raycast(transform.position, toPlayer.normalized, _sightFilter, _sightHits, dist);
-                for (int i = 0; i < hitCount; i++)
-                {
-                    var col = _sightHits[i].collider;
-                    if (col == null || col.transform.IsChildOf(transform) || col.CompareTag(L3_Constants.PlayerTag)) continue;
-                    return;
-                }
-                TriggerIfExists("Catch");
-                _bridge.TriggerCaught($"{parentRole} 巡逻时正面抓到你");
+                var col = _sightHits[i].collider;
+                if (col == null || col.transform.IsChildOf(transform) || col.CompareTag(L3_Constants.PlayerTag)) continue;
+                return false;
+            }
+
+            playerPos = playerTf.position;
+            return true;
+        }
+
+        private void CheckDirectSightCapture()
+        {
+            if (CanSeePlayer(out Vector2 seenPos))
+            {
+                EnterAlert(seenPos);
             }
         }
 

@@ -161,6 +161,16 @@ namespace HouseArrest.L3
                 _alertFlashRemaining = Mathf.Max(0f, _alertFlashRemaining - Time.unscaledDeltaTime);
             }
 
+            // Pulse red warning border while Mom or Dad is alerted / actively chasing (matches L2 chase feel)
+            foreach (var p in FindObjectsByType<L3_PickpocketWindowScheduler>(FindObjectsSortMode.None))
+            {
+                if (p != null && p.enabled && p.IsChasingOrAlert)
+                {
+                    _alertFlashRemaining = Mathf.Max(_alertFlashRemaining, 0.35f);
+                    break;
+                }
+            }
+
             if (coreBridge == null || _hasEnding || _hasFailed) return;
 
             bool sharedUiOpenNow = SearchContainerUI.IsOpen || CraftingUI.IsOpen;

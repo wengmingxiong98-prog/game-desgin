@@ -19,11 +19,15 @@ namespace HouseArrest.L3
         [SerializeField] private Vector2 boundsMax = new Vector2(0.0f, 17.0f);
         [SerializeField] private SpriteRenderer bodyRenderer;
         [SerializeField] private Color bribedColor = new Color(0.95f, 0.7f, 0.9f);
+        [SerializeField] private Sprite emoteAlertSprite;
+        [SerializeField] private Sprite emoteHeartSprite;
 
         private L3_CoreBridge _bridge;
         private L3_PlayerAgent _playerAgent;
         private L3_WhiteboxPlayer _player;
         private Animator _animator;
+        private SpriteRenderer _emoteRenderer;
+        private float _emoteHideTime;
         private readonly RaycastHit2D[] _hits = new RaycastHit2D[8];
         private ContactFilter2D _wallFilter;
         private Vector3 _initialPosition;
@@ -44,6 +48,12 @@ namespace HouseArrest.L3
             boundsMax = max;
         }
 
+        public void ConfigureFeedback(Sprite alertSprite, Sprite heartSprite)
+        {
+            emoteAlertSprite = alertSprite;
+            emoteHeartSprite = heartSprite;
+        }
+
         private void Awake()
         {
             _bridge = FindFirstObjectByType<L3_CoreBridge>();
@@ -54,6 +64,15 @@ namespace HouseArrest.L3
             if (bodyRenderer != null) _initialColor = bodyRenderer.color;
             _initialPosition = transform.position;
             _wallFilter = new ContactFilter2D { useTriggers = false };
+
+            var emoteGo = new GameObject("L3_AliceEmote");
+            emoteGo.transform.SetParent(transform, false);
+            float invScale = Mathf.Abs(transform.lossyScale.y) > 0.01f ? 1f / Mathf.Abs(transform.lossyScale.y) : 1f;
+            emoteGo.transform.localPosition = new Vector3(0f, 1.3f * invScale, 0f);
+            _emoteRenderer = emoteGo.AddComponent<SpriteRenderer>();
+            _emoteRenderer.sortingLayerName = "Default";
+            _emoteRenderer.sortingOrder = 1525;
+            _emoteRenderer.enabled = false;
         }
 
         public void ResetForNewRun()
@@ -61,7 +80,21 @@ namespace HouseArrest.L3
             transform.position = _initialPosition;
             _waypointIndex = 0;
             _snitchCooldownTimer = 0f;
+            _emoteHideTime = 0f;
+            if (_emoteRenderer != null) _emoteRenderer.enabled = false;
             if (bodyRenderer != null) bodyRenderer.color = _initialColor;
+        }
+
+        private void ShowEmote(Sprite sp, float seconds)
+        {
+            if (_emoteRenderer == null || sp == null) return;
+            _emoteRenderer.sprite = sp;
+            _emoteRenderer.enabled = true;
+            _emoteHideTime = Time.time + seconds;
+            float maxDim = Mathf.Max(0.01f, Mathf.Max(sp.bounds.size.x, sp.bounds.size.y));
+            float invScale = Mathf.Abs(transform.lossyScale.x) > 0.01f ? 1f / Mathf.Abs(transform.lossyScale.x) : 1f;
+            float s = (0.6f / maxDim) * invScale;
+            _emoteRenderer.transform.localScale = new Vector3(s, s, 1f);
         }
 
         private void Update()
@@ -70,6 +103,11 @@ namespace HouseArrest.L3
             if (_bridge == null || _bridge.IsLevelCleared) return;
 
             WanderStep();
+
+            if (_emoteRenderer != null && _emoteRenderer.enabled && Time.time >= _emoteHideTime)
+            {
+                _emoteRenderer.enabled = false;
+            }
 
             if (_snitchCooldownTimer > 0f)
             {
@@ -175,6 +213,7 @@ namespace HouseArrest.L3
                     _animator.SetTrigger("Spot");
                     _animator.SetTrigger("Shout");
                 }
+                ShowEmote(emoteAlertSprite, 2.2f);
                 _bridge.TriggerAlert("Alice 看到你了，正在跑去向爸妈告状！", transform.position);
             }
         }
@@ -216,6 +255,7 @@ namespace HouseArrest.L3
             bridge.SetFlag(L3_Constants.FlagAliceBribed, true);
             bridge.TryAddItem(L3_ItemId.GarageClue);
             if (bodyRenderer != null) bodyRenderer.color = bribedColor;
+            ShowEmote(emoteHeartSprite, 3.0f);
             bridge.Notify($"成功收买 Alice！她不再告状，并告诉你车库密码：{bridge.GetConfig().garagePasscode}");
         }
 

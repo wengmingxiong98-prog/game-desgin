@@ -218,15 +218,10 @@ namespace HouseArrest.L3
             foreach (var yard in FindObjectsByType<L3_YardDoorExit>(FindObjectsSortMode.None))
                 yard?.ResetForNewRun();
 
-            // Close interior doors cleanly on in-place reset
+            // Reset all interior doors back to L2 initial closed / needsLockpick state
             foreach (var adapter in FindObjectsByType<L3_DoorAdapter>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
-                var dc = adapter != null ? adapter.GetComponent<DoorController>() : null;
-                if (dc != null && dc.isOpen)
-                {
-                    dc.isOpen = false;
-                    dc.ApplyDoorState();
-                }
+                adapter?.ResetToInitialState();
             }
 
             FindFirstObjectByType<L3_WhiteboxHUD>()?.ResetOverlaysForRestart();
@@ -244,10 +239,14 @@ namespace HouseArrest.L3
             onObjectiveUpdated?.Invoke(currentObjective);
             onLevelCleared?.Invoke(exitId, ending);
 
-            if (ending == L3_EndingType.Party)
-                HouseArrest.HUDUI.MissThePartyScreen.OpenPartyEnding();
-            else
-                HouseArrest.HUDUI.MissThePartyScreen.Open();
+            bool automatedRun = L3_AutoPlaytest.Instance != null && L3_AutoPlaytest.Instance.IsRunning;
+            if (!automatedRun)
+            {
+                if (ending == L3_EndingType.Party)
+                    HouseArrest.HUDUI.MissThePartyScreen.OpenPartyEnding();
+                else
+                    HouseArrest.HUDUI.MissThePartyScreen.Open();
+            }
         }
     }
 }

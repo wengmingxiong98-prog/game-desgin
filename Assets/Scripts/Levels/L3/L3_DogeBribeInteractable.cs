@@ -13,13 +13,26 @@ namespace HouseArrest.L3
         [SerializeField] private float barkCooldown = 4f;
         [SerializeField] private SpriteRenderer bodyRenderer;
         [SerializeField] private Color happyColor = new Color(0.45f, 0.85f, 0.55f);
+        [SerializeField] private Sprite emoteBarkSprite;
+        [SerializeField] private Sprite emoteHeartSprite;
+        [SerializeField] private AudioClip barkClip;
 
         private L3_CoreBridge _bridge;
         private L3_PlayerAgent _playerAgent;
         private L3_WhiteboxPlayer _player;
         private Animator _animator;
+        private SpriteRenderer _emoteRenderer;
+        private AudioSource _sfxSource;
         private Color _initialColor = Color.white;
         private float _barkCooldownTimer;
+        private float _emoteHideTime;
+
+        public void ConfigureFeedback(Sprite barkSprite, Sprite heartSprite, AudioClip barkAudio)
+        {
+            emoteBarkSprite = barkSprite;
+            emoteHeartSprite = heartSprite;
+            barkClip = barkAudio;
+        }
 
         private void Awake()
         {
@@ -29,18 +42,50 @@ namespace HouseArrest.L3
             _animator = GetComponentInChildren<Animator>();
             if (bodyRenderer == null) bodyRenderer = GetComponentInChildren<SpriteRenderer>();
             if (bodyRenderer != null) _initialColor = bodyRenderer.color;
+
+            var emoteGo = new GameObject("L3_DogeEmote");
+            emoteGo.transform.SetParent(transform, false);
+            float invScale = Mathf.Abs(transform.lossyScale.y) > 0.01f ? 1f / Mathf.Abs(transform.lossyScale.y) : 1f;
+            emoteGo.transform.localPosition = new Vector3(0f, 1.15f * invScale, 0f);
+            _emoteRenderer = emoteGo.AddComponent<SpriteRenderer>();
+            _emoteRenderer.sortingLayerName = "Default";
+            _emoteRenderer.sortingOrder = 1525;
+            _emoteRenderer.enabled = false;
+
+            _sfxSource = gameObject.AddComponent<AudioSource>();
+            _sfxSource.playOnAwake = false;
+            _sfxSource.spatialBlend = 0f;
         }
 
         public void ResetForNewRun()
         {
             _barkCooldownTimer = 0f;
+            _emoteHideTime = 0f;
+            if (_emoteRenderer != null) _emoteRenderer.enabled = false;
             if (bodyRenderer != null) bodyRenderer.color = _initialColor;
+        }
+
+        private void ShowEmote(Sprite sp, float seconds)
+        {
+            if (_emoteRenderer == null || sp == null) return;
+            _emoteRenderer.sprite = sp;
+            _emoteRenderer.enabled = true;
+            _emoteHideTime = Time.time + seconds;
+            float maxDim = Mathf.Max(0.01f, Mathf.Max(sp.bounds.size.x, sp.bounds.size.y));
+            float invScale = Mathf.Abs(transform.lossyScale.x) > 0.01f ? 1f / Mathf.Abs(transform.lossyScale.x) : 1f;
+            float s = (0.6f / maxDim) * invScale;
+            _emoteRenderer.transform.localScale = new Vector3(s, s, 1f);
         }
 
         private void Update()
         {
             if (_bridge == null) _bridge = FindFirstObjectByType<L3_CoreBridge>();
             if (_bridge == null || _bridge.IsLevelCleared) return;
+
+            if (_emoteRenderer != null && _emoteRenderer.enabled && Time.time >= _emoteHideTime)
+            {
+                _emoteRenderer.enabled = false;
+            }
 
             if (_barkCooldownTimer > 0f)
             {
@@ -79,6 +124,8 @@ namespace HouseArrest.L3
                     _animator.SetTrigger("Spot");
                     _animator.SetTrigger("Bark");
                 }
+                ShowEmote(emoteBarkSprite, 2.2f);
+                if (_sfxSource != null && barkClip != null) _sfxSource.PlayOneShot(barkClip, 0.9f);
                 _bridge.TriggerAlert("Doge 听见脚步声开始狂吠，正在引来父母！", transform.position);
             }
         }
@@ -117,6 +164,7 @@ namespace HouseArrest.L3
             bridge.ConsumeItem(L3_ItemId.PremiumSausage);
             bridge.SetFlag(L3_Constants.FlagDogeBribed, true);
             if (bodyRenderer != null) bodyRenderer.color = happyColor;
+            ShowEmote(emoteHeartSprite, 3.0f);
             bridge.Notify("成功用【高级香肠】收买 Doge！后院路线已安全。");
         }
     }

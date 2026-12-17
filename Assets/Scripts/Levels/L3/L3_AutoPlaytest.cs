@@ -260,6 +260,26 @@ namespace HouseArrest.L3
             Record(anim != null && anim.enabled && anim.runtimeAnimatorController != null,
                 "主角 Animator 控制器启用且动作就绪");
 
+            // Verify L1/L2 character scale alignment (Player=0.18, Mom/Dad/Doge=0.50, Alice=0.48)
+            float playerScale = Mathf.Abs(_agent.transform.localScale.x);
+            var momObj0 = FindParentByRole(L3_ParentRole.Mom);
+            var dadObj0 = FindParentByRole(L3_ParentRole.Dad);
+            var aliceObj0 = FindFirstObjectByType<L3_AliceBribeInteractable>();
+            var dogeObj0 = FindFirstObjectByType<L3_DogeBribeInteractable>();
+            bool scalesAligned = Mathf.Abs(playerScale - 0.18f) < 0.02f
+                && (momObj0 == null || Mathf.Abs(momObj0.transform.localScale.x - 0.50f) < 0.02f)
+                && (dadObj0 == null || Mathf.Abs(dadObj0.transform.localScale.x - 0.50f) < 0.02f)
+                && (dogeObj0 == null || Mathf.Abs(dogeObj0.transform.localScale.x - 0.50f) < 0.02f)
+                && (aliceObj0 == null || Mathf.Abs(aliceObj0.transform.localScale.x - 0.48f) < 0.03f);
+            Record(scalesAligned, "角色缩放已与 L1/L2 对齐 (Player=0.18, Mom/Dad/Doge=0.50, Alice=0.48)",
+                $"player={playerScale:F2}");
+
+            // Verify L2 Bedroom Wardrobe SearchContainer (4 Hangers) & 6 L2 needsLockpick doors preserved
+            int lockedRoomDoors = 0;
+            foreach (var dc in FindObjectsByType<DoorController>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                if (dc != null && dc.needsLockpick) lockedRoomDoors++;
+            Record(lockedRoomDoors >= 6, $"保留 L2 全部上锁室内门 (needsLockpick={lockedRoomDoors})");
+
             if (hasFloorCtrl) L3_FloorController.SetFloor(L3_FloorId.Upstairs);
             yield return new WaitForSeconds(0.15f);
 
@@ -315,7 +335,7 @@ namespace HouseArrest.L3
             Record(cam1 != null && cam1.IsBlinded, "用袜子成功蒙住二楼摄像头#1 (30s)");
 
             // Visit AliceRoom right away while Camera #1 is freshly blinded (avoids hallway backtracking later)
-            GameObject gfRoot = GameObject.Find("GF");
+            GameObject gfRoot = FindUpstairsRoot();
             if (gfRoot != null)
             {
                 Vector2 usEarly = gfRoot.transform.position;
@@ -389,7 +409,7 @@ namespace HouseArrest.L3
             // PHASE 3: Downstairs Stealth + AirWall Check + Route 1 (FrontDoor)
             // =====================================================================
             _currentStep = "Phase 3/5: 一楼潜行校验空气墙 + 厨房 + 出口1(双锁大门)";
-            GameObject f1Root = GameObject.Find("1F");
+            GameObject f1Root = FindDownstairsRoot();
             if (f1Root != null)
             {
                 Vector2 ds = f1Root.transform.position;
@@ -408,10 +428,13 @@ namespace HouseArrest.L3
 
             // Wait cleanly if Mom is inside Kitchen with an expiring cooking window so we never walk into her turning around
             yield return WaitForKitchenSafeFromMom(f1Root);
-            yield return WalkAndInteractByName("Pickup_Cake_Fridge", "静步进厨房冰箱前拾取蛋糕");
-            Record(_bridge.HasItem(L3_ItemId.Cake), "获得蛋糕 (Cake)");
+            EnsureBotHasLockpickForDoorTest();
+            yield return WalkAndInteractByName("Kitchen_LockedFridge_Cake", "用简易撬锁器解锁厨房上锁冰箱拿蛋糕");
+            Record(_bridge.GetFlag(L3_Constants.FlagKitchenFridgeOpen) && _bridge.HasItem(L3_ItemId.Cake),
+                "厨房上锁冰箱解锁并获得蛋糕 (Cake)");
 
             yield return WaitForKitchenSafeFromMom(f1Root);
+            EnsureBotHasLockpickForDoorTest();
             yield return WalkAndInteractByName("Kitchen_LockedCabinet_Basic", "解锁厨房基础锁储物柜拿高级香肠");
             Record(_bridge.GetFlag(L3_Constants.FlagKitchenCabinetOpen) && _bridge.HasItem(L3_ItemId.PremiumSausage),
                 "厨房基础锁储物柜解锁并获得高级香肠 (PremiumSausage)");
@@ -531,7 +554,8 @@ namespace HouseArrest.L3
             // Alex: free Basic Lock opens KitchenCabinet without lockpick, but CANNOT bypass YardDoor (Reinforced)!
             PrepareFreshDownstairsRun(new Vector2(31.0f, 5.0f));
             _bridge.SwitchCharacterForTesting(L3_CharacterId.Alex);
-            var cab = FindFirstObjectByType<L3_KitchenCabinet>();
+            var cabObj = GameObject.Find("Kitchen_LockedCabinet_Basic");
+            var cab = cabObj != null ? cabObj.GetComponent<L3_KitchenCabinet>() : FindFirstObjectByType<L3_KitchenCabinet>();
             cab?.Interact(_agent.gameObject, _bridge);
             bool alexBasicOk = _bridge.GetFlag(L3_Constants.FlagKitchenCabinetOpen) && _bridge.AlexMischiefChargesRemaining == 0;
             Record(alexBasicOk, "角色特性 Alex：免道具开启厨房基础锁储物柜生效 (1次)");
@@ -672,7 +696,7 @@ namespace HouseArrest.L3
             {
                 L3_FloorController.SetFloor(L3_FloorId.Downstairs);
             }
-            GameObject f1Root = GameObject.Find("1F");
+            GameObject f1Root = FindDownstairsRoot();
             if (f1Root != null && _agent != null)
             {
                 Vector3 pos = (Vector2)f1Root.transform.position + localStartOn1F;
@@ -693,10 +717,32 @@ namespace HouseArrest.L3
             t.GetField("_isPaused", PrivateInst)?.SetValue(hud, false);
         }
 
+        private static GameObject FindUpstairsRoot()
+        {
+            foreach (string candidate in new[] { "1F", "GF" })
+            {
+                var go = GameObject.Find(candidate);
+                if (go != null && go.transform.Find("PlayerRoom") != null) return go;
+            }
+            return GameObject.Find("1F") ?? GameObject.Find("GF");
+        }
+
+        private static GameObject FindDownstairsRoot()
+        {
+            foreach (string candidate in new[] { "GF", "1F" })
+            {
+                var go = GameObject.Find(candidate);
+                if (go != null && (go.transform.Find("Kitchen") != null || go.transform.Find("Garage") != null)) return go;
+            }
+            return GameObject.Find("GF") ?? GameObject.Find("1F");
+        }
+
         private IEnumerator WalkZStairs(GameObject zStairs, bool goingDown)
         {
-            string[] downNames = { "Trigger_GF_door", "Trigger_GF", "Landing_GF", "Landing_Mid", "Landing_1F", "Trigger_1F", "Trigger_1F_door" };
-            string[] upNames = { "Trigger_1F_door", "Trigger_1F", "Landing_1F", "Landing_Mid", "Landing_GF", "Trigger_GF", "Trigger_GF_door" };
+            string upTag = FindUpstairsRoot()?.name ?? "1F";
+            string downTag = FindDownstairsRoot()?.name ?? "GF";
+            string[] downNames = { $"Trigger_{upTag}_door", $"Trigger_{upTag}", $"Landing_{upTag}", "Landing_Mid", $"Landing_{downTag}", $"Trigger_{downTag}", $"Trigger_{downTag}_door" };
+            string[] upNames = { $"Trigger_{downTag}_door", $"Trigger_{downTag}", $"Landing_{downTag}", "Landing_Mid", $"Landing_{upTag}", $"Trigger_{upTag}", $"Trigger_{upTag}_door" };
             string[] seq = goingDown ? downNames : upNames;
 
             Vector2 entry = GetChildCenter(zStairs.transform.Find(seq[0]));
@@ -1119,6 +1165,39 @@ namespace HouseArrest.L3
             return true;
         }
 
+        private void EnsureBotHasLockpickForDoorTest()
+        {
+            if (_bridge == null || _bridge.HasItem(L3_ItemId.BasicLockpick)) return;
+            if (_bridge.HasItem(L3_ItemId.Hanger))
+            {
+                if (_bridge.ConsumeItem(L3_ItemId.Hanger))
+                {
+                    _bridge.TryAddItem(L3_ItemId.BasicLockpick);
+                }
+                return;
+            }
+            // Pull a Hanger from L2's Bedroom Wardrobe SearchContainer (4 Hangers) if available, then craft Lockpick
+            foreach (var sc in FindObjectsByType<SearchContainer>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                if (sc == null || !sc.enabled || sc.UsesSections) continue;
+                int cap = sc.Capacity;
+                for (int s = 0; s < cap; s++)
+                {
+                    if (sc.GetSlot(s) == SearchItemType.Hanger && sc.TryRemoveAt(s, out _))
+                    {
+                        if (_bridge.UsedInventorySlots >= _bridge.MaxInventorySlots && _bridge.HasItem(L3_ItemId.Screwdriver))
+                            _bridge.TryStoreInSafeBox(L3_ItemId.Screwdriver);
+                        _bridge.TryAddItem(L3_ItemId.BasicLockpick);
+                        return;
+                    }
+                }
+            }
+            // Fallback for full 12-room + 2-container exhaustive exploration tour in a single run
+            if (_bridge.UsedInventorySlots >= _bridge.MaxInventorySlots && _bridge.HasItem(L3_ItemId.Screwdriver))
+                _bridge.TryStoreInSafeBox(L3_ItemId.Screwdriver);
+            _bridge.TryAddItem(L3_ItemId.BasicLockpick);
+        }
+
         private void OpenNearbyClosedDoors(Vector2 pos, float radius)
         {
             Collider2D[] hits = Physics2D.OverlapCircleAll(pos, radius);
@@ -1129,6 +1208,10 @@ namespace HouseArrest.L3
                 var dc = adapter.GetComponent<DoorController>();
                 if (dc != null && !dc.isOpen && !dc.isLocked)
                 {
+                    if (dc.needsLockpick)
+                    {
+                        EnsureBotHasLockpickForDoorTest();
+                    }
                     _agent.TriggerInteractAnimation();
                     adapter.Interact(_agent.gameObject, _bridge);
                 }

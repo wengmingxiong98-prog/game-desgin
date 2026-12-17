@@ -56,6 +56,16 @@ namespace HouseArrest.L3.Editor
         private const string ChestSpritePath = "Assets/Scenes/Sprites/chest.png";
         private const string ToolboxLockedSpritePath = "Assets/Prefabs/Interactables/Art/Toolbox_Locked.png";
 
+        // L2 Emotes & Audio clips (reused read-only from Assets/Art/L2 & Assets/Audio/L2)
+        private const string EmoteAlertPath = "Assets/Art/L2/ThirdParty/Kenney/Emotes/emote_alert.png";
+        private const string EmoteQuestionPath = "Assets/Art/L2/ThirdParty/Kenney/Emotes/emote_question.png";
+        private const string EmoteSleepPath = "Assets/Art/L2/ThirdParty/Kenney/Emotes/emote_sleep.png";
+        private const string EmoteBarkPath = "Assets/Art/L2/ThirdParty/Kenney/Emotes/emote_bark.png";
+        private const string EmoteHeartPath = "Assets/Art/L2/ThirdParty/Kenney/Emotes/emote_heart.png";
+        private const string AudioFootstepPath = "Assets/Audio/L2/ThirdParty/footstep.ogg";
+        private const string AudioSnorePath = "Assets/Audio/L2/ThirdParty/snore.ogg";
+        private const string AudioDogBarkPath = "Assets/Audio/L2/ThirdParty/dog_bark.wav";
+
         [MenuItem("HouseArrest/L3/Create L3 Scene from L2 Map", priority = 1)]
         public static void CreateL3FromL2Map()
         {
@@ -123,7 +133,8 @@ namespace HouseArrest.L3.Editor
             Vector2 us = upstairsRoot != null ? (Vector2)upstairsRoot.transform.position : Vector2.zero;
             Vector2 ds = downstairsRoot != null ? (Vector2)downstairsRoot.transform.position : new Vector2(-8.15f, -1f);
 
-            // Strip L2-only gameplay objects while keeping 100% of L2's decorated rooms, furniture, garage, garden & ZStairs
+            // Strip L2-only gameplay objects while keeping 100% of L2's decorated rooms, furniture, garage, garden,
+            // 6 lockpick room doors, bedroom wardrobe hangers & ZStairs
             if (usingL2Map)
             {
                 DestroyIfExists("FrontDoorRoute");
@@ -131,6 +142,7 @@ namespace HouseArrest.L3.Editor
                 DestroyIfExists("L2 Wardrobe Search UI");
                 DestroyIfExists("L2Floors");
                 DestroyIfExists("StairCorridor");
+                DestroyIfExists("Level HUD");
                 DestroyChildIfExists(upstairsRoot, "L2_Content");
                 DestroyChildIfExists(upstairsRoot, "Dad Public Patrol");
                 DestroyChildIfExists(downstairsRoot, "L2_Content");
@@ -152,6 +164,10 @@ namespace HouseArrest.L3.Editor
                         foreach (var go in toRemove) Object.DestroyImmediate(go);
                     }
                 }
+
+                // Strip all L2 runtime MonoBehaviours (L2FrontDoorRoute, L2HUD, L2Floor*, L2PlayerPhysics, etc.)
+                // so zero L2 gameplay runs on top of L3
+                StripAllL2RuntimeScripts(scene);
 
                 // Align imprecise adjacent-room AirWall boundaries (WashRoom<->Kitchen, Study<->PlayerRoom,
                 // Alice<->Study, MainBedRoom<->Bath/TV, Hallway<->Garage, missing DadTVRoom walls, stray x=34 column)
@@ -206,19 +222,34 @@ namespace HouseArrest.L3.Editor
             L3_WhiteboxHUD hud = managers.AddComponent<L3_WhiteboxHUD>();
             managers.AddComponent<L3_SceneDoorGuard>();
 
-            // Wrap all existing DoorControllers from the map so legacy Input never throws and L3 doors behave properly
+            // Wrap all existing DoorControllers from L2 map:
+            // - Preserve L2's 6 needsLockpick room doors + compactOpenVisual/fittedClosedVisual visuals (Option A)
+            // - Keep Door_Front locked for L3 Exit1_FrontDoor (double-lock / Mom backup key)
+            // - Unlock Door_Backyard (L2 used Yard Key which doesn't exist in L3; L3 Exit3_YardDoor handles reinforced lock)
             var existingDoors = Object.FindObjectsByType<DoorController>(FindObjectsInactive.Include, FindObjectsSortMode.None);
             foreach (var door in existingDoors)
             {
                 if (door == null) continue;
+                door.interactionHandledExternally = true;
                 door.enabled = false;
                 if (door.gameObject.name.Contains("Door_Front"))
                 {
-                    // Front door is handled by Exit1_FrontDoor (double-lock / Mom backup key)
                     door.isLocked = true;
+                    door.needsLockpick = false;
+                    door.ApplyDoorState();
                     continue;
                 }
-                door.isLocked = false;
+                if (door.gameObject.name.Contains("Door_Backyard"))
+                {
+                    door.isLocked = false;
+                    door.needsLockpick = false;
+                }
+                else
+                {
+                    // Preserve L2's needsLockpick state on Study/DadTV/Parents/Alice/Kitchen/Bathroom1F!
+                    door.isLocked = false;
+                }
+                door.ApplyDoorState();
                 if (door.GetComponent<L3_DoorAdapter>() == null)
                 {
                     door.gameObject.AddComponent<L3_DoorAdapter>();
@@ -276,10 +307,21 @@ namespace HouseArrest.L3.Editor
                 CreatePoint("WP_Alice_3", upstairsGameplay.transform, us + new Vector2(-3.0f, 4.0f)),
                 CreatePoint("WP_Alice_4", upstairsGameplay.transform, us + new Vector2(-3.0f, -2.5f))
             };
-            var aliceObj = CreateArtInteractable("NPC_Alice", upstairsGameplay.transform, us + new Vector2(-3.0f, 14.0f), AlicePrefabPath, new Vector2(1.2f, 1.2f), new Color(0.95f, 0.45f, 0.78f, 0.9f), markerSprite, "Alice", scaleOverride: 0.85f);
+            // Load L2 Emote sprites & Audio clips for L3 NPCs
+            Sprite emoteAlert = LoadFirstSprite(EmoteAlertPath);
+            Sprite emoteQuestion = LoadFirstSprite(EmoteQuestionPath);
+            Sprite emoteSleep = LoadFirstSprite(EmoteSleepPath);
+            Sprite emoteBark = LoadFirstSprite(EmoteBarkPath);
+            Sprite emoteHeart = LoadFirstSprite(EmoteHeartPath);
+            AudioClip stepClip = AssetDatabase.LoadAssetAtPath<AudioClip>(AudioFootstepPath);
+            AudioClip snoreClip = AssetDatabase.LoadAssetAtPath<AudioClip>(AudioSnorePath);
+            AudioClip barkClip = AssetDatabase.LoadAssetAtPath<AudioClip>(AudioDogBarkPath);
+
+            var aliceObj = CreateArtInteractable("NPC_Alice", upstairsGameplay.transform, us + new Vector2(-3.0f, 14.0f), AlicePrefabPath, new Vector2(1.2f, 1.2f), new Color(0.95f, 0.45f, 0.78f, 0.9f), markerSprite, "Alice", scaleOverride: 0.48f);
             var aliceComp = aliceObj.AddComponent<L3_AliceBribeInteractable>();
             aliceComp.ConfigureWaypoints(aliceWPs);
             aliceComp.ConfigureBounds(us + new Vector2(-5.0f, -4.0f), us + new Vector2(-1.0f, 15.8f));
+            aliceComp.ConfigureFeedback(emoteAlert, emoteHeart);
 
             // Camera #1 (Real Interactable_Camera prefab in upstairs hallway)
             var cam1 = CreateArtInteractable("Camera_1_Upstairs", upstairsGameplay.transform, us + new Vector2(-2.5f, 16.0f), CameraPrefabPath, new Vector2(0.9f, 0.9f), new Color(1f, 0.95f, 0.25f, 0.9f), markerSprite, "摄像头#1");
@@ -320,12 +362,14 @@ namespace HouseArrest.L3.Editor
             CreateStretchedSpriteProp("NailedWindow_Kitchen", downstairsGameplay.transform, ds + new Vector2(25.5f, 3.5f), new Vector2(1.0f, 2.2f), Color.white, boardedWindowSprite, "钉死窗户")
                 .AddComponent<L3_NailedWindowFeedback>();
 
-            // Kitchen: Real Cake prefab in front of L2 Fridge (25.4, 7.2) + KitchenToolbox in front of CoffeeCounter (31.1, 7.2)
-            var cakeObj = CreateArtInteractable("Pickup_Cake_Fridge", downstairsGameplay.transform, ds + new Vector2(25.4f, 5.8f), CakePrefabPath, new Vector2(0.85f, 0.85f), new Color(1f, 0.72f, 0.84f), markerSprite, "蛋糕");
-            cakeObj.AddComponent<L3_ItemPickup>().Configure(L3_ItemId.Cake, "厨房冰箱");
+            // Kitchen: BOTH bribe food items are LOCKED in L3 (Basic Lock -> BasicLockpick or Alex trait):
+            // 1) Locked Fridge -> Cake (bribes Alice for Garage passcode)
+            // 2) Locked Storage Cabinet -> Premium Sausage (bribes Doge in Garden Yard)
+            var lockedFridge = CreateArtInteractable("Kitchen_LockedFridge_Cake", downstairsGameplay.transform, ds + new Vector2(25.4f, 5.8f), CakePrefabPath, new Vector2(0.85f, 0.85f), new Color(1f, 0.72f, 0.84f), markerSprite, "厨房上锁冰箱\n(基础锁·蛋糕)");
+            lockedFridge.AddComponent<L3_KitchenCabinet>().Configure("厨房上锁冰箱", L3_ItemId.Cake, L3_Constants.FlagKitchenFridgeOpen, L3_Constants.FlagAliceBribed);
 
-            var kitchenCab = CreateArtInteractable("Kitchen_LockedCabinet_Basic", downstairsGameplay.transform, ds + new Vector2(31.8f, 6.2f), KitchenToolboxPrefabPath, new Vector2(1.8f, 1.3f), new Color(0.82f, 0.6f, 0.3f, 0.9f), markerSprite, "厨房上锁储物柜\n(基础锁)");
-            kitchenCab.AddComponent<L3_KitchenCabinet>();
+            var kitchenCab = CreateArtInteractable("Kitchen_LockedCabinet_Basic", downstairsGameplay.transform, ds + new Vector2(31.8f, 6.2f), KitchenToolboxPrefabPath, new Vector2(1.8f, 1.3f), new Color(0.82f, 0.6f, 0.3f, 0.9f), markerSprite, "厨房上锁储物柜\n(基础锁·高级香肠)");
+            kitchenCab.AddComponent<L3_KitchenCabinet>().Configure("厨房上锁储物柜", L3_ItemId.PremiumSausage, L3_Constants.FlagKitchenCabinetOpen, L3_Constants.FlagDogeBribed);
 
             // Garage: Crowbar in front of L2 Tool_Bench (33.0, -12.8), clear of BlackCar_On_Lift (34.23, -16.0)
             CreateArtPickup("Pickup_Crowbar_Garage", downstairsGameplay.transform, ds + new Vector2(33.0f, -13.8f), L3_ItemId.Crowbar, "车库工具台", CrowbarSpritePath, markerSprite);
@@ -342,8 +386,10 @@ namespace HouseArrest.L3.Editor
                 CreatePoint("WP_Mom_2", downstairsGameplay.transform, ds + new Vector2(40.0f, 4.0f)),
                 CreatePoint("WP_Mom_3", downstairsGameplay.transform, ds + new Vector2(35.5f, 4.0f))
             };
-            var momObj = CreateArtInteractable("NPC_Mom", downstairsGameplay.transform, ds + new Vector2(40.0f, 14.0f), MomPrefabPath, new Vector2(1.3f, 1.3f), new Color(0.9f, 0.25f, 0.38f, 0.9f), markerSprite, "Mom", scaleOverride: 0.72f);
-            momObj.AddComponent<L3_PickpocketWindowScheduler>().Configure(L3_ParentRole.Mom, L3_ItemId.MomBackupKey, momWPs, momCookSpot, Vector2.up, momKitchenDoorway);
+            var momObj = CreateArtInteractable("NPC_Mom", downstairsGameplay.transform, ds + new Vector2(40.0f, 14.0f), MomPrefabPath, new Vector2(1.3f, 1.3f), new Color(0.9f, 0.25f, 0.38f, 0.9f), markerSprite, "Mom", scaleOverride: 0.50f);
+            var momSched = momObj.AddComponent<L3_PickpocketWindowScheduler>();
+            momSched.Configure(L3_ParentRole.Mom, L3_ItemId.MomBackupKey, momWPs, momCookSpot, Vector2.up, momKitchenDoorway);
+            momSched.ConfigureFeedback(emoteAlert, emoteQuestion, emoteSleep, stepClip);
 
             // Dad (Real NPC_Dad prefab: Patrol Living Room <-> Sofa (48.0, 12.6) facing TVStand (51.9, 17.2) -> GarageRemote #17)
             Transform dadDozeSpot = CreatePoint("Spot_Dad_TVSofa", downstairsGameplay.transform, ds + new Vector2(48.5f, 13.8f));
@@ -354,12 +400,14 @@ namespace HouseArrest.L3.Editor
                 CreatePoint("WP_Dad_3", downstairsGameplay.transform, ds + new Vector2(51.5f, 6.5f)),
                 CreatePoint("WP_Dad_4", downstairsGameplay.transform, ds + new Vector2(45.5f, 6.5f))
             };
-            var dadObj = CreateArtInteractable("NPC_Dad", downstairsGameplay.transform, ds + new Vector2(45.5f, 15.0f), DadPrefabPath, new Vector2(1.4f, 1.4f), new Color(0.8f, 0.38f, 0.2f, 0.9f), markerSprite, "Dad", scaleOverride: 0.72f);
-            dadObj.AddComponent<L3_PickpocketWindowScheduler>().Configure(L3_ParentRole.Dad, L3_ItemId.GarageRemote, dadWPs, dadDozeSpot, Vector2.up);
+            var dadObj = CreateArtInteractable("NPC_Dad", downstairsGameplay.transform, ds + new Vector2(45.5f, 15.0f), DadPrefabPath, new Vector2(1.4f, 1.4f), new Color(0.8f, 0.38f, 0.2f, 0.9f), markerSprite, "Dad", scaleOverride: 0.50f);
+            var dadSched = dadObj.AddComponent<L3_PickpocketWindowScheduler>();
+            dadSched.Configure(L3_ParentRole.Dad, L3_ItemId.GarageRemote, dadWPs, dadDozeSpot, Vector2.up);
+            dadSched.ConfigureFeedback(emoteAlert, emoteQuestion, emoteSleep, stepClip, snoreClip);
 
-            // Doge (Real NPC_Doge prefab inside L2's Garden Yard -> Premium Sausage #18)
-            var dogeObj = CreateArtInteractable("NPC_Doge", downstairsGameplay.transform, ds + new Vector2(58.0f, -14.5f), DogePrefabPath, new Vector2(1.2f, 1.2f), new Color(0.9f, 0.7f, 0.25f, 0.9f), markerSprite, "Doge", scaleOverride: 0.85f);
-            dogeObj.AddComponent<L3_DogeBribeInteractable>();
+            // Doge (Real NPC_Doge prefab inside L2's Garden Yard -> Premium Sausage #18, aligned to L2 scale 0.50)
+            var dogeObj = CreateArtInteractable("NPC_Doge", downstairsGameplay.transform, ds + new Vector2(58.0f, -14.5f), DogePrefabPath, new Vector2(1.2f, 1.2f), new Color(0.9f, 0.7f, 0.25f, 0.9f), markerSprite, "Doge", scaleOverride: 0.50f);
+            dogeObj.AddComponent<L3_DogeBribeInteractable>().ConfigureFeedback(emoteBark, emoteHeart, barkClip);
 
             // Cameras #2 (Entrance) & #3 (Yard) using Real Interactable_Camera prefab
             var cam2 = CreateArtInteractable("Camera_2_Entrance", downstairsGameplay.transform, ds + new Vector2(44.0f, 16.5f), CameraPrefabPath, new Vector2(0.9f, 0.9f), new Color(1f, 0.95f, 0.25f, 0.9f), markerSprite, "摄像头#2");
@@ -400,6 +448,9 @@ namespace HouseArrest.L3.Editor
                 }
             }
 
+            // Align player scale strictly with L1 & L2 (0.18, 0.18)
+            Vector3 psCur = playerInstance.transform.localScale;
+            playerInstance.transform.localScale = new Vector3(0.18f, 0.18f, psCur.z > 0.01f ? psCur.z : 1f);
             playerInstance.tag = L3_Constants.PlayerTag;
             var agent = playerInstance.GetComponent<L3_PlayerAgent>();
             if (agent == null) agent = playerInstance.AddComponent<L3_PlayerAgent>();
@@ -455,15 +506,22 @@ namespace HouseArrest.L3.Editor
             if (downstairsRoot != null) downList.Add(downstairsRoot);
             if (downstairsGameplay != null) downList.Add(downstairsGameplay);
 
-            Transform flightUp = zStairs.transform.Find("Flight_A (GF)");
-            Transform flightDown = zStairs.transform.Find("Flight_B (1F)");
+            string upName = upstairsRoot != null ? upstairsRoot.name : "1F";
+            string downName = downstairsRoot != null ? downstairsRoot.name : "GF";
+
+            Transform flightUp = zStairs.transform.Find($"Flight_A ({upName})")
+                ?? zStairs.transform.Find("Flight_A (1F)")
+                ?? zStairs.transform.Find("Flight_A (GF)");
+            Transform flightDown = zStairs.transform.Find($"Flight_B ({downName})")
+                ?? zStairs.transform.Find("Flight_B (GF)")
+                ?? zStairs.transform.Find("Flight_B (1F)");
             if (flightUp != null) upList.Add(flightUp.gameObject);
             if (flightDown != null) downList.Add(flightDown.gameObject);
 
             var floorCtrl = managers.AddComponent<L3_FloorController>();
             floorCtrl.ConfigureRoots(upList.ToArray(), downList.ToArray(), L3_FloorId.Upstairs);
 
-            // Attach L3_FloorTrigger onto all ZStairs Trigger_* zones
+            // Attach L3_FloorTrigger onto all ZStairs Trigger_* zones (matches current L2 naming: 1F=Upstairs, GF=Downstairs)
             foreach (Transform child in zStairs.transform)
             {
                 if (child == null || !child.name.StartsWith("Trigger_")) continue;
@@ -471,7 +529,7 @@ namespace HouseArrest.L3.Editor
                 if (col == null) continue;
                 col.isTrigger = true;
 
-                bool isDownstairs = child.name.Contains("_1F");
+                bool isDownstairs = child.name.Contains("_" + downName);
                 bool isDoor = child.name.EndsWith("_door");
                 var trig = child.GetComponent<L3_FloorTrigger>() ?? child.gameObject.AddComponent<L3_FloorTrigger>();
                 trig.Configure(isDownstairs ? L3_FloorId.Downstairs : L3_FloorId.Upstairs, isDoor);
@@ -489,12 +547,20 @@ namespace HouseArrest.L3.Editor
                 GameObject go = mb.gameObject;
                 mb.enabled = false;
 
+                bool isBedroomWardrobe = go.name == "HidingSpot_Wardrobe"
+                    || (go.transform.parent != null && go.transform.parent.name.Contains("PlayerRoom"));
+
                 foreach (var childMb in go.GetComponentsInChildren<MonoBehaviour>(true))
                 {
                     if (childMb == null) continue;
                     string cn = childMb.GetType().Name;
-                    if (cn == "GroundYSort" || cn == "SearchContainer" || cn == "Wardrobe")
+                    if (cn == "GroundYSort" || cn == "Wardrobe")
                     {
+                        childMb.enabled = false;
+                    }
+                    else if (cn == "SearchContainer" && !isBedroomWardrobe)
+                    {
+                        // Keep Bedroom Wardrobe's SearchContainer (4 Hangers!) enabled to fund L2's 6 lockpick doors!
                         childMb.enabled = false;
                     }
                 }
@@ -503,6 +569,9 @@ namespace HouseArrest.L3.Editor
                     if (sg != null) { sg.sortingLayerName = "Default"; sg.sortingOrder = 1500; }
                 foreach (var sr in go.GetComponentsInChildren<SpriteRenderer>(true))
                     if (sr != null) { sr.sortingLayerName = "Default"; sr.sortingOrder = 1500; }
+
+                // Bedroom wardrobe stays a SearchContainer (4 Hangers) just like L2; other wardrobes act as L3 hiding spots
+                if (isBedroomWardrobe) continue;
 
                 var rootCol = go.GetComponent<Collider2D>();
                 if (rootCol == null)
@@ -652,6 +721,25 @@ namespace HouseArrest.L3.Editor
                         int mapped = 100 + Mathf.Clamp((sg.sortingOrder + 6000) / 5, 0, 1200);
                         sg.sortingLayerName = "Default";
                         sg.sortingOrder = mapped;
+                    }
+                }
+            }
+        }
+
+        private static void StripAllL2RuntimeScripts(Scene scene)
+        {
+            foreach (var root in scene.GetRootGameObjects())
+            {
+                if (root == null) continue;
+                var mbs = root.GetComponentsInChildren<MonoBehaviour>(true);
+                for (int i = 0; i < mbs.Length; i++)
+                {
+                    var mb = mbs[i];
+                    if (mb == null) continue;
+                    string tn = mb.GetType().Name;
+                    if (tn.StartsWith("L2") || tn == "LevelHUDBridge")
+                    {
+                        Object.DestroyImmediate(mb);
                     }
                 }
             }
