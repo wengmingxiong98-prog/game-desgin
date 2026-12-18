@@ -13,6 +13,9 @@ public static class SearchUIState
     // Optional level-specific scope (e.g. stacked floors). Unset in other levels.
     public static System.Func<Component, bool> InteractionScope { get; set; }
     public static bool Allows(Component target) => InteractionScope == null || InteractionScope(target);
+    public static System.Func<bool> LevelModalOpen { get; set; }
+    public static bool HasOpenModal => SearchContainerUI.IsOpen || CraftingUI.IsOpen ||
+        L2WardrobeLootUI.IsOpen || LevelModalOpen?.Invoke() == true;
 
     public static bool InteractPressed
     {
@@ -45,6 +48,7 @@ public static class SearchUIState
     {
         InteractionBlocked = false;
         InteractionScope = null;
+        LevelModalOpen = null;
         LastInteractionFrame = -1;
         LastModalEscapeFrame = -1;
     }

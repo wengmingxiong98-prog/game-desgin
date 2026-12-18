@@ -16,7 +16,7 @@ namespace HouseArrest.L3.Editor
     {
         private const string TargetScenePath = "Assets/Scenes/L3_Countermeasures.unity";
 
-        [MenuItem("HouseArrest/L3/Run Auto-Playtest (Zero-Damage All 3 Exits)", priority = 10)]
+        [MenuItem("HouseArrest/L3/Run Auto-Playtest (All 7 Routes Visual Showcase)", priority = 10)]
         public static void RunAutoPlaytestInPlayMode()
         {
             if (EditorApplication.isPlaying)
@@ -40,6 +40,7 @@ namespace HouseArrest.L3.Editor
             EditorApplication.isPlaying = true;
         }
 
+        [MenuItem("HouseArrest/L3/Test Game Over and Retry", priority = 15)]
         public static void TestFailureModalInPlayMode()
         {
             if (EditorApplication.isPlaying)
@@ -66,23 +67,26 @@ namespace HouseArrest.L3.Editor
         /// <summary>
         /// Full headless PlayMode runner for Unity CLI (invoke WITHOUT -quit):
         ///   Unity -batchmode -projectPath ... -executeMethod HouseArrest.L3.Editor.L3_AutoPlaytestMenu.BatchmodeBuildAndPlaytest
-        /// Rebuilds L3_Countermeasures.unity, runs static audit, enters real Play Mode, runs L3_AutoPlaytest to completion,
+        /// Audits the checked-in scene, enters Play Mode, runs L3_AutoPlaytest to completion,
         /// and exits Unity with code 0 (PASS, 0 captures, 0 errors) or 1 (FAIL / timeout).
         /// </summary>
         public static void BatchmodeBuildAndPlaytest()
         {
-            BatchmodeBuildAndAudit();
-            EditorSceneManager.OpenScene(TargetScenePath, OpenSceneMode.Single);
+            if (!AuditScene())
+            {
+                EditorApplication.Exit(1);
+                return;
+            }
 
             L3_AutoPlaytest.AutoStartOnNextPlay = true;
             L3_AutoPlaytest.ExitUnityWhenDone = true;
 
-            double timeoutAt = EditorApplication.timeSinceStartup + 240.0;
+            double timeoutAt = EditorApplication.timeSinceStartup + 480.0;
             EditorApplication.update += () =>
             {
                 if (EditorApplication.timeSinceStartup > timeoutAt)
                 {
-                    Debug.LogError("[L3_Batchmode] PlayMode test timed out after 240s!");
+                    Debug.LogError("[L3_Batchmode] PlayMode test timed out after 480s!");
                     EditorApplication.Exit(2);
                 }
             };
@@ -92,17 +96,23 @@ namespace HouseArrest.L3.Editor
 
         /// <summary>
         /// Entry point for headless Unity CLI (-batchmode -quit -executeMethod HouseArrest.L3.Editor.L3_AutoPlaytestMenu.BatchmodeBuildAndAudit).
-        /// Rebuilds L3_Countermeasures.unity from L2_House.unity silently (no dialogs) and audits all L3 components & colliders.
+        /// Audits the saved L3 scene with the same build profile used to launch it.
         /// </summary>
         public static void BatchmodeBuildAndAudit()
         {
+            if (!AuditScene()) EditorApplication.Exit(1);
+        }
+
+        private static bool AuditScene()
+        {
             var sb = new StringBuilder();
-            sb.AppendLine($"=== L3 Batchmode Build & Audit ({DateTime.Now:yyyy-MM-dd HH:mm:ss}) ===");
+            sb.AppendLine($"=== L3 Scene Audit ({DateTime.Now:yyyy-MM-dd HH:mm:ss}) ===");
+            bool ok = false;
 
             try
             {
-                L3_BaseMapIntegrator.BuildL3SceneSilent(preferL2Map: true);
                 Scene scene = EditorSceneManager.OpenScene(TargetScenePath, OpenSceneMode.Single);
+                int buildIndex = SceneUtility.GetBuildIndexByScenePath(TargetScenePath);
 
                 int missingScripts = CountMissingScripts(scene);
                 var bridge = UnityEngine.Object.FindFirstObjectByType<L3_CoreBridge>();
@@ -118,6 +128,7 @@ namespace HouseArrest.L3.Editor
                 var craftUi = UnityEngine.Object.FindFirstObjectByType<CraftingUI>(FindObjectsInactive.Include);
 
                 sb.AppendLine($"Scene: {scene.path}");
+                sb.AppendLine($"Build index: {buildIndex}");
                 sb.AppendLine($"Missing Scripts: {missingScripts}");
                 sb.AppendLine($"L3_CoreBridge: {(bridge != null ? "OK" : "MISSING")}");
                 sb.AppendLine($"L3_LevelController: {(controller != null ? "OK" : "MISSING")}");
@@ -131,7 +142,7 @@ namespace HouseArrest.L3.Editor
                 sb.AppendLine($"SearchContainerUI: {(searchUi != null ? "OK" : "MISSING")}");
                 sb.AppendLine($"CraftingUI: {(craftUi != null ? "OK" : "MISSING")}");
 
-                bool ok = missingScripts == 0 && bridge != null && controller != null && agent != null
+                ok = buildIndex >= 0 && missingScripts == 0 && bridge != null && controller != null && agent != null
                     && floorCtrl != null && floorTriggers.Length == 6 && cameras.Length == 3
                     && parents.Length == 2 && searchUi != null && craftUi != null;
                 sb.AppendLine($"RESULT: {(ok ? "PASS" : "FAIL")}");
@@ -147,6 +158,7 @@ namespace HouseArrest.L3.Editor
             string reportPath = Path.Combine(logDir, "L3_Batchmode_Audit.txt");
             File.WriteAllText(reportPath, sb.ToString(), Encoding.UTF8);
             Debug.Log(sb.ToString());
+            return ok;
         }
 
         private static int CountMissingScripts(Scene scene)

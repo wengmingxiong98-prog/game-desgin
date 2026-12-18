@@ -49,6 +49,7 @@ public sealed class L2LevelCompletePanel : MonoBehaviour
         neverCaught = bridge == null || bridge.RemainingChances >= bridge.MaximumChances;
         float target = TimeTargetSeconds;
         stars = 1 + (neverCaught ? 1 : 0) + (seconds <= target ? 1 : 0);
+        GameSession.RecordLevelTime(2, seconds);
         LevelProgress.CompleteLevel(2, stars);
     }
 

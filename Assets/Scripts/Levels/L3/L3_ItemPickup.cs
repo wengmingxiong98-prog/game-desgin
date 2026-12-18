@@ -71,7 +71,6 @@ namespace HouseArrest.L3
             // Do not respawn items whose target progression flag is already permanently completed
             if (itemId == L3_ItemId.Key1 && bridge.GetFlag(L3_Constants.FlagFrontLock1Open)) return;
             if (itemId == L3_ItemId.Cake && bridge.GetFlag(L3_Constants.FlagAliceBribed)) return;
-            if (itemId == L3_ItemId.BasicLockpick && bridge.GetFlag(L3_Constants.FlagKitchenCabinetOpen)) return;
 
             // Only respawn if player neither holds it nor stored it in SafeBox
             bool inSafe = bridge.SafeBoxSnapshot.TryGetValue(itemId, out int safeCount) && safeCount > 0;

@@ -92,6 +92,7 @@ public sealed class L1LevelCompletePanel : MonoBehaviour
                 players[i].SetMovementLocked(true);
 
         // Placeholder rating: at least 1 star on completion; unlocks L2 in Level Selection.
+        GameSession.RecordLevelTime(1, L1LevelStats.ElapsedSeconds);
         LevelProgress.CompleteLevel(1, L1LevelStats.Stars);
     }
 

@@ -111,9 +111,13 @@ namespace HouseArrest.L3.Editor
                 if (!overwrite) return;
             }
 
-            // Copy template scene as a brand-new asset so L2_House.unity and Base.unity are NEVER modified
-            AssetDatabase.DeleteAsset(TargetScenePath);
-            if (!AssetDatabase.CopyAsset(sourceScenePath, TargetScenePath))
+            // An existing L3 scene keeps its .meta GUID and all build profile references.
+            if (File.Exists(TargetScenePath))
+            {
+                File.Copy(sourceScenePath, TargetScenePath, overwrite: true);
+                AssetDatabase.ImportAsset(TargetScenePath, ImportAssetOptions.ForceSynchronousImport);
+            }
+            else if (!AssetDatabase.CopyAsset(sourceScenePath, TargetScenePath))
             {
                 if (interactiveDialogs) EditorUtility.DisplayDialog("复制失败", $"无法复制 {sourceScenePath} 到 {TargetScenePath}。", "知道了");
                 return;
@@ -334,7 +338,7 @@ namespace HouseArrest.L3.Editor
             var aliceComp = aliceObj.AddComponent<L3_AliceBribeInteractable>();
             aliceComp.ConfigureWaypoints(aliceWPs);
             aliceComp.ConfigureBounds(us + new Vector2(-5.0f, -4.0f), us + new Vector2(-1.0f, 15.8f));
-            aliceComp.ConfigureFeedback(emoteAlert, emoteHeart);
+            aliceComp.ConfigureFeedback(emoteAlert, emoteHeart, stepClip);
 
             // Camera #1 (Real Interactable_Camera prefab in upstairs hallway)
             var cam1 = CreateArtInteractable("Camera_1_Upstairs", upstairsGameplay.transform, us + new Vector2(-2.5f, 16.0f), CameraPrefabPath, new Vector2(0.9f, 0.9f), new Color(1f, 0.95f, 0.25f, 0.9f), markerSprite, "摄像头#1");
@@ -358,7 +362,7 @@ namespace HouseArrest.L3.Editor
             // =========================================================================
 
             // EXIT 1: Double-Lock Front Door (aligned with L2's Door_Front at (40.0, 17.0))
-            CreateZoneInteractable("Exit1_FrontDoor", downstairsGameplay.transform, ds + new Vector2(40.0f, 16.6f), new Vector2(3.0f, 1.1f), new Color(1f, 0.36f, 0.32f, 0.95f), zoneFrameSprite, "出口1：双锁大门")
+            CreateZoneInteractable("Exit1_FrontDoor", downstairsGameplay.transform, ds + new Vector2(40.0f, 15.0f), new Vector2(3.0f, 1.1f), new Color(1f, 0.36f, 0.32f, 0.95f), zoneFrameSprite, "出口1：双锁大门")
                 .AddComponent<L3_FrontDoorExit>();
 
             // EXIT 2: Garage Gate (inside L2's Racing/Repair Garage, left exit wall)
@@ -390,7 +394,7 @@ namespace HouseArrest.L3.Editor
             CreateHidingSpot("Hide_GarageShelf", downstairsGameplay.transform, ds + new Vector2(40.8f, -14.5f), "车库货架", zoneFrameSprite);
             CreateHidingSpot("Hide_KitchenShelf", downstairsGameplay.transform, ds + new Vector2(26.5f, 1.5f), "厨房货架", zoneFrameSprite);
 
-            // Mom (Real NPC_Mom prefab: Patrol Entrance/Dining <-> Kitchen Doorway (y=3..4) <-> SinkStoveCounter (27.6, 7.2))
+            // Mom patrols the entrance before cooking in the kitchen.
             Transform momKitchenDoorway = CreatePoint("Doorway_Mom_Kitchen", downstairsGameplay.transform, ds + new Vector2(33.5f, 4.0f));
             Transform momCookSpot = CreatePoint("Spot_Mom_Cooking", downstairsGameplay.transform, ds + new Vector2(27.6f, 5.5f));
             Transform[] momWPs =
@@ -404,8 +408,8 @@ namespace HouseArrest.L3.Editor
             momSched.Configure(L3_ParentRole.Mom, L3_ItemId.MomBackupKey, momWPs, momCookSpot, Vector2.up, momKitchenDoorway);
             momSched.ConfigureFeedback(emoteAlert, emoteQuestion, emoteSleep, stepClip);
 
-            // Dad (Real NPC_Dad prefab: Patrol Living Room <-> Sofa (48.0, 12.6) facing TVStand (51.9, 17.2) -> GarageRemote #17)
-            Transform dadDozeSpot = CreatePoint("Spot_Dad_TVSofa", downstairsGameplay.transform, ds + new Vector2(48.5f, 13.8f));
+            // The seat leaves room for the player capsule behind Dad, on the TV side of the sofa collider.
+            Transform dadDozeSpot = CreatePoint("Spot_Dad_TVSofa", downstairsGameplay.transform, ds + new Vector2(48.5f, 14.7f));
             Transform[] dadWPs =
             {
                 CreatePoint("WP_Dad_1", downstairsGameplay.transform, ds + new Vector2(45.5f, 15.0f)),
@@ -467,6 +471,7 @@ namespace HouseArrest.L3.Editor
             playerInstance.tag = L3_Constants.PlayerTag;
             var agent = playerInstance.GetComponent<L3_PlayerAgent>();
             if (agent == null) agent = playerInstance.AddComponent<L3_PlayerAgent>();
+            agent.ConfigureAudio(stepClip);
             GameObject[] allCharPrefabs =
             {
                 AssetDatabase.LoadAssetAtPath<GameObject>(PlayerAlexPrefabPath),
@@ -481,7 +486,7 @@ namespace HouseArrest.L3.Editor
                 AssetDatabase.LoadAssetAtPath<SpriteLibraryAsset>(LeoLibPath),
                 AssetDatabase.LoadAssetAtPath<SpriteLibraryAsset>(MiaLibPath),
                 AssetDatabase.LoadAssetAtPath<SpriteLibraryAsset>(NinaLibPath),
-                interactRadius: 2.8f,
+                interactRadius: 2.2f,
                 prefabs: allCharPrefabs
             );
 

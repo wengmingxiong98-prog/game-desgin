@@ -32,6 +32,8 @@ namespace HouseArrest.L3
         private float _captureGraceUntil;
         private bool _levelCleared;
         private CharacterData _runtimeTestCharacterData;
+        private string _pendingUpstairsAlert;
+        private float _upstairsAlertExpires;
 
         public L3_LevelConfig Config => config;
         public L3_CharacterId ActiveCharacter => activeCharacter;
@@ -61,6 +63,10 @@ namespace HouseArrest.L3
             SyncCharacterFromMenuSession();
             InitializeSessionState();
         }
+
+        private void OnEnable() => L3_FloorController.OnFloorChanged += HandleFloorChanged;
+
+        private void OnDisable() => L3_FloorController.OnFloorChanged -= HandleFloorChanged;
 
         private void SyncCharacterFromMenuSession()
         {
@@ -106,8 +112,9 @@ namespace HouseArrest.L3
             var cfg = GetConfig();
             _remainingChances = MaxChances;
             _alexMischiefChargesRemaining = activeCharacter == L3_CharacterId.Alex ? 1 : 0;
-            _remainingPartySeconds = cfg.partyTimeLimitSeconds;
+            _remainingPartySeconds = Mathf.Max(0f, cfg.partyTimeLimitSeconds - GameSession.ElapsedBeforeCountermeasures);
             _levelCleared = false;
+            _pendingUpstairsAlert = null;
             OnInventoryChanged?.Invoke();
         }
 
@@ -207,6 +214,7 @@ namespace HouseArrest.L3
                 case L3_ItemId.Bedsheet: searchType = SearchItemType.Bedsheet; return true;
                 case L3_ItemId.BedsheetRope: searchType = SearchItemType.BedsheetRope; return true;
                 case L3_ItemId.ReinforcedLockpickKit: searchType = SearchItemType.LockpickKit; return true;
+                case L3_ItemId.GarageRemote: searchType = SearchItemType.GarageRemote; return true;
                 default: searchType = SearchItemType.None; return false;
             }
         }
@@ -257,25 +265,18 @@ namespace HouseArrest.L3
             {
                 // Enforce unified capacity across both PlayerBackpack AND L3-only items (e.g. GarageRemote)
                 int freeUnified = zeroSlot ? amount : Mathf.Max(0, MaxInventorySlots - UsedInventorySlots);
-                int toAdd = Mathf.Min(amount, freeUnified);
-
-                int added = 0;
-                for (int i = 0; i < toAdd; i++)
-                {
-                    if (!PlayerBackpack.Instance.TryAddItem(st)) break;
-                    added++;
-                }
-
-                if (added == 0)
+                var backpack = PlayerBackpack.Instance;
+                if (amount > freeUnified || amount > backpack.Capacity - backpack.UsedSlots)
                 {
                     string fullMsg = $"背包已满（{UsedInventorySlots}/{MaxInventorySlots}），请先存入安全箱！";
-                    PlayerBackpack.Instance.ShowMessage(fullMsg);
+                    backpack.ShowMessage(fullMsg);
                     Notify(fullMsg);
                     return false;
                 }
 
+                for (int i = 0; i < amount; i++) backpack.TryAddItem(st);
                 string gainMsg = $"获得道具：{L3_Constants.GetItemDisplayName(item)}";
-                PlayerBackpack.Instance.ShowMessage(gainMsg);
+                backpack.ShowMessage(gainMsg);
                 Notify(gainMsg);
                 OnInventoryChanged?.Invoke();
                 return true;
@@ -362,6 +363,7 @@ namespace HouseArrest.L3
                 case SearchItemType.Bedsheet: item = L3_ItemId.Bedsheet; return true;
                 case SearchItemType.BedsheetRope: item = L3_ItemId.BedsheetRope; return true;
                 case SearchItemType.LockpickKit: item = L3_ItemId.ReinforcedLockpickKit; return true;
+                case SearchItemType.GarageRemote: item = L3_ItemId.GarageRemote; return true;
                 default: item = L3_ItemId.None; return false;
             }
         }
@@ -398,7 +400,7 @@ namespace HouseArrest.L3
                 return false;
             }
 
-            ConsumeItem(item, 1);
+            if (!ConsumeItem(item, 1)) return false;
             _safeBox[item] = count + 1;
             Notify($"已存入安全箱：{L3_Constants.GetItemDisplayName(item)}");
             OnInventoryChanged?.Invoke();
@@ -462,13 +464,34 @@ namespace HouseArrest.L3
         public void TriggerAlert(string source, Vector2 worldPosition)
         {
             Notify($"警报：{source} 发现了异常！");
+            if (L3_FloorController.Instance != null && L3_FloorController.CurrentFloor == L3_FloorId.Upstairs)
+            {
+                _pendingUpstairsAlert = source;
+                _upstairsAlertExpires = Time.time + 12f;
+            }
             OnAlertTriggered?.Invoke(source, worldPosition);
+        }
+
+        private void HandleFloorChanged(L3_FloorId floor)
+        {
+            if (floor != L3_FloorId.Downstairs || _pendingUpstairsAlert == null) return;
+            string source = _pendingUpstairsAlert;
+            _pendingUpstairsAlert = null;
+            if (Time.time > _upstairsAlertExpires || _levelCleared) return;
+
+            foreach (var trigger in FindObjectsByType<L3_FloorTrigger>(FindObjectsSortMode.None))
+            {
+                if (!trigger.IsDownstairsEntrance) continue;
+                OnAlertTriggered?.Invoke(source, trigger.Center);
+                break;
+            }
         }
 
         public void TriggerCaught(string reason)
         {
             if (_levelCleared || _remainingChances <= 0 || Time.time < _captureGraceUntil) return;
             _captureGraceUntil = Time.time + 1.5f;
+            _pendingUpstairsAlert = null;
 
             _remainingChances = Mathf.Max(0, _remainingChances - 1);
             ConfiscateCarriedItems();
@@ -495,7 +518,8 @@ namespace HouseArrest.L3
             int stars = ending == L3_EndingType.Party
                 ? (_remainingChances >= MaxChances ? 3 : 2)
                 : 1;
-            LevelProgress.CompleteLevel(3, stars);
+            if (L3_AutoPlaytest.Instance == null || !L3_AutoPlaytest.Instance.IsRunning)
+                LevelProgress.CompleteLevel(3, stars);
 
             string endingLabel = ending == L3_EndingType.Party
                 ? "Party（准时赶上 Sam 的派对！）"

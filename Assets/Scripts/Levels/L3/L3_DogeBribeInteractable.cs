@@ -78,6 +78,11 @@ namespace HouseArrest.L3
             _emoteRenderer.transform.localScale = new Vector3(s, s, 1f);
         }
 
+        private void OnDisable()
+        {
+            if (_sfxSource != null && _sfxSource.isPlaying) _sfxSource.Stop();
+        }
+
         private void Update()
         {
             if (_bridge == null) _bridge = FindFirstObjectByType<L3_CoreBridge>();
@@ -126,7 +131,12 @@ namespace HouseArrest.L3
                     _animator.SetTrigger("Bark");
                 }
                 ShowEmote(emoteBarkSprite, 2.2f);
-                if (_sfxSource != null && barkClip != null) _sfxSource.PlayOneShot(barkClip, 0.9f);
+                if (_sfxSource != null && barkClip != null
+                    && (L3_FloorController.Instance == null || L3_FloorController.CurrentFloor == L3_FloorId.Downstairs))
+                {
+                    float falloff = Mathf.Clamp01(1f - dist / 12f);
+                    if (falloff > 0.02f) _sfxSource.PlayOneShot(barkClip, 1.0f * falloff);
+                }
                 _bridge.TriggerAlert("Doge 听见脚步声开始狂吠，正在引来父母！", transform.position);
             }
         }

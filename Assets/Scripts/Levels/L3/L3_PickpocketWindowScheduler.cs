@@ -4,7 +4,9 @@
 // 4-state AI: Patrol -> MovingToWindow (vision active) -> AtWindowSpot (full window timer starts on arrival!)
 // plus Investigating state reacting to OnAlertTriggered (cameras, Alice, Doge, hearing, failed pickpockets).
 
+using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Tilemaps;
 
 namespace HouseArrest.L3
 {
@@ -81,6 +83,9 @@ namespace HouseArrest.L3
         private bool _alreadyPickpocketed;
         private float _stateTimer;
         private float _movingToWindowElapsed;
+        private Tilemap _windowGround;
+        private List<Vector2> _windowPath;
+        private int _windowPathIndex;
         private float _hearingCooldownTimer;
         private float _sightResumeGraceTimer;
         private float _currentMoveSpeed;
@@ -97,6 +102,7 @@ namespace HouseArrest.L3
         public bool IsPickpocketWindowActive => _phase == ParentPhase.AtWindowSpot && !_alreadyPickpocketed;
         public bool IsChasingOrAlert => _phase == ParentPhase.Alert || _phase == ParentPhase.Chase || _phase == ParentPhase.Catch;
         public Vector2 FacingDirection => _facingDirection;
+        public AudioClip FootstepClip => footstepClip;
 
         public void Configure(L3_ParentRole role, L3_ItemId reward, Transform[] waypoints, Transform spot, Vector2 spotFacing, Transform doorway = null)
         {
@@ -186,6 +192,8 @@ namespace HouseArrest.L3
             {
                 _bridge.OnAlertTriggered -= HandleAlertTriggered;
             }
+            if (_loopSource != null && _loopSource.isPlaying) _loopSource.Stop();
+            if (_sfxSource != null && _sfxSource.isPlaying) _sfxSource.Stop();
         }
 
         private void OnDestroy()
@@ -253,6 +261,7 @@ namespace HouseArrest.L3
         public void ResetForNewRun()
         {
             transform.position = _initialPosition;
+            _facingDirection = Vector2.down;
             _waypointIndex = 0;
             _phase = ParentPhase.Patrol;
             _inPickpocketWindow = false;
@@ -261,9 +270,11 @@ namespace HouseArrest.L3
             _alreadyPickpocketed = false;
             _stateTimer = GetPatrolDuration();
             _movingToWindowElapsed = 0f;
+            _windowPath = null;
             _hearingCooldownTimer = 0f;
             _sightResumeGraceTimer = 0f;
             _lastSeenPlayerTime = -99f;
+            _lastAlertNotifyTime = -99f;
             _currentMoveSpeed = 0f;
             if (_loopSource != null && _loopSource.isPlaying) _loopSource.Stop();
             if (_emoteRenderer != null) _emoteRenderer.enabled = false;
@@ -310,6 +321,7 @@ namespace HouseArrest.L3
                         _hasReachedWindowDoorway = windowDoorway == null;
                         _returningViaDoorway = false;
                         _movingToWindowElapsed = 0f;
+                        _windowPath = null;
                         UpdateColor();
                     }
                     else
@@ -339,7 +351,7 @@ namespace HouseArrest.L3
                             _bridge.Notify(hint);
                         }
                     }
-                    else if (_movingToWindowElapsed > 14f)
+                    else if (_movingToWindowElapsed > (parentRole == L3_ParentRole.Dad ? 22f : 14f))
                     {
                         // Safety valve: never deadlock indefinitely in MovingToWindow
                         _phase = ParentPhase.Patrol;
@@ -416,7 +428,8 @@ namespace HouseArrest.L3
                     }
 
                     Transform activePlayer = GetActivePlayerTransform(out bool playerHidden);
-                    if (activePlayer != null && !playerHidden && Vector2.Distance(transform.position, activePlayer.position) <= catchDistance)
+                    if (activePlayer != null && !playerHidden && Vector2.Distance(transform.position, activePlayer.position) <= catchDistance
+                        && HasClearSightLine(activePlayer.position))
                     {
                         _phase = ParentPhase.Catch;
                         _stateTimer = 0.25f;
@@ -513,20 +526,37 @@ namespace HouseArrest.L3
             float falloff = ComputeAudioFalloff();
             if (_sfxSource != null && footstepClip != null && _currentMoveSpeed > 0.1f && Time.time >= _nextStepSoundTime)
             {
-                float vol = (_phase == ParentPhase.Chase ? 0.85f : 0.55f) * falloff;
+                float vol = (_phase == ParentPhase.Chase ? 0.9f : 0.6f) * falloff;
                 if (vol > 0.02f) _sfxSource.PlayOneShot(footstepClip, vol);
-                _nextStepSoundTime = Time.time + (_phase == ParentPhase.Chase ? 0.28f : 0.45f);
+                _nextStepSoundTime = Time.time + (_phase == ParentPhase.Chase ? 0.26f : 0.42f);
             }
 
             if (_loopSource != null)
             {
-                bool shouldSnore = _phase == ParentPhase.AtWindowSpot && parentRole == L3_ParentRole.Dad && (snoreClip != null || tvStaticClip != null) && falloff > 0.02f;
-                if (shouldSnore)
+                AudioClip wantClip = null;
+                float wantVol = 0f;
+                if (parentRole == L3_ParentRole.Dad && falloff > 0.02f)
                 {
-                    AudioClip wantClip = snoreClip != null ? snoreClip : tvStaticClip;
-                    if (_loopSource.clip != wantClip) _loopSource.clip = wantClip;
-                    _loopSource.volume = (wantClip == snoreClip ? 0.55f : 0.25f) * falloff;
-                    if (!_loopSource.isPlaying) _loopSource.Play();
+                    if (_phase == ParentPhase.AtWindowSpot && snoreClip != null)
+                    {
+                        wantClip = snoreClip;
+                        wantVol = 0.8f * falloff;
+                    }
+                    else if ((_phase == ParentPhase.Patrol || _phase == ParentPhase.MovingToWindow)
+                             && tvStaticClip != null
+                             && windowSpot != null
+                             && Vector2.Distance(transform.position, windowSpot.position) <= 5.0f)
+                    {
+                        wantClip = tvStaticClip;
+                        wantVol = 0.25f * falloff;
+                    }
+                }
+
+                if (wantClip != null)
+                {
+                    if (_loopSource.clip != wantClip) { _loopSource.clip = wantClip; _loopSource.Play(); }
+                    else if (!_loopSource.isPlaying) _loopSource.Play();
+                    _loopSource.volume = wantVol;
                 }
                 else if (_loopSource.isPlaying)
                 {
@@ -537,6 +567,9 @@ namespace HouseArrest.L3
 
         private float ComputeAudioFalloff()
         {
+            // Match L2Sound: mute downstairs audio completely when player is upstairs
+            if (L3_FloorController.Instance != null && L3_FloorController.CurrentFloor != L3_FloorId.Downstairs)
+                return 0f;
             Transform p = GetActivePlayerTransform(out _);
             if (p == null) return 0f;
             return Mathf.Clamp01(1f - Vector2.Distance(transform.position, p.position) / 12f);
@@ -744,6 +777,8 @@ namespace HouseArrest.L3
         private bool MoveTowardWindowSpotStep()
         {
             if (windowSpot == null) return true;
+            if (parentRole == L3_ParentRole.Dad)
+                return FollowPathToSofa();
 
             if (windowDoorway != null && !_hasReachedWindowDoorway)
             {
@@ -751,6 +786,47 @@ namespace HouseArrest.L3
                 {
                     _hasReachedWindowDoorway = true;
                 }
+                return false;
+            }
+
+            return MoveStepToward(windowSpot.position, moveSpeed);
+        }
+
+        private bool FollowPathToSofa()
+        {
+            if (_windowPath == null)
+            {
+                Vector2 seat = windowSpot.position;
+                if (_windowGround == null)
+                {
+                    foreach (var tilemap in FindObjectsByType<Tilemap>(FindObjectsSortMode.None))
+                    {
+                        if (tilemap.name != "Ground" || !tilemap.HasTile(tilemap.WorldToCell(seat))) continue;
+                        _windowGround = tilemap;
+                        break;
+                    }
+                }
+
+                if (_windowGround == null) return MoveStepToward(seat, moveSpeed);
+                _windowPath = L2Grid.FindPath(_windowGround, transform.position, seat);
+                _windowPathIndex = 0;
+            }
+
+            if (_windowPathIndex < _windowPath.Count)
+            {
+                // Grid waypoints already account for furniture. The local obstacle lookahead
+                // can stall on the inside of a narrow turn, so reach each corner before turning.
+                Vector2 position = transform.position;
+                Vector2 waypoint = _windowPath[_windowPathIndex];
+                Vector2 next = Vector2.MoveTowards(position, waypoint, moveSpeed * Time.deltaTime);
+                Vector2 travelled = next - position;
+                if (travelled.sqrMagnitude > 0.00001f)
+                {
+                    _facingDirection = travelled.normalized;
+                    _currentMoveSpeed = moveSpeed;
+                    transform.position = new Vector3(next.x, next.y, transform.position.z);
+                }
+                if ((next - waypoint).sqrMagnitude < 0.0025f) _windowPathIndex++;
                 return false;
             }
 
@@ -782,10 +858,10 @@ namespace HouseArrest.L3
         {
             Vector2 pos = transform.position;
             Vector2 delta = target - pos;
-            if (delta.magnitude < 0.35f) return true;
+            if (delta.sqrMagnitude <= 0.35f * 0.35f) return true;
 
             Vector2 dir = delta.normalized;
-            float step = speed * Time.deltaTime;
+            float step = Mathf.Min(speed * Time.deltaTime, delta.magnitude);
             if (IsBlockedByWall(pos, dir, step + 0.35f))
             {
                 Vector2 altX = new Vector2(Mathf.Sign(delta.x), 0f);
@@ -842,7 +918,15 @@ namespace HouseArrest.L3
             float angle = Vector2.Angle(_facingDirection, toPlayer.normalized);
             if (angle > visionHalfAngle) return false;
 
-            int hitCount = Physics2D.Raycast(transform.position, toPlayer.normalized, _sightFilter, _sightHits, dist);
+            if (!HasClearSightLine(playerTf.position)) return false;
+            playerPos = playerTf.position;
+            return true;
+        }
+
+        private bool HasClearSightLine(Vector2 target)
+        {
+            Vector2 delta = target - (Vector2)transform.position;
+            int hitCount = Physics2D.Raycast(transform.position, delta.normalized, _sightFilter, _sightHits, delta.magnitude);
             for (int i = 0; i < hitCount; i++)
             {
                 var col = _sightHits[i].collider;
@@ -850,7 +934,6 @@ namespace HouseArrest.L3
                 return false;
             }
 
-            playerPos = playerTf.position;
             return true;
         }
 
@@ -870,19 +953,21 @@ namespace HouseArrest.L3
             }
         }
 
-        private bool IsPlayerBehindAndSneaking(GameObject interactor, L3_LevelConfig cfg)
+        private static bool IsPlayerSneaking(GameObject interactor)
         {
             var agent = interactor.GetComponent<L3_PlayerAgent>();
             var wp = interactor.GetComponent<L3_WhiteboxPlayer>();
-            bool sneaking = agent != null
+            return agent != null
                 ? (agent.IsSneaking || L3_InputHelper.IsSneaking())
                 : (wp != null ? wp.IsSneaking : L3_InputHelper.IsSneaking());
-            if (!sneaking) return false;
+        }
 
-            Vector2 dirToPlayer = ((Vector2)interactor.transform.position - (Vector2)transform.position).normalized;
-            Vector2 backDir = -_facingDirection.normalized;
-            float angleFromBack = Vector2.Angle(backDir, dirToPlayer);
-            return angleFromBack <= cfg.pickpocketBehindAngle * 0.5f;
+        internal bool IsBehindInReach(Vector2 position, L3_LevelConfig cfg)
+        {
+            Vector2 offset = position - (Vector2)transform.position;
+            return offset.sqrMagnitude >= 0.01f && offset.sqrMagnitude <= cfg.pickpocketRange * cfg.pickpocketRange &&
+                Vector2.Angle(-_facingDirection, offset) <= cfg.pickpocketBehindAngle * 0.5f &&
+                HasClearSightLine(position);
         }
 
         #region IL3_Interactable
@@ -907,20 +992,20 @@ namespace HouseArrest.L3
 
             if (_phase != ParentPhase.AtWindowSpot)
             {
-                HandlePickpocketFailure(bridge, $"{parentRole} 正在巡逻，现在不能扒窃！");
+                HandlePickpocketFailure(bridge, interactor.transform.position, $"{parentRole} 正在巡逻，现在不能扒窃！");
                 return;
             }
 
-            float maxRange = Mathf.Max(cfg.pickpocketRange, 2.2f);
-            if (Vector2.Distance(interactor.transform.position, transform.position) > maxRange)
+            if (Vector2.Distance(interactor.transform.position, transform.position) > cfg.pickpocketRange ||
+                !HasClearSightLine(interactor.transform.position))
             {
                 bridge.Notify($"距离太远！请再靠近 {parentRole} 背后一些再按 E。");
                 return;
             }
 
-            if (!IsPlayerBehindAndSneaking(interactor, cfg))
+            if (!IsPlayerSneaking(interactor) || !IsBehindInReach(interactor.transform.position, cfg))
             {
-                HandlePickpocketFailure(bridge, $"扒窃失败！必须按住 Shift 静步并绕到 {parentRole} 背后！");
+                HandlePickpocketFailure(bridge, interactor.transform.position, $"扒窃失败！必须按住 Shift 静步并绕到 {parentRole} 背后！");
                 return;
             }
 
@@ -932,7 +1017,7 @@ namespace HouseArrest.L3
             }
         }
 
-        private void HandlePickpocketFailure(L3_CoreBridge bridge, string reason)
+        private void HandlePickpocketFailure(L3_CoreBridge bridge, Vector2 playerPosition, string reason)
         {
             if (bridge.GetConfig().pickpocketFailTriggersImmediateCapture)
             {
@@ -940,11 +1025,8 @@ namespace HouseArrest.L3
             }
             else
             {
-                if (parentRole != L3_ParentRole.Mom || _currentMoveSpeed > 0.1f)
-                {
-                    TriggerIfExists("Alert");
-                }
-                bridge.TriggerAlert(reason, transform.position);
+                EnterAlert(playerPosition);
+                bridge.TriggerAlert(reason, playerPosition);
             }
         }
 

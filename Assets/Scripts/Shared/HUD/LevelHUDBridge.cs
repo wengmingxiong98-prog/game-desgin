@@ -26,6 +26,7 @@ public sealed class LevelHUDBridge : MonoBehaviour
 
     /// <summary>Seconds left on the level's countdown, or null for no countdown ("--:--").</summary>
     public Func<double?> Countdown;
+    public Func<bool> IsPlayerHidden;
 
     // Chances carried over when a level reloads itself after the player is caught (Level 2 does this).
     private static string carriedScene;
@@ -102,8 +103,10 @@ public sealed class LevelHUDBridge : MonoBehaviour
             }
         }
 
-        var player = FindFirstObjectByType<AlexMovement>();
-        hud.SetHidingState(player != null && player.IsHiding);
+        if (IsPlayerHidden != null)
+            hud.SetHidingState(IsPlayerHidden());
+        else
+            hud.SetHidingState(FindFirstObjectByType<AlexMovement>() is AlexMovement player && player.IsHiding);
     }
 
     public void SetObjective(string text)

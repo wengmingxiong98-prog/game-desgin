@@ -13,6 +13,7 @@ namespace HouseArrest.L3
         [Header("Patrol & Bounds")]
         [SerializeField] private Transform[] wanderWaypoints;
         [SerializeField] private float moveSpeed = 1.7f;
+        [SerializeField] private float reportRunSpeed = 3.4f;
         [SerializeField] private float snitchCooldown = 5f;
         [SerializeField] private bool clampToBounds = true;
         [SerializeField] private Vector2 boundsMin = new Vector2(-6.0f, -4.5f);
@@ -21,6 +22,10 @@ namespace HouseArrest.L3
         [SerializeField] private Color bribedColor = new Color(0.95f, 0.7f, 0.9f);
         [SerializeField] private Sprite emoteAlertSprite;
         [SerializeField] private Sprite emoteHeartSprite;
+        [SerializeField] private AudioClip footstepClip;
+
+        private AudioSource _sfxSource;
+        private float _nextStepSoundTime;
 
         private L3_CoreBridge _bridge;
         private L3_PlayerAgent _playerAgent;
@@ -35,6 +40,7 @@ namespace HouseArrest.L3
         private int _waypointIndex;
         private Vector2 _facing = Vector2.down;
         private float _snitchCooldownTimer;
+        private bool _runningToReport;
 
         public void ConfigureWaypoints(Transform[] waypoints)
         {
@@ -48,16 +54,30 @@ namespace HouseArrest.L3
             boundsMax = max;
         }
 
-        public void ConfigureFeedback(Sprite alertSprite, Sprite heartSprite)
+        public void ConfigureFeedback(Sprite alertSprite, Sprite heartSprite, AudioClip stepAudio = null)
         {
             emoteAlertSprite = alertSprite;
             emoteHeartSprite = heartSprite;
+            if (stepAudio != null) footstepClip = stepAudio;
+        }
+
+        private void OnDisable()
+        {
+            if (_sfxSource != null && _sfxSource.isPlaying) _sfxSource.Stop();
         }
 
         private void Awake()
         {
             _bridge = FindFirstObjectByType<L3_CoreBridge>();
             _playerAgent = FindFirstObjectByType<L3_PlayerAgent>();
+            _sfxSource = gameObject.AddComponent<AudioSource>();
+            _sfxSource.playOnAwake = false;
+            _sfxSource.spatialBlend = 0f;
+            if (footstepClip == null)
+            {
+                var p = FindFirstObjectByType<L3_PickpocketWindowScheduler>();
+                if (p != null) footstepClip = p.FootstepClip;
+            }
             _player = FindFirstObjectByType<L3_WhiteboxPlayer>();
             _animator = GetComponentInChildren<Animator>();
             if (bodyRenderer == null) bodyRenderer = GetComponentInChildren<SpriteRenderer>();
@@ -81,6 +101,8 @@ namespace HouseArrest.L3
             transform.position = _initialPosition;
             _waypointIndex = 0;
             _snitchCooldownTimer = 0f;
+            _runningToReport = false;
+            _facing = Vector2.down;
             _emoteHideTime = 0f;
             if (_emoteRenderer != null) _emoteRenderer.enabled = false;
             if (bodyRenderer != null) bodyRenderer.color = _initialColor;
@@ -103,6 +125,11 @@ namespace HouseArrest.L3
             if (_bridge == null) _bridge = FindFirstObjectByType<L3_CoreBridge>();
             if (_bridge == null || _bridge.IsLevelCleared) return;
 
+            if (_runningToReport)
+            {
+                RunToReport();
+                return;
+            }
             WanderStep();
 
             if (_emoteRenderer != null && _emoteRenderer.enabled && Time.time >= _emoteHideTime)
@@ -138,7 +165,7 @@ namespace HouseArrest.L3
             }
 
             Vector2 dir = delta.normalized;
-            float step = moveSpeed * Time.deltaTime;
+            float step = Mathf.Min(delta.magnitude, moveSpeed * Time.deltaTime);
 
             // Block movement if a solid wall is directly ahead
             if (IsBlockedByWall(pos, dir, step + 0.45f))
@@ -147,7 +174,31 @@ namespace HouseArrest.L3
                 return;
             }
 
-            Vector2 next = pos + dir * step;
+            Move(dir, step);
+        }
+
+        private void RunToReport()
+        {
+            Transform reportPoint = wanderWaypoints != null && wanderWaypoints.Length > 0
+                ? wanderWaypoints[wanderWaypoints.Length - 1] : null;
+            Vector2 delta = reportPoint != null ? reportPoint.position - transform.position : Vector3.zero;
+            float step = Mathf.Min(delta.magnitude, reportRunSpeed * Time.deltaTime);
+            if (delta.sqrMagnitude > 0.09f && !IsBlockedByWall(transform.position, delta.normalized, step + 0.3f))
+            {
+                Move(delta.normalized, step);
+                return;
+            }
+
+            _runningToReport = false;
+            _snitchCooldownTimer = snitchCooldown;
+            if (_animator != null && _animator.runtimeAnimatorController != null)
+                _animator.SetTrigger("Shout");
+            _bridge.TriggerAlert("Alice 向父母告状", transform.position);
+        }
+
+        private void Move(Vector2 dir, float step)
+        {
+            Vector2 next = (Vector2)transform.position + dir * step;
             if (clampToBounds)
             {
                 next.x = Mathf.Clamp(next.x, boundsMin.x, boundsMax.x);
@@ -160,6 +211,18 @@ namespace HouseArrest.L3
                 bodyRenderer.flipX = _facing.x > 0f;
             }
             transform.position = new Vector3(next.x, next.y, transform.position.z);
+
+            if (_sfxSource != null && footstepClip != null && Time.time >= _nextStepSoundTime
+                && (L3_FloorController.Instance == null || L3_FloorController.CurrentFloor == L3_FloorId.Upstairs))
+            {
+                Transform pTf = _playerAgent != null ? _playerAgent.transform : (_player != null ? _player.transform : null);
+                if (pTf != null)
+                {
+                    float falloff = Mathf.Clamp01(1f - Vector2.Distance(transform.position, pTf.position) / 12f);
+                    if (falloff > 0.02f) _sfxSource.PlayOneShot(footstepClip, 0.45f * falloff);
+                }
+                _nextStepSoundTime = Time.time + 0.45f;
+            }
         }
 
         private bool IsBlockedByWall(Vector2 origin, Vector2 dir, float distance)
@@ -208,14 +271,13 @@ namespace HouseArrest.L3
                     return;
                 }
 
-                _snitchCooldownTimer = snitchCooldown;
+                _runningToReport = true;
                 if (_animator != null && _animator.runtimeAnimatorController != null)
                 {
                     _animator.SetTrigger("Spot");
-                    _animator.SetTrigger("Shout");
                 }
                 ShowEmote(emoteAlertSprite, 2.2f);
-                _bridge.TriggerAlert("Alice 看到你了，正在跑去向爸妈告状！", transform.position);
+                _bridge.Notify("Alice 看到你了，正在跑去向爸妈告状！");
             }
         }
 
@@ -253,6 +315,7 @@ namespace HouseArrest.L3
             }
 
             bridge.ConsumeItem(L3_ItemId.Cake);
+            _runningToReport = false;
             bridge.SetFlag(L3_Constants.FlagAliceBribed, true);
             bridge.TryAddItem(L3_ItemId.GarageClue);
             if (bodyRenderer != null) bodyRenderer.color = bribedColor;

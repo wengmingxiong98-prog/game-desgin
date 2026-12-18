@@ -47,8 +47,7 @@ namespace HouseArrest.L3
         public static bool InteractPressedThisFrame()
         {
 #if ENABLE_INPUT_SYSTEM
-            var kb = Keyboard.current;
-            return kb != null && kb.eKey.wasPressedThisFrame;
+            return SearchUIState.InteractPressed;
 #else
             return Input.GetKeyDown(KeyCode.E);
 #endif
@@ -80,6 +79,7 @@ namespace HouseArrest.L3
         public static void ConsumeEscapeThisFrame()
         {
             _escapeConsumedFrame = Time.frameCount;
+            SearchUIState.MarkModalEscape();
         }
 
         public static bool BackspacePressedThisFrame()

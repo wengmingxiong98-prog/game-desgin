@@ -17,6 +17,8 @@ namespace HouseArrest.L3
         private Collider2D _playerCollider;
         private static float _lastOnStairsTime = -10f;
         private const float StairMemorySeconds = 0.7f;
+        internal bool IsDownstairsEntrance => targetFloor == L3_FloorId.Downstairs && isDoorTrigger;
+        internal Vector2 Center => _area != null ? (Vector2)_area.bounds.center : (Vector2)transform.position;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStaticState()

@@ -114,6 +114,8 @@ namespace HouseArrest.L3
 
         public void ResetForNewRun()
         {
+            _sweepTimer = 0f;
+            _currentAngle = baseAngleDegrees;
             _blindUntilTime = -10f;
             _suspicionSeconds = 0f;
             _alertSentThisSpotting = false;

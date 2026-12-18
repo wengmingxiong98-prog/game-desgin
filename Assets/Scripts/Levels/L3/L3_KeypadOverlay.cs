@@ -37,6 +37,15 @@ namespace HouseArrest.L3
             _isOpen = false;
             _entered = "";
             _feedback = "";
+            _onSuccess = null;
+            _onCancel = null;
+        }
+
+        private void Cancel()
+        {
+            var callback = _onCancel;
+            Close();
+            callback?.Invoke();
         }
 
         private void Update()
@@ -46,8 +55,7 @@ namespace HouseArrest.L3
             if (L3_InputHelper.EscapePressedThisFrame())
             {
                 L3_InputHelper.ConsumeEscapeThisFrame();
-                Close();
-                _onCancel?.Invoke();
+                Cancel();
                 return;
             }
 
@@ -135,8 +143,7 @@ namespace HouseArrest.L3
             GUILayout.Space(6f);
             if (GUILayout.Button("取消 (ESC)", GUILayout.Height(28f)))
             {
-                Close();
-                _onCancel?.Invoke();
+                Cancel();
             }
 
             GUILayout.EndArea();

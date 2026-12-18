@@ -1,6 +1,7 @@
 // SWE 305 House Arrest - Level 3
 // Orchestrates L3 flow: startup objective, capture respawn, item recovery on respawn, and ending dispatch.
 
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
@@ -118,18 +119,7 @@ namespace HouseArrest.L3
             }
 
             // Respawn player in bedroom (unlocked locks stay open!)
-            L3_FloorController.SetFloor(L3_FloorId.Upstairs);
-            if (playerTransform != null && bedroomSpawnPoint != null)
-            {
-                Vector3 delta = bedroomSpawnPoint.position - playerTransform.position;
-                playerTransform.position = bedroomSpawnPoint.position;
-                L3_StairTransition.NotifyCinemachineWarp(playerTransform, delta);
-                if (mainCamera != null)
-                {
-                    Vector3 camPos = mainCamera.transform.position;
-                    mainCamera.transform.position = new Vector3(bedroomSpawnPoint.position.x, bedroomSpawnPoint.position.y, camPos.z);
-                }
-            }
+            MoveToBedroomSpawn();
 
             // Prevent soft-locks when ConfiscatedSafe is disabled: return confiscated pickups & container rewards
             if (coreBridge != null && !coreBridge.GetConfig().keepConfiscatedSafe)
@@ -183,13 +173,7 @@ namespace HouseArrest.L3
             }
 
             CloseAllActiveModalsAndHide();
-            L3_FloorController.SetFloor(L3_FloorId.Upstairs);
-            if (playerTransform != null && bedroomSpawnPoint != null)
-            {
-                Vector3 delta = bedroomSpawnPoint.position - playerTransform.position;
-                playerTransform.position = bedroomSpawnPoint.position;
-                L3_StairTransition.NotifyCinemachineWarp(playerTransform, delta);
-            }
+            MoveToBedroomSpawn();
 
             foreach (var pickup in _registeredPickups)
             {
@@ -224,11 +208,45 @@ namespace HouseArrest.L3
                 adapter?.ResetToInitialState();
             }
 
+            // Refill bedroom wardrobe's 4 Hangers so consecutive full runs start with identical L2 hanger budget
+            foreach (var sc in FindObjectsByType<SearchContainer>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                if (sc == null || !sc.enabled || sc.UsesSections) continue;
+                bool isBedroomWardrobe = sc.gameObject.name == "HidingSpot_Wardrobe"
+                    || (sc.transform.parent != null && sc.transform.parent.name.Contains("PlayerRoom"));
+                if (!isBedroomWardrobe) continue;
+                int cap = sc.Capacity;
+                for (int s = 0; s < cap; s++)
+                {
+                    if (sc.GetSlot(s) == SearchItemType.None)
+                    {
+                        sc.TryAddItemAt(s, SearchItemType.Hanger);
+                    }
+                }
+            }
+
             FindFirstObjectByType<L3_WhiteboxHUD>()?.ResetOverlaysForRestart();
             L3_FloorController.ForceRefresh();
 
             currentObjective = "逃出家门，冲向派对";
             onObjectiveUpdated?.Invoke(currentObjective);
+        }
+
+        private void MoveToBedroomSpawn()
+        {
+            L3_FloorController.SetFloor(L3_FloorId.Upstairs);
+            if (playerTransform == null || bedroomSpawnPoint == null) return;
+
+            Vector3 spawn = bedroomSpawnPoint.position;
+            Vector3 delta = spawn - playerTransform.position;
+            if (playerTransform.TryGetComponent(out L3_PlayerAgent agent))
+                agent.WarpTo(spawn);
+            else
+                playerTransform.position = spawn;
+
+            L3_StairTransition.NotifyCinemachineWarp(playerTransform, delta);
+            if (mainCamera != null)
+                mainCamera.transform.position = new Vector3(spawn.x, spawn.y, mainCamera.transform.position.z);
         }
 
         private void HandleLevelCleared(L3_ExitId exitId, L3_EndingType ending)
@@ -240,13 +258,27 @@ namespace HouseArrest.L3
             onLevelCleared?.Invoke(exitId, ending);
 
             bool automatedRun = L3_AutoPlaytest.Instance != null && L3_AutoPlaytest.Instance.IsRunning;
-            if (!automatedRun)
+            if (!automatedRun) StartCoroutine(PlayEscapeEnding(exitId, ending));
+        }
+
+        private IEnumerator PlayEscapeEnding(L3_ExitId exitId, L3_EndingType ending)
+        {
+            LevelHUDBridge.Instance?.Hud?.SetCutsceneState(true);
+            if (playerTransform != null && playerTransform.TryGetComponent(out L3_PlayerAgent agent))
             {
-                if (ending == L3_EndingType.Party)
-                    HouseArrest.HUDUI.MissThePartyScreen.OpenPartyEnding();
-                else
-                    HouseArrest.HUDUI.MissThePartyScreen.Open();
+                Vector2 direction = exitId switch
+                {
+                    L3_ExitId.L3_GarageGate => Vector2.left,
+                    L3_ExitId.L3_YardDoor => Vector2.right,
+                    _ => Vector2.up
+                };
+                yield return agent.RunOutOfHouse(direction);
             }
+
+            if (ending == L3_EndingType.Party)
+                HouseArrest.HUDUI.MissThePartyScreen.OpenPartyEnding();
+            else
+                HouseArrest.HUDUI.MissThePartyScreen.Open();
         }
     }
 }

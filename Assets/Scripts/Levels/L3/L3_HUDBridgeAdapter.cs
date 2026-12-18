@@ -3,6 +3,8 @@
 // interaction prompt, hiding state) into the shared team HUD (LevelHUDBridge / HUD.prefab)
 // without modifying any shared HUD script or prefab.
 
+using HouseArrest.MenuUI;
+using HouseArrest.HUDUI;
 using UnityEngine;
 
 namespace HouseArrest.L3
@@ -14,9 +16,14 @@ namespace HouseArrest.L3
         private L3_CoreBridge _coreBridge;
         private L3_LevelController _levelController;
         private L3_PlayerAgent _playerAgent;
+        private L3_PickpocketWindowScheduler[] _cachedParents;
         private string _lastPrompt = "";
         private string _lastObjective = "";
         private bool _wasChasing;
+        private L3_CharacterId? _lastSyncedChar;
+        private int _lastSyncedRemaining = -1;
+        private int _lastSyncedMax = -1;
+        private bool? _lastSyncedTraitAvail;
 
         private void Awake()
         {
@@ -24,10 +31,12 @@ namespace HouseArrest.L3
             _coreBridge = FindFirstObjectByType<L3_CoreBridge>();
             _levelController = FindFirstObjectByType<L3_LevelController>();
             _playerAgent = FindFirstObjectByType<L3_PlayerAgent>();
+            _cachedParents = FindObjectsByType<L3_PickpocketWindowScheduler>(FindObjectsSortMode.None);
 
             if (_hudBridge != null)
             {
                 _hudBridge.Countdown = () => _coreBridge != null ? (double?)Mathf.Max(0f, _coreBridge.RemainingPartySeconds) : null;
+                _hudBridge.IsPlayerHidden = () => _playerAgent != null && _playerAgent.IsHidden;
             }
         }
 
@@ -52,7 +61,7 @@ namespace HouseArrest.L3
             }
         }
 
-        private void Update()
+        private void LateUpdate()
         {
             if (_hudBridge == null || !LevelHUDBridge.IsActive) return;
             if (_coreBridge == null) _coreBridge = FindFirstObjectByType<L3_CoreBridge>();
@@ -72,14 +81,18 @@ namespace HouseArrest.L3
                 _hudBridge.SetObjective(obj);
             }
 
-            // Chase detection flash
+            // Chase detection flash (use cached parent array to avoid per-frame scene scans)
             bool chasingNow = false;
-            foreach (var p in FindObjectsByType<L3_PickpocketWindowScheduler>(FindObjectsSortMode.None))
+            if (_cachedParents != null)
             {
-                if (p != null && p.enabled && p.IsChasingOrAlert)
+                for (int i = 0; i < _cachedParents.Length; i++)
                 {
-                    chasingNow = true;
-                    break;
+                    var p = _cachedParents[i];
+                    if (p != null && p.enabled && p.IsChasingOrAlert)
+                    {
+                        chasingNow = true;
+                        break;
+                    }
                 }
             }
             if (chasingNow && !_wasChasing)
@@ -88,21 +101,62 @@ namespace HouseArrest.L3
             }
             _wasChasing = chasingNow;
 
-            // Hiding & interaction prompt sync onto shared HUDController
+            // Hiding, character portrait/chances/trait & interaction prompt sync onto shared HUDController
             var hud = _hudBridge.Hud;
-            if (hud != null && _playerAgent != null)
+            if (hud != null)
             {
-                if (_playerAgent.IsHidden)
+                if (_coreBridge != null)
                 {
-                    hud.SetHidingState(true);
+                    L3_CharacterId activeChar = _coreBridge.ActiveCharacter;
+                    string wantId = activeChar.ToString().ToLowerInvariant();
+                    bool charMismatch = hud.DisplayedCharacter == null
+                        || !string.Equals(hud.DisplayedCharacter.id, wantId, System.StringComparison.OrdinalIgnoreCase);
+
+                    if (charMismatch || !_lastSyncedChar.HasValue || _lastSyncedChar.Value != activeChar)
+                    {
+                        _lastSyncedChar = activeChar;
+                        if (hud.characters != null)
+                        {
+                            for (int i = 0; i < hud.characters.Length; i++)
+                            {
+                                var c = hud.characters[i];
+                                if (c != null && string.Equals(c.id, wantId, System.StringComparison.OrdinalIgnoreCase))
+                                {
+                                    GameSession.selectedCharacter = c;
+                                    hud.UpdateCharacterDisplay(c);
+                                    _lastSyncedTraitAvail = null; // force trait label refresh after character swap
+                                    break;
+                                }
+                            }
+                        }
+                    }
+
+                    bool traitAvail = activeChar != L3_CharacterId.Alex || _coreBridge.CanUseFreeBasicLockTrait();
+                    if (!_lastSyncedTraitAvail.HasValue || _lastSyncedTraitAvail.Value != traitAvail)
+                    {
+                        _lastSyncedTraitAvail = traitAvail;
+                        hud.UpdateTraitState(traitAvail);
+                    }
+
+                    int rem = _coreBridge.RemainingChances;
+                    int max = _coreBridge.MaxChances;
+                    if (hud.RemainingStrikes != rem || hud.MaximumStrikes != max || rem != _lastSyncedRemaining || max != _lastSyncedMax)
+                    {
+                        _lastSyncedRemaining = rem;
+                        _lastSyncedMax = max;
+                        hud.UpdateStrikeDisplay(rem, max);
+                    }
                 }
 
-                string prompt = _playerAgent.CurrentPrompt ?? "";
-                if (prompt != _lastPrompt)
+                if (_playerAgent != null)
                 {
-                    _lastPrompt = prompt;
-                    if (string.IsNullOrWhiteSpace(prompt)) hud.HideInteractionPrompt();
-                    else hud.ShowInteractionPrompt(prompt);
+                    string prompt = _playerAgent.CurrentPrompt ?? "";
+                    if (prompt != _lastPrompt)
+                    {
+                        _lastPrompt = prompt;
+                        if (string.IsNullOrWhiteSpace(prompt)) hud.HideInteractionPrompt();
+                        else hud.ShowInteractionPrompt(prompt);
+                    }
                 }
             }
         }
@@ -119,10 +173,15 @@ namespace HouseArrest.L3
 
         private void HandleCaught(string reason, bool isFinal)
         {
-            // During automated verification, keep test in-scene without opening Game Over scene
-            if (L3_AutoPlaytest.Instance != null && L3_AutoPlaytest.Instance.IsRunning) return;
-            _hudBridge?.PlayDetected();
-            _hudBridge?.LoseChance();
+            var hud = _hudBridge?.Hud;
+            if (hud == null || _coreBridge == null) return;
+            int remaining = _coreBridge.RemainingChances;
+            hud.UpdateStrikeDisplay(remaining, _coreBridge.MaxChances);
+            hud.PlayDetectionEffect();
+            hud.PlayStrikeLostEffect(remaining);
+            var runner = L3_AutoPlaytest.Instance;
+            if (isFinal && (runner == null || !runner.IsRunning || runner.IsFailurePreview))
+                GameOverScreen.OpenFor(gameObject.scene);
         }
     }
 }

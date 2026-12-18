@@ -109,13 +109,17 @@ namespace HouseArrest.L3
                 return;
             }
 
+            if (!bridge.HasItem(L3_ItemId.SafeClue))
+            {
+                bridge.Notify("先在二楼书房查找保险柜密码线索。");
+                return;
+            }
+
             if (keypadOverlay == null) keypadOverlay = FindFirstObjectByType<L3_KeypadOverlay>();
             if (keypadOverlay != null)
             {
                 var cfg = bridge.GetConfig();
-                string hint = bridge.HasItem(L3_ItemId.SafeClue)
-                    ? $"密码线索显示：{cfg.safePasscode}"
-                    : "尚未找到密码线索（去书房或客厅搜一搜）";
+                string hint = $"密码线索显示：{cfg.safePasscode}";
 
                 keypadOverlay.Open(
                     "父母主卧保险柜",
