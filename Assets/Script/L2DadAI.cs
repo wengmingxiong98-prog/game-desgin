@@ -212,13 +212,14 @@ public sealed class L2DadAI : MonoBehaviour, IL2Parent
     {
         if (body == null) return;
         bool sitting = state == State.WatchTV || state == State.Doze;
-        var scale = standingVisualScale * (sitting ? 1.35f : 1f);
+        var scale = standingVisualScale;
         var lean = Quaternion.Euler(0, 0, sitting ? (body.flipX ? 7f : -7f) : 0f);
         // Rotate about the hip, keeping contact with the cushion instead of orbiting the sprite centre.
         var hip = Vector3.Scale(new Vector3(.45f, -.55f, 0), scale);
         body.transform.localScale = scale;
         body.transform.localRotation = standingVisualRotation * lean;
-        body.transform.localPosition = standingVisualPosition + standingVisualRotation * (hip - lean * hip);
+        body.transform.localPosition = standingVisualPosition + standingVisualRotation * (hip - lean * hip)
+            + (sitting ? new Vector3(.14f, 1.19f, 0f) : Vector3.zero);
     }
 
     // Editor tests only.
