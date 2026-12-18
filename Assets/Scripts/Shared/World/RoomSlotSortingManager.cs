@@ -101,6 +101,102 @@ public sealed class RoomSlotSortingManager : MonoBehaviour
             }
             groupEntries.Add(entry);
         }
+
+        ApplyFolderSorting();
+    }
+
+    /// <summary>
+    /// Gives every plain renderer (TilemapRenderer / SpriteRenderer) that sits inside one of the
+    /// room dressing folders the sorting order of that folder's slot, so art dropped into
+    /// Furniture-High / Furniture-Low / Decorations-High / Decorations-Low works without a manual
+    /// scene bake. Objects inside a SortingGroup are left to the SortingGroup pass in Initialize().
+    /// </summary>
+    public int ApplyFolderSorting()
+    {
+        int applied = 0;
+        var transforms = FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        var seen = new HashSet<Renderer>();
+        for (int i = 0; i < transforms.Length; i++)
+        {
+            var folder = transforms[i];
+            if (folder == null) continue;
+            RoomSortSlot slot;
+            if (!TryParseFolderSlot(folder.name, out slot)) continue;
+
+            Transform roomNode = FindRoomNode(folder);
+            RoomBand namedRoom = null;
+            if (roomNode != null && rooms != null)
+            {
+                for (int r = 0; r < rooms.Length; r++)
+                {
+                    if (rooms[r] != null && rooms[r].roomName == roomNode.name) { namedRoom = rooms[r]; break; }
+                }
+            }
+
+            ApplyFolderRenderers(folder.GetComponents<Renderer>(), folder, slot, namedRoom, seen, ref applied);
+            ApplyFolderRenderers(folder.GetComponentsInChildren<Renderer>(true), folder, slot, namedRoom, seen, ref applied);
+        }
+        return applied;
+    }
+
+    private void ApplyFolderRenderers(Renderer[] renderers, Transform folder, RoomSortSlot slot, RoomBand namedRoom, HashSet<Renderer> seen, ref int applied)
+    {
+        for (int i = 0; i < renderers.Length; i++)
+        {
+            var r = renderers[i];
+            if (r == null || !seen.Add(r)) continue;
+            // SortingGroups are handled by the per-frame group pass; skip their child renderers.
+            if (r.GetComponentInParent<SortingGroup>(true) != null) continue;
+
+            RoomBand band = namedRoom;
+            if (band == null)
+            {
+                string floor = GetFloorFor(r.transform);
+                band = FindRoomAt(r.bounds.center, floor, true);
+            }
+            if (band == null) continue;
+
+            int expected = SlotOrder(band, slot);
+            if (r is TilemapRenderer tmr)
+            {
+                if (tmr.sortingLayerName != "Characters" || tmr.sortingOrder != expected)
+                {
+                    tmr.sortingLayerName = "Characters";
+                    tmr.sortingOrder = expected;
+                    applied++;
+                }
+            }
+            else if (r is SpriteRenderer sr)
+            {
+                if (sr.sortingLayerName != "Characters" || sr.sortingOrder != expected)
+                {
+                    sr.sortingLayerName = "Characters";
+                    sr.sortingOrder = expected;
+                    applied++;
+                }
+            }
+        }
+    }
+
+    private static Transform FindRoomNode(Transform folder)
+    {
+        Transform cur = folder;
+        while (cur.parent != null && cur.parent.parent != null) cur = cur.parent;
+        return cur.parent != null ? cur : null;
+    }
+
+    public static bool TryParseFolderSlot(string rawName, out RoomSortSlot slot)
+    {
+        slot = RoomSortSlot.FurnitureHigh;
+        if (string.IsNullOrEmpty(rawName)) return false;
+        string n = rawName.ToLowerInvariant();
+        if (n.Contains("decorations-high") || n.Contains("decorations_high") || n.Contains("decorations high")) { slot = RoomSortSlot.DecorationsHigh; return true; }
+        if (n.Contains("decorations-low") || n.Contains("decorations_low") || n.Contains("decorations low")) { slot = RoomSortSlot.DecorationsLow; return true; }
+        if (n.Contains("furniture-high") || n.Contains("furniture_high") || n.Contains("furniture high")
+            || n.Contains("furnitures-high") || n.Contains("furnitures_high") || n.Contains("furnitures high")) { slot = RoomSortSlot.FurnitureHigh; return true; }
+        if (n.Contains("furniture-low") || n.Contains("furniture_low") || n.Contains("furniture low")
+            || n.Contains("furnitures-low") || n.Contains("furnitures_low") || n.Contains("furnitures low")) { slot = RoomSortSlot.FurnitureLow; return true; }
+        return false;
     }
 
     private void LateUpdate()
@@ -153,7 +249,7 @@ public sealed class RoomSlotSortingManager : MonoBehaviour
         return FindRoomAt(point, floor);
     }
 
-    public RoomBand FindRoomAt(Vector2 point, string floor = null)
+    public RoomBand FindRoomAt(Vector2 point, string floor = null, bool includeInactive = false)
     {
         if (rooms == null) return null;
         RoomBand best = null;
@@ -165,7 +261,8 @@ public sealed class RoomSlotSortingManager : MonoBehaviour
             for (int j = 0; j < room.zones.Length; j++)
             {
                 var zone = room.zones[j];
-                if (zone == null || !zone.enabled || !zone.gameObject.activeInHierarchy) continue;
+                if (zone == null || !zone.enabled) continue;
+                if (!includeInactive && !zone.gameObject.activeInHierarchy) continue;
                 if (restrictToFloor && !string.IsNullOrEmpty(floor))
                 {
                     string zf = L2Floors.FloorOf(zone.transform);
@@ -238,17 +335,8 @@ public sealed class RoomSlotSortingManager : MonoBehaviour
     {
         for (var current = t; current != null; current = current.parent)
         {
-            string n = current.name.ToLowerInvariant();
-            if (n.Contains("decorations-high") || n.Contains("decorations_high") || n.Contains("decorations high"))
-                return RoomSortSlot.DecorationsHigh;
-            if (n.Contains("decorations-low") || n.Contains("decorations_low") || n.Contains("decorations low"))
-                return RoomSortSlot.DecorationsLow;
-            if (n.Contains("furniture-high") || n.Contains("furniture_high") || n.Contains("furniture high")
-                || n.Contains("furnitures-high") || n.Contains("furnitures_high") || n.Contains("furnitures high"))
-                return RoomSortSlot.FurnitureHigh;
-            if (n.Contains("furniture-low") || n.Contains("furniture_low") || n.Contains("furniture low")
-                || n.Contains("furnitures-low") || n.Contains("furnitures_low") || n.Contains("furnitures low"))
-                return RoomSortSlot.FurnitureLow;
+            RoomSortSlot slot;
+            if (TryParseFolderSlot(current.name, out slot)) return slot;
         }
         return null;
     }

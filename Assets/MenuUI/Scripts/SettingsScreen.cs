@@ -137,7 +137,8 @@ namespace HouseArrest.MenuUI
             var controls = AddSection(dialog, "Controls", -218, 217, controlsIcon, new Rect(251, 410, 751, 450));
             AddControls(controls, "WASD", "Move", -376, 16);
             AddControls(controls, "Shift", "Sneak (Hold)", -126, 16);
-            AddControls(controls, "E", "Interact / Hide", 132, 16);
+            AddControls(controls, "E", "Interact / Search", 132, 16);
+            AddControls(controls, "F", "Hide / Leave", 132, -120);
             AddControls(controls, "Esc", "Pause / Resume", 414, 16);
             foreach (int x in new[] { -246, -17, 289 })
             {
@@ -415,6 +416,7 @@ namespace HouseArrest.MenuUI
             {
                 "WASD" => new Rect(48, 85, 790, 531),
                 "E" => new Rect(873, 334, 290, 282),
+                "F" => new Rect(1220, 30, 290, 282),
                 "Shift" => new Rect(1200, 334, 513, 282),
                 _ => new Rect(1745, 334, 383, 282)
             };
