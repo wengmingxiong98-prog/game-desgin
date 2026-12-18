@@ -45,7 +45,7 @@ public sealed class L1CraftingDesk : MonoBehaviour
         var keyboard = Keyboard.current;
         if (keyboard == null) return;
 
-        // L1 hidden route: Q at the desk starts the placeholder study action.
+        // L1 hidden route: Q at the desk starts the study animation.
         if (keyboard.qKey.wasPressedThisFrame && studyUnlocked &&
             !SearchUIState.IsInteractionUsedThisFrame)
         {

@@ -87,6 +87,42 @@ MonoBehaviour:
       m_SpriteOverride: {fileID: -1714663980686752132, guid: 8c203b3de015d02448225bba10128061, type: 3}
     m_FromMain: 0
     m_EntryOverrideCount: 1
+  - m_Name: Study
+    m_Hash: 666810445
+    m_CategoryList: []
+    m_OverrideEntries:
+    - m_Name: Study_0
+      m_Hash: 441339520
+      m_Sprite: {fileID: -9083440132713644239, guid: 9f93ec64939f91c4c920c392c6e411fa, type: 3}
+      m_FromMain: 0
+      m_SpriteOverride: {fileID: -9083440132713644239, guid: 9f93ec64939f91c4c920c392c6e411fa, type: 3}
+    - m_Name: Study_1
+      m_Hash: 759791126
+      m_Sprite: {fileID: 7928156569321811003, guid: 9f93ec64939f91c4c920c392c6e411fa, type: 3}
+      m_FromMain: 0
+      m_SpriteOverride: {fileID: 7928156569321811003, guid: 9f93ec64939f91c4c920c392c6e411fa, type: 3}
+    - m_Name: Study_2
+      m_Hash: 876621740
+      m_Sprite: {fileID: 4957252351161091680, guid: 9f93ec64939f91c4c920c392c6e411fa, type: 3}
+      m_FromMain: 0
+      m_SpriteOverride: {fileID: 4957252351161091680, guid: 9f93ec64939f91c4c920c392c6e411fa, type: 3}
+    - m_Name: Study_3
+      m_Hash: 54992698
+      m_Sprite: {fileID: -2371929651962359854, guid: 9f93ec64939f91c4c920c392c6e411fa, type: 3}
+      m_FromMain: 0
+      m_SpriteOverride: {fileID: -2371929651962359854, guid: 9f93ec64939f91c4c920c392c6e411fa, type: 3}
+    - m_Name: Study_4
+      m_Hash: 488868505
+      m_Sprite: {fileID: -4794997970854134535, guid: 9f93ec64939f91c4c920c392c6e411fa, type: 3}
+      m_FromMain: 0
+      m_SpriteOverride: {fileID: -4794997970854134535, guid: 9f93ec64939f91c4c920c392c6e411fa, type: 3}
+    - m_Name: Study_5
+      m_Hash: 707049999
+      m_Sprite: {fileID: 2287494823555454398, guid: 9f93ec64939f91c4c920c392c6e411fa, type: 3}
+      m_FromMain: 0
+      m_SpriteOverride: {fileID: 2287494823555454398, guid: 9f93ec64939f91c4c920c392c6e411fa, type: 3}
+    m_FromMain: 0
+    m_EntryOverrideCount: 6
   m_PrimaryLibraryGUID: 
-  m_ModificationHash: 639320285440418262
+  m_ModificationHash: 639329716676079886
   m_Version: 1

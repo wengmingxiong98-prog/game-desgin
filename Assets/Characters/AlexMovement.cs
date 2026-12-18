@@ -15,11 +15,6 @@ public class AlexMovement : MonoBehaviour
     [Tooltip("Visual scale multiplier when fully tucked inside the wardrobe.")]
     [SerializeField] private Vector2 hidePoseScale = new Vector2(0.66f, 0.62f);
 
-    [Header("Study Placeholder")]
-    [Tooltip("占位学习动作：SpriteResolver 使用的分类与标签；等组员制作 Study 动作后替换。")]
-    [SerializeField] private string studyPlaceholderCategory = "Interact";
-    [SerializeField] private string studyPlaceholderLabel = "Interact_0";
-
     [Header("Solid Obstacles")]
     [SerializeField] private Vector2 blockCheckSize = new Vector2(0.8f, 0.45f);
     [SerializeField] private Vector2 blockCheckOffset = Vector2.zero;
@@ -28,6 +23,7 @@ public class AlexMovement : MonoBehaviour
     private static readonly int IsSneaking = Animator.StringToHash("IsSneaking");
     private static readonly int Interact = Animator.StringToHash("Interact");
 
+    private static readonly int StudyRequested = Animator.StringToHash("IsStudying");
     private Animator animator;
     private SpriteResolver spriteResolver;
     private Rigidbody2D body;
@@ -157,7 +153,7 @@ public class AlexMovement : MonoBehaviour
 
     public void PlayInteract()
     {
-        if (!IsHiding)
+        if (!IsHiding && !IsStudying)
             animator.SetTrigger(Interact);
     }
 
@@ -174,43 +170,20 @@ public class AlexMovement : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// Placeholder study state switch: locks movement and shows a held study pose until a real
-    /// Study animation is added by the animation owner. Call with false to return to Idle.
-    /// </summary>
+    // The desk owns Q input, interruption and completion. The animator owns enter/loop/exit.
     public void SetStudyState(bool studying)
     {
-        if (studying)
-        {
-            if (!isActiveAndEnabled || IsHiding || IsStudying) return;
-
-            IsStudying = true;
-            SetMovementLocked(true);
-            animator.SetBool(IsMoving, false);
-            animator.SetBool(IsSneaking, false);
-            animator.ResetTrigger(Interact);
-            if (spriteResolver != null)
-            {
-                animator.enabled = false;
-                spriteResolver.SetCategoryAndLabel(studyPlaceholderCategory, studyPlaceholderLabel);
-            }
-            return;
-        }
-
-        if (!IsStudying) return;
-
-        IsStudying = false;
-        if (spriteResolver != null)
-        {
-            animator.enabled = true;
-            animator.Play("Idle", 0, 0f);
-        }
-        MovementLocked = false;
+        if (IsStudying == studying) return;
+        if (studying && (!isActiveAndEnabled || IsHiding)) return;
+        IsStudying = studying;
+        SetMovementLocked(studying);
+        if (studying) animator.ResetTrigger(Interact);
+        animator.SetBool(StudyRequested, studying);
     }
 
     public bool BeginHiding(Vector3 hidePosition)
     {
-        if (IsHiding || !isActiveAndEnabled || spriteResolver == null)
+        if (IsHiding || IsStudying || !isActiveAndEnabled || spriteResolver == null)
             return false;
 
         IsHiding = true;
