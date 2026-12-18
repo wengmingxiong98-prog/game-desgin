@@ -128,13 +128,14 @@ namespace HouseArrest.L3
             var capsule = GetComponent<CapsuleCollider2D>();
             if (capsule != null)
             {
-                // Keep a compact top-down foot capsule in world units (~0.68 x 0.90) so player glides through 2-tile doors & ZStairs
+                // Full-body world-unit capsule (~0.78 x 1.55 centered at y=-0.12):
+                // blocks the character's head/torso from clipping into north walls while gliding cleanly through 2-tile doorways & ZStairs
                 float sx = Mathf.Max(1e-4f, Mathf.Abs(transform.lossyScale.x));
                 float sy = Mathf.Max(1e-4f, Mathf.Abs(transform.lossyScale.y));
                 capsule.isTrigger = false;
                 capsule.direction = CapsuleDirection2D.Vertical;
-                capsule.size = new Vector2(0.68f / sx, 0.90f / sy);
-                capsule.offset = new Vector2(0f, -0.68f / sy);
+                capsule.size = new Vector2(0.78f / sx, 1.55f / sy);
+                capsule.offset = new Vector2(-0.007f / sx, -0.12f / sy);
                 _solidCollider = capsule;
             }
             else

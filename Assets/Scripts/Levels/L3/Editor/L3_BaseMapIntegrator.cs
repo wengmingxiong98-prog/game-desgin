@@ -297,9 +297,10 @@ namespace HouseArrest.L3.Editor
             CreateArtPickup("Pickup_BasicLockpick_Desk", upstairsGameplay.transform, us + new Vector2(8.0f, -2.2f), L3_ItemId.BasicLockpick, "主角书桌", LockpickSpritePath, markerSprite);
 
             // Study Room (StudyRoom: L2 Bookcase at (4.7,5.4), Writing desk at (11.0,0.7))
+            // Use clean invisible hiding trigger over L2's existing Bookcase so zero extra furniture is added on L2's map!
             CreateSpritePickup("Pickup_SafeClue_Study", upstairsGameplay.transform, us + new Vector2(9.5f, 2.5f), L3_ItemId.SafeClue, "书房书桌", clueNoteSprite, 0.9f);
             CreateArtPickup("Pickup_Screwdriver_Study", upstairsGameplay.transform, us + new Vector2(11.5f, 3.8f), L3_ItemId.Screwdriver, "书房抽屉", ScrewdriverSpritePath, markerSprite);
-            CreateArtHidingSpot("Hide_StudyWardrobe", upstairsGameplay.transform, us + new Vector2(7.0f, 5.0f), "书房衣柜", WardrobePrefabPath, zoneFrameSprite);
+            CreateHidingSpot("Hide_StudyWardrobe", upstairsGameplay.transform, us + new Vector2(7.0f, 5.0f), "书房书柜", zoneFrameSprite);
 
             // Parents' Bedroom (MainBedRoom: L2 Double Bed at (-16.5,12.2), Dressing Table at (-11.0,7.2), Chest at (-17.5,7.2))
             CreateArtPickup("Pickup_Key1_ParentsRoom", upstairsGameplay.transform, us + new Vector2(-11.0f, 9.0f), L3_ItemId.Key1, "父母主卧梳妆台", KeyYellowSpritePath, markerSprite);
@@ -384,9 +385,9 @@ namespace HouseArrest.L3.Editor
             kitchenCab.AddComponent<L3_KitchenCabinet>().Configure("厨房上锁储物柜", L3_ItemId.PremiumSausage, L3_Constants.FlagKitchenCabinetOpen, L3_Constants.FlagDogeBribed);
 
             // Garage: Crowbar in front of L2 Tool_Bench (33.0, -12.8), clear of BlackCar_On_Lift (34.23, -16.0)
+            // Living Room already has L2's built-in HidingSpot_Wardrobe_LivingRoom (adapted above), so DO NOT spawn a duplicate cabinet!
             CreateArtPickup("Pickup_Crowbar_Garage", downstairsGameplay.transform, ds + new Vector2(33.0f, -13.8f), L3_ItemId.Crowbar, "车库工具台", CrowbarSpritePath, markerSprite);
-            CreateArtHidingSpot("Hide_GarageShelf", downstairsGameplay.transform, ds + new Vector2(40.8f, -14.5f), "车库衣柜", WardrobePrefabPath, zoneFrameSprite);
-            CreateArtHidingSpot("Hide_LivingRoomShelf", downstairsGameplay.transform, ds + new Vector2(40.8f, 10.5f), "客厅柜子", WardrobePrefabPath, zoneFrameSprite);
+            CreateHidingSpot("Hide_GarageShelf", downstairsGameplay.transform, ds + new Vector2(40.8f, -14.5f), "车库货架", zoneFrameSprite);
             CreateHidingSpot("Hide_KitchenShelf", downstairsGameplay.transform, ds + new Vector2(26.5f, 1.5f), "厨房货架", zoneFrameSprite);
 
             // Mom (Real NPC_Mom prefab: Patrol Entrance/Dining <-> Kitchen Doorway (y=3..4) <-> SinkStoveCounter (27.6, 7.2))
