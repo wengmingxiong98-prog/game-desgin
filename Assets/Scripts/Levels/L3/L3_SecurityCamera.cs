@@ -34,11 +34,12 @@ namespace HouseArrest.L3
         private float _sweepTimer;
         private float _currentAngle;
         private float _suspicionSeconds;
-        private float _blindRemainingSeconds;
+        private float _blindUntilTime = -10f;
         private bool _alertSentThisSpotting;
+        private Material _runtimeConeMat;
 
-        public bool IsBlinded => _blindRemainingSeconds > 0f;
-        public float BlindRemainingSeconds => _blindRemainingSeconds;
+        public bool IsBlinded => Time.time < _blindUntilTime;
+        public float BlindRemainingSeconds => Mathf.Max(0f, _blindUntilTime - Time.time);
         public float SuspicionNormalized
         {
             get
@@ -63,7 +64,7 @@ namespace HouseArrest.L3
             _bridge = FindFirstObjectByType<L3_CoreBridge>();
             _playerAgent = FindFirstObjectByType<L3_PlayerAgent>();
             _cachedPlayer = FindFirstObjectByType<L3_WhiteboxPlayer>();
-            if (bodyRenderer == null) bodyRenderer = GetComponent<SpriteRenderer>();
+            if (bodyRenderer == null) bodyRenderer = GetComponentInChildren<SpriteRenderer>();
 
             if (obstacleMask.value == 0)
             {
@@ -92,12 +93,33 @@ namespace HouseArrest.L3
             coneOutline.loop = true;
             coneOutline.startWidth = 0.05f;
             coneOutline.endWidth = 0.05f;
-            coneOutline.sortingOrder = 5;
+            bool useCharLayer = SortingLayer.NameToID("Characters") != 0;
+            coneOutline.sortingLayerName = useCharLayer ? "Characters" : "Default";
+            coneOutline.sortingOrder = useCharLayer ? 31000 : 1510;
             if (coneOutline.sharedMaterial == null)
             {
                 Shader shader = Shader.Find("Sprites/Default");
-                if (shader != null) coneOutline.sharedMaterial = new Material(shader);
+                if (shader != null)
+                {
+                    _runtimeConeMat = new Material(shader);
+                    coneOutline.sharedMaterial = _runtimeConeMat;
+                }
             }
+        }
+
+        private void OnDestroy()
+        {
+            if (_runtimeConeMat != null) Destroy(_runtimeConeMat);
+        }
+
+        public void ResetForNewRun()
+        {
+            _sweepTimer = 0f;
+            _currentAngle = baseAngleDegrees;
+            _blindUntilTime = -10f;
+            _suspicionSeconds = 0f;
+            _alertSentThisSpotting = false;
+            UpdateVisuals(false);
         }
 
         private void Update()
@@ -105,9 +127,8 @@ namespace HouseArrest.L3
             if (_bridge == null) _bridge = FindFirstObjectByType<L3_CoreBridge>();
             if (_bridge == null || _bridge.IsLevelCleared) return;
 
-            if (_blindRemainingSeconds > 0f)
+            if (IsBlinded)
             {
-                _blindRemainingSeconds = Mathf.Max(0f, _blindRemainingSeconds - Time.deltaTime);
                 _suspicionSeconds = 0f;
                 _alertSentThisSpotting = false;
                 UpdateVisuals(false);
@@ -244,7 +265,7 @@ namespace HouseArrest.L3
         public string GetPromptText(L3_CoreBridge bridge)
         {
             if (IsBlinded)
-                return $"{cameraLabel}已被袜子蒙住（剩余 {_blindRemainingSeconds:F0}s）";
+                return $"{cameraLabel}已被袜子蒙住（剩余 {BlindRemainingSeconds:F0}s）";
 
             return bridge.HasItem(L3_ItemId.Sock)
                 ? $"[E] 用【袜子】蒙住{cameraLabel}（{bridge.GetConfig().sockBlindDurationSeconds:F0} 秒）"
@@ -269,7 +290,7 @@ namespace HouseArrest.L3
                 bridge.ConsumeItem(L3_ItemId.Sock);
             }
 
-            _blindRemainingSeconds = cfg.sockBlindDurationSeconds;
+            _blindUntilTime = Time.time + cfg.sockBlindDurationSeconds;
             _suspicionSeconds = 0f;
             _alertSentThisSpotting = false;
             bridge.Notify($"已用【袜子】蒙住{cameraLabel}，持续 {cfg.sockBlindDurationSeconds:F0} 秒！");

@@ -24,6 +24,12 @@ namespace HouseArrest.L3
             amount = count;
         }
 
+        private void Awake()
+        {
+            var controller = FindFirstObjectByType<L3_LevelController>();
+            controller?.RegisterPickup(this);
+        }
+
         private void Start()
         {
             var controller = FindFirstObjectByType<L3_LevelController>();
@@ -51,10 +57,20 @@ namespace HouseArrest.L3
             }
         }
 
+        public void ResetForNewRun()
+        {
+            _collected = false;
+            gameObject.SetActive(true);
+        }
+
         public void RespawnIfConfiscated(L3_CoreBridge bridge)
         {
             if (!_collected || bridge == null) return;
             if (L3_Constants.IsZeroSlotNonConfiscatable(itemId)) return;
+
+            // Do not respawn items whose target progression flag is already permanently completed
+            if (itemId == L3_ItemId.Key1 && bridge.GetFlag(L3_Constants.FlagFrontLock1Open)) return;
+            if (itemId == L3_ItemId.Cake && bridge.GetFlag(L3_Constants.FlagAliceBribed)) return;
 
             // Only respawn if player neither holds it nor stored it in SafeBox
             bool inSafe = bridge.SafeBoxSnapshot.TryGetValue(itemId, out int safeCount) && safeCount > 0;

@@ -1,6 +1,7 @@
 // SWE 305 House Arrest - Level 3
 // Orchestrates L3 flow: startup objective, capture respawn, item recovery on respawn, and ending dispatch.
 
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
@@ -26,9 +27,11 @@ namespace HouseArrest.L3
         public UnityEvent onCaughtRestartLevel;
 
         private readonly List<L3_ItemPickup> _registeredPickups = new();
+        private float _elapsedLevelSeconds;
 
         public string CurrentObjective => currentObjective;
         public L3_CoreBridge Bridge => coreBridge;
+        public float ElapsedLevelSeconds => _elapsedLevelSeconds;
 
         public void ConfigureReferences(L3_CoreBridge bridge, Transform player, Transform spawnPoint, Camera cam)
         {
@@ -72,43 +75,69 @@ namespace HouseArrest.L3
 
         private void Start()
         {
+            _elapsedLevelSeconds = 0f;
             onObjectiveUpdated?.Invoke(currentObjective);
             coreBridge?.Notify($"L3 道高一尺 开始！目标：{currentObjective}");
         }
 
+        private void Update()
+        {
+            if (coreBridge != null && !coreBridge.IsLevelCleared && coreBridge.RemainingChances > 0)
+            {
+                _elapsedLevelSeconds += Time.deltaTime;
+            }
+        }
+
+        private void CloseAllActiveModalsAndHide()
+        {
+            foreach (var kp in FindObjectsByType<L3_KeypadOverlay>(FindObjectsSortMode.None))
+                kp?.Close();
+            foreach (var sb in FindObjectsByType<L3_SafeBoxInteractable>(FindObjectsSortMode.None))
+                sb?.ClosePanel();
+            foreach (var cd in FindObjectsByType<L3_CraftingDesk>(FindObjectsSortMode.None))
+                cd?.ClosePanel();
+            if (SearchContainerUI.IsOpen && SearchContainerUI.Instance != null)
+                SearchContainerUI.Instance.Close();
+            if (CraftingUI.IsOpen && CraftingUI.Instance != null)
+                CraftingUI.Instance.Close();
+
+            var agent = playerTransform != null ? playerTransform.GetComponent<L3_PlayerAgent>() : FindFirstObjectByType<L3_PlayerAgent>();
+            agent?.ForceExitHide();
+        }
+
         private void HandlePlayerCaught(string reason, bool isFinalCapture)
         {
+            CloseAllActiveModalsAndHide();
+
             if (isFinalCapture)
             {
+                // Pause and block search/backpack input so UI-11 Level Failed modal takes control
+                Time.timeScale = 0f;
+                SearchUIState.InteractionBlocked = true;
                 onCaughtRestartLevel?.Invoke();
-                RestartLevel();
                 return;
             }
 
             // Respawn player in bedroom (unlocked locks stay open!)
-            if (playerTransform != null && bedroomSpawnPoint != null)
-            {
-                Vector3 delta = bedroomSpawnPoint.position - playerTransform.position;
-                playerTransform.position = bedroomSpawnPoint.position;
-                L3_StairTransition.NotifyCinemachineWarp(playerTransform, delta);
-                if (mainCamera != null)
-                {
-                    Vector3 camPos = mainCamera.transform.position;
-                    mainCamera.transform.position = new Vector3(bedroomSpawnPoint.position.x, bedroomSpawnPoint.position.y, camPos.z);
-                }
-            }
+            MoveToBedroomSpawn();
 
-            // Prevent soft-locks when ConfiscatedSafe is disabled: return confiscated pickups to their original spawns
+            // Prevent soft-locks when ConfiscatedSafe is disabled: return confiscated pickups & container rewards
             if (coreBridge != null && !coreBridge.GetConfig().keepConfiscatedSafe)
             {
                 foreach (var pickup in _registeredPickups)
                 {
-                    if (pickup != null)
-                    {
-                        pickup.RespawnIfConfiscated(coreBridge);
-                    }
+                    if (pickup != null) pickup.RespawnIfConfiscated(coreBridge);
                 }
+                foreach (var cab in FindObjectsByType<L3_KitchenCabinet>(FindObjectsSortMode.None))
+                    cab?.RespawnRewardIfConfiscated(coreBridge);
+                foreach (var safe in FindObjectsByType<L3_SafeCodePuzzle>(FindObjectsSortMode.None))
+                    safe?.RespawnRewardIfConfiscated(coreBridge);
+                foreach (var parentNpc in FindObjectsByType<L3_PickpocketWindowScheduler>(FindObjectsSortMode.None))
+                    parentNpc?.RespawnRewardIfConfiscated(coreBridge);
             }
+
+            // Re-sync floor visibility immediately so re-activated downstairs pickups never flash on Upstairs
+            L3_FloorController.ForceRefresh();
 
             onCaughtRespawn?.Invoke(reason);
         }
@@ -116,6 +145,8 @@ namespace HouseArrest.L3
         public void RestartLevel()
         {
             Time.timeScale = 1f;
+            SearchUIState.InteractionBlocked = false;
+            _elapsedLevelSeconds = 0f;
             Scene active = SceneManager.GetActiveScene();
             if (active.buildIndex >= 0)
             {
@@ -123,29 +154,99 @@ namespace HouseArrest.L3
                 return;
             }
 
-            // Fallback when L3_Countermeasures is played directly in Editor without being added to Build Settings
+            ResetInPlaceWithoutReload();
+        }
+
+        /// <summary>
+        /// Resets all L3 state, pickups, containers, NPCs, cameras, exits, and floor back to a fresh run
+        /// without unloading the scene (used as Editor fallback and by automated multi-route tests).
+        /// </summary>
+        public void ResetInPlaceWithoutReload()
+        {
+            Time.timeScale = 1f;
+            SearchUIState.InteractionBlocked = false;
+            _elapsedLevelSeconds = 0f;
+
             if (coreBridge != null)
             {
                 coreBridge.ResetAllForRestart();
             }
 
-            if (playerTransform != null && bedroomSpawnPoint != null)
-            {
-                Vector3 delta = bedroomSpawnPoint.position - playerTransform.position;
-                playerTransform.position = bedroomSpawnPoint.position;
-                L3_StairTransition.NotifyCinemachineWarp(playerTransform, delta);
-            }
+            CloseAllActiveModalsAndHide();
+            MoveToBedroomSpawn();
 
             foreach (var pickup in _registeredPickups)
             {
-                if (pickup != null && coreBridge != null)
+                if (pickup != null)
                 {
-                    pickup.RespawnIfConfiscated(coreBridge);
+                    pickup.ResetForNewRun();
                 }
             }
 
+            foreach (var cab in FindObjectsByType<L3_KitchenCabinet>(FindObjectsSortMode.None))
+                cab?.ResetForNewRun();
+            foreach (var safe in FindObjectsByType<L3_SafeCodePuzzle>(FindObjectsSortMode.None))
+                safe?.ResetForNewRun();
+            foreach (var parentNpc in FindObjectsByType<L3_PickpocketWindowScheduler>(FindObjectsSortMode.None))
+                parentNpc?.ResetForNewRun();
+            foreach (var cam in FindObjectsByType<L3_SecurityCamera>(FindObjectsSortMode.None))
+                cam?.ResetForNewRun();
+            foreach (var alice in FindObjectsByType<L3_AliceBribeInteractable>(FindObjectsSortMode.None))
+                alice?.ResetForNewRun();
+            foreach (var doge in FindObjectsByType<L3_DogeBribeInteractable>(FindObjectsSortMode.None))
+                doge?.ResetForNewRun();
+            foreach (var front in FindObjectsByType<L3_FrontDoorExit>(FindObjectsSortMode.None))
+                front?.ResetForNewRun();
+            foreach (var garage in FindObjectsByType<L3_GarageGateExit>(FindObjectsSortMode.None))
+                garage?.ResetForNewRun();
+            foreach (var yard in FindObjectsByType<L3_YardDoorExit>(FindObjectsSortMode.None))
+                yard?.ResetForNewRun();
+
+            // Reset all interior doors back to L2 initial closed / needsLockpick state
+            foreach (var adapter in FindObjectsByType<L3_DoorAdapter>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                adapter?.ResetToInitialState();
+            }
+
+            // Refill bedroom wardrobe's 4 Hangers so consecutive full runs start with identical L2 hanger budget
+            foreach (var sc in FindObjectsByType<SearchContainer>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                if (sc == null || !sc.enabled || sc.UsesSections) continue;
+                bool isBedroomWardrobe = sc.gameObject.name == "HidingSpot_Wardrobe"
+                    || (sc.transform.parent != null && sc.transform.parent.name.Contains("PlayerRoom"));
+                if (!isBedroomWardrobe) continue;
+                int cap = sc.Capacity;
+                for (int s = 0; s < cap; s++)
+                {
+                    if (sc.GetSlot(s) == SearchItemType.None)
+                    {
+                        sc.TryAddItemAt(s, SearchItemType.Hanger);
+                    }
+                }
+            }
+
+            FindFirstObjectByType<L3_WhiteboxHUD>()?.ResetOverlaysForRestart();
+            L3_FloorController.ForceRefresh();
+
             currentObjective = "逃出家门，冲向派对";
             onObjectiveUpdated?.Invoke(currentObjective);
+        }
+
+        private void MoveToBedroomSpawn()
+        {
+            L3_FloorController.SetFloor(L3_FloorId.Upstairs);
+            if (playerTransform == null || bedroomSpawnPoint == null) return;
+
+            Vector3 spawn = bedroomSpawnPoint.position;
+            Vector3 delta = spawn - playerTransform.position;
+            if (playerTransform.TryGetComponent(out L3_PlayerAgent agent))
+                agent.WarpTo(spawn);
+            else
+                playerTransform.position = spawn;
+
+            L3_StairTransition.NotifyCinemachineWarp(playerTransform, delta);
+            if (mainCamera != null)
+                mainCamera.transform.position = new Vector3(spawn.x, spawn.y, mainCamera.transform.position.z);
         }
 
         private void HandleLevelCleared(L3_ExitId exitId, L3_EndingType ending)
@@ -155,6 +256,24 @@ namespace HouseArrest.L3
                 : "结局：Miss the Party（超时错过派对）";
             onObjectiveUpdated?.Invoke(currentObjective);
             onLevelCleared?.Invoke(exitId, ending);
+
+            bool automatedRun = L3_AutoPlaytest.Instance != null && L3_AutoPlaytest.Instance.IsRunning;
+            if (!automatedRun) StartCoroutine(PlayEscapeEnding(exitId, ending));
+        }
+
+        private IEnumerator PlayEscapeEnding(L3_ExitId exitId, L3_EndingType ending)
+        {
+            LevelHUDBridge.Instance?.Hud?.SetCutsceneState(true);
+            if (playerTransform != null && playerTransform.TryGetComponent(out L3_PlayerAgent agent))
+            {
+                Vector2 direction = exitId switch
+                {
+                    L3_ExitId.L3_GarageGate => Vector2.left,
+                    L3_ExitId.L3_YardDoor => Vector2.right,
+                    _ => Vector2.up
+                };
+                yield return agent.RunOutOfHouse(direction);
+            }
 
             if (ending == L3_EndingType.Party)
                 HouseArrest.HUDUI.MissThePartyScreen.OpenPartyEnding();

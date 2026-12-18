@@ -16,6 +16,8 @@ namespace HouseArrest.L3
 
         public bool IsPanelOpen => _panelOpen;
 
+        public void ClosePanel() => _panelOpen = false;
+
         public string GetPromptText(L3_CoreBridge bridge) => "[E] 打开书桌制作台（合成撬锁器 / 强化撬锁套装）";
 
         public bool CanInteract(L3_CoreBridge bridge) => bridge != null && !bridge.IsLevelCleared;
@@ -23,6 +25,19 @@ namespace HouseArrest.L3
         public void Interact(GameObject interactor, L3_CoreBridge bridge)
         {
             _bridge = bridge;
+
+            // Prefer the shared pixel-art CraftingUI bundled in SearchSystem_UI.prefab
+            if (CraftingUI.Instance != null && PlayerBackpack.Instance != null && interactor != null)
+            {
+                var movement = interactor.GetComponent<AlexMovement>();
+                if (movement != null)
+                {
+                    CraftingUI.Instance.Open(movement, PlayerBackpack.Instance);
+                    return;
+                }
+            }
+
+            // Fallback IMGUI crafting panel for standalone whitebox testing
             _panelOpen = !_panelOpen;
         }
 
@@ -30,6 +45,7 @@ namespace HouseArrest.L3
         {
             if (_panelOpen && L3_InputHelper.EscapePressedThisFrame())
             {
+                L3_InputHelper.ConsumeEscapeThisFrame();
                 _panelOpen = false;
             }
         }

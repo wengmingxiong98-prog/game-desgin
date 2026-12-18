@@ -7,6 +7,7 @@
 
 using System;
 using System.Collections.Generic;
+using HouseArrest.MenuUI;
 using UnityEngine;
 
 namespace HouseArrest.L3
@@ -28,7 +29,11 @@ namespace HouseArrest.L3
         private int _remainingChances;
         private int _alexMischiefChargesRemaining;
         private float _remainingPartySeconds;
+        private float _captureGraceUntil;
         private bool _levelCleared;
+        private CharacterData _runtimeTestCharacterData;
+        private string _pendingUpstairsAlert;
+        private float _upstairsAlertExpires;
 
         public L3_LevelConfig Config => config;
         public L3_CharacterId ActiveCharacter => activeCharacter;
@@ -55,12 +60,33 @@ namespace HouseArrest.L3
 
         private void Awake()
         {
+            SyncCharacterFromMenuSession();
             InitializeSessionState();
+        }
+
+        private void OnEnable() => L3_FloorController.OnFloorChanged += HandleFloorChanged;
+
+        private void OnDisable() => L3_FloorController.OnFloorChanged -= HandleFloorChanged;
+
+        private void SyncCharacterFromMenuSession()
+        {
+            if (GameSession.selectedCharacter == null || string.IsNullOrEmpty(GameSession.selectedCharacter.id))
+                return;
+
+            string id = GameSession.selectedCharacter.id.Trim().ToLowerInvariant();
+            activeCharacter = id switch
+            {
+                "leo" => L3_CharacterId.Leo,
+                "mia" => L3_CharacterId.Mia,
+                "nina" => L3_CharacterId.Nina,
+                _ => L3_CharacterId.Alex
+            };
+            OnCharacterChanged?.Invoke(activeCharacter);
         }
 
         private void Update()
         {
-            if (!_levelCleared && _remainingPartySeconds > 0f)
+            if (!_levelCleared && _remainingChances > 0 && _remainingPartySeconds > 0f)
             {
                 _remainingPartySeconds = Mathf.Max(0f, _remainingPartySeconds - Time.deltaTime);
             }
@@ -86,8 +112,9 @@ namespace HouseArrest.L3
             var cfg = GetConfig();
             _remainingChances = MaxChances;
             _alexMischiefChargesRemaining = activeCharacter == L3_CharacterId.Alex ? 1 : 0;
-            _remainingPartySeconds = cfg.partyTimeLimitSeconds;
+            _remainingPartySeconds = Mathf.Max(0f, cfg.partyTimeLimitSeconds - GameSession.ElapsedBeforeCountermeasures);
             _levelCleared = false;
+            _pendingUpstairsAlert = null;
             OnInventoryChanged?.Invoke();
         }
 
@@ -97,6 +124,9 @@ namespace HouseArrest.L3
             _safeBox.Clear();
             _confiscatedSafe.Clear();
             _flags.Clear();
+            ClearSharedBackpack(includeTextbook: true);
+            _captureGraceUntil = -10f;
+            SearchUIState.InteractionBlocked = false;
             InitializeSessionState();
             Notify("已重置 L3 关卡状态，重新开始挑战！");
         }
@@ -106,6 +136,34 @@ namespace HouseArrest.L3
             activeCharacter = character;
             _remainingChances = MaxChances;
             _alexMischiefChargesRemaining = activeCharacter == L3_CharacterId.Alex ? 1 : 0;
+
+            // Before shrinking from Nina (6 slots) to a 4-slot character, rescue overflow slots 4..5 into _inventory
+            if (PlayerBackpack.Instance != null && character != L3_CharacterId.Nina && PlayerBackpack.Instance.Capacity > GetConfig().baseInventorySlots)
+            {
+                int cap = PlayerBackpack.Instance.Capacity;
+                for (int i = GetConfig().baseInventorySlots; i < cap; i++)
+                {
+                    if (PlayerBackpack.Instance.TryRemoveAt(i, out SearchItemType overflow) && TryMapFromSearchItem(overflow, out var l3Overflow))
+                    {
+                        _inventory.TryGetValue(l3Overflow, out int c);
+                        _inventory[l3Overflow] = c + 1;
+                    }
+                }
+            }
+
+            // Sync with shared GameSession / CharacterRules so PlayerBackpack & SearchHud update (e.g. Nina 6 slots)
+            if (_runtimeTestCharacterData == null)
+            {
+                _runtimeTestCharacterData = ScriptableObject.CreateInstance<CharacterData>();
+            }
+            _runtimeTestCharacterData.id = character.ToString().ToLowerInvariant();
+            _runtimeTestCharacterData.displayName = character.ToString();
+            GameSession.selectedCharacter = _runtimeTestCharacterData;
+            if (PlayerBackpack.Instance != null)
+            {
+                PlayerBackpack.Instance.RefreshCapacity();
+            }
+
             Notify($"已切换测试角色：{character}（机会 {MaxChances} / 背包 {MaxInventorySlots} / 安全箱 {MaxSafeBoxSlots}）");
             OnCharacterChanged?.Invoke(character);
             OnInventoryChanged?.Invoke();
@@ -135,13 +193,37 @@ namespace HouseArrest.L3
 
         #endregion
 
-        #region Inventory & SafeBox
+        #region Inventory & SafeBox (Bridged with Shared PlayerBackpack)
+
+        public static bool TryMapToSearchItem(L3_ItemId item, out SearchItemType searchType)
+        {
+            switch (item)
+            {
+                case L3_ItemId.Hanger: searchType = SearchItemType.Hanger; return true;
+                case L3_ItemId.BasicLockpick: searchType = SearchItemType.Lockpick; return true;
+                case L3_ItemId.Screwdriver: searchType = SearchItemType.Screwdriver; return true;
+                case L3_ItemId.Crowbar: searchType = SearchItemType.Crowbar; return true;
+                case L3_ItemId.Key1: searchType = SearchItemType.KeyBlue; return true;
+                case L3_ItemId.Key2: searchType = SearchItemType.KeyRed; return true;
+                case L3_ItemId.MomBackupKey: searchType = SearchItemType.KeyYellow; return true;
+                case L3_ItemId.Snack: searchType = SearchItemType.Snack; return true;
+                case L3_ItemId.Cake: searchType = SearchItemType.Cake; return true;
+                case L3_ItemId.PremiumSausage: searchType = SearchItemType.Sausage; return true;
+                case L3_ItemId.Sock: searchType = SearchItemType.Sock; return true;
+                case L3_ItemId.Textbook: searchType = SearchItemType.Textbook; return true;
+                case L3_ItemId.Bedsheet: searchType = SearchItemType.Bedsheet; return true;
+                case L3_ItemId.BedsheetRope: searchType = SearchItemType.BedsheetRope; return true;
+                case L3_ItemId.ReinforcedLockpickKit: searchType = SearchItemType.LockpickKit; return true;
+                case L3_ItemId.GarageRemote: searchType = SearchItemType.GarageRemote; return true;
+                default: searchType = SearchItemType.None; return false;
+            }
+        }
 
         public int UsedInventorySlots
         {
             get
             {
-                int used = 0;
+                int used = PlayerBackpack.Instance != null ? PlayerBackpack.Instance.UsedSlots : 0;
                 foreach (var kv in _inventory)
                 {
                     if (kv.Value > 0 && !L3_Constants.IsZeroSlotNonConfiscatable(kv.Key))
@@ -166,7 +248,10 @@ namespace HouseArrest.L3
 
         public bool HasItem(L3_ItemId item)
         {
-            return item != L3_ItemId.None && _inventory.TryGetValue(item, out int count) && count > 0;
+            if (item == L3_ItemId.None) return false;
+            if (PlayerBackpack.Instance != null && TryMapToSearchItem(item, out var st) && PlayerBackpack.Instance.CountOf(st) > 0)
+                return true;
+            return _inventory.TryGetValue(item, out int count) && count > 0;
         }
 
         public bool TryAddItem(L3_ItemId item, int amount = 1)
@@ -174,6 +259,30 @@ namespace HouseArrest.L3
             if (item == L3_ItemId.None || amount <= 0) return false;
 
             bool zeroSlot = L3_Constants.IsZeroSlotNonConfiscatable(item);
+
+            // Route shared items directly into PlayerBackpack so they appear in SearchHud & Tab/B Backpack UI
+            if (PlayerBackpack.Instance != null && TryMapToSearchItem(item, out var st))
+            {
+                // Enforce unified capacity across both PlayerBackpack AND L3-only items (e.g. GarageRemote)
+                int freeUnified = zeroSlot ? amount : Mathf.Max(0, MaxInventorySlots - UsedInventorySlots);
+                var backpack = PlayerBackpack.Instance;
+                if (amount > freeUnified || amount > backpack.Capacity - backpack.UsedSlots)
+                {
+                    string fullMsg = $"背包已满（{UsedInventorySlots}/{MaxInventorySlots}），请先存入安全箱！";
+                    backpack.ShowMessage(fullMsg);
+                    Notify(fullMsg);
+                    return false;
+                }
+
+                for (int i = 0; i < amount; i++) backpack.TryAddItem(st);
+                string gainMsg = $"获得道具：{L3_Constants.GetItemDisplayName(item)}";
+                backpack.ShowMessage(gainMsg);
+                Notify(gainMsg);
+                OnInventoryChanged?.Invoke();
+                return true;
+            }
+
+            // L3-exclusive items (clues taking 0 slots, GarageRemote, etc.)
             bool alreadyHasStack = _inventory.TryGetValue(item, out int current) && current > 0;
 
             if (!zeroSlot && !alreadyHasStack && UsedInventorySlots >= MaxInventorySlots)
@@ -190,11 +299,94 @@ namespace HouseArrest.L3
 
         public bool ConsumeItem(L3_ItemId item, int amount = 1)
         {
-            if (!HasItem(item) || _inventory[item] < amount) return false;
-            _inventory[item] -= amount;
+            if (item == L3_ItemId.None || amount <= 0) return false;
+
+            if (PlayerBackpack.Instance != null && TryMapToSearchItem(item, out var st) && PlayerBackpack.Instance.CountOf(st) >= amount)
+            {
+                int removed = 0;
+                int cap = PlayerBackpack.Instance.Capacity;
+                for (int i = 0; i < cap && removed < amount; i++)
+                {
+                    if (PlayerBackpack.Instance.GetSlot(i) == st && PlayerBackpack.Instance.TryRemoveAt(i, out _))
+                    {
+                        removed++;
+                    }
+                }
+                OnInventoryChanged?.Invoke();
+                return removed == amount;
+            }
+
+            if (!_inventory.TryGetValue(item, out int count) || count < amount) return false;
+            _inventory[item] = count - amount;
             if (_inventory[item] <= 0) _inventory.Remove(item);
             OnInventoryChanged?.Invoke();
             return true;
+        }
+
+        private void ClearSharedBackpack(bool includeTextbook)
+        {
+            var bp = PlayerBackpack.Instance;
+            if (bp == null) return;
+            bool moveToSafe = !includeTextbook && GetConfig().keepConfiscatedSafe;
+
+            int cap = bp.Capacity;
+            for (int i = 0; i < cap; i++)
+            {
+                SearchItemType st = bp.GetSlot(i);
+                if (st == SearchItemType.None) continue;
+                if (!includeTextbook && st == SearchItemType.Textbook) continue;
+
+                if (bp.TryRemoveAt(i, out SearchItemType removed) && moveToSafe && TryMapFromSearchItem(removed, out var l3Item))
+                {
+                    _confiscatedSafe.TryGetValue(l3Item, out int existing);
+                    _confiscatedSafe[l3Item] = existing + 1;
+                }
+            }
+        }
+
+        private static bool TryMapFromSearchItem(SearchItemType st, out L3_ItemId item)
+        {
+            switch (st)
+            {
+                case SearchItemType.Hanger: item = L3_ItemId.Hanger; return true;
+                case SearchItemType.Lockpick: item = L3_ItemId.BasicLockpick; return true;
+                case SearchItemType.Screwdriver: item = L3_ItemId.Screwdriver; return true;
+                case SearchItemType.Crowbar: item = L3_ItemId.Crowbar; return true;
+                case SearchItemType.KeyBlue: item = L3_ItemId.Key1; return true;
+                case SearchItemType.KeyRed: item = L3_ItemId.Key2; return true;
+                case SearchItemType.KeyYellow: item = L3_ItemId.MomBackupKey; return true;
+                case SearchItemType.Snack: item = L3_ItemId.Snack; return true;
+                case SearchItemType.Cake: item = L3_ItemId.Cake; return true;
+                case SearchItemType.Sausage: item = L3_ItemId.PremiumSausage; return true;
+                case SearchItemType.Sock: item = L3_ItemId.Sock; return true;
+                case SearchItemType.Textbook: item = L3_ItemId.Textbook; return true;
+                case SearchItemType.Bedsheet: item = L3_ItemId.Bedsheet; return true;
+                case SearchItemType.BedsheetRope: item = L3_ItemId.BedsheetRope; return true;
+                case SearchItemType.LockpickKit: item = L3_ItemId.ReinforcedLockpickKit; return true;
+                case SearchItemType.GarageRemote: item = L3_ItemId.GarageRemote; return true;
+                default: item = L3_ItemId.None; return false;
+            }
+        }
+
+        public List<L3_ItemId> GetAllCarriedStorableItems()
+        {
+            var result = new List<L3_ItemId>();
+            if (PlayerBackpack.Instance != null)
+            {
+                int cap = PlayerBackpack.Instance.Capacity;
+                for (int i = 0; i < cap; i++)
+                {
+                    var st = PlayerBackpack.Instance.GetSlot(i);
+                    if (st != SearchItemType.None && st != SearchItemType.Textbook && TryMapFromSearchItem(st, out var l3Id) && !result.Contains(l3Id))
+                        result.Add(l3Id);
+                }
+            }
+            foreach (var kv in _inventory)
+            {
+                if (kv.Value > 0 && !L3_Constants.IsZeroSlotNonConfiscatable(kv.Key) && !result.Contains(kv.Key))
+                    result.Add(kv.Key);
+            }
+            return result;
         }
 
         public bool TryStoreInSafeBox(L3_ItemId item)
@@ -208,7 +400,7 @@ namespace HouseArrest.L3
                 return false;
             }
 
-            ConsumeItem(item, 1);
+            if (!ConsumeItem(item, 1)) return false;
             _safeBox[item] = count + 1;
             Notify($"已存入安全箱：{L3_Constants.GetItemDisplayName(item)}");
             OnInventoryChanged?.Invoke();
@@ -234,12 +426,15 @@ namespace HouseArrest.L3
             var items = new List<L3_ItemId>(_confiscatedSafe.Keys);
             foreach (var item in items)
             {
-                int count = _confiscatedSafe[item];
-                if (TryAddItem(item, count))
+                int remaining = _confiscatedSafe[item];
+                while (remaining > 0 && TryAddItem(item, 1))
                 {
-                    _confiscatedSafe.Remove(item);
-                    recovered += count;
+                    remaining--;
+                    recovered++;
                 }
+
+                if (remaining <= 0) _confiscatedSafe.Remove(item);
+                else _confiscatedSafe[item] = remaining;
             }
             OnInventoryChanged?.Invoke();
             return recovered;
@@ -269,12 +464,34 @@ namespace HouseArrest.L3
         public void TriggerAlert(string source, Vector2 worldPosition)
         {
             Notify($"警报：{source} 发现了异常！");
+            if (L3_FloorController.Instance != null && L3_FloorController.CurrentFloor == L3_FloorId.Upstairs)
+            {
+                _pendingUpstairsAlert = source;
+                _upstairsAlertExpires = Time.time + 12f;
+            }
             OnAlertTriggered?.Invoke(source, worldPosition);
+        }
+
+        private void HandleFloorChanged(L3_FloorId floor)
+        {
+            if (floor != L3_FloorId.Downstairs || _pendingUpstairsAlert == null) return;
+            string source = _pendingUpstairsAlert;
+            _pendingUpstairsAlert = null;
+            if (Time.time > _upstairsAlertExpires || _levelCleared) return;
+
+            foreach (var trigger in FindObjectsByType<L3_FloorTrigger>(FindObjectsSortMode.None))
+            {
+                if (!trigger.IsDownstairsEntrance) continue;
+                OnAlertTriggered?.Invoke(source, trigger.Center);
+                break;
+            }
         }
 
         public void TriggerCaught(string reason)
         {
-            if (_levelCleared) return;
+            if (_levelCleared || _remainingChances <= 0 || Time.time < _captureGraceUntil) return;
+            _captureGraceUntil = Time.time + 1.5f;
+            _pendingUpstairsAlert = null;
 
             _remainingChances = Mathf.Max(0, _remainingChances - 1);
             ConfiscateCarriedItems();
@@ -291,10 +508,18 @@ namespace HouseArrest.L3
         {
             if (_levelCleared) return;
             _levelCleared = true;
+            SearchUIState.InteractionBlocked = true;
 
             L3_EndingType ending = _remainingPartySeconds > 0f
                 ? L3_EndingType.Party
                 : L3_EndingType.MissTheParty;
+
+            // Report L3 completion to shared MenuUI progression (1-3 stars)
+            int stars = ending == L3_EndingType.Party
+                ? (_remainingChances >= MaxChances ? 3 : 2)
+                : 1;
+            if (L3_AutoPlaytest.Instance == null || !L3_AutoPlaytest.Instance.IsRunning)
+                LevelProgress.CompleteLevel(3, stars);
 
             string endingLabel = ending == L3_EndingType.Party
                 ? "Party（准时赶上 Sam 的派对！）"
@@ -306,6 +531,8 @@ namespace HouseArrest.L3
 
         private void ConfiscateCarriedItems()
         {
+            ClearSharedBackpack(includeTextbook: false);
+
             var toConfiscate = new List<L3_ItemId>();
             foreach (var kv in _inventory)
             {

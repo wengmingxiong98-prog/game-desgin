@@ -16,11 +16,31 @@ namespace HouseArrest.L3
         [SerializeField] private Color partiallyUnlockedColor = new Color(0.95f, 0.75f, 0.2f);
         [SerializeField] private Color fullyUnlockedColor = new Color(0.25f, 0.85f, 0.35f);
 
+        private Color _initialColor = Color.white;
+        private DoorController _sceneDoor;
+
         public L3_LockType LockType => lockType;
 
         private void Awake()
         {
             if (visualRenderer == null) visualRenderer = GetComponent<SpriteRenderer>();
+            if (visualRenderer != null) _initialColor = visualRenderer.color;
+            foreach (var door in FindObjectsByType<DoorController>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                if (!door.gameObject.name.StartsWith("Door_Front")) continue;
+                _sceneDoor = door;
+                break;
+            }
+        }
+
+        public void ResetForNewRun()
+        {
+            if (visualRenderer != null) visualRenderer.color = _initialColor;
+            if (_sceneDoor != null)
+            {
+                _sceneDoor.isOpen = false;
+                _sceneDoor.ApplyDoorState();
+            }
         }
 
         public string GetPromptText(L3_CoreBridge bridge)
@@ -33,6 +53,9 @@ namespace HouseArrest.L3
 
             if (bridge.HasItem(L3_ItemId.MomBackupKey))
                 return "[E] 使用【妈妈备用钥匙】直接打开双锁大门逃出！";
+
+            if (!lock1 && !lock2 && bridge.HasItem(L3_ItemId.Key1) && bridge.HasItem(L3_ItemId.Key2))
+                return "[E] 使用【钥匙 #1 + 钥匙 #2】同时打开双锁大门逃出！";
 
             if (!lock1 && bridge.HasItem(L3_ItemId.Key1))
                 return "[E] 使用【钥匙 #1】打开第一道门锁";
@@ -56,7 +79,7 @@ namespace HouseArrest.L3
             // Already unlocked
             if (lock1 && lock2)
             {
-                bridge.CompleteExit(L3_ExitId.L3_FrontDoor);
+                OpenFrontDoorAndExit(bridge);
                 return;
             }
 
@@ -68,7 +91,7 @@ namespace HouseArrest.L3
                 bridge.SetFlag(L3_Constants.FlagFrontLock2Open, true);
                 UpdateVisual(bridge);
                 bridge.Notify("使用【妈妈备用钥匙】直接解开了大门双锁！");
-                bridge.CompleteExit(L3_ExitId.L3_FrontDoor);
+                OpenFrontDoorAndExit(bridge);
                 return;
             }
 
@@ -97,12 +120,22 @@ namespace HouseArrest.L3
                 UpdateVisual(bridge);
                 if (lock1 && lock2)
                 {
-                    bridge.CompleteExit(L3_ExitId.L3_FrontDoor);
+                    OpenFrontDoorAndExit(bridge);
                 }
                 return;
             }
 
             bridge.Notify("大门装了双锁！需要主卧【钥匙#1】+ 保险柜【钥匙#2】，或趁 Mom 做饭时扒窃【妈妈备用钥匙】。");
+        }
+
+        private void OpenFrontDoorAndExit(L3_CoreBridge bridge)
+        {
+            if (_sceneDoor != null)
+            {
+                _sceneDoor.isOpen = true;
+                _sceneDoor.ApplyDoorState();
+            }
+            bridge.CompleteExit(L3_ExitId.L3_FrontDoor);
         }
 
         private void UpdateVisual(L3_CoreBridge bridge)

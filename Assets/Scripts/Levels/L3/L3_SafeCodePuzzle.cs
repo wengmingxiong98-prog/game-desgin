@@ -18,6 +18,7 @@ namespace HouseArrest.L3
         [SerializeField] private Color openedColor = new Color(0.45f, 0.8f, 0.55f);
 
         private bool _rewardTaken;
+        private Color _initialColor;
 
         public void ConfigureAsConfiscatedSafe(bool confiscatedMode)
         {
@@ -28,6 +29,24 @@ namespace HouseArrest.L3
         {
             if (keypadOverlay == null) keypadOverlay = FindFirstObjectByType<L3_KeypadOverlay>();
             if (visualRenderer == null) visualRenderer = GetComponent<SpriteRenderer>();
+            if (visualRenderer != null) _initialColor = visualRenderer.color;
+        }
+
+        public void ResetForNewRun()
+        {
+            _rewardTaken = false;
+            if (visualRenderer != null) visualRenderer.color = _initialColor;
+        }
+
+        public void RespawnRewardIfConfiscated(L3_CoreBridge bridge)
+        {
+            if (isConfiscatedSafe || !_rewardTaken || bridge == null) return;
+            if (bridge.GetFlag(L3_Constants.FlagFrontLock2Open)) return;
+            bool inSafe = bridge.SafeBoxSnapshot.TryGetValue(rewardItem, out int cnt) && cnt > 0;
+            if (!bridge.HasItem(rewardItem) && !inSafe)
+            {
+                _rewardTaken = false;
+            }
         }
 
         public string GetPromptText(L3_CoreBridge bridge)
@@ -90,13 +109,17 @@ namespace HouseArrest.L3
                 return;
             }
 
+            if (!bridge.HasItem(L3_ItemId.SafeClue))
+            {
+                bridge.Notify("先在二楼书房查找保险柜密码线索。");
+                return;
+            }
+
             if (keypadOverlay == null) keypadOverlay = FindFirstObjectByType<L3_KeypadOverlay>();
             if (keypadOverlay != null)
             {
                 var cfg = bridge.GetConfig();
-                string hint = bridge.HasItem(L3_ItemId.SafeClue)
-                    ? $"密码线索显示：{cfg.safePasscode}"
-                    : "尚未找到密码线索（去书房或客厅搜一搜）";
+                string hint = $"密码线索显示：{cfg.safePasscode}";
 
                 keypadOverlay.Open(
                     "父母主卧保险柜",

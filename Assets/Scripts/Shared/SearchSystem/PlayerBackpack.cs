@@ -20,7 +20,8 @@ public enum SearchItemType
     Bedsheet,
     BedsheetRope,
     LockpickKit,
-    YardKey
+    YardKey,
+    GarageRemote
 }
 
 public static class SearchItemNames
@@ -46,6 +47,7 @@ public static class SearchItemNames
             case SearchItemType.BedsheetRope: return "床单绳索";
             case SearchItemType.YardKey: return "后院钥匙";
             case SearchItemType.LockpickKit: return "强化撬锁套装";
+            case SearchItemType.GarageRemote: return "车库遥控器";
             default: return "空";
         }
     }

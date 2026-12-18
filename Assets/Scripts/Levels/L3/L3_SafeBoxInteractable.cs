@@ -14,6 +14,8 @@ namespace HouseArrest.L3
 
         public bool IsPanelOpen => _panelOpen;
 
+        public void ClosePanel() => _panelOpen = false;
+
         public string GetPromptText(L3_CoreBridge bridge)
             => $"[E] 打开床底安全箱（已存 {bridge.UsedSafeBoxSlots}/{bridge.MaxSafeBoxSlots}，被抓不没收）";
 
@@ -29,6 +31,7 @@ namespace HouseArrest.L3
         {
             if (_panelOpen && L3_InputHelper.EscapePressedThisFrame())
             {
+                L3_InputHelper.ConsumeEscapeThisFrame();
                 _panelOpen = false;
             }
         }
@@ -49,15 +52,13 @@ namespace HouseArrest.L3
 
             GUILayout.BeginHorizontal();
 
-            // Left column: Inventory -> Store
+            // Left column: Inventory -> Store (reads both shared PlayerBackpack & L3 extended items)
             GUILayout.BeginVertical(GUILayout.Width(195f));
             GUILayout.Label("背包（点击存入）");
-            var invKeys = new List<L3_ItemId>(_bridge.InventorySnapshot.Keys);
+            var invKeys = _bridge.GetAllCarriedStorableItems();
             foreach (var item in invKeys)
             {
-                if (L3_Constants.IsZeroSlotNonConfiscatable(item)) continue;
-                int cnt = _bridge.InventorySnapshot[item];
-                if (GUILayout.Button($"{L3_Constants.GetItemDisplayName(item)} x{cnt} →"))
+                if (GUILayout.Button($"{L3_Constants.GetItemDisplayName(item)} →"))
                 {
                     _bridge.TryStoreInSafeBox(item);
                     break;

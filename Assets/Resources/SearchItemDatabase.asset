@@ -49,3 +49,15 @@ MonoBehaviour:
   - type: 17
     displayName: "\u540E\u9662\u94A5\u5319"
     icon: {fileID: 21300000, guid: fcbb7562d19b40c18a2e16d0a3fb352c, type: 3}
+  - type: 9
+    displayName: "\u86CB\u7CD5"
+    icon: {fileID: 21300000, guid: 6101fcb593577cf478d49a2cf5ef001e, type: 3}
+  - type: 10
+    displayName: "\u9AD8\u7EA7\u9999\u80A0"
+    icon: {fileID: 21300000, guid: 9c388ed31d6abb542b3307bd1529dac5, type: 3}
+  - type: 11
+    displayName: "\u889C\u5B50"
+    icon: {fileID: 21300000, guid: 8c68496eb5e0e234abf11aa914355133, type: 3}
+  - type: 18
+    displayName: 车库遥控器
+    icon: {fileID: 21300000, guid: d880960eb1394a84a8763aebec13b3ee, type: 3}

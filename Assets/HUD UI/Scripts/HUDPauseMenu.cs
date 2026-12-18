@@ -123,7 +123,7 @@ namespace HouseArrest.HUDUI
 #if ENABLE_INPUT_SYSTEM
             if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
             {
-                if (!ownsPause && (SearchContainerUI.IsOpen || CraftingUI.IsOpen || L2WardrobeLootUI.IsOpen ||
+                if (!ownsPause && (SearchUIState.HasOpenModal ||
                     SearchUIState.LastModalEscapeFrame == Time.frameCount))
                     return;
                 Toggle();
@@ -131,7 +131,7 @@ namespace HouseArrest.HUDUI
 #elif ENABLE_LEGACY_INPUT_MANAGER
             if (Input.GetKeyDown(KeyCode.Escape))
             {
-                if (!ownsPause && (SearchContainerUI.IsOpen || CraftingUI.IsOpen || L2WardrobeLootUI.IsOpen ||
+                if (!ownsPause && (SearchUIState.HasOpenModal ||
                     SearchUIState.LastModalEscapeFrame == Time.frameCount))
                     return;
                 Toggle();
@@ -143,7 +143,7 @@ namespace HouseArrest.HUDUI
         {
             if (!Application.IsPlaying(gameObject) || settingsBusy || settingsScene.IsValid()) return;
             if (ownsPause) Resume();
-            else if (hud.CanOpenPause && !SearchContainerUI.IsOpen && !CraftingUI.IsOpen && !L2WardrobeLootUI.IsOpen) Open();
+            else if (hud.CanOpenPause && !SearchUIState.HasOpenModal) Open();
         }
 
         private void Open()

@@ -17,10 +17,18 @@ namespace HouseArrest.L3
         [SerializeField] private SpriteRenderer visualRenderer;
         [SerializeField] private Color unlockedColor = new Color(0.25f, 0.85f, 0.35f);
 
+        private Color _initialColor = Color.white;
+
         private void Awake()
         {
             if (keypadOverlay == null) keypadOverlay = FindFirstObjectByType<L3_KeypadOverlay>();
             if (visualRenderer == null) visualRenderer = GetComponent<SpriteRenderer>();
+            if (visualRenderer != null) _initialColor = visualRenderer.color;
+        }
+
+        public void ResetForNewRun()
+        {
+            if (visualRenderer != null) visualRenderer.color = _initialColor;
         }
 
         public string GetPromptText(L3_CoreBridge bridge)
@@ -38,7 +46,7 @@ namespace HouseArrest.L3
             if (bridge.HasItem(L3_ItemId.GarageClue) || bridge.GetFlag(L3_Constants.FlagAliceBribed))
                 return "[E] 输入车库门密码（已获得 Alice 线索）";
 
-            return "[E] 车库密码门（可尝试输入密码 / 遥控器 / 不贿赂工具）";
+            return "[E] 车库门上锁（需要 Alice 的密码线索、车库遥控器或撬棍）";
         }
 
         public bool CanInteract(L3_CoreBridge bridge) => bridge != null && !bridge.IsLevelCleared;
@@ -71,18 +79,19 @@ namespace HouseArrest.L3
             }
 
             // Route 2: Passcode keypad (Bribe Alice gives hint)
+            if (!bridge.HasItem(L3_ItemId.GarageClue) && !bridge.GetFlag(L3_Constants.FlagAliceBribed))
+            {
+                bridge.Notify("收买 Alice 可获得密码线索，也可找遥控器或撬棍开门。");
+                return;
+            }
+
             if (keypadOverlay == null) keypadOverlay = FindFirstObjectByType<L3_KeypadOverlay>();
             if (keypadOverlay != null)
             {
-                bool hasClue = bridge.HasItem(L3_ItemId.GarageClue) || bridge.GetFlag(L3_Constants.FlagAliceBribed);
-                string hint = hasClue
-                    ? $"Alice 告诉你的车库密码：{cfg.garagePasscode}"
-                    : "尚未获取密码（可用冰箱蛋糕收买 Alice，或趁 Dad 打瞌睡偷遥控器）";
-
                 keypadOverlay.Open(
                     "车库门密码锁",
                     cfg.garagePasscode,
-                    hint,
+                    $"Alice 告诉你的车库密码：{cfg.garagePasscode}",
                     onSuccess: () => UnlockAndExit(bridge, "密码正确！车库门缓缓升起！")
                 );
             }

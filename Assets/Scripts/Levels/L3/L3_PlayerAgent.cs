@@ -3,8 +3,11 @@
 // (Player_Alex / Player_Leo / Player_Mia / Player_Nina) in L3_Countermeasures.unity.
 // Does NOT modify AlexMovement.cs or any shared character prefabs.
 
+using System.Collections;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.U2D.Animation;
+using HouseArrest.HUDUI;
 
 namespace HouseArrest.L3
 {
@@ -13,30 +16,51 @@ namespace HouseArrest.L3
         [Header("References")]
         [SerializeField] private L3_CoreBridge coreBridge;
         [SerializeField] private L3_KeypadOverlay keypadOverlay;
-        [SerializeField] private float interactRadiusOverride = 2.6f;
+        [SerializeField] private float interactRadiusOverride = 2.2f;
 
-        [Header("Character Visuals (Runtime SpriteLibrary Swap)")]
+        [Header("Character Visuals (Runtime SpriteLibrary & Scale Swap)")]
         [SerializeField] private SpriteLibraryAsset alexLibrary;
         [SerializeField] private SpriteLibraryAsset leoLibrary;
         [SerializeField] private SpriteLibraryAsset miaLibrary;
         [SerializeField] private SpriteLibraryAsset ninaLibrary;
-        [SerializeField] private int visualSortingOrder = 12;
+        [SerializeField] private GameObject[] characterPrefabs;
+        [SerializeField] private int visualSortingOrder = 1500;
+        [SerializeField] private float doorAssistSpeed = 4.5f;
+        [SerializeField] private AudioClip footstepClip;
+
+        private AudioSource _sfxSource;
+        private float _nextStepSoundTime;
 
         private AlexMovement _alexMovement;
         private Animator _animator;
         private SpriteLibrary _spriteLibrary;
         private SpriteRenderer[] _renderers;
+        private Rigidbody2D _body;
+        private Collider2D _solidCollider;
+        private Vector2 _interactionOffset;
+        private DoorController[] _sceneDoors;
+        private L3_SafeBoxInteractable[] _safeBoxes;
+        private L3_CraftingDesk[] _craftingDesks;
+        private HUDPauseMenu _pauseMenu;
+        private Vector3 _defaultVisualScale = Vector3.one;
+        private Vector3 _defaultVisualPosition = Vector3.zero;
+        private Sprite _defaultVisualSprite;
+        private bool _capturedDefaultVisual;
 
         private bool _isHidden;
         private bool _isSneaking;
         private bool _isMoving;
+        private bool _lockedMovementByL3;
+        private bool _botDriving;
         private Vector3 _positionBeforeHide;
+        private Vector2 _lastFramePosition;
         private IL3_Interactable _currentTarget;
         private string _currentPrompt = "";
+        private SpriteRenderer _bodyVisualRenderer;
 
-        public bool IsHidden => _isHidden;
+        public bool IsHidden => _isHidden || (_alexMovement != null && (_alexMovement.IsHiding || _alexMovement.IsHidden));
         public bool IsSneaking => _isSneaking;
-        public bool IsMakingNoise => !_isHidden && !_isSneaking && _isMoving;
+        public bool IsMakingNoise => !IsHidden && !_isSneaking && _isMoving;
         public string CurrentPrompt => _currentPrompt;
 
         public void Configure(
@@ -46,7 +70,8 @@ namespace HouseArrest.L3
             SpriteLibraryAsset leo,
             SpriteLibraryAsset mia,
             SpriteLibraryAsset nina,
-            float interactRadius = 2.6f)
+            float interactRadius = 2.6f,
+            GameObject[] prefabs = null)
         {
             coreBridge = bridge;
             keypadOverlay = keypad;
@@ -55,6 +80,12 @@ namespace HouseArrest.L3
             miaLibrary = mia;
             ninaLibrary = nina;
             interactRadiusOverride = interactRadius;
+            characterPrefabs = prefabs;
+        }
+
+        public void ConfigureAudio(AudioClip stepAudio)
+        {
+            footstepClip = stepAudio;
         }
 
         private void Awake()
@@ -69,11 +100,138 @@ namespace HouseArrest.L3
             _animator = GetComponent<Animator>();
             _spriteLibrary = GetComponent<SpriteLibrary>();
             _renderers = GetComponentsInChildren<SpriteRenderer>(true);
+            foreach (var sr in _renderers)
+            {
+                if (sr != null && !sr.gameObject.name.ToLowerInvariant().Contains("shadow"))
+                {
+                    _bodyVisualRenderer = sr;
+                    break;
+                }
+            }
+
+            var visualTf = transform.Find("visual");
+            if (visualTf != null)
+            {
+                _defaultVisualScale = visualTf.localScale;
+                _defaultVisualPosition = visualTf.localPosition;
+                var vsr = visualTf.GetComponent<SpriteRenderer>();
+                if (vsr != null) _defaultVisualSprite = vsr.sprite;
+                _capturedDefaultVisual = true;
+            }
 
             if (coreBridge == null) coreBridge = FindFirstObjectByType<L3_CoreBridge>();
             if (keypadOverlay == null) keypadOverlay = FindFirstObjectByType<L3_KeypadOverlay>();
 
+            // Configure continuous Rigidbody2D movement + consistent world-unit foot capsule (aligned with L2 feel)
+            EnsurePhysicsBodyAndFootCollider();
+            if (_solidCollider != null)
+                _interactionOffset = _solidCollider.bounds.center - transform.position;
+            _sceneDoors = FindObjectsByType<DoorController>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+
             ApplySortingOrder();
+            _lastFramePosition = transform.position;
+        }
+
+        private void EnsurePhysicsBodyAndFootCollider()
+        {
+            _body = GetComponent<Rigidbody2D>();
+            if (_body == null) _body = gameObject.AddComponent<Rigidbody2D>();
+            _body.bodyType = RigidbodyType2D.Dynamic;
+            _body.gravityScale = 0f;
+            _body.constraints |= RigidbodyConstraints2D.FreezeRotation;
+            _body.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
+            _body.interpolation = RigidbodyInterpolation2D.Interpolate;
+
+            var capsule = GetComponent<CapsuleCollider2D>();
+            if (capsule != null)
+            {
+                // Full-body world-unit capsule (~0.78 x 1.55 centered at y=-0.12):
+                // blocks the character's head/torso from clipping into north walls while gliding cleanly through 2-tile doorways & ZStairs
+                float sx = Mathf.Max(1e-4f, Mathf.Abs(transform.lossyScale.x));
+                float sy = Mathf.Max(1e-4f, Mathf.Abs(transform.lossyScale.y));
+                capsule.isTrigger = false;
+                capsule.direction = CapsuleDirection2D.Vertical;
+                capsule.size = new Vector2(0.78f / sx, 1.55f / sy);
+                capsule.offset = new Vector2(-0.007f / sx, -0.12f / sy);
+                _solidCollider = capsule;
+            }
+            else
+            {
+                foreach (var c in GetComponents<Collider2D>())
+                {
+                    if (c != null && !c.isTrigger) { _solidCollider = c; break; }
+                }
+            }
+
+            if (_alexMovement != null)
+            {
+                _alexMovement.RefreshBody();
+                _alexMovement.UsePhysicsMovement = true;
+            }
+            _sfxSource = gameObject.AddComponent<AudioSource>();
+            _sfxSource.playOnAwake = false;
+            _sfxSource.spatialBlend = 0f;
+            if (footstepClip == null)
+            {
+                var p = FindFirstObjectByType<L3_PickpocketWindowScheduler>();
+                if (p != null) footstepClip = p.FootstepClip;
+            }
+        }
+
+        private void FixedUpdate()
+        {
+            if (_botDriving || _body == null || _solidCollider == null || _alexMovement == null) return;
+            if (!_alexMovement.enabled || _alexMovement.MovementLocked || _alexMovement.IsHiding || _isHidden) return;
+            if (coreBridge != null && coreBridge.IsLevelCleared) return;
+
+            Vector2 velocity = _body.linearVelocity;
+            float speed = velocity.magnitude;
+            if (speed < 0.05f || _sceneDoors == null) return;
+
+            Vector2 moveInput = L3_InputHelper.GetMoveVector();
+            bool horizOnly = Mathf.Abs(moveInput.x) > 0.2f && Mathf.Abs(moveInput.y) < 0.1f;
+            bool vertOnly = Mathf.Abs(moveInput.y) > 0.2f && Mathf.Abs(moveInput.x) < 0.1f;
+            if (!horizOnly && !vertOnly) return;
+
+            Vector2 centre = _solidCollider.bounds.center;
+            for (int i = 0; i < _sceneDoors.Length; i++)
+            {
+                var door = _sceneDoors[i];
+                if (door == null || !door.isOpen || !door.gameObject.activeInHierarchy) continue;
+                if (!(door.solidCollider is BoxCollider2D box)) continue;
+                // Only assist doors on the active floor (L3_FloorController disables other-floor door trigger colliders)
+                var adapter = door.GetComponent<L3_DoorAdapter>();
+                if (adapter != null && !adapter.enabled) continue;
+
+                Vector2 doorCentre = box.transform.TransformPoint(box.offset);
+                Vector3 size = box.transform.TransformVector(box.size);
+                bool verticalDoor = Mathf.Abs(size.y) > Mathf.Abs(size.x);
+                float cap = Mathf.Min(doorAssistSpeed, speed * 0.35f);
+
+                if (verticalDoor && horizOnly && Mathf.Abs(centre.x - doorCentre.x) < 1.5f && Mathf.Abs(centre.y - doorCentre.y) < 1.15f)
+                {
+                    float correction = Mathf.Clamp((doorCentre.y - centre.y) / Time.fixedDeltaTime, -cap, cap);
+                    _body.linearVelocity = new Vector2(velocity.x, correction).normalized * speed;
+                    break;
+                }
+                if (!verticalDoor && vertOnly && Mathf.Abs(centre.y - doorCentre.y) < 1.5f && Mathf.Abs(centre.x - doorCentre.x) < Mathf.Abs(size.x) * 0.5f + 0.6f)
+                {
+                    float correction = Mathf.Clamp((doorCentre.x - centre.x) / Time.fixedDeltaTime, -cap, cap);
+                    _body.linearVelocity = new Vector2(correction, velocity.y).normalized * speed;
+                    break;
+                }
+            }
+        }
+
+        private void Start()
+        {
+            _safeBoxes = FindObjectsByType<L3_SafeBoxInteractable>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            _craftingDesks = FindObjectsByType<L3_CraftingDesk>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            SearchUIState.LevelModalOpen = IsAnyPanelOpen;
+            if (coreBridge != null)
+            {
+                ApplyCharacterVisual(coreBridge.ActiveCharacter);
+            }
         }
 
         private void OnEnable()
@@ -91,21 +249,40 @@ namespace HouseArrest.L3
             {
                 coreBridge.OnCharacterChanged -= ApplyCharacterVisual;
             }
+            if (SearchUIState.LevelModalOpen == IsAnyPanelOpen) SearchUIState.LevelModalOpen = null;
         }
 
         private void Update()
         {
             if (coreBridge == null) return;
 
-            bool modalOpen = (keypadOverlay != null && keypadOverlay.IsOpen) || IsAnyPanelOpen();
-            bool lockMovement = modalOpen || _isHidden || coreBridge.IsLevelCleared;
+            bool l3ModalOpen = IsAnyPanelOpen();
+            bool inputPaused = Time.timeScale == 0f || coreBridge.RemainingChances <= 0;
+            bool lockForL3 = l3ModalOpen || inputPaused || _isHidden || coreBridge.IsLevelCleared;
 
-            SetMovementEnabled(!lockMovement);
+            // Only toggle AlexMovement.SetMovementLocked when our own L3 state changes,
+            // so we never overwrite SearchContainerUI's movement lock!
+            SyncL3MovementLock(lockForL3);
+            if (_pauseMenu == null && LevelHUDBridge.Instance?.Hud != null)
+                _pauseMenu = LevelHUDBridge.Instance.Hud.GetComponent<HUDPauseMenu>();
+            // The shared pause menu owns its input gate until Resume restores it.
+            if (_pauseMenu == null || !_pauseMenu.IsOpen)
+                SearchUIState.InteractionBlocked = lockForL3;
 
-            if (modalOpen || coreBridge.IsLevelCleared)
+            // Yield input completely while the shared SearchContainerUI, CraftingUI, or Wardrobe hiding is active
+            if (SearchContainerUI.IsOpen || CraftingUI.IsOpen || (_alexMovement != null && _alexMovement.IsHiding))
             {
                 _isMoving = false;
                 _isSneaking = false;
+                _currentPrompt = "";
+                return;
+            }
+
+            if (l3ModalOpen || inputPaused || coreBridge.IsLevelCleared)
+            {
+                _isMoving = false;
+                _isSneaking = false;
+                _currentPrompt = "";
                 return;
             }
 
@@ -116,45 +293,76 @@ namespace HouseArrest.L3
                 _currentPrompt = "[E / H] 离开躲藏点";
                 if (L3_InputHelper.InteractPressedThisFrame() || L3_InputHelper.HidePressedThisFrame())
                 {
+                    SearchUIState.MarkInteractionUsed();
                     ExitHide(coreBridge);
                 }
                 return;
             }
 
-            Vector2 move = L3_InputHelper.GetMoveVector();
-            _isMoving = move.sqrMagnitude > 0.05f;
-            _isSneaking = _isMoving && L3_InputHelper.IsSneaking();
+            if (_botDriving)
+            {
+                _lastFramePosition = transform.position;
+                UpdatePlayerFootstepAudio();
+                return;
+            }
+
+            // Compute actual physical movement from position delta so ignored Arrow keys never create phantom noise
+            Vector2 curPos = transform.position;
+            bool physicallyMoved = (curPos - _lastFramePosition).sqrMagnitude > 0.00001f;
+            _lastFramePosition = curPos;
+
+            _isMoving = physicallyMoved;
+            _isSneaking = L3_InputHelper.IsSneaking();
+            UpdatePlayerFootstepAudio();
 
             UpdateNearestInteractable();
 
-            if (L3_InputHelper.InteractPressedThisFrame() && _currentTarget != null && _currentTarget.CanInteract(coreBridge))
-            {
-                if (_animator != null) _animator.SetTrigger("Interact");
-                _currentTarget.Interact(gameObject, coreBridge);
-            }
+            if (L3_InputHelper.InteractPressedThisFrame() && !SearchUIState.IsInteractionUsedThisFrame &&
+                _currentTarget is MonoBehaviour target)
+                TryInteractWith(target);
         }
 
-        private void SetMovementEnabled(bool enabledState)
+        private void SyncL3MovementLock(bool shouldLock)
         {
-            if (_alexMovement == null) return;
-            if (_alexMovement.enabled != enabledState)
+            if (_alexMovement == null || _lockedMovementByL3 == shouldLock) return;
+            _lockedMovementByL3 = shouldLock;
+            // Do not unlock movement if the shared SearchContainerUI or CraftingUI currently holds the lock
+            if (shouldLock || (!SearchContainerUI.IsOpen && !CraftingUI.IsOpen))
             {
-                _alexMovement.enabled = enabledState;
-                if (!enabledState && _animator != null)
-                {
-                    _animator.SetBool("IsMoving", false);
-                    _animator.SetBool("IsSneaking", false);
-                }
+                _alexMovement.SetMovementLocked(shouldLock);
             }
         }
 
         private void ApplySortingOrder()
         {
-            if (_renderers == null) return;
+            bool useRoomSlotSorting = FindFirstObjectByType<RoomSlotSortingManager>() != null
+                && SortingLayer.NameToID("Characters") != 0;
+
+            foreach (var mb in GetComponentsInChildren<MonoBehaviour>(true))
+            {
+                if (mb != null && mb.GetType().Name == "GroundYSort")
+                {
+                    // When RoomSlotSortingManager is active (from latest L2_House), keep GroundYSort enabled on Characters layer as fallback!
+                    mb.enabled = useRoomSlotSorting;
+                }
+            }
+
+            string targetLayer = useRoomSlotSorting ? "Characters" : "Default";
+            foreach (var sg in GetComponentsInChildren<SortingGroup>(true))
+            {
+                if (sg != null)
+                {
+                    sg.sortingLayerName = targetLayer;
+                    if (!useRoomSlotSorting) sg.sortingOrder = visualSortingOrder;
+                }
+            }
+
+            if (_renderers == null || useRoomSlotSorting) return;
             foreach (var sr in _renderers)
             {
                 if (sr == null) continue;
                 bool isShadow = sr.gameObject.name.ToLowerInvariant().Contains("shadow");
+                sr.sortingLayerName = "Default";
                 sr.sortingOrder = isShadow ? visualSortingOrder - 1 : visualSortingOrder;
             }
         }
@@ -175,30 +383,72 @@ namespace HouseArrest.L3
             {
                 _spriteLibrary.spriteLibraryAsset = target;
             }
+
+            // Match L2CharacterSkin pixel-density alignment across Alex / Leo / Mia / Nina prefabs
+            var visual = transform.Find("visual");
+            if (visual == null) return;
+
+            if (character == L3_CharacterId.Alex)
+            {
+                if (_capturedDefaultVisual)
+                {
+                    visual.localScale = _defaultVisualScale;
+                    visual.localPosition = _defaultVisualPosition;
+                    var sr = visual.GetComponent<SpriteRenderer>();
+                    if (sr != null && _defaultVisualSprite != null) sr.sprite = _defaultVisualSprite;
+                }
+            }
+            else if (characterPrefabs != null)
+            {
+                string wantName = "player_" + character.ToString().ToLowerInvariant();
+                GameObject srcPrefab = null;
+                for (int i = 0; i < characterPrefabs.Length; i++)
+                {
+                    if (characterPrefabs[i] != null && characterPrefabs[i].name.ToLowerInvariant() == wantName)
+                    {
+                        srcPrefab = characterPrefabs[i];
+                        break;
+                    }
+                }
+                if (srcPrefab != null)
+                {
+                    var srcVisual = srcPrefab.transform.Find("visual");
+                    if (srcVisual != null)
+                    {
+                        float ratio = Mathf.Abs(srcPrefab.transform.localScale.x) / Mathf.Max(1e-4f, Mathf.Abs(transform.localScale.x));
+                        visual.localScale = Vector3.Scale(srcVisual.localScale, new Vector3(ratio, ratio, 1f));
+                        visual.localPosition = srcVisual.localPosition * ratio;
+                        var sr = visual.GetComponent<SpriteRenderer>();
+                        var srcSr = srcVisual.GetComponent<SpriteRenderer>();
+                        if (sr != null && srcSr != null) sr.sprite = srcSr.sprite;
+                    }
+                }
+            }
+
+            var resolver = visual.GetComponent<SpriteResolver>();
+            if (resolver != null) resolver.ResolveSpriteToSpriteRenderer();
         }
 
         private bool IsAnyPanelOpen()
         {
-            var safeBoxes = FindObjectsByType<L3_SafeBoxInteractable>(FindObjectsSortMode.None);
-            for (int i = 0; i < safeBoxes.Length; i++)
+            if (keypadOverlay != null && keypadOverlay.IsOpen) return true;
+            if (_safeBoxes != null)
             {
-                if (safeBoxes[i] != null && safeBoxes[i].IsPanelOpen) return true;
+                foreach (var box in _safeBoxes)
+                    if (box != null && box.IsPanelOpen) return true;
             }
-            var desks = FindObjectsByType<L3_CraftingDesk>(FindObjectsSortMode.None);
-            for (int i = 0; i < desks.Length; i++)
+            if (_craftingDesks != null)
             {
-                if (desks[i] != null && desks[i].IsPanelOpen) return true;
+                foreach (var desk in _craftingDesks)
+                    if (desk != null && desk.IsPanelOpen) return true;
             }
-            return Time.timeScale == 0f;
+            return false;
         }
 
         private void UpdateNearestInteractable()
         {
-            float radius = interactRadiusOverride > 0f
-                ? interactRadiusOverride
-                : coreBridge.GetConfig().whiteboxInteractRadius;
-
-            Collider2D[] hits = Physics2D.OverlapCircleAll(transform.position, radius);
+            Vector2 origin = InteractionOrigin(transform.position);
+            Collider2D[] hits = Physics2D.OverlapCircleAll(origin, InteractRadius);
 
             IL3_Interactable best = null;
             float bestDistSq = float.MaxValue;
@@ -206,12 +456,13 @@ namespace HouseArrest.L3
             for (int i = 0; i < hits.Length; i++)
             {
                 Collider2D col = hits[i];
-                if (col == null || col.transform.IsChildOf(transform) || col.gameObject == gameObject) continue;
+                if (col == null || !col.enabled || col.transform.IsChildOf(transform) || col.gameObject == gameObject) continue;
 
                 var interactable = col.GetComponent<IL3_Interactable>();
-                if (interactable == null || !interactable.CanInteract(coreBridge)) continue;
+                if (interactable is not MonoBehaviour behaviour || !behaviour.isActiveAndEnabled ||
+                    !interactable.CanInteract(coreBridge) || !CanReachCollider(origin, col, behaviour)) continue;
 
-                float distSq = ((Vector2)col.transform.position - (Vector2)transform.position).sqrMagnitude;
+                float distSq = ((Vector2)col.bounds.center - origin).sqrMagnitude;
                 if (distSq < bestDistSq)
                 {
                     bestDistSq = distSq;
@@ -223,6 +474,65 @@ namespace HouseArrest.L3
             _currentPrompt = best != null ? best.GetPromptText(coreBridge) : "";
         }
 
+        private float InteractRadius => interactRadiusOverride > 0f
+            ? interactRadiusOverride : coreBridge.GetConfig().whiteboxInteractRadius;
+
+        private Vector2 InteractionOrigin(Vector2 playerPosition)
+            => playerPosition + _interactionOffset;
+
+        internal bool CanReachInteractableFrom(MonoBehaviour target, Vector2 position)
+        {
+            if (target == null || !target.isActiveAndEnabled) return false;
+            Vector2 origin = InteractionOrigin(position);
+            foreach (var col in target.GetComponents<Collider2D>())
+                if (col.enabled && CanReachCollider(origin, col, target)) return true;
+            return false;
+        }
+
+        internal bool TryInteractWith(MonoBehaviour target)
+        {
+            if (coreBridge == null || coreBridge.IsLevelCleared || coreBridge.RemainingChances <= 0 ||
+                target is not IL3_Interactable interactable || !interactable.CanInteract(coreBridge) ||
+                !CanReachInteractableFrom(target, transform.position))
+                return false;
+
+            SearchUIState.MarkInteractionUsed();
+            TriggerInteractAnimation();
+            interactable.Interact(gameObject, coreBridge);
+            return true;
+        }
+
+        private bool CanReachCollider(Vector2 origin, Collider2D targetCol, MonoBehaviour target)
+        {
+            Vector2 nearest = targetCol.ClosestPoint(origin);
+            if ((nearest - origin).sqrMagnitude > InteractRadius * InteractRadius) return false;
+            if (target is L3_DoorAdapter && Vector2.Distance(origin, targetCol.bounds.center) > 1.55f &&
+                (!targetCol.isTrigger || (nearest - origin).sqrMagnitude > 0.4f * 0.4f)) return false;
+
+            return CanReachWithoutWall(origin, nearest, targetCol) ||
+                CanReachWithoutWall(origin, targetCol.bounds.center, targetCol);
+        }
+
+        private bool CanReachWithoutWall(Vector2 origin, Vector2 targetPt, Collider2D targetCol)
+        {
+            Vector2 delta = targetPt - origin;
+            float dist = delta.magnitude;
+            if (dist < 0.1f) return true;
+
+            var doorCtrl = targetCol.GetComponentInParent<DoorController>();
+            var hits = Physics2D.RaycastAll(origin, delta / dist, dist);
+            for (int i = 0; i < hits.Length; i++)
+            {
+                var h = hits[i].collider;
+                if (h == null || !h.enabled || h.isTrigger) continue;
+                if (h == _solidCollider || h.transform.IsChildOf(transform)) continue;
+                if (h == targetCol || h.transform.IsChildOf(targetCol.transform)) continue;
+                if (doorCtrl != null && h == doorCtrl.solidCollider) continue;
+                return false;
+            }
+            return true;
+        }
+
         public void ToggleHide(Vector3 spotPosition, string spotName, L3_CoreBridge bridge)
         {
             if (_isHidden)
@@ -232,18 +542,110 @@ namespace HouseArrest.L3
             }
 
             _positionBeforeHide = transform.position;
-            transform.position = spotPosition;
+            WarpTo(spotPosition);
             _isHidden = true;
+            SyncL3MovementLock(true);
             SetVisualAlpha(0.35f);
             bridge?.Notify($"已躲进 {spotName}（监控和父母暂时看不到你）。");
+        }
+
+        /// <summary>
+        /// Allows L3_AutoPlaytest to drive real Animator Walk/Sneak states and sprite facing
+        /// while keeping manual keyboard movement locked.
+        /// </summary>
+        public void SetBotDriveState(bool botActive, bool moving, bool sneaking, float moveDirX)
+        {
+            _botDriving = botActive;
+            _isMoving = botActive && moving;
+            _isSneaking = botActive && sneaking;
+
+            if (_animator != null)
+            {
+                if (!_isHidden && (_alexMovement == null || !_alexMovement.IsHiding))
+                {
+                    _animator.enabled = true;
+                }
+                _animator.SetBool("IsMoving", _isMoving);
+                // Character_Controller loops Idle<->Sneak at 60Hz if IsSneaking=true while IsMoving=false
+                _animator.SetBool("IsSneaking", _isMoving && _isSneaking);
+            }
+
+            if (botActive && _bodyVisualRenderer != null && Mathf.Abs(moveDirX) > 0.05f)
+            {
+                _bodyVisualRenderer.flipX = moveDirX > 0f;
+            }
+        }
+
+        private void UpdatePlayerFootstepAudio()
+        {
+            if (_sfxSource == null || footstepClip == null) return;
+            if (_isMoving && !_isSneaking && !_isHidden && Time.time >= _nextStepSoundTime)
+            {
+                _sfxSource.PlayOneShot(footstepClip, 0.38f);
+                _nextStepSoundTime = Time.time + 0.36f;
+            }
+        }
+
+        public void TriggerInteractAnimation()
+        {
+            if (_alexMovement != null) _alexMovement.PlayInteract();
+            else if (_animator != null) _animator.SetTrigger("Interact");
+        }
+
+        public void ForceExitHide()
+        {
+            if (_isHidden)
+            {
+                _isHidden = false;
+                WarpTo(_positionBeforeHide);
+                SetVisualAlpha(1f);
+            }
+            if (_alexMovement != null && _alexMovement.IsHiding)
+            {
+                _alexMovement.EndHiding();
+            }
         }
 
         private void ExitHide(L3_CoreBridge bridge)
         {
             _isHidden = false;
-            transform.position = _positionBeforeHide;
+            WarpTo(_positionBeforeHide);
             SetVisualAlpha(1f);
             bridge?.Notify("已离开躲藏点。");
+        }
+
+        internal void WarpTo(Vector3 position)
+        {
+            if (_body != null)
+            {
+                _body.linearVelocity = Vector2.zero;
+                _body.position = position;
+            }
+            transform.position = position;
+            Physics2D.SyncTransforms();
+            _lastFramePosition = position;
+            _isMoving = false;
+            _currentTarget = null;
+            _currentPrompt = "";
+        }
+
+        internal IEnumerator RunOutOfHouse(Vector2 direction)
+        {
+            SyncL3MovementLock(true);
+            if (_body != null) _body.simulated = false;
+            if (_animator != null) _animator.SetBool("IsMoving", true);
+            if (_bodyVisualRenderer != null && direction.x != 0f)
+                _bodyVisualRenderer.flipX = direction.x > 0f;
+
+            Vector3 start = transform.position;
+            Vector3 finish = start + (Vector3)(direction * 3.2f);
+            const float duration = 0.75f;
+            for (float elapsed = 0f; elapsed < duration; elapsed += Time.unscaledDeltaTime)
+            {
+                transform.position = Vector3.Lerp(start, finish, elapsed / duration);
+                yield return null;
+            }
+            transform.position = finish;
         }
 
         private void SetVisualAlpha(float alpha)
