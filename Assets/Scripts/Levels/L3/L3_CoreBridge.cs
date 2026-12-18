@@ -240,7 +240,7 @@ namespace HouseArrest.L3
                 int used = 0;
                 foreach (var kv in _safeBox)
                 {
-                    if (kv.Value > 0) used++;
+                    if (kv.Value > 0) used += kv.Value;
                 }
                 return used;
             }
@@ -393,18 +393,59 @@ namespace HouseArrest.L3
         {
             if (!HasItem(item) || L3_Constants.IsZeroSlotNonConfiscatable(item)) return false;
 
-            bool alreadyInSafe = _safeBox.TryGetValue(item, out int count) && count > 0;
-            if (!alreadyInSafe && UsedSafeBoxSlots >= MaxSafeBoxSlots)
+            if (UsedSafeBoxSlots >= MaxSafeBoxSlots)
             {
                 Notify($"床底安全箱已满（{UsedSafeBoxSlots}/{MaxSafeBoxSlots}）！");
                 return false;
             }
 
             if (!ConsumeItem(item, 1)) return false;
+            _safeBox.TryGetValue(item, out int count);
             _safeBox[item] = count + 1;
             Notify($"已存入安全箱：{L3_Constants.GetItemDisplayName(item)}");
             OnInventoryChanged?.Invoke();
             return true;
+        }
+
+        /// <summary>Copies the L3 safe-box contents into a shared SearchContainer (one item per slot).</summary>
+        public void LoadSafeBoxInto(SearchContainer container)
+        {
+            if (container == null) return;
+            for (int s = 0; s < container.SectionCount; s++)
+            {
+                int cap = container.GetSectionCapacity(s);
+                for (int i = 0; i < cap; i++)
+                    container.TryRemoveAt(s, i, out _);
+            }
+
+            int section = 0;
+            foreach (var kv in _safeBox)
+            {
+                if (kv.Value <= 0) continue;
+                if (!TryMapToSearchItem(kv.Key, out SearchItemType st)) continue;
+                for (int n = 0; n < kv.Value; n++)
+                    if (!container.TryAddItem(section, st)) break;
+            }
+        }
+
+        /// <summary>Rebuilds the L3 safe-box contents from a shared SearchContainer's first section.</summary>
+        public void SyncSafeBoxFrom(SearchContainer container)
+        {
+            _safeBox.Clear();
+            if (container != null)
+            {
+                int cap = container.GetSectionCapacity(0);
+                for (int i = 0; i < cap; i++)
+                {
+                    SearchItemType st = container.GetSlot(0, i);
+                    if (st == SearchItemType.None) continue;
+                    if (!TryMapFromSearchItem(st, out L3_ItemId id)) continue;
+                    if (L3_Constants.IsZeroSlotNonConfiscatable(id)) continue;
+                    _safeBox.TryGetValue(id, out int count);
+                    _safeBox[id] = count + 1;
+                }
+            }
+            OnInventoryChanged?.Invoke();
         }
 
         public bool TryWithdrawFromSafeBox(L3_ItemId item)
@@ -463,6 +504,8 @@ namespace HouseArrest.L3
 
         public void TriggerAlert(string source, Vector2 worldPosition)
         {
+            // F1 test mode: NPC aggro off.
+            if (GameTestMode.NpcAggroDisabled) return;
             Notify($"警报：{source} 发现了异常！");
             if (L3_FloorController.Instance != null && L3_FloorController.CurrentFloor == L3_FloorId.Upstairs)
             {
@@ -489,6 +532,8 @@ namespace HouseArrest.L3
 
         public void TriggerCaught(string reason)
         {
+            // F1 test mode: NPC aggro off.
+            if (GameTestMode.NpcAggroDisabled) return;
             if (_levelCleared || _remainingChances <= 0 || Time.time < _captureGraceUntil) return;
             _captureGraceUntil = Time.time + 1.5f;
             _pendingUpstairsAlert = null;

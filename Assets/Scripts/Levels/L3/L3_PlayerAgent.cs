@@ -41,6 +41,7 @@ namespace HouseArrest.L3
         private DoorController[] _sceneDoors;
         private L3_SafeBoxInteractable[] _safeBoxes;
         private L3_CraftingDesk[] _craftingDesks;
+        private L3_HidingSpot[] _hidingSpots;
         private HUDPauseMenu _pauseMenu;
         private Vector3 _defaultVisualScale = Vector3.one;
         private Vector3 _defaultVisualPosition = Vector3.zero;
@@ -227,6 +228,7 @@ namespace HouseArrest.L3
         {
             _safeBoxes = FindObjectsByType<L3_SafeBoxInteractable>(FindObjectsInactive.Include, FindObjectsSortMode.None);
             _craftingDesks = FindObjectsByType<L3_CraftingDesk>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            _hidingSpots = FindObjectsByType<L3_HidingSpot>(FindObjectsInactive.Include, FindObjectsSortMode.None);
             SearchUIState.LevelModalOpen = IsAnyPanelOpen;
             if (coreBridge != null)
             {
@@ -256,7 +258,10 @@ namespace HouseArrest.L3
         {
             if (coreBridge == null) return;
 
-            bool l3ModalOpen = IsAnyPanelOpen();
+            bool sharedUiOpen = SearchContainerUI.IsOpen || CraftingUI.IsOpen;
+            // Panels that were adapted onto the shared SearchContainerUI (e.g. Safe Box) are controlled
+            // by SearchContainerUI itself; marking InteractionBlocked here would make it close immediately.
+            bool l3ModalOpen = IsAnyPanelOpen() && !sharedUiOpen;
             bool inputPaused = Time.timeScale == 0f || coreBridge.RemainingChances <= 0;
             bool lockForL3 = l3ModalOpen || inputPaused || _isHidden || coreBridge.IsLevelCleared;
 
@@ -290,8 +295,8 @@ namespace HouseArrest.L3
             {
                 _isMoving = false;
                 _isSneaking = false;
-                _currentPrompt = "[E / H] 离开躲藏点";
-                if (L3_InputHelper.InteractPressedThisFrame() || L3_InputHelper.HidePressedThisFrame())
+                _currentPrompt = "[F] 离开躲藏点";
+                if (L3_InputHelper.HidePressedThisFrame())
                 {
                     SearchUIState.MarkInteractionUsed();
                     ExitHide(coreBridge);
@@ -316,6 +321,18 @@ namespace HouseArrest.L3
             UpdatePlayerFootstepAudio();
 
             UpdateNearestInteractable();
+
+            // E = interact / search; F = hide in / leave nearby hiding spots (settings keycaps).
+            if (L3_InputHelper.HidePressedThisFrame() && !SearchUIState.IsInteractionUsedThisFrame)
+            {
+                var spot = FindNearbyHidingSpot();
+                if (spot != null)
+                {
+                    SearchUIState.MarkInteractionUsed();
+                    spot.Interact(gameObject, coreBridge);
+                    return;
+                }
+            }
 
             if (L3_InputHelper.InteractPressedThisFrame() && !SearchUIState.IsInteractionUsedThisFrame &&
                 _currentTarget is MonoBehaviour target)
@@ -459,6 +476,7 @@ namespace HouseArrest.L3
                 if (col == null || !col.enabled || col.transform.IsChildOf(transform) || col.gameObject == gameObject) continue;
 
                 var interactable = col.GetComponent<IL3_Interactable>();
+                if (interactable is L3_HidingSpot) continue; // hiding spots are F-key only
                 if (interactable is not MonoBehaviour behaviour || !behaviour.isActiveAndEnabled ||
                     !interactable.CanInteract(coreBridge) || !CanReachCollider(origin, col, behaviour)) continue;
 
@@ -471,7 +489,36 @@ namespace HouseArrest.L3
             }
 
             _currentTarget = best;
-            _currentPrompt = best != null ? best.GetPromptText(coreBridge) : "";
+            if (best != null)
+            {
+                _currentPrompt = best.GetPromptText(coreBridge);
+            }
+            else
+            {
+                var spot = FindNearbyHidingSpot();
+                _currentPrompt = spot != null ? spot.GetPromptText(coreBridge) : "";
+            }
+        }
+
+        private L3_HidingSpot FindNearbyHidingSpot()
+        {
+            if (_hidingSpots == null || _hidingSpots.Length == 0) return null;
+            Vector2 origin = InteractionOrigin(transform.position);
+            L3_HidingSpot best = null;
+            float bestDistSq = float.MaxValue;
+            for (int i = 0; i < _hidingSpots.Length; i++)
+            {
+                var spot = _hidingSpots[i];
+                if (spot == null || !spot.isActiveAndEnabled) continue;
+                if (!CanReachInteractableFrom(spot, transform.position)) continue;
+                float distSq = ((Vector2)spot.transform.position - origin).sqrMagnitude;
+                if (distSq < bestDistSq && distSq <= (InteractRadius + 1.0f) * (InteractRadius + 1.0f))
+                {
+                    bestDistSq = distSq;
+                    best = spot;
+                }
+            }
+            return best;
         }
 
         private float InteractRadius => interactRadiusOverride > 0f

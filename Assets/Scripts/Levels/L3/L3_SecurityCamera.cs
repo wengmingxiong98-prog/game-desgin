@@ -139,7 +139,12 @@ namespace HouseArrest.L3
             _sweepTimer += Time.deltaTime * sweepSpeed;
             _currentAngle = baseAngleDegrees + Mathf.Sin(_sweepTimer) * sweepHalfAngle;
 
-            bool seesPlayer = CheckPlayerInCone();
+            bool seesPlayer = !GameTestMode.NpcAggroDisabled && CheckPlayerInCone();
+            if (GameTestMode.NpcAggroDisabled)
+            {
+                _suspicionSeconds = 0f;
+                _alertSentThisSpotting = false;
+            }
             float alertTime = Mathf.Max(0.2f, _bridge.GetConfig().cameraAlertSeconds);
 
             if (seesPlayer)

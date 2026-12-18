@@ -127,8 +127,16 @@ namespace HouseArrest.L3
 
             if (_runningToReport)
             {
-                RunToReport();
-                return;
+                if (GameTestMode.NpcAggroDisabled)
+                {
+                    _runningToReport = false;
+                    _snitchCooldownTimer = snitchCooldown;
+                }
+                else
+                {
+                    RunToReport();
+                    return;
+                }
             }
             WanderStep();
 
@@ -143,6 +151,7 @@ namespace HouseArrest.L3
                 return;
             }
 
+            if (GameTestMode.NpcAggroDisabled) return;
             if (_bridge.GetFlag(L3_Constants.FlagAliceBribed) || _bridge.IsImmuneToAliceAndDoge())
                 return;
 
@@ -179,6 +188,11 @@ namespace HouseArrest.L3
 
         private void RunToReport()
         {
+            if (GameTestMode.NpcAggroDisabled)
+            {
+                _runningToReport = false;
+                return;
+            }
             Transform reportPoint = wanderWaypoints != null && wanderWaypoints.Length > 0
                 ? wanderWaypoints[wanderWaypoints.Length - 1] : null;
             Vector2 delta = reportPoint != null ? reportPoint.position - transform.position : Vector3.zero;
@@ -239,6 +253,7 @@ namespace HouseArrest.L3
 
         private void CheckSeePlayerAndSnitch()
         {
+            if (GameTestMode.NpcAggroDisabled) return;
             if (_playerAgent == null) _playerAgent = FindFirstObjectByType<L3_PlayerAgent>();
             if (_playerAgent == null && _player == null) _player = FindFirstObjectByType<L3_WhiteboxPlayer>();
 

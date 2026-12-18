@@ -303,6 +303,16 @@ namespace HouseArrest.L3
             if (_bridge == null) _bridge = FindFirstObjectByType<L3_CoreBridge>();
             if (_bridge == null || _bridge.IsLevelCleared) return;
 
+            // F1 test mode: NPC aggro off — drop any active alert/chase and keep patrolling.
+            if (GameTestMode.NpcAggroDisabled && (_phase == ParentPhase.Alert || _phase == ParentPhase.Chase || _phase == ParentPhase.Catch))
+            {
+                _phase = ParentPhase.Patrol;
+                _inPickpocketWindow = false;
+                _stateTimer = GetPatrolDuration();
+                SetBoolIfExists("IsChasing", false);
+                UpdateColor();
+            }
+
             if (_sightResumeGraceTimer > 0f)
             {
                 _sightResumeGraceTimer = Mathf.Max(0f, _sightResumeGraceTimer - Time.deltaTime);
@@ -472,6 +482,7 @@ namespace HouseArrest.L3
 
         private void EnterAlert(Vector2 seenPos)
         {
+            if (GameTestMode.NpcAggroDisabled) return;
             _phase = ParentPhase.Alert;
             _inPickpocketWindow = false;
             _lastSeenPlayerPos = seenPos;
@@ -494,6 +505,7 @@ namespace HouseArrest.L3
 
         private void EnterChase()
         {
+            if (GameTestMode.NpcAggroDisabled) return;
             _phase = ParentPhase.Chase;
             _inPickpocketWindow = false;
             SetBoolIfExists("IsChasing", true);
@@ -577,6 +589,7 @@ namespace HouseArrest.L3
 
         private void CheckActiveDetection()
         {
+            if (GameTestMode.NpcAggroDisabled) return;
             if (_sightResumeGraceTimer <= 0f)
             {
                 CheckDirectSightCapture();
@@ -699,6 +712,7 @@ namespace HouseArrest.L3
 
         private void CheckMomHearing()
         {
+            if (GameTestMode.NpcAggroDisabled) return;
             if (_hearingCooldownTimer > 0f)
             {
                 _hearingCooldownTimer -= Time.deltaTime;
@@ -1019,6 +1033,11 @@ namespace HouseArrest.L3
 
         private void HandlePickpocketFailure(L3_CoreBridge bridge, Vector2 playerPosition, string reason)
         {
+            if (GameTestMode.NpcAggroDisabled)
+            {
+                bridge.Notify("测试模式：NPC 索敌已关闭，忽略扒窃失败警报。");
+                return;
+            }
             if (bridge.GetConfig().pickpocketFailTriggersImmediateCapture)
             {
                 bridge.TriggerCaught(reason);

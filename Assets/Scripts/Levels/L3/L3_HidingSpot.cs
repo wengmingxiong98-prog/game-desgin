@@ -15,7 +15,7 @@ namespace HouseArrest.L3
             spotName = displayName;
         }
 
-        public string GetPromptText(L3_CoreBridge bridge) => $"[E] 躲进 / 离开 {spotName}";
+        public string GetPromptText(L3_CoreBridge bridge) => $"F 躲进 / 离开 {spotName}";
 
         public bool CanInteract(L3_CoreBridge bridge) => true;
 

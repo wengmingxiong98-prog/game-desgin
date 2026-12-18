@@ -1,5 +1,7 @@
 // SWE 305 House Arrest - Level 3
 // Bedroom Safe Box interactable (2 slots base, 3 slots for Nina; items survive capture).
+// Uses the shared SearchContainerUI (SearchSystem_UI) when available; IMGUI panel stays as a
+// standalone whitebox fallback.
 
 using System.Collections.Generic;
 using UnityEngine;
@@ -9,12 +11,31 @@ namespace HouseArrest.L3
     [RequireComponent(typeof(Collider2D))]
     public class L3_SafeBoxInteractable : MonoBehaviour, IL3_Interactable
     {
+        [SerializeField] private SearchContainer sharedContainer;
+
         private bool _panelOpen;
+        private bool _usingShared;
+        private string _lastSharedSignature = "";
         private L3_CoreBridge _bridge;
 
-        public bool IsPanelOpen => _panelOpen;
+        public bool IsPanelOpen => _panelOpen || _usingShared;
 
-        public void ClosePanel() => _panelOpen = false;
+        private void Awake()
+        {
+            if (sharedContainer == null) sharedContainer = GetComponent<SearchContainer>();
+            if (sharedContainer == null) sharedContainer = GetComponentInChildren<SearchContainer>(true);
+        }
+
+        public void ClosePanel()
+        {
+            _panelOpen = false;
+            if (_usingShared)
+            {
+                _usingShared = false;
+                if (SearchContainerUI.IsOpen && SearchContainerUI.Instance != null)
+                    SearchContainerUI.Instance.Close();
+            }
+        }
 
         public string GetPromptText(L3_CoreBridge bridge)
             => $"[E] 打开床底安全箱（已存 {bridge.UsedSafeBoxSlots}/{bridge.MaxSafeBoxSlots}，被抓不没收）";
@@ -24,11 +45,57 @@ namespace HouseArrest.L3
         public void Interact(GameObject interactor, L3_CoreBridge bridge)
         {
             _bridge = bridge;
+
+            // Shared pixel-art Search UI (same style as L1/L2 containers and Safe Box sections).
+            if (sharedContainer != null && SearchContainerUI.Instance != null && PlayerBackpack.Instance != null &&
+                interactor != null && !SearchContainerUI.IsOpen && !CraftingUI.IsOpen && !SearchUIState.InteractionBlocked)
+            {
+                var movement = interactor.GetComponent<AlexMovement>();
+                if (movement != null)
+                {
+                    bridge.LoadSafeBoxInto(sharedContainer);
+                    sharedContainer.RefreshForSelectedCharacter();
+                    _lastSharedSignature = CurrentSignature();
+                    SearchContainerUI.Instance.Open(movement, PlayerBackpack.Instance, sharedContainer);
+                    _usingShared = true;
+                    _panelOpen = false;
+                    return;
+                }
+            }
+
+            // Fallback IMGUI panel for standalone whitebox testing.
             _panelOpen = !_panelOpen;
+        }
+
+        private string CurrentSignature()
+        {
+            if (sharedContainer == null) return "";
+            var sb = new System.Text.StringBuilder();
+            int cap = sharedContainer.GetSectionCapacity(0);
+            for (int i = 0; i < cap; i++) sb.Append((int)sharedContainer.GetSlot(0, i)).Append(',');
+            return sb.ToString();
         }
 
         private void Update()
         {
+            if (_usingShared)
+            {
+                if (SearchContainerUI.IsOpen)
+                {
+                    string sig = CurrentSignature();
+                    if (sig != _lastSharedSignature)
+                    {
+                        _lastSharedSignature = sig;
+                        _bridge?.SyncSafeBoxFrom(sharedContainer);
+                    }
+                }
+                else
+                {
+                    // Closed via Esc / close button: the previous open frame already synced every change.
+                    _usingShared = false;
+                }
+            }
+
             if (_panelOpen && L3_InputHelper.EscapePressedThisFrame())
             {
                 L3_InputHelper.ConsumeEscapeThisFrame();

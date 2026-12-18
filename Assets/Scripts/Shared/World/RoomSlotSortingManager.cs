@@ -39,14 +39,14 @@ public sealed class RoomSlotSortingManager : MonoBehaviour
         public SortingGroup group;
         public bool isCharacter;
         public Transform characterAnchor;
-        public bool hasFixedOrder;
-        public int fixedOrder;
     }
 
     [Header("Room bands (lower rooms must have higher baseOrder)")]
     [SerializeField] private RoomBand[] rooms = new RoomBand[0];
     [Tooltip("Only match zones on the object's current floor (stacked floors such as L2_House).")]
     [SerializeField] private bool restrictToFloor = false;
+    [Tooltip("Non-character SortingGroups under these roots keep their authored order (for example L3's helper-object roots). Characters are still sorted.")]
+    [SerializeField] private Transform[] nonCharacterGroupExclusions = new Transform[0];
 
     [Header("Slot offsets inside one room band")]
     [SerializeField] private int wallOffset = 0;
@@ -79,30 +79,27 @@ public sealed class RoomSlotSortingManager : MonoBehaviour
             if (group == null) continue;
             var go = group.gameObject;
             bool character = IsCharacterObject(go);
-            var entry = new GroupEntry { group = group, isCharacter = character, hasFixedOrder = false };
+            if (!character && IsUnderExcludedRoot(go.transform)) continue;
+            var entry = new GroupEntry { group = group, isCharacter = character };
             if (character)
             {
                 entry.characterAnchor = FindCharacterAnchor(group.transform);
-            }
-            if (!character)
-            {
-                // Wardrobes are placed against room walls with pivots that can sit slightly outside the room zone;
-                // use their interaction point (floor footprint) when deciding which room band they belong to.
-                Vector2 roomPoint = group.transform.position;
-                var wardrobe = go.GetComponent<Wardrobe>();
-                if (wardrobe != null) roomPoint = wardrobe.InteractionPosition;
-                var room = FindRoomFor(group.transform, roomPoint);
-                if (room != null)
-                {
-                    RoomSortSlot slot = ClassifyObjectSlot(go, room, roomPoint.y);
-                    entry.fixedOrder = SlotOrder(room, slot);
-                    entry.hasFixedOrder = true;
-                }
             }
             groupEntries.Add(entry);
         }
 
         ApplyFolderSorting();
+    }
+
+    private bool IsUnderExcludedRoot(Transform t)
+    {
+        if (nonCharacterGroupExclusions == null || nonCharacterGroupExclusions.Length == 0) return false;
+        for (var cur = t; cur != null; cur = cur.parent)
+        {
+            for (int i = 0; i < nonCharacterGroupExclusions.Length; i++)
+                if (nonCharacterGroupExclusions[i] != null && cur == nonCharacterGroupExclusions[i]) return true;
+        }
+        return false;
     }
 
     /// <summary>
@@ -151,8 +148,8 @@ public sealed class RoomSlotSortingManager : MonoBehaviour
             RoomBand band = namedRoom;
             if (band == null)
             {
-                string floor = GetFloorFor(r.transform);
-                band = FindRoomAt(r.bounds.center, floor, true);
+                string floor = L2Floors.FloorOf(r.transform);
+                band = FindRoomAt(r.bounds.center, floor, true, true);
             }
             if (band == null) continue;
 
@@ -218,10 +215,18 @@ public sealed class RoomSlotSortingManager : MonoBehaviour
                 entry.group.sortingLayerName = "Characters";
                 entry.group.sortingOrder = SlotOrder(room, RoomSortSlot.Player);
             }
-            else if (entry.hasFixedOrder)
+            else
             {
+                // Resolved every frame so stacked-floor scenes whose floor controller disables the
+                // other floor's zone colliders (L3) classify props on the active floor only.
+                Vector2 roomPoint = entry.group.transform.position;
+                var wardrobe = entry.group.GetComponent<Wardrobe>();
+                if (wardrobe != null) roomPoint = wardrobe.InteractionPosition;
+                var room = FindRoomFor(entry.group.transform, roomPoint);
+                if (room == null) continue;
+                RoomSortSlot slot = ClassifyObjectSlot(entry.group.gameObject, room, roomPoint.y);
                 entry.group.sortingLayerName = "Characters";
-                entry.group.sortingOrder = entry.fixedOrder;
+                entry.group.sortingOrder = SlotOrder(room, slot);
             }
         }
     }
@@ -249,7 +254,7 @@ public sealed class RoomSlotSortingManager : MonoBehaviour
         return FindRoomAt(point, floor);
     }
 
-    public RoomBand FindRoomAt(Vector2 point, string floor = null, bool includeInactive = false)
+    public RoomBand FindRoomAt(Vector2 point, string floor = null, bool includeInactive = false, bool alwaysFilterFloor = false)
     {
         if (rooms == null) return null;
         RoomBand best = null;
@@ -263,7 +268,7 @@ public sealed class RoomSlotSortingManager : MonoBehaviour
                 var zone = room.zones[j];
                 if (zone == null || !zone.enabled) continue;
                 if (!includeInactive && !zone.gameObject.activeInHierarchy) continue;
-                if (restrictToFloor && !string.IsNullOrEmpty(floor))
+                if ((restrictToFloor || alwaysFilterFloor) && !string.IsNullOrEmpty(floor))
                 {
                     string zf = L2Floors.FloorOf(zone.transform);
                     if (!string.IsNullOrEmpty(zf) && zf != floor) continue;
@@ -300,7 +305,8 @@ public sealed class RoomSlotSortingManager : MonoBehaviour
                 var mb = mbsHere[i];
                 if (mb == null) continue;
                 string n = mb.GetType().Name;
-                if (n == "AlexMovement" || n.EndsWith("AI") || n.StartsWith("L3_PlayerAgent")) return cur;
+                if (n == "AlexMovement" || n.EndsWith("AI") || n.StartsWith("L3_PlayerAgent")
+                    || n == "L3_PickpocketWindowScheduler" || n == "L3_AliceBribeInteractable" || n == "L3_DogeBribeInteractable") return cur;
             }
         }
         return t;
@@ -319,7 +325,8 @@ public sealed class RoomSlotSortingManager : MonoBehaviour
             var mb = mbs[i];
             if (mb == null) continue;
             string n = mb.GetType().Name;
-            if (n == "AlexMovement" || n.EndsWith("AI") || n.StartsWith("L3_PlayerAgent"))
+            if (n == "AlexMovement" || n.EndsWith("AI") || n.StartsWith("L3_PlayerAgent")
+                || n == "L3_PickpocketWindowScheduler" || n == "L3_AliceBribeInteractable" || n == "L3_DogeBribeInteractable")
                 return true;
         }
         string lower = go.name.ToLowerInvariant();

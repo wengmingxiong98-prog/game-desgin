@@ -57,9 +57,9 @@ namespace HouseArrest.L3
         {
 #if ENABLE_INPUT_SYSTEM
             var kb = Keyboard.current;
-            return kb != null && kb.hKey.wasPressedThisFrame;
+            return kb != null && (kb.fKey.wasPressedThisFrame || kb.hKey.wasPressedThisFrame);
 #else
-            return Input.GetKeyDown(KeyCode.H);
+            return Input.GetKeyDown(KeyCode.F) || Input.GetKeyDown(KeyCode.H);
 #endif
         }
 

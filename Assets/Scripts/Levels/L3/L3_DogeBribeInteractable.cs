@@ -93,6 +93,8 @@ namespace HouseArrest.L3
                 _emoteRenderer.enabled = false;
             }
 
+            if (GameTestMode.NpcAggroDisabled) return;
+
             if (_barkCooldownTimer > 0f)
             {
                 _barkCooldownTimer -= Time.deltaTime;
