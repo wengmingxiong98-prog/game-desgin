@@ -25147,7 +25147,7 @@ TilemapRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: -1451792905
   m_SortingLayer: 1
-  m_SortingOrder: -3716
+  m_SortingOrder: -3746
   m_MaskInteraction: 0
   m_ChunkSize: {x: 32, y: 32, z: 32}
   m_ChunkCullingBounds: {x: 0, y: 0, z: 0}
@@ -38255,11 +38255,11 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1454127885317944136, guid: c0fc79f22a233564ca2b2115b49fd20c, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -29.080002
+      value: -28.66
       objectReference: {fileID: 0}
     - target: {fileID: 1454127885317944136, guid: c0fc79f22a233564ca2b2115b49fd20c, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 35.31
+      value: 35.23
       objectReference: {fileID: 0}
     - target: {fileID: 1454127885317944136, guid: c0fc79f22a233564ca2b2115b49fd20c, type: 3}
       propertyPath: m_LocalPosition.z
@@ -38303,11 +38303,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 9097162487653623908, guid: c0fc79f22a233564ca2b2115b49fd20c, type: 3}
       propertyPath: m_SortingOrder
-      value: -3956
+      value: -3905
       objectReference: {fileID: 0}
     - target: {fileID: 9097162487653623908, guid: c0fc79f22a233564ca2b2115b49fd20c, type: 3}
       propertyPath: m_SortingLayerID
       value: -1451792905
+      objectReference: {fileID: 0}
+    - target: {fileID: 7515527731908356277, guid: c0fc79f22a233564ca2b2115b49fd20c, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.76
+      objectReference: {fileID: 0}
+    - target: {fileID: 7515527731908356277, guid: c0fc79f22a233564ca2b2115b49fd20c, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.76
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -56783,7 +56791,7 @@ TilemapRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: -1451792905
   m_SortingLayer: 1
-  m_SortingOrder: -3716
+  m_SortingOrder: -3748
   m_MaskInteraction: 0
   m_ChunkSize: {x: 32, y: 32, z: 32}
   m_ChunkCullingBounds: {x: 0, y: 0, z: 0}
@@ -114864,7 +114872,7 @@ MonoBehaviour:
   useTriggerColliderCenter: 0
   glowOffset: {x: -0.13, y: 0.21, z: 0}
   rangeOffset: {x: 0, y: 0, z: 0}
-  detectRange: 1.05
+  detectRange: 2.2
   sparkleTexture: {fileID: 0}
   sparkleSheet: {fileID: 2800000, guid: 03fd7142bb729634dac79d32c16c8bfb, type: 3}
   sheetFrameCount: 4
