@@ -41,7 +41,10 @@ public sealed class SecurityCameraDemo : MonoBehaviour
 
     private void OnGUI()
     {
-        GameUIFont.Apply(); if (securityCamera == null)
+        GUI.depth = 10;
+        GameUIFont.Apply();
+        if (SearchContainerUI.IsOpen || CraftingUI.IsOpen || SearchUIState.InteractionBlocked) return;
+        if (securityCamera == null)
             return;
 
         string state = securityCamera.IsBlinded

@@ -320,6 +320,7 @@ public sealed class SearchContainer : MonoBehaviour
 
     private void OnGUI()
     {
+        GUI.depth = 10;
         GameUIFont.Apply(); if (GetComponent<InteractablePromptEffect>() != null)
             return;
         if (SearchContainerUI.IsOpen || CraftingUI.IsOpen || SearchUIState.InteractionBlocked) return;

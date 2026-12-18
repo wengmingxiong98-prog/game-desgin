@@ -226,6 +226,7 @@ namespace HouseArrest.HUDUI
         private void OnGUI()
         {
             if (!tuning) return;
+            GUI.depth = -200;
             GameUIFont.Apply();
             var elements = Layout != null ? Layout.Elements : null;
             if (elements == null || elements.Length == 0) return;

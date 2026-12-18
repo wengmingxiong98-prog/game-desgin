@@ -30,7 +30,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 15.42, y: 6.63, z: 0}
-  m_LocalScale: {x: 2, y: 2, z: 1}
+  m_LocalScale: {x: 2.4, y: 2, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -203,5 +203,9 @@ MonoBehaviour:
   solidCollider: {fileID: 7224275055482442839}
   isOpen: 1
   isLocked: 0
+  interactionHandledExternally: 0
   requiredItem: 
+  needsLockpick: 0
   promptUI: {fileID: 0}
+  compactOpenVisual: {fileID: 0}
+  fittedClosedVisual: {fileID: 0}

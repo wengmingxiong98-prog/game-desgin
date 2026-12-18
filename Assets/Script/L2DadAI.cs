@@ -42,6 +42,7 @@ public sealed class L2DadAI : MonoBehaviour, IL2Parent
     public Vector2 Position => transform.position;
     public void Summon(Vector2 point)
     {
+        if (GameTestMode.NpcAggroDisabled) return;
         if (state == State.Chase || state == State.Catch || state == State.Alert) return;
         Wake();
         EnterInvestigate(point);
@@ -136,7 +137,8 @@ public sealed class L2DadAI : MonoBehaviour, IL2Parent
             if (cone != null) cone.enabled = false;
             return;
         }
-        bool sees = CanSeePlayer();
+        bool aggroOff = GameTestMode.NpcAggroDisabled;
+        bool sees = !aggroOff && CanSeePlayer();
         if (sees) { lastSeen = playerCollider.bounds.center; lastSeenTime = Time.time; }
 
         switch (state)
@@ -185,7 +187,7 @@ public sealed class L2DadAI : MonoBehaviour, IL2Parent
                 break;
             case State.Chase:
                 Vector2 me = transform.position;
-                if (Vector2.Distance(me, playerCollider.bounds.center) < catchDistance && player.CurrentFloor == floor && !player.IsHiddenAway) { EnterCatch(); break; }
+                if (!aggroOff && Vector2.Distance(me, playerCollider.bounds.center) < catchDistance && player.CurrentFloor == floor && !player.IsHiddenAway) { EnterCatch(); break; }
                 if (sees) { path.Clear(); Move(lastSeen, chaseSpeed); }
                 else if (Time.time - lastSeenTime > loseSightTime) { animator.SetBool("IsChasing", false); EnterInvestigate(lastSeen); }
                 else
@@ -196,6 +198,7 @@ public sealed class L2DadAI : MonoBehaviour, IL2Parent
                 break;
             case State.Catch:
                 SetSpeed(0);
+                if (aggroOff) { StartPatrol(); break; }
                 if (Time.time >= stateUntil) player.Caught("Dad");
                 break;
         }
@@ -321,6 +324,7 @@ public sealed class L2DadAI : MonoBehaviour, IL2Parent
 
     void OnNoise(Vector2 position, string noiseFloor, float radius)
     {
+        if (GameTestMode.NpcAggroDisabled) return;
         if (noiseFloor != floor || radius < loudNoiseRadius || state == State.Chase || state == State.Catch) return;
         if (Vector2.Distance(transform.position, position) <= radius) { Wake(); EnterInvestigate(position); }
     }
@@ -330,6 +334,7 @@ public sealed class L2DadAI : MonoBehaviour, IL2Parent
 
     bool CanSeePlayer()
     {
+        if (GameTestMode.NpcAggroDisabled) return false;
         if (playerCollider == null || player.CurrentFloor != floor || player.IsHiddenAway) return false;
         if (state == State.Doze) return false;                                         // asleep
         Vector2 target = playerCollider.bounds.center;
@@ -478,7 +483,9 @@ public sealed class L2DadAI : MonoBehaviour, IL2Parent
 
     void OnGUI()
     {
-        GameUIFont.Apply(); if (player == null || player.CurrentFloor != floor || DisabledForTests) return;
+        GameUIFont.Apply(); GUI.depth = 10;
+        if (SearchContainerUI.IsOpen || CraftingUI.IsOpen || SearchUIState.InteractionBlocked) return;
+        if (player == null || player.CurrentFloor != floor || DisabledForTests) return;
         var camera = Camera.main;
         if (camera == null) return;
         var pixel = camera.WorldToScreenPoint(transform.position + Vector3.up * 1.2f);

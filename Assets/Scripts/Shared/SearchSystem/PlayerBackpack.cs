@@ -279,6 +279,7 @@ public sealed class PlayerBackpack : MonoBehaviour
 
     private void OnGUI()
     {
+        GUI.depth = 10;
         GameUIFont.Apply(); if (SearchContainerUI.IsOpen || CraftingUI.IsOpen || SearchUIState.InteractionBlocked)
             return;
 

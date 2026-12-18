@@ -45,7 +45,10 @@ public sealed class PrefabInteractionDemo : MonoBehaviour
 
     private void OnGUI()
     {
-        GameUIFont.Apply(); if (current == null || (!nearWardrobe && !nearToolbox))
+        GUI.depth = 10;
+        GameUIFont.Apply();
+        if (SearchContainerUI.IsOpen || CraftingUI.IsOpen || SearchUIState.InteractionBlocked) return;
+        if (current == null || (!nearWardrobe && !nearToolbox))
             return;
 
         string prompt;

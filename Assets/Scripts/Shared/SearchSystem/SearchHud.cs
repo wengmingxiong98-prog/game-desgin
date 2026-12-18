@@ -34,6 +34,7 @@ public sealed class SearchHud : MonoBehaviour
 
     private void OnGUI()
     {
+        GUI.depth = 5;
         GameUIFont.Apply(); if (SearchContainerUI.IsOpen || CraftingUI.IsOpen || SearchUIState.InteractionBlocked)
             return;
         if (LevelHUDBridge.IsActive) return;   // the shared HUD shows the inventory

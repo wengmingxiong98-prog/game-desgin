@@ -52,7 +52,9 @@ public class DoorController : MonoBehaviour
                 playerInRange = true;
         }
         if (promptUI != null) promptUI.SetActive(playerInRange);
-        if (!interactionHandledExternally && playerInRange && Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
+        if (!interactionHandledExternally && playerInRange &&
+            !SearchContainerUI.IsOpen && !CraftingUI.IsOpen && !SearchUIState.InteractionBlocked &&
+            Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
         {
             TryToggleDoor();
         }
@@ -70,12 +72,15 @@ public class DoorController : MonoBehaviour
 
     public void TryToggleDoor()
     {
-        if (needsLockpick) return;   // the player's E handler consumes a Lockpick first and clears this
-        if (isLocked)
+        if (!GameTestMode.AllConditionsTrue)
         {
-            // TODO: 后续接入背包/道具检查后将 isLocked 设为 false
-            Debug.Log($"门已上锁，需要道具：{requiredItem}");
-            return;
+            if (needsLockpick) return;   // the player's E handler consumes a Lockpick first and clears this
+            if (isLocked)
+            {
+                // TODO: 后续接入背包/道具检查后将 isLocked 设为 false
+                Debug.Log($"门已上锁，需要道具：{requiredItem}");
+                return;
+            }
         }
 
         isOpen = !isOpen;

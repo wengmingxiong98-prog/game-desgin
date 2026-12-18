@@ -39,6 +39,7 @@ namespace HouseArrest.HUDUI
         private Scene settingsScene;
         private bool settingsBusy;
         private float priorTimeScale;
+        private bool previousInteractionBlocked;
         private bool ownsPause;
         public bool IsOpen => ownsPause;
 
@@ -120,9 +121,21 @@ namespace HouseArrest.HUDUI
         {
             if (!Application.IsPlaying(gameObject) || settingsBusy || settingsScene.IsValid()) return;
 #if ENABLE_INPUT_SYSTEM
-            if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) Toggle();
+            if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+            {
+                if (!ownsPause && (SearchContainerUI.IsOpen || CraftingUI.IsOpen || L2WardrobeLootUI.IsOpen ||
+                    SearchUIState.LastModalEscapeFrame == Time.frameCount))
+                    return;
+                Toggle();
+            }
 #elif ENABLE_LEGACY_INPUT_MANAGER
-            if (Input.GetKeyDown(KeyCode.Escape)) Toggle();
+            if (Input.GetKeyDown(KeyCode.Escape))
+            {
+                if (!ownsPause && (SearchContainerUI.IsOpen || CraftingUI.IsOpen || L2WardrobeLootUI.IsOpen ||
+                    SearchUIState.LastModalEscapeFrame == Time.frameCount))
+                    return;
+                Toggle();
+            }
 #endif
         }
 
@@ -130,13 +143,18 @@ namespace HouseArrest.HUDUI
         {
             if (!Application.IsPlaying(gameObject) || settingsBusy || settingsScene.IsValid()) return;
             if (ownsPause) Resume();
-            else if (hud.CanOpenPause) Open();
+            else if (hud.CanOpenPause && !SearchContainerUI.IsOpen && !CraftingUI.IsOpen && !L2WardrobeLootUI.IsOpen) Open();
         }
 
         private void Open()
         {
             if (overlay == null) Build();
             priorTimeScale = Time.timeScale;
+            previousInteractionBlocked = SearchUIState.InteractionBlocked;
+            SearchUIState.InteractionBlocked = true;
+            if (SearchContainerUI.Instance != null) SearchContainerUI.Instance.Close();
+            if (CraftingUI.Instance != null) CraftingUI.Instance.Close();
+            if (L2WardrobeLootUI.IsOpen) L2WardrobeLootUI.Instance.Close();
             ownsPause = true;
             Time.timeScale = 0;
             previousSelection = EventSystem.current != null ? EventSystem.current.currentSelectedGameObject : null;
@@ -162,6 +180,7 @@ namespace HouseArrest.HUDUI
             if (!ownsPause) return;
             ownsPause = false;
             Time.timeScale = priorTimeScale;
+            SearchUIState.InteractionBlocked = previousInteractionBlocked;
         }
 
         private void OnDisable()

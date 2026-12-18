@@ -19,7 +19,7 @@ public sealed class InteractablePromptEffect : MonoBehaviour
     [SerializeField] private bool useTriggerColliderCenter = true;
 
     [Header("Glow Point Offset")]
-    [Tooltip("发光点相对触发位置（Trigger Collider 中心 / Tilemap 中心 / 物体位置）的偏移。")]
+    [Tooltip("发光点相对触发位置（Trigger Collider 中心 / Tilemap 中心 / 物体位置）的偏移。默认规则：交互范围中心向左上偏移范围宽度/高度的 1/10。")]
     [FormerlySerializedAs("focusOffset")]
     [SerializeField] private Vector3 glowOffset = Vector3.zero;
     [Tooltip("范围判定点相对同一触发位置的偏移。")]
@@ -43,9 +43,9 @@ public sealed class InteractablePromptEffect : MonoBehaviour
     [SerializeField] private Vector2 screenOffset = new Vector2(0f, -30f);
 
     [Header("Prompt Text")]
-    [Tooltip("是否显示 E 按键提示（默认关闭；关闭时只显示闪光点，仍保留交互范围判定）。")]
+    [Tooltip("是否显示 E 按键提示（默认开启；关闭时只显示闪光点，仍保留交互范围判定）。")]
     [FormerlySerializedAs("showPromptText")]
-    [SerializeField] private bool showE = false;
+    [SerializeField] private bool showE = true;
     [SerializeField] private string promptText = "E";
     [SerializeField] private int promptFontSize = 15;
     [Tooltip("Screen-space offset of the prompt label from the projected world point (reference pixels).")]
@@ -65,6 +65,34 @@ public sealed class InteractablePromptEffect : MonoBehaviour
 
     public bool IsPlayerInRange { get; private set; }
     public float DetectRange => detectRange;
+    public Vector3 WorldBasePosition => BasePosition;
+
+    /// <summary>Test mode: draw every active prompt regardless of player distance.</summary>
+    public static bool ForceShowAllForTesting;
+
+#if UNITY_EDITOR
+    /// <summary>Editor-only tuner hooks: force the prompt to draw regardless of player range.</summary>
+    public static InteractablePromptEffect EditorPreviewTarget;
+    public static bool EditorPreviewAll;
+    public static void ClearEditorPreview()
+    {
+        EditorPreviewAll = false;
+        EditorPreviewTarget = null;
+    }
+    private bool IsEditorPreviewForced => EditorPreviewAll || (EditorPreviewTarget != null && EditorPreviewTarget == this);
+#endif
+    private bool IsPreviewForced
+    {
+        get
+        {
+            if (ForceShowAllForTesting) return true;
+#if UNITY_EDITOR
+            return IsEditorPreviewForced;
+#else
+            return false;
+#endif
+        }
+    }
 
     /// <summary>
     /// Temporarily replaces/forces the prompt text while the player is in range
@@ -110,9 +138,17 @@ public sealed class InteractablePromptEffect : MonoBehaviour
     private void Update()
     {
         bool nowInRange = false;
+        if (IsPreviewForced && isActiveAndEnabled)
+        {
+            if (!wasInRange || !IsPlayerInRange)
+                appearTime = Time.unscaledTime;
+            wasInRange = true;
+            IsPlayerInRange = true;
+            return;
+        }
         if (!SearchUIState.Allows(this)) { IsPlayerInRange = false; wasInRange = false; return; }
 
-        if (!(hideWhenUIBlocked && (SearchContainerUI.IsOpen || CraftingUI.IsOpen || SearchUIState.InteractionBlocked)))
+        if (!SearchUIState.InteractionBlocked && !(hideWhenUIBlocked && (SearchContainerUI.IsOpen || CraftingUI.IsOpen)))
         {
             nearbyPlayer = FindActivePlayer();
             if (nearbyPlayer != null && !nearbyPlayer.IsHiding)
@@ -135,10 +171,16 @@ public sealed class InteractablePromptEffect : MonoBehaviour
 
     private void OnGUI()
     {
-        GameUIFont.Apply(); if (!SearchUIState.Allows(this)) return;
-        if (!IsPlayerInRange) return;
-        if (hideWhenUIBlocked && (SearchContainerUI.IsOpen || CraftingUI.IsOpen || SearchUIState.InteractionBlocked))
-            return;
+        GUI.depth = 10;
+        GameUIFont.Apply();
+        if (!IsPreviewForced)
+        {
+            if (!SearchUIState.Allows(this)) return;
+            if (SearchUIState.InteractionBlocked) return;
+            if (!IsPlayerInRange) return;
+            if (hideWhenUIBlocked && (SearchContainerUI.IsOpen || CraftingUI.IsOpen))
+                return;
+        }
 
         if (worldCamera == null)
         {

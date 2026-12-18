@@ -54,8 +54,8 @@ public sealed class L2LevelCompletePanel : MonoBehaviour
 
     void OnGUI()
     {
-        GameUIFont.Apply(); if (!Completed) return;
         GUI.depth = -100;
+        GameUIFont.Apply(); if (!Completed) return;
         float s = Mathf.Clamp(Screen.height / 720f, 0.8f, 3f);
         var old = GUI.color;
         GUI.color = new Color(0, 0, 0, .68f); GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), Texture2D.whiteTexture); GUI.color = old;

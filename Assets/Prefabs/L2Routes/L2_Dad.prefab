@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 7369214937796297379}
   - component: {fileID: 4326691199832797134}
   - component: {fileID: 3566683058885977870}
+  - component: {fileID: 8750639248522950102}
   m_Layer: 0
   m_Name: L2_Dad
   m_TagString: Untagged
@@ -98,6 +99,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::L2Sound
   hearDistance: 12
+--- !u!114 &8750639248522950102
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1672161721915727914}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e2fed8407c4626947b7af8a2ff2dd4aa, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::L2FloorMember
+  floor: 1F
 --- !u!1001 &3995968355252068163
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -106,9 +120,9 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 7421162958689098803}
     m_Modifications:
-    - target: {fileID: 3227674603992873236, guid: fef768da80b22694293ff2b6f1d32bbc, type: 3}
-      propertyPath: m_LocalScale.z
-      value: 0.38273922
+    - target: {fileID: 403337856443340869, guid: fef768da80b22694293ff2b6f1d32bbc, type: 3}
+      propertyPath: m_Enabled
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3227674603992873236, guid: fef768da80b22694293ff2b6f1d32bbc, type: 3}
       propertyPath: m_LocalScale.x
@@ -118,9 +132,9 @@ PrefabInstance:
       propertyPath: m_LocalScale.y
       value: 0.5
       objectReference: {fileID: 0}
-    - target: {fileID: 403337856443340869, guid: fef768da80b22694293ff2b6f1d32bbc, type: 3}
-      propertyPath: m_Enabled
-      value: 0
+    - target: {fileID: 3227674603992873236, guid: fef768da80b22694293ff2b6f1d32bbc, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 0.38273922
       objectReference: {fileID: 0}
     - target: {fileID: 3227674603992873236, guid: fef768da80b22694293ff2b6f1d32bbc, type: 3}
       propertyPath: m_LocalPosition.x
@@ -169,6 +183,18 @@ PrefabInstance:
     - target: {fileID: 5120055830091246768, guid: fef768da80b22694293ff2b6f1d32bbc, type: 3}
       propertyPath: m_SortingOrder
       value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 8624873029605909535, guid: fef768da80b22694293ff2b6f1d32bbc, type: 3}
+      propertyPath: m_SortingLayer
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8624873029605909535, guid: fef768da80b22694293ff2b6f1d32bbc, type: 3}
+      propertyPath: m_SortingOrder
+      value: -3726
+      objectReference: {fileID: 0}
+    - target: {fileID: 8624873029605909535, guid: fef768da80b22694293ff2b6f1d32bbc, type: 3}
+      propertyPath: m_SortingLayerID
+      value: -1451792905
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

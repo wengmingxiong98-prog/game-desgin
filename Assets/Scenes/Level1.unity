@@ -1444,6 +1444,10 @@ PrefabInstance:
     m_TransformParent: {fileID: 180531993}
     m_Modifications:
     - target: {fileID: 7501570603247965014, guid: 9e49ecf28ffc3db41847483be54f83be, type: 3}
+      propertyPath: glowOffset.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7501570603247965014, guid: 9e49ecf28ffc3db41847483be54f83be, type: 3}
       propertyPath: glowOffset.y
       value: 0
       objectReference: {fileID: 0}
@@ -4502,7 +4506,7 @@ Camera:
   m_Enabled: 1
   serializedVersion: 2
   m_ClearFlags: 2
-  m_BackGroundColor: {r: 0.11, g: 0.11, b: 0.13, a: 1}
+  m_BackGroundColor: {r: 0.3647059, g: 0.2470588, b: 0.2117647, a: 1}
   m_projectionMatrixMode: 1
   m_GateFitMode: 2
   m_FOVAxisMode: 0
@@ -4740,7 +4744,7 @@ MonoBehaviour:
   anchor: {fileID: 0}
   useTilemapCenter: 1
   useTriggerColliderCenter: 1
-  glowOffset: {x: 0, y: 0, z: 0}
+  glowOffset: {x: -0.25, y: 0.25, z: 0}
   rangeOffset: {x: 0, y: 0, z: 0}
   detectRange: 1.8
   sparkleTexture: {fileID: 0}
@@ -4752,7 +4756,7 @@ MonoBehaviour:
   pulseSpeed: 3.2
   bobAmplitude: 2.5
   screenOffset: {x: 0, y: -26}
-  showE: 0
+  showE: 1
   promptText: E
   promptFontSize: 15
   promptLabelOffset: {x: 0, y: -64}
@@ -5458,6 +5462,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 180531993}
     m_Modifications:
+    - target: {fileID: 1196088901412703666, guid: 9d61ef152cac78b4186a358060cc86f1, type: 3}
+      propertyPath: glowOffset.x
+      value: -0.75
+      objectReference: {fileID: 0}
+    - target: {fileID: 1196088901412703666, guid: 9d61ef152cac78b4186a358060cc86f1, type: 3}
+      propertyPath: glowOffset.y
+      value: 2.36
+      objectReference: {fileID: 0}
     - target: {fileID: 2180852192774856710, guid: 9d61ef152cac78b4186a358060cc86f1, type: 3}
       propertyPath: m_SortingOrder
       value: 12
@@ -5824,7 +5836,7 @@ MonoBehaviour:
   anchor: {fileID: 0}
   useTilemapCenter: 1
   useTriggerColliderCenter: 1
-  glowOffset: {x: 0, y: 0, z: 0}
+  glowOffset: {x: -0.25, y: 0.25, z: 0}
   rangeOffset: {x: 0, y: 0, z: 0}
   detectRange: 1.8
   sparkleTexture: {fileID: 0}
@@ -5836,7 +5848,7 @@ MonoBehaviour:
   pulseSpeed: 3.2
   bobAmplitude: 2.5
   screenOffset: {x: 0, y: -26}
-  showE: 0
+  showE: 1
   promptText: E
   promptFontSize: 15
   promptLabelOffset: {x: 0, y: -64}
@@ -6037,7 +6049,7 @@ MonoBehaviour:
   anchor: {fileID: 0}
   useTilemapCenter: 1
   useTriggerColliderCenter: 1
-  glowOffset: {x: 0, y: 0, z: 0}
+  glowOffset: {x: -0.25, y: 0.25, z: 0}
   rangeOffset: {x: 0, y: 0, z: 0}
   detectRange: 1.8
   sparkleTexture: {fileID: 0}
@@ -6049,7 +6061,7 @@ MonoBehaviour:
   pulseSpeed: 3.2
   bobAmplitude: 2.5
   screenOffset: {x: 0, y: -26}
-  showE: 0
+  showE: 1
   promptText: E
   promptFontSize: 15
   promptLabelOffset: {x: 0, y: -64}
@@ -6750,6 +6762,14 @@ PrefabInstance:
       propertyPath: completeLevelWhenOpen
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 9079272373395071367, guid: dcd1db6507bfcd1458e9cb1ccdb5b7d6, type: 3}
+      propertyPath: glowOffset.x
+      value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 9079272373395071367, guid: dcd1db6507bfcd1458e9cb1ccdb5b7d6, type: 3}
+      propertyPath: glowOffset.y
+      value: -0.5
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -6813,11 +6833,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8149583148842312512, guid: f676d5d71db727f45880ee0550293900, type: 3}
       propertyPath: glowOffset.x
-      value: -1.13
+      value: -0.22
       objectReference: {fileID: 0}
     - target: {fileID: 8149583148842312512, guid: f676d5d71db727f45880ee0550293900, type: 3}
       propertyPath: glowOffset.y
-      value: -0.06
+      value: 0.25
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

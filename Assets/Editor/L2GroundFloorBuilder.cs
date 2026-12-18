@@ -509,7 +509,7 @@ public static class L2GroundFloorBuilder
             cam.orthographic = true;
             cam.orthographicSize = 7.5f;
             cam.transform.position = new Vector3(88.0f, -33.0f, -10);   // 起点：Alex 卧室
-            cam.backgroundColor = new Color(0.11f, 0.11f, 0.13f);
+            cam.backgroundColor = new Color32(93, 63, 54, 255);
             cam.clearFlags = CameraClearFlags.SolidColor;
         }
 

@@ -45,7 +45,7 @@ public sealed class L1CraftingDesk : MonoBehaviour
         var keyboard = Keyboard.current;
         if (keyboard == null) return;
 
-        // L1 hidden route: Q at the desk starts the placeholder study action.
+        // L1 hidden route: Q at the desk starts the study animation.
         if (keyboard.qKey.wasPressedThisFrame && studyUnlocked &&
             !SearchUIState.IsInteractionUsedThisFrame)
         {
@@ -84,7 +84,7 @@ public sealed class L1CraftingDesk : MonoBehaviour
     /// <summary>True when all 3 collectible textbooks have been collected in L1.</summary>
     public bool IsStudyUnlocked()
     {
-        return L1LevelStats.Collectibles >= L1LevelStats.CollectibleGoal;
+        return GameTestMode.AllConditionsTrue || L1LevelStats.Collectibles >= L1LevelStats.CollectibleGoal;
     }
 
     private void RequestStudy()
@@ -133,6 +133,7 @@ public sealed class L1CraftingDesk : MonoBehaviour
 
     private void OnGUI()
     {
+        GUI.depth = 10;
         GameUIFont.Apply(); if (GetComponent<InteractablePromptEffect>() != null)
             return;
         if (SearchContainerUI.IsOpen || CraftingUI.IsOpen || SearchUIState.InteractionBlocked) return;

@@ -209,6 +209,7 @@ namespace HouseArrest.L3
 
         private void OnGUI()
         {
+            GUI.depth = 5;
             GameUIFont.Apply(); if (coreBridge == null) return;
 
             // When the unified team HUD (LevelHUDBridge / HUD.prefab) is active, yield all OnGUI chrome

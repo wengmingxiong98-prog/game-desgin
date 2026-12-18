@@ -7,6 +7,9 @@ using UnityEngine;
 public static class SearchUIState
 {
     public static bool InteractionBlocked { get; set; }
+    /// <summary>Frame on which a modal UI (search/crafting/wardrobe) consumed Escape to close.</summary>
+    public static int LastModalEscapeFrame { get; private set; } = -1;
+    public static void MarkModalEscape() => LastModalEscapeFrame = Time.frameCount;
     // Optional level-specific scope (e.g. stacked floors). Unset in other levels.
     public static System.Func<Component, bool> InteractionScope { get; set; }
     public static bool Allows(Component target) => InteractionScope == null || InteractionScope(target);
@@ -43,5 +46,6 @@ public static class SearchUIState
         InteractionBlocked = false;
         InteractionScope = null;
         LastInteractionFrame = -1;
+        LastModalEscapeFrame = -1;
     }
 }

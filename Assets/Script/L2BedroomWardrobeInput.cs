@@ -6,6 +6,8 @@ using UnityEngine.InputSystem;
 public sealed class L2BedroomWardrobeInput : MonoBehaviour
 {
     private const float Range = 2.2f;
+    [Tooltip("是否显示 L2 旧版衣柜专用提示 UI。已关闭，统一改用 InteractablePromptEffect。")]
+    [SerializeField] private bool showCustomPrompt = false;
     private Wardrobe wardrobe;
     private SearchContainer container;
     private AlexMovement player;
@@ -41,6 +43,8 @@ public sealed class L2BedroomWardrobeInput : MonoBehaviour
 
     private void OnGUI()
     {
+        if (!showCustomPrompt) return;
+        GUI.depth = 10;
         GameUIFont.Apply(); if (Blocked || !CanUseWardrobe()) return;
         if (worldCamera == null) worldCamera = Camera.main;
         if (worldCamera == null) return;

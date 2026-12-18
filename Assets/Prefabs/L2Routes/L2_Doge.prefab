@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 1221573377985455388}
   - component: {fileID: 4407099951368290413}
   - component: {fileID: 6717949313412460720}
+  - component: {fileID: 8537733585636678712}
   m_Layer: 0
   m_Name: L2_Doge
   m_TagString: Untagged
@@ -89,6 +90,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::L2Sound
   hearDistance: 12
+--- !u!114 &8537733585636678712
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6975868393992704651}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e2fed8407c4626947b7af8a2ff2dd4aa, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::L2FloorMember
+  floor: GF
 --- !u!1001 &7016358733588407383
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -102,10 +116,6 @@ PrefabInstance:
       value: 5
       objectReference: {fileID: 0}
     - target: {fileID: 4655017667940586152, guid: fc55a77bfb01ce647b845a3693d96b89, type: 3}
-      propertyPath: m_LocalScale.z
-      value: 0.30445164
-      objectReference: {fileID: 0}
-    - target: {fileID: 4655017667940586152, guid: fc55a77bfb01ce647b845a3693d96b89, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.5
       objectReference: {fileID: 0}
@@ -113,9 +123,9 @@ PrefabInstance:
       propertyPath: m_LocalScale.y
       value: 0.5
       objectReference: {fileID: 0}
-    - target: {fileID: 8222532467107557678, guid: fc55a77bfb01ce647b845a3693d96b89, type: 3}
-      propertyPath: m_Enabled
-      value: 0
+    - target: {fileID: 4655017667940586152, guid: fc55a77bfb01ce647b845a3693d96b89, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 0.30445164
       objectReference: {fileID: 0}
     - target: {fileID: 4655017667940586152, guid: fc55a77bfb01ce647b845a3693d96b89, type: 3}
       propertyPath: m_LocalPosition.x
@@ -160,6 +170,22 @@ PrefabInstance:
     - target: {fileID: 5616623188820609600, guid: fc55a77bfb01ce647b845a3693d96b89, type: 3}
       propertyPath: m_Name
       value: NPC_Doge
+      objectReference: {fileID: 0}
+    - target: {fileID: 6509968201653841059, guid: fc55a77bfb01ce647b845a3693d96b89, type: 3}
+      propertyPath: m_SortingLayer
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6509968201653841059, guid: fc55a77bfb01ce647b845a3693d96b89, type: 3}
+      propertyPath: m_SortingOrder
+      value: -626
+      objectReference: {fileID: 0}
+    - target: {fileID: 6509968201653841059, guid: fc55a77bfb01ce647b845a3693d96b89, type: 3}
+      propertyPath: m_SortingLayerID
+      value: -1451792905
+      objectReference: {fileID: 0}
+    - target: {fileID: 8222532467107557678, guid: fc55a77bfb01ce647b845a3693d96b89, type: 3}
+      propertyPath: m_Enabled
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

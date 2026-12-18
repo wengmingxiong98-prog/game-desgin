@@ -38,6 +38,7 @@ public sealed class RoomSlotSortingManager : MonoBehaviour
     {
         public SortingGroup group;
         public bool isCharacter;
+        public Transform characterAnchor;
         public bool hasFixedOrder;
         public int fixedOrder;
     }
@@ -79,12 +80,21 @@ public sealed class RoomSlotSortingManager : MonoBehaviour
             var go = group.gameObject;
             bool character = IsCharacterObject(go);
             var entry = new GroupEntry { group = group, isCharacter = character, hasFixedOrder = false };
+            if (character)
+            {
+                entry.characterAnchor = FindCharacterAnchor(group.transform);
+            }
             if (!character)
             {
-                var room = FindRoomFor(group.transform, group.transform.position);
+                // Wardrobes are placed against room walls with pivots that can sit slightly outside the room zone;
+                // use their interaction point (floor footprint) when deciding which room band they belong to.
+                Vector2 roomPoint = group.transform.position;
+                var wardrobe = go.GetComponent<Wardrobe>();
+                if (wardrobe != null) roomPoint = wardrobe.InteractionPosition;
+                var room = FindRoomFor(group.transform, roomPoint);
                 if (room != null)
                 {
-                    RoomSortSlot slot = ClassifyObjectSlot(go, room, group.transform.position.y);
+                    RoomSortSlot slot = ClassifyObjectSlot(go, room, roomPoint.y);
                     entry.fixedOrder = SlotOrder(room, slot);
                     entry.hasFixedOrder = true;
                 }
@@ -104,7 +114,10 @@ public sealed class RoomSlotSortingManager : MonoBehaviour
 
             if (entry.isCharacter)
             {
-                var room = FindRoomFor(entry.group.transform, entry.group.transform.position);
+                // Use the character's root (player root / NPC root), not a child SortingGroup offset,
+                // so NPCs switch room bands at the same boundaries as the player.
+                Transform anchor = entry.characterAnchor != null ? entry.characterAnchor : entry.group.transform;
+                var room = FindRoomFor(anchor, anchor.position);
                 if (room == null) continue; // outside room zones: let GroundYSort handle the fallback order
                 entry.group.sortingLayerName = "Characters";
                 entry.group.sortingOrder = SlotOrder(room, RoomSortSlot.Player);
@@ -179,10 +192,30 @@ public sealed class RoomSlotSortingManager : MonoBehaviour
         return L2Floors.Current;
     }
 
+    private static Transform FindCharacterAnchor(Transform t)
+    {
+        for (var cur = t; cur != null; cur = cur.parent)
+        {
+            if (cur.GetComponent<AlexMovement>() != null) return cur;
+            var mbsHere = cur.GetComponents<MonoBehaviour>();
+            for (int i = 0; i < mbsHere.Length; i++)
+            {
+                var mb = mbsHere[i];
+                if (mb == null) continue;
+                string n = mb.GetType().Name;
+                if (n == "AlexMovement" || n.EndsWith("AI") || n.StartsWith("L3_PlayerAgent")) return cur;
+            }
+        }
+        return t;
+    }
+
     public static bool IsCharacterObject(GameObject go)
     {
         if (go == null) return false;
         if (go.GetComponent<AlexMovement>() != null) return true;
+        // L2 NPCs carry their AI on the root object while their SortingGroup sits on a child model.
+        if (go.GetComponentInParent<L2MomAI>(true) != null || go.GetComponentInParent<L2DadAI>(true) != null ||
+            go.GetComponentInParent<L2DogeAI>(true) != null) return true;
         var mbs = go.GetComponents<MonoBehaviour>();
         for (int i = 0; i < mbs.Length; i++)
         {
@@ -196,9 +229,35 @@ public sealed class RoomSlotSortingManager : MonoBehaviour
         return lower.StartsWith("npc_") || lower.Contains("player");
     }
 
+    /// <summary>
+    /// Returns the folder slot when the object sits under one of the four room dressing folders
+    /// (Furniture-High / Furniture-Low / Decorations-High / Decorations-Low, including the
+    /// plural "Furnitures-*" spelling). Objects outside those folders return null.
+    /// </summary>
+    public static RoomSortSlot? FolderSlotInHierarchy(Transform t)
+    {
+        for (var current = t; current != null; current = current.parent)
+        {
+            string n = current.name.ToLowerInvariant();
+            if (n.Contains("decorations-high") || n.Contains("decorations_high") || n.Contains("decorations high"))
+                return RoomSortSlot.DecorationsHigh;
+            if (n.Contains("decorations-low") || n.Contains("decorations_low") || n.Contains("decorations low"))
+                return RoomSortSlot.DecorationsLow;
+            if (n.Contains("furniture-high") || n.Contains("furniture_high") || n.Contains("furniture high")
+                || n.Contains("furnitures-high") || n.Contains("furnitures_high") || n.Contains("furnitures high"))
+                return RoomSortSlot.FurnitureHigh;
+            if (n.Contains("furniture-low") || n.Contains("furniture_low") || n.Contains("furniture low")
+                || n.Contains("furnitures-low") || n.Contains("furnitures_low") || n.Contains("furnitures low"))
+                return RoomSortSlot.FurnitureLow;
+        }
+        return null;
+    }
+
     public static RoomSortSlot ClassifyTilemapSlot(Tilemap tm)
     {
         if (tm == null) return RoomSortSlot.FurnitureHigh;
+        var folderSlot = FolderSlotInHierarchy(tm.transform);
+        if (folderSlot.HasValue) return folderSlot.Value;
         string n = tm.name.ToLowerInvariant();
         if (n == "wall" || n.StartsWith("wall_strip")) return RoomSortSlot.Wall;
         if (n.Contains("decorations-high") || n.Contains("decorations_high") || n.Contains("decorations high")) return RoomSortSlot.DecorationsHigh;
@@ -212,6 +271,10 @@ public sealed class RoomSlotSortingManager : MonoBehaviour
     public static RoomSortSlot ClassifyObjectSlot(GameObject owner, RoomBand room, float pointY)
     {
         if (owner == null) return RoomSortSlot.FurnitureLow;
+        // Hiding wardrobes always use the FurnitureLow slot, even when placed under a Furniture-High folder.
+        if (IsWardrobeObject(owner)) return RoomSortSlot.FurnitureLow;
+        var folderSlot = FolderSlotInHierarchy(owner.transform);
+        if (folderSlot.HasValue) return folderSlot.Value;
         var names = new List<string>();
         for (var t = owner.transform; t != null; t = t.parent)
             names.Add(t.name.ToLowerInvariant());
@@ -242,5 +305,13 @@ public sealed class RoomSlotSortingManager : MonoBehaviour
         if (decoration)
             return high ? RoomSortSlot.DecorationsHigh : RoomSortSlot.DecorationsLow;
         return high ? RoomSortSlot.FurnitureHigh : RoomSortSlot.FurnitureLow;
+    }
+
+    private static bool IsWardrobeObject(GameObject owner)
+    {
+        if (owner == null) return false;
+        if (owner.GetComponent<Wardrobe>() != null) return true;
+        string n = owner.name.ToLowerInvariant();
+        return n.Contains("wardrobe") || n.Contains("衣柜") || n.StartsWith("hidingspot") || n.Contains("hiding spot") || n.Contains("closet");
     }
 }

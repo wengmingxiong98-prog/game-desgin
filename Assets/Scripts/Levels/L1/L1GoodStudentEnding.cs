@@ -5,7 +5,7 @@ using UnityEngine.InputSystem;
 
 /// <summary>
 /// L1 hidden route: after collecting all 3 textbooks, pressing Q near the desk switches the
-/// player into a placeholder study action. There is no progress UI; study time runs in the
+/// player into a study animation. There is no progress UI; study time runs in the
 /// background and any key press interrupts it. When the timer completes the placeholder
 /// Good Student ending is shown with Exit Game / Return to Main Menu.
 /// </summary>
@@ -21,8 +21,8 @@ public sealed class L1GoodStudentEnding : MonoBehaviour
         Ending
     }
 
-    [Header("Study Placeholder (hidden route, background timer only)")]
-    [Tooltip("后台学习占位时长（秒）；学满后触发 Good Student 结局。")]
+    [Header("Study (hidden route, background timer only)")]
+    [Tooltip("后台学习时长（秒）；学满后触发 Good Student 结局。")]
     [SerializeField, Min(0.1f)] private float studyDurationSeconds = 4.5f;
 
     [Header("UI Art — Good Student Ending")]
@@ -96,13 +96,13 @@ public sealed class L1GoodStudentEnding : MonoBehaviour
 
     /// <summary>
     /// Starts the hidden study timer. Requires all 3 L1 textbooks collected.
-    /// The player switches to the placeholder study action and is locked in place.
+    /// The player switches to the study animation and is locked in place.
     /// </summary>
     public void BeginStudy(AlexMovement player = null)
     {
         if (state != State.Idle) return;
         if (L1LevelCompletePanel.Completed) return;
-        if (L1LevelStats.Collectibles < L1LevelStats.CollectibleGoal) return;
+        if (L1LevelStats.Collectibles < L1LevelStats.CollectibleGoal && !GameTestMode.AllConditionsTrue) return;
 
         if (player == null)
             player = FindActivePlayer();
@@ -189,6 +189,7 @@ public sealed class L1GoodStudentEnding : MonoBehaviour
 
     private void OnGUI()
     {
+        GUI.depth = -100;
         GameUIFont.Apply();
         // Hidden route: no study progress panel or progress bar. Only the ending screen is shown.
         if (state != State.Ending) return;

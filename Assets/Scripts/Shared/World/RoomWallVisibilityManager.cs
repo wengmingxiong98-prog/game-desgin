@@ -39,6 +39,7 @@ public sealed class RoomWallVisibilityManager : MonoBehaviour
     }
 
     private readonly Dictionary<Tilemap, WallState> wallStates = new Dictionary<Tilemap, WallState>();
+    private readonly Dictionary<Tilemap, List<Tilemap>> decorationsLowByWall = new Dictionary<Tilemap, List<Tilemap>>();
     private readonly List<Tilemap> allWalls = new List<Tilemap>();
     private readonly HashSet<Tilemap> wallsToHide = new HashSet<Tilemap>();
     private bool initialized;
@@ -53,6 +54,7 @@ public sealed class RoomWallVisibilityManager : MonoBehaviour
     {
         initialized = false;
         wallStates.Clear();
+        decorationsLowByWall.Clear();
         allWalls.Clear();
     }
 
@@ -70,6 +72,7 @@ public sealed class RoomWallVisibilityManager : MonoBehaviour
     {
         initialized = true;
         wallStates.Clear();
+        decorationsLowByWall.Clear();
         allWalls.Clear();
 
         if (mappings == null) return;
@@ -79,8 +82,47 @@ public sealed class RoomWallVisibilityManager : MonoBehaviour
             if (mapping == null) continue;
 
             RegisterTilemaps(mapping.wallTilemapsToHide);
+            RegisterDecorationsLowForWalls(mapping.wallTilemapsToHide);
             RegisterTilemaps(mapping.decorationTilemapsToHide);
         }
+    }
+
+    private void RegisterDecorationsLowForWalls(Tilemap[] wallTilemaps)
+    {
+        if (wallTilemaps == null) return;
+        for (int i = 0; i < wallTilemaps.Length; i++)
+        {
+            Tilemap wall = wallTilemaps[i];
+            if (wall == null) continue;
+            Transform folder = wall.transform.parent;
+            if (folder == null) continue;
+            List<Tilemap> list = null;
+            for (int c = 0; c < folder.childCount; c++)
+            {
+                Transform child = folder.GetChild(c);
+                if (child == null || !IsDecorationsLowFolderName(child.name)) continue;
+                var tilemaps = child.GetComponentsInChildren<Tilemap>(true);
+                for (int t = 0; t < tilemaps.Length; t++)
+                {
+                    Tilemap deco = tilemaps[t];
+                    if (deco == null) continue;
+                    if (list == null) list = new List<Tilemap>();
+                    if (!list.Contains(deco)) list.Add(deco);
+                    RegisterTilemaps(new[] { deco });
+                }
+            }
+            if (list != null && list.Count > 0)
+                decorationsLowByWall[wall] = list;
+        }
+    }
+
+    private static bool IsDecorationsLowFolderName(string folderName)
+    {
+        if (string.IsNullOrEmpty(folderName)) return false;
+        string n = folderName.ToLowerInvariant();
+        return n.Contains("decorations-low") || n.Contains("decorations_low") || n.Contains("decorations low") ||
+               n.Contains("decoration-low") || n.Contains("decoration_low") || n.Contains("decoration low") ||
+               n.Contains("decorationslow") || n.Contains("decorationlow");
     }
 
     private void RegisterTilemaps(Tilemap[] tilemaps)
@@ -130,8 +172,14 @@ public sealed class RoomWallVisibilityManager : MonoBehaviour
                     for (int j = 0; j < mapping.wallTilemapsToHide.Length; j++)
                     {
                         Tilemap wall = mapping.wallTilemapsToHide[j];
-                        if (wall != null)
-                            wallsToHide.Add(wall);
+                        if (wall == null) continue;
+                        wallsToHide.Add(wall);
+                        if (decorationsLowByWall.TryGetValue(wall, out List<Tilemap> extraDecorationsLow))
+                        {
+                            for (int k = 0; k < extraDecorationsLow.Count; k++)
+                                if (extraDecorationsLow[k] != null)
+                                    wallsToHide.Add(extraDecorationsLow[k]);
+                        }
                     }
                 }
 
