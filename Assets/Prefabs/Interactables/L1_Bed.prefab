@@ -86,7 +86,7 @@ MonoBehaviour:
   pulseSpeed: 3.2
   bobAmplitude: 2.5
   screenOffset: {x: 0, y: -26}
-  showE: 0
+  showE: 1
   promptText: E
   promptFontSize: 15
   promptLabelOffset: {x: 0, y: -64}

@@ -213,11 +213,15 @@ public sealed class SearchContainerUI : MonoBehaviour
 
         // E is reserved for interaction/search; close with Esc or the close button.
         if (keyboard.escapeKey.wasPressedThisFrame)
+        {
+            SearchUIState.MarkModalEscape();
             Close();
+        }
     }
 
     private void OnGUI()
     {
+        GUI.depth = -50;
         GameUIFont.Apply(); if (!isOpen || inventory == null)
             return;
 

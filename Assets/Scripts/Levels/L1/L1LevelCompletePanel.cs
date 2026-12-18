@@ -110,6 +110,7 @@ public sealed class L1LevelCompletePanel : MonoBehaviour
 
     private void OnGUI()
     {
+        GUI.depth = -100;
         GameUIFont.Apply(); if (!Completed) return;
 
         float s = Mathf.Clamp(Screen.height / Mathf.Max(1f, referenceScreenHeight), minScale, maxScale);

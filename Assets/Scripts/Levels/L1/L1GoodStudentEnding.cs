@@ -102,7 +102,7 @@ public sealed class L1GoodStudentEnding : MonoBehaviour
     {
         if (state != State.Idle) return;
         if (L1LevelCompletePanel.Completed) return;
-        if (L1LevelStats.Collectibles < L1LevelStats.CollectibleGoal) return;
+        if (L1LevelStats.Collectibles < L1LevelStats.CollectibleGoal && !GameTestMode.AllConditionsTrue) return;
 
         if (player == null)
             player = FindActivePlayer();
@@ -189,6 +189,7 @@ public sealed class L1GoodStudentEnding : MonoBehaviour
 
     private void OnGUI()
     {
+        GUI.depth = -100;
         GameUIFont.Apply();
         // Hidden route: no study progress panel or progress bar. Only the ending screen is shown.
         if (state != State.Ending) return;

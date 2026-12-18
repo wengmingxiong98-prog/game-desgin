@@ -170,7 +170,7 @@ MonoBehaviour:
   anchor: {fileID: 0}
   useTilemapCenter: 0
   useTriggerColliderCenter: 1
-  glowOffset: {x: -0.15270805, y: 0.41088295, z: 0}
+  glowOffset: {x: -0.22, y: 0.25, z: 0}
   rangeOffset: {x: -0.15270805, y: 0.2108829, z: 0}
   detectRange: 2
   sparkleTexture: {fileID: 0}
@@ -182,7 +182,7 @@ MonoBehaviour:
   pulseSpeed: 3.2
   bobAmplitude: 2.5
   screenOffset: {x: 0, y: -26}
-  showE: 0
+  showE: 1
   promptText: E
   promptFontSize: 15
   promptLabelOffset: {x: 0, y: -64}

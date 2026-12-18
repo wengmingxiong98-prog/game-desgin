@@ -82,7 +82,8 @@ public sealed class L2DogeAI : MonoBehaviour
     void Update()
     {
         if (player == null || DisabledForTests) { path.Clear(); return; }
-        bool hears = !bribed && HearsRunning();
+        if (GameTestMode.NpcAggroDisabled && (state == State.Spot || state == State.Bark)) EnterWander();
+        bool hears = !GameTestMode.NpcAggroDisabled && !bribed && HearsRunning();
         if (hears) lastHeard = Time.time;
 
         switch (state)
@@ -199,6 +200,7 @@ public sealed class L2DogeAI : MonoBehaviour
 
     bool HearsRunning()
     {
+        if (GameTestMode.NpcAggroDisabled) return false;
         return playerCollider != null && player.CurrentFloor == floor && player.IsMoving && !player.IsSneaking && !player.IsHiddenAway &&
                Vector2.Distance(transform.position, playerCollider.bounds.center) <= hearRunningRadius;
     }
@@ -232,7 +234,9 @@ public sealed class L2DogeAI : MonoBehaviour
 
     void OnGUI()
     {
-        GameUIFont.Apply(); if (player == null || player.CurrentFloor != floor || DisabledForTests) return;
+        GameUIFont.Apply(); GUI.depth = 10;
+        if (SearchContainerUI.IsOpen || CraftingUI.IsOpen || SearchUIState.InteractionBlocked) return;
+        if (player == null || player.CurrentFloor != floor || DisabledForTests) return;
         var camera = Camera.main;
         if (camera == null) return;
         var pixel = camera.WorldToScreenPoint(transform.position + Vector3.up * .9f);

@@ -43,6 +43,11 @@ public sealed class KitchenToolbox : MonoBehaviour
 
     private void Update()
     {
+        if (SearchContainerUI.IsOpen || CraftingUI.IsOpen || SearchUIState.InteractionBlocked)
+        {
+            NearbyPlayer = null;
+            return;
+        }
         NearbyPlayer = FindNearbyPlayer();
 
         var keyboard = Keyboard.current;
@@ -178,7 +183,10 @@ public sealed class KitchenToolbox : MonoBehaviour
 
     private void OnGUI()
     {
-        GameUIFont.Apply(); string text = Prompt;
+        GUI.depth = 10;
+        GameUIFont.Apply();
+        if (SearchContainerUI.IsOpen || CraftingUI.IsOpen || SearchUIState.InteractionBlocked) return;
+        string text = Prompt;
         if (string.IsNullOrEmpty(text))
             return;
 

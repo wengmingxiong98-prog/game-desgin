@@ -72,17 +72,26 @@ public sealed class L2WardrobeLootUI : MonoBehaviour
             Close();
             return;
         }
+        if (SearchUIState.InteractionBlocked)
+        {
+            Close();
+            return;
+        }
 
         var keyboard = Keyboard.current;
         if (keyboard == null) return;
 
         // E is reserved for interaction/search; close with Esc or the close button.
         if (keyboard.escapeKey.wasPressedThisFrame)
+        {
+            SearchUIState.MarkModalEscape();
             Close();
+        }
     }
 
     private void OnGUI()
     {
+        GUI.depth = -50;
         GameUIFont.Apply(); if (!isOpen || inventory == null || container == null)
             return;
 

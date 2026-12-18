@@ -23,7 +23,7 @@ public sealed class L2FrontDoorRoute : MonoBehaviour
     private int wardrobeHangers;
     private PlayerBackpack inventory;
     private PlayerBackpack Inventory => inventory != null ? inventory : inventory = GetComponent<PlayerBackpack>();
-    private bool Has(SearchItemType t) => Inventory != null && Inventory.HasItem(t);
+    private bool Has(SearchItemType t) => GameTestMode.AllConditionsTrue || (Inventory != null && Inventory.HasItem(t));
     private void SetItem(SearchItemType t, bool value) { if(value) { if(!Has(t)) Inventory.TryAddItem(t); } else Inventory.ConsumeItem(t); }
     private bool hanger { get => Has(SearchItemType.Hanger); set => SetItem(SearchItemType.Hanger, value); }
     private bool screwdriver { get => Has(SearchItemType.Screwdriver); set => SetItem(SearchItemType.Screwdriver, value); }
@@ -47,6 +47,9 @@ public sealed class L2FrontDoorRoute : MonoBehaviour
     public static event Action<Action> DogeBribed;                   // call the Action when the key is handed over
 
     public bool IsEscaped => escaped;
+    public bool FrontDoorUnlocked => frontUnlocked;
+    public bool BackDoorUnlocked => backUnlocked;
+    public void SetRouteDoorsForTest(bool front, bool back) { frontUnlocked = front; backUnlocked = back; }
     // Hidden in a wardrobe (team's AlexMovement): nobody can see, hear or catch the player.
     public bool IsHiddenAway => movement != null && movement.IsHidden;
     public string LastFeedback => feedback;
@@ -163,14 +166,17 @@ public sealed class L2FrontDoorRoute : MonoBehaviour
             if (distance < bestDistance) { bestDistance = distance; best = door; }
         }
         if (best == null) return;
-        if (best.isLocked) { Notify("This door is locked."); return; }
-        if (best.needsLockpick)
+        if (!GameTestMode.AllConditionsTrue)
         {
-            // Player-only lock: one Simple Lockpick (hanger, crafted) opens it for good and is used up.
-            if (Inventory == null || !Inventory.HasLockpick) { Notify("门锁着，需要简易开锁器（用衣架合成）。"); return; }
-            Inventory.ConsumeLockpick();
-            best.needsLockpick = false;
-            Notify("用简易开锁器打开了门，开锁器用掉了。以后这扇门可以随意开关。");
+            if (best.isLocked) { Notify("This door is locked."); return; }
+            if (best.needsLockpick)
+            {
+                // Player-only lock: one Simple Lockpick (hanger, crafted) opens it for good and is used up.
+                if (Inventory == null || !Inventory.HasLockpick) { Notify("门锁着，需要简易开锁器（用衣架合成）。"); return; }
+                Inventory.ConsumeLockpick();
+                best.needsLockpick = false;
+                Notify("用简易开锁器打开了门，开锁器用掉了。以后这扇门可以随意开关。");
+            }
         }
         if (best.isOpen && best.solidCollider is BoxCollider2D box)
         {
@@ -220,6 +226,7 @@ public sealed class L2FrontDoorRoute : MonoBehaviour
 
     private bool CanReach(L2RoutePoint point)
     {
+        if (GameTestMode.AllConditionsTrue) return true;
         var origin = (Vector2)playerCollider.bounds.center;
         var direction = (Vector2)point.transform.position - origin;
         foreach (var hit in Physics2D.RaycastAll(origin, direction.normalized, direction.magnitude))
@@ -235,12 +242,12 @@ public sealed class L2FrontDoorRoute : MonoBehaviour
     private void Interact(L2RoutePoint point)
     {
         bool pickup=point.Kind==L2RoutePoint.Action.Hanger||point.Kind==L2RoutePoint.Action.Screwdriver||point.Kind==L2RoutePoint.Action.Bedsheet||point.Kind==L2RoutePoint.Action.Snack||point.Kind==L2RoutePoint.Action.YardKey;
-        if(pickup && Inventory.IsFull){Notify("背包已满，请先把物品存入柜子。");return;}
+        if(pickup && !GameTestMode.AllConditionsTrue && Inventory.IsFull){Notify("背包已满，请先把物品存入柜子。");return;}
 
         switch (point.Kind)
         {
             case L2RoutePoint.Action.YardExit:
-                if (!backUnlocked) { Notify("Unlock the back door first."); return; }
+                if (!backUnlocked && !GameTestMode.AllConditionsTrue) { Notify("Unlock the back door first."); return; }
                 StartCoroutine(LeaveThroughGate(point.GetComponent<L2WoodenGate>()));
                 return;
             case L2RoutePoint.Action.Hanger:
@@ -259,7 +266,7 @@ public sealed class L2FrontDoorRoute : MonoBehaviour
                 Notify("Pulled the bedsheet off the bed.");
                 break;
             case L2RoutePoint.Action.Snack:
-                if (snack) { Notify("You already have a snack."); return; }
+                if (snack && !GameTestMode.AllConditionsTrue) { Notify("You already have a snack."); return; }
                 snack = true;
                 point.gameObject.SetActive(false);
                 Notify("Took a snack. Doge loves these.");
@@ -445,6 +452,8 @@ public sealed class L2FrontDoorRoute : MonoBehaviour
     private void OnGUI()
     {
         GameUIFont.Apply(); if (SearchContainerUI.IsOpen || CraftingUI.IsOpen) return;
+        if (!escaped && SearchUIState.InteractionBlocked) return;
+        GUI.depth = escaped ? -100 : 10;
         if (escaped)
         {
             if (L2LevelCompletePanel.Completed && FindFirstObjectByType<L2LevelCompletePanel>() != null) return;

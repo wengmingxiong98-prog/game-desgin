@@ -99,6 +99,7 @@ namespace HouseArrest.L3
 
         private void OnGUI()
         {
+            GUI.depth = 5;
             GameUIFont.Apply(); if (coreBridge == null) return;
 
             // 1. Top Status Bar

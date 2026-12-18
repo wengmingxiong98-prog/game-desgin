@@ -24,6 +24,11 @@ public sealed class L1SearchableCabinet : MonoBehaviour
 
     private void Update()
     {
+        if (SearchContainerUI.IsOpen || CraftingUI.IsOpen || SearchUIState.InteractionBlocked)
+        {
+            nearbyPlayer = null;
+            return;
+        }
         nearbyPlayer = FindNearbyPlayer();
         if (nearbyPlayer == null) return;
 
@@ -85,7 +90,9 @@ public sealed class L1SearchableCabinet : MonoBehaviour
 
     private void OnGUI()
     {
-        GameUIFont.Apply(); if (nearbyPlayer == null || inventory == null) return;
+        GUI.depth = 10;
+        GameUIFont.Apply(); if (SearchContainerUI.IsOpen || CraftingUI.IsOpen || SearchUIState.InteractionBlocked) return;
+        if (nearbyPlayer == null || inventory == null) return;
 
         string text = searched ? "柜子已经搜过了" : "E  搜索柜子";
         var style = new GUIStyle(GUI.skin.box)

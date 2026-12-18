@@ -77,6 +77,12 @@ public sealed class L1LockedDoor : MonoBehaviour
             return;
         }
 
+        if (GameTestMode.AllConditionsTrue)
+        {
+            OpenDoor("测试模式：无视条件打开了门。");
+            return;
+        }
+
         if (inventory == null || !inventory.HasLockpick)
         {
             if (CharacterRules.HasPranksterTrait && !alexFreeLockUsed && alexFreeBasicLocks > 0)
@@ -107,6 +113,12 @@ public sealed class L1LockedDoor : MonoBehaviour
             visual.sprite = isOpen ? openSprite : closedSprite;
         if (solidCollider != null)
             solidCollider.enabled = !isOpen;
+    }
+
+    public void SetOpenForTest(bool open)
+    {
+        isOpen = open;
+        ApplyState();
     }
 
     private PlayerBackpack ResolveInventory(AlexMovement player)
@@ -146,6 +158,7 @@ public sealed class L1LockedDoor : MonoBehaviour
 
     private void OnGUI()
     {
+        GUI.depth = 10;
         GameUIFont.Apply(); if (GetComponent<InteractablePromptEffect>() != null)
             return;
         if (SearchContainerUI.IsOpen || CraftingUI.IsOpen || SearchUIState.InteractionBlocked) return;

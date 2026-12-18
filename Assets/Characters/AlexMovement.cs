@@ -69,6 +69,14 @@ public class AlexMovement : MonoBehaviour
             return;
         }
 
+        if (Time.timeScale <= 0f || SearchUIState.InteractionBlocked)
+        {
+            desiredVelocity = Vector2.zero;
+            animator.SetBool(IsMoving, false);
+            animator.SetBool(IsSneaking, false);
+            return;
+        }
+
         var keyboard = Keyboard.current;
         if (keyboard == null)
         {

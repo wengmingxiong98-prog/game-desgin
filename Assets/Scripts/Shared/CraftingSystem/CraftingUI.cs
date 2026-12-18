@@ -248,11 +248,15 @@ public sealed class CraftingUI : MonoBehaviour
         if (keyboard == null) return;
 
         if (keyboard.escapeKey.wasPressedThisFrame)
+        {
+            SearchUIState.MarkModalEscape();
             Close();
+        }
     }
 
     private void OnGUI()
     {
+        GUI.depth = -50;
         GameUIFont.Apply(); if (!isOpen || inventory == null)
             return;
 
@@ -415,7 +419,7 @@ public sealed class CraftingUI : MonoBehaviour
             var ing = activeIngredients[i];
             float x = startX + i * (slotSize.x + ingredientGap);
             var slotRect = Rel(panel, new Vector2(x, rowY), slotSize);
-            bool enough = inventory.CountOf(ing.type) >= RequiredCount(recipe, ing.type);
+            bool enough = GameTestMode.AllConditionsTrue || inventory.CountOf(ing.type) >= RequiredCount(recipe, ing.type);
             DrawItemSlot(slotRect, ing.type, !enough, ing.amount, false);
         }
 
@@ -623,7 +627,8 @@ public sealed class CraftingUI : MonoBehaviour
         if (recipe == null || recipe.result == SearchItemType.None || inventory == null)
             return;
 
-        if (!HasAllMaterials(recipe, out string missing))
+        bool bypassMaterials = GameTestMode.AllConditionsTrue;
+        if (!bypassMaterials && !HasAllMaterials(recipe, out string missing))
         {
             SetStatus("材料不足：" + missing);
             return;
@@ -635,7 +640,7 @@ public sealed class CraftingUI : MonoBehaviour
             return;
         }
 
-        if (!ConsumeIngredients(recipe))
+        if (!bypassMaterials && !ConsumeIngredients(recipe))
         {
             SetStatus("材料不足。");
             return;
@@ -660,6 +665,11 @@ public sealed class CraftingUI : MonoBehaviour
 
     private bool HasAllMaterials(CraftingRecipe recipe, out string missingText)
     {
+        if (GameTestMode.AllConditionsTrue)
+        {
+            missingText = string.Empty;
+            return true;
+        }
         var missingTypes = new List<SearchItemType>();
         var ingredients = recipe.ingredients;
         if (ingredients != null)
