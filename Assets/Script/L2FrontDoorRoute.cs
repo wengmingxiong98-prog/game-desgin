@@ -444,7 +444,7 @@ public sealed class L2FrontDoorRoute : MonoBehaviour
 
     private void OnGUI()
     {
-        if (SearchContainerUI.IsOpen || CraftingUI.IsOpen) return;
+        GameUIFont.Apply(); if (SearchContainerUI.IsOpen || CraftingUI.IsOpen) return;
         if (escaped)
         {
             if (L2LevelCompletePanel.Completed && FindFirstObjectByType<L2LevelCompletePanel>() != null) return;

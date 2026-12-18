@@ -133,7 +133,7 @@ public sealed class L1CraftingDesk : MonoBehaviour
 
     private void OnGUI()
     {
-        if (GetComponent<InteractablePromptEffect>() != null)
+        GameUIFont.Apply(); if (GetComponent<InteractablePromptEffect>() != null)
             return;
         if (SearchContainerUI.IsOpen || CraftingUI.IsOpen || SearchUIState.InteractionBlocked) return;
         if (nearbyPlayer == null || inventory == null) return;

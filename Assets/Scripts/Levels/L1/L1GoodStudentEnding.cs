@@ -23,7 +23,7 @@ public sealed class L1GoodStudentEnding : MonoBehaviour
 
     [Header("Study Placeholder (hidden route, background timer only)")]
     [Tooltip("后台学习占位时长（秒）；学满后触发 Good Student 结局。")]
-    [SerializeField, Min(0.1f)] private float studyDurationSeconds = 3f;
+    [SerializeField, Min(0.1f)] private float studyDurationSeconds = 4.5f;
 
     [Header("UI Art — Good Student Ending")]
     [SerializeField] private Texture2D panelTexture;          // popup_panel
@@ -189,6 +189,7 @@ public sealed class L1GoodStudentEnding : MonoBehaviour
 
     private void OnGUI()
     {
+        GameUIFont.Apply();
         // Hidden route: no study progress panel or progress bar. Only the ending screen is shown.
         if (state != State.Ending) return;
 

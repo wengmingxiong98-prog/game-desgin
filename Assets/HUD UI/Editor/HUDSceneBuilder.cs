@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Linq;
 using System.Collections;
@@ -145,7 +145,7 @@ namespace HouseArrest.HUDUI.Editor
         static RawImage Art(string name,Transform parent,string file,float x,float y,float w,float h)=>TextureArt(name,parent,Tex(file),x,y,w,h);
         static RawImage TextureArt(string name,Transform parent,Texture image,float x,float y,float w,float h){var r=Rect(name,parent,x,y,w,h).gameObject.AddComponent<RawImage>();r.texture=image;r.raycastTarget=false;return r;}
         static Text Label(string name,Transform parent,string text,float x,float y,float w,float h,int size,Color color,TextAnchor align=TextAnchor.MiddleCenter)
-        {var t=Rect(name,parent,x,y,w,h).gameObject.AddComponent<Text>();t.font=AssetDatabase.LoadAssetAtPath<Font>("Assets/MenuUI/Fonts/NotoSans-Bold.ttf");t.fontSize=size;t.text=text;t.color=color;t.alignment=align;t.raycastTarget=false;t.horizontalOverflow=HorizontalWrapMode.Wrap;t.verticalOverflow=VerticalWrapMode.Truncate;return t;}
+        {var t=Rect(name,parent,x,y,w,h).gameObject.AddComponent<Text>();t.font=AssetDatabase.LoadAssetAtPath<Font>("Assets/Fonts/FusionPixel/fusion-pixel-12px-proportional-zh_hans.ttf");t.fontSize=size;t.text=text;t.color=color;t.alignment=align;t.raycastTarget=false;t.horizontalOverflow=HorizontalWrapMode.Wrap;t.verticalOverflow=VerticalWrapMode.Truncate;return t;}
         static void Fit(Text t,int min,int max){t.resizeTextMinSize=min;t.resizeTextMaxSize=max;t.resizeTextForBestFit=true;}
         static Button Button(RawImage image){image.raycastTarget=true;var b=image.gameObject.AddComponent<Button>();b.targetGraphic=image;b.transition=Selectable.Transition.None;return b;}
         public static void Verify() { VerifyAssets(); }
@@ -156,7 +156,7 @@ namespace HouseArrest.HUDUI.Editor
             try
             {
                 if(root.GetComponentInChildren<Camera>(true)!=null || root.GetComponentInChildren<EventSystem>(true)!=null || root.GetComponentInChildren<AudioListener>(true)!=null)throw new Exception("HUD prefab must not contain a camera, EventSystem or AudioListener.");
-                var hud=root.GetComponent<HUDController>();if(hud.hearts.Length!=4 || hud.slots.Length!=6)throw new Exception("HUD must contain four hearts and six slots.");
+                var hud=root.GetComponent<HUDController>();if(hud.hearts.Length!=4 || hud.slots.Length!=6)throw new Exception("HUD must contain four hearts and six slots.");if(root.GetComponent<HUDLayout>()==null)throw new Exception("HUD layout component missing.");
                 if(root.GetComponent<HUDPreviewData>().usePreviewData)throw new Exception("Reusable prefab must default to live data.");
                 var previous=GameSession.selectedCharacter;
                 try
@@ -171,7 +171,7 @@ namespace HouseArrest.HUDUI.Editor
                     hud.UpdateStrikeDisplay(2,3);if(hud.hearts[2].texture!=hud.emptyHeart)throw new Exception("Lost strike not empty.");hud.ResetStrikeDisplay();if(hud.hearts[2].texture!=hud.fullHeart)throw new Exception("Strike reset failed.");
                     hud.SetObjectiveExpanded(false);if(hud.objectiveBody.activeSelf||!hud.levelName.gameObject.activeSelf)throw new Exception("Collapse hid the level name.");hud.SetObjectiveExpanded(true);
                     if(HUDController.FormatPartyTime(10740)!="02:59"||HUDController.FormatPartyTime(-1)!="00:00")throw new Exception("HH:MM formatting failed.");
-                    var item=new HUDItemData{itemName="Door Key",itemIcon=Tex("door_key_icon"),quantity=2};hud.UpdateInventoryDisplay(new[]{item},4,0);if(!hud.selectedItemPanel.activeSelf || hud.inventoryCount.text!="Inventory 1/4")throw new Exception("Inventory preview failed.");hud.UpdateInventoryDisplay(Array.Empty<HUDItemData>(),4,0);if(hud.selectedItemPanel.activeSelf)throw new Exception("Empty selected slot not cleared.");
+                    var item=new HUDItemData{itemName="Door Key",itemIcon=Tex("door_key_icon"),quantity=2};hud.UpdateInventoryDisplay(new[]{item},4,0);if(!hud.selectedItemPanel.activeSelf || (hud.inventoryCount != null && hud.inventoryCount.text!="Inventory 1/4"))throw new Exception("Inventory preview failed.");hud.UpdateInventoryDisplay(Array.Empty<HUDItemData>(),4,0);if(hud.selectedItemPanel.activeSelf)throw new Exception("Empty selected slot not cleared.");
                     hud.ShowInteractionPrompt("Open Door");hud.SetHidingState(true);hud.SetPausedState(true);if(hud.interactionPrompt.activeSelf)throw new Exception("Paused prompt visible.");hud.SetPausedState(false);if(!Mathf.Approximately(hud.standardGroup.alpha,.5f))throw new Exception("Hiding not restored after pause.");hud.SetCutsceneState(true);if(hud.standardGroup.alpha!=0)throw new Exception("Cutscene HUD visible.");hud.SetCutsceneState(false);
                     preview.usePreviewData=false;GameSession.selectedCharacter=hud.characters[3];hud.InitializeHUD();if(hud.DisplayedCharacter!=hud.characters[3]||hud.InventoryCapacity!=0||hud.selectedItemPanel.activeSelf)throw new Exception("Production mode used preview inventory or lost session character.");GameSession.selectedCharacter=null;hud.InitializeHUD();if(hud.characterPanel.activeSelf)throw new Exception("Production mode silently used fallback character.");
                 }

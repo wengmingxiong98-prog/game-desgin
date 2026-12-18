@@ -9,7 +9,7 @@ namespace HouseArrest.MenuUI
     public sealed class LoadingScreenController : MonoBehaviour
     {
         [SerializeField] private string nextScene = "SampleScene";
-        [SerializeField, Min(.5f)] private float minimumDuration = 3f;
+        [SerializeField, Min(.5f)] private float minimumDuration = 1.5f;
         [SerializeField] private RawImage[] blueSegments;
         [SerializeField] private Text status;
         [SerializeField] private bool startWhenSceneOpens;
@@ -108,7 +108,7 @@ namespace HouseArrest.MenuUI
                 FilledSegments = i + 1;
             }
             // A full bar must be visibly rendered before changing scenes.
-            yield return new WaitForSecondsRealtime(.25f);
+            yield return new WaitForSecondsRealtime(.125f);
             operation.allowSceneActivation = true;
         }
 

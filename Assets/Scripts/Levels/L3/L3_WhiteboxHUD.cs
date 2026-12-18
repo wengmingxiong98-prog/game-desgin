@@ -209,7 +209,7 @@ namespace HouseArrest.L3
 
         private void OnGUI()
         {
-            if (coreBridge == null) return;
+            GameUIFont.Apply(); if (coreBridge == null) return;
 
             // When the unified team HUD (LevelHUDBridge / HUD.prefab) is active, yield all OnGUI chrome
             // so L3 matches L1 & L2 seamlessly without overlapping bars.

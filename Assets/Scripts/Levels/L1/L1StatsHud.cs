@@ -63,7 +63,7 @@ public sealed class L1StatsHud : MonoBehaviour
 
     private void OnGUI()
     {
-        if (L1LevelCompletePanel.Completed || SearchUIState.InteractionBlocked ||
+        GameUIFont.Apply(); if (L1LevelCompletePanel.Completed || SearchUIState.InteractionBlocked ||
             SearchContainerUI.IsOpen || CraftingUI.IsOpen)
             return;
 

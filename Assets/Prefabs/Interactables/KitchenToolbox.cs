@@ -178,7 +178,7 @@ public sealed class KitchenToolbox : MonoBehaviour
 
     private void OnGUI()
     {
-        string text = Prompt;
+        GameUIFont.Apply(); string text = Prompt;
         if (string.IsNullOrEmpty(text))
             return;
 

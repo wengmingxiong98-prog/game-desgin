@@ -478,7 +478,7 @@ public sealed class L2DadAI : MonoBehaviour, IL2Parent
 
     void OnGUI()
     {
-        if (player == null || player.CurrentFloor != floor || DisabledForTests) return;
+        GameUIFont.Apply(); if (player == null || player.CurrentFloor != floor || DisabledForTests) return;
         var camera = Camera.main;
         if (camera == null) return;
         var pixel = camera.WorldToScreenPoint(transform.position + Vector3.up * 1.2f);

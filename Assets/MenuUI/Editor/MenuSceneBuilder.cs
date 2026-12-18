@@ -154,7 +154,7 @@ namespace HouseArrest.MenuUI.Editor
             Art("Game Logo", design, "Branding/game_logo.png", 245, 24, 580, 303);
 
             var menu = canvasObject.AddComponent<MainMenuController>();
-            var font = AssetDatabase.LoadAssetAtPath<Font>(Root + "Fonts/NotoSans-Bold.ttf");
+            var font = AssetDatabase.LoadAssetAtPath<Font>("Assets/Fonts/FusionPixel/fusion-pixel-12px-proportional-zh_hans.ttf");
             string[] labels = { "NEW GAME", "CONTINUE", "SETTINGS", "CREDITS", "QUIT" };
             string[] icons = { "gamepad", "folder", "settings", "credits", "quit" };
             float[] tops = { 155, 285, 407, 529, 651 };
@@ -261,7 +261,7 @@ namespace HouseArrest.MenuUI.Editor
                             throw new Exception("Menu label colours must all match.");
                     }
                     var text = buttons[i].GetComponentInChildren<Text>();
-                    if (text.fontSize != 24 || !text.font.name.Contains("NotoSans")) throw new Exception("Incorrect font.");
+                    if (text.fontSize != 24 || !text.font.name.ToLowerInvariant().Contains("fusion")) throw new Exception("Incorrect font.");
                     if (buttons[i].navigation.selectOnDown != buttons[(i + 1) % 5]
                         || buttons[i].navigation.selectOnUp != buttons[(i + 4) % 5])
                         throw new Exception("Incorrect keyboard/controller navigation.");
@@ -404,7 +404,7 @@ namespace HouseArrest.MenuUI.Editor
         private static void FooterText(string name, Transform parent, string value, float x, float y, float width, float height, int size, TextAnchor alignment)
         {
             var label = Rect(name, parent, x / 2, y / 2, width / 2, height / 2).gameObject.AddComponent<Text>();
-            label.font = AssetDatabase.LoadAssetAtPath<Font>(Root + "Fonts/NotoSans-Bold.ttf");
+            label.font = AssetDatabase.LoadAssetAtPath<Font>("Assets/Fonts/FusionPixel/fusion-pixel-12px-proportional-zh_hans.ttf");
             label.fontSize = size;
             label.text = value;
             label.alignment = alignment;
