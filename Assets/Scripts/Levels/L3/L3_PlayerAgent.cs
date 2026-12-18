@@ -16,17 +16,26 @@ namespace HouseArrest.L3
         [SerializeField] private L3_KeypadOverlay keypadOverlay;
         [SerializeField] private float interactRadiusOverride = 2.6f;
 
-        [Header("Character Visuals (Runtime SpriteLibrary Swap)")]
+        [Header("Character Visuals (Runtime SpriteLibrary & Scale Swap)")]
         [SerializeField] private SpriteLibraryAsset alexLibrary;
         [SerializeField] private SpriteLibraryAsset leoLibrary;
         [SerializeField] private SpriteLibraryAsset miaLibrary;
         [SerializeField] private SpriteLibraryAsset ninaLibrary;
+        [SerializeField] private GameObject[] characterPrefabs;
         [SerializeField] private int visualSortingOrder = 1500;
+        [SerializeField] private float doorAssistSpeed = 4.5f;
 
         private AlexMovement _alexMovement;
         private Animator _animator;
         private SpriteLibrary _spriteLibrary;
         private SpriteRenderer[] _renderers;
+        private Rigidbody2D _body;
+        private Collider2D _solidCollider;
+        private DoorController[] _sceneDoors;
+        private Vector3 _defaultVisualScale = Vector3.one;
+        private Vector3 _defaultVisualPosition = Vector3.zero;
+        private Sprite _defaultVisualSprite;
+        private bool _capturedDefaultVisual;
 
         private bool _isHidden;
         private bool _isSneaking;
@@ -51,7 +60,8 @@ namespace HouseArrest.L3
             SpriteLibraryAsset leo,
             SpriteLibraryAsset mia,
             SpriteLibraryAsset nina,
-            float interactRadius = 2.6f)
+            float interactRadius = 2.6f,
+            GameObject[] prefabs = null)
         {
             coreBridge = bridge;
             keypadOverlay = keypad;
@@ -60,6 +70,7 @@ namespace HouseArrest.L3
             miaLibrary = mia;
             ninaLibrary = nina;
             interactRadiusOverride = interactRadius;
+            characterPrefabs = prefabs;
         }
 
         private void Awake()
@@ -83,20 +94,107 @@ namespace HouseArrest.L3
                 }
             }
 
+            var visualTf = transform.Find("visual");
+            if (visualTf != null)
+            {
+                _defaultVisualScale = visualTf.localScale;
+                _defaultVisualPosition = visualTf.localPosition;
+                var vsr = visualTf.GetComponent<SpriteRenderer>();
+                if (vsr != null) _defaultVisualSprite = vsr.sprite;
+                _capturedDefaultVisual = true;
+            }
+
             if (coreBridge == null) coreBridge = FindFirstObjectByType<L3_CoreBridge>();
             if (keypadOverlay == null) keypadOverlay = FindFirstObjectByType<L3_KeypadOverlay>();
 
-            // Use a compact top-down foot collider at runtime so the player fits smoothly
-            // through 2-tile horizontal doorways without modifying the shared Player_Alex prefab.
-            var capsule = GetComponent<CapsuleCollider2D>();
-            if (capsule != null && capsule.size.y > 8f)
-            {
-                capsule.size = new Vector2(3.6f, 5.0f);
-                capsule.offset = new Vector2(0f, -3.8f);
-            }
+            // Configure continuous Rigidbody2D movement + consistent world-unit foot capsule (aligned with L2 feel)
+            EnsurePhysicsBodyAndFootCollider();
+            _sceneDoors = FindObjectsByType<DoorController>(FindObjectsInactive.Include, FindObjectsSortMode.None);
 
             ApplySortingOrder();
             _lastFramePosition = transform.position;
+        }
+
+        private void EnsurePhysicsBodyAndFootCollider()
+        {
+            _body = GetComponent<Rigidbody2D>();
+            if (_body == null) _body = gameObject.AddComponent<Rigidbody2D>();
+            _body.bodyType = RigidbodyType2D.Dynamic;
+            _body.gravityScale = 0f;
+            _body.constraints |= RigidbodyConstraints2D.FreezeRotation;
+            _body.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
+            _body.interpolation = RigidbodyInterpolation2D.Interpolate;
+
+            var capsule = GetComponent<CapsuleCollider2D>();
+            if (capsule != null)
+            {
+                // Keep a compact top-down foot capsule in world units (~0.68 x 0.90) so player glides through 2-tile doors & ZStairs
+                float sx = Mathf.Max(1e-4f, Mathf.Abs(transform.lossyScale.x));
+                float sy = Mathf.Max(1e-4f, Mathf.Abs(transform.lossyScale.y));
+                capsule.isTrigger = false;
+                capsule.direction = CapsuleDirection2D.Vertical;
+                capsule.size = new Vector2(0.68f / sx, 0.90f / sy);
+                capsule.offset = new Vector2(0f, -0.68f / sy);
+                _solidCollider = capsule;
+            }
+            else
+            {
+                foreach (var c in GetComponents<Collider2D>())
+                {
+                    if (c != null && !c.isTrigger) { _solidCollider = c; break; }
+                }
+            }
+
+            if (_alexMovement != null)
+            {
+                _alexMovement.RefreshBody();
+                _alexMovement.UsePhysicsMovement = true;
+            }
+        }
+
+        private void FixedUpdate()
+        {
+            if (_botDriving || _body == null || _solidCollider == null || _alexMovement == null) return;
+            if (!_alexMovement.enabled || _alexMovement.MovementLocked || _alexMovement.IsHiding || _isHidden) return;
+            if (coreBridge != null && coreBridge.IsLevelCleared) return;
+
+            Vector2 velocity = _body.linearVelocity;
+            float speed = velocity.magnitude;
+            if (speed < 0.05f || _sceneDoors == null) return;
+
+            Vector2 moveInput = L3_InputHelper.GetMoveVector();
+            bool horizOnly = Mathf.Abs(moveInput.x) > 0.2f && Mathf.Abs(moveInput.y) < 0.1f;
+            bool vertOnly = Mathf.Abs(moveInput.y) > 0.2f && Mathf.Abs(moveInput.x) < 0.1f;
+            if (!horizOnly && !vertOnly) return;
+
+            Vector2 centre = _solidCollider.bounds.center;
+            for (int i = 0; i < _sceneDoors.Length; i++)
+            {
+                var door = _sceneDoors[i];
+                if (door == null || !door.isOpen || !door.gameObject.activeInHierarchy) continue;
+                if (!(door.solidCollider is BoxCollider2D box)) continue;
+                // Only assist doors on the active floor (L3_FloorController disables other-floor door trigger colliders)
+                var adapter = door.GetComponent<L3_DoorAdapter>();
+                if (adapter != null && !adapter.enabled) continue;
+
+                Vector2 doorCentre = box.transform.TransformPoint(box.offset);
+                Vector3 size = box.transform.TransformVector(box.size);
+                bool verticalDoor = Mathf.Abs(size.y) > Mathf.Abs(size.x);
+                float cap = Mathf.Min(doorAssistSpeed, speed * 0.35f);
+
+                if (verticalDoor && horizOnly && Mathf.Abs(centre.x - doorCentre.x) < 1.5f && Mathf.Abs(centre.y - doorCentre.y) < 1.15f)
+                {
+                    float correction = Mathf.Clamp((doorCentre.y - centre.y) / Time.fixedDeltaTime, -cap, cap);
+                    _body.linearVelocity = new Vector2(velocity.x, correction).normalized * speed;
+                    break;
+                }
+                if (!verticalDoor && vertOnly && Mathf.Abs(centre.y - doorCentre.y) < 1.5f && Mathf.Abs(centre.x - doorCentre.x) < Mathf.Abs(size.x) * 0.5f + 0.6f)
+                {
+                    float correction = Mathf.Clamp((doorCentre.x - centre.x) / Time.fixedDeltaTime, -cap, cap);
+                    _body.linearVelocity = new Vector2(correction, velocity.y).normalized * speed;
+                    break;
+                }
+            }
         }
 
         private void Start()
@@ -201,26 +299,29 @@ namespace HouseArrest.L3
 
         private void ApplySortingOrder()
         {
-            // Disable GroundYSort on this L3 scene instance: Base.unity floors sit at sortingOrder 0..11,
-            // so GroundYSort's formula (-y * 100) pushes the player behind the floor whenever y > 0!
+            bool useRoomSlotSorting = FindFirstObjectByType<RoomSlotSortingManager>() != null
+                && SortingLayer.NameToID("Characters") != 0;
+
             foreach (var mb in GetComponentsInChildren<MonoBehaviour>(true))
             {
                 if (mb != null && mb.GetType().Name == "GroundYSort")
                 {
-                    mb.enabled = false;
+                    // When RoomSlotSortingManager is active (from latest L2_House), keep GroundYSort enabled on Characters layer as fallback!
+                    mb.enabled = useRoomSlotSorting;
                 }
             }
 
+            string targetLayer = useRoomSlotSorting ? "Characters" : "Default";
             foreach (var sg in GetComponentsInChildren<SortingGroup>(true))
             {
                 if (sg != null)
                 {
-                    sg.sortingLayerName = "Default";
-                    sg.sortingOrder = visualSortingOrder;
+                    sg.sortingLayerName = targetLayer;
+                    if (!useRoomSlotSorting) sg.sortingOrder = visualSortingOrder;
                 }
             }
 
-            if (_renderers == null) return;
+            if (_renderers == null || useRoomSlotSorting) return;
             foreach (var sr in _renderers)
             {
                 if (sr == null) continue;
@@ -246,6 +347,50 @@ namespace HouseArrest.L3
             {
                 _spriteLibrary.spriteLibraryAsset = target;
             }
+
+            // Match L2CharacterSkin pixel-density alignment across Alex / Leo / Mia / Nina prefabs
+            var visual = transform.Find("visual");
+            if (visual == null) return;
+
+            if (character == L3_CharacterId.Alex)
+            {
+                if (_capturedDefaultVisual)
+                {
+                    visual.localScale = _defaultVisualScale;
+                    visual.localPosition = _defaultVisualPosition;
+                    var sr = visual.GetComponent<SpriteRenderer>();
+                    if (sr != null && _defaultVisualSprite != null) sr.sprite = _defaultVisualSprite;
+                }
+            }
+            else if (characterPrefabs != null)
+            {
+                string wantName = "player_" + character.ToString().ToLowerInvariant();
+                GameObject srcPrefab = null;
+                for (int i = 0; i < characterPrefabs.Length; i++)
+                {
+                    if (characterPrefabs[i] != null && characterPrefabs[i].name.ToLowerInvariant() == wantName)
+                    {
+                        srcPrefab = characterPrefabs[i];
+                        break;
+                    }
+                }
+                if (srcPrefab != null)
+                {
+                    var srcVisual = srcPrefab.transform.Find("visual");
+                    if (srcVisual != null)
+                    {
+                        float ratio = Mathf.Abs(srcPrefab.transform.localScale.x) / Mathf.Max(1e-4f, Mathf.Abs(transform.localScale.x));
+                        visual.localScale = Vector3.Scale(srcVisual.localScale, new Vector3(ratio, ratio, 1f));
+                        visual.localPosition = srcVisual.localPosition * ratio;
+                        var sr = visual.GetComponent<SpriteRenderer>();
+                        var srcSr = srcVisual.GetComponent<SpriteRenderer>();
+                        if (sr != null && srcSr != null) sr.sprite = srcSr.sprite;
+                    }
+                }
+            }
+
+            var resolver = visual.GetComponent<SpriteResolver>();
+            if (resolver != null) resolver.ResolveSpriteToSpriteRenderer();
         }
 
         private bool IsAnyPanelOpen()

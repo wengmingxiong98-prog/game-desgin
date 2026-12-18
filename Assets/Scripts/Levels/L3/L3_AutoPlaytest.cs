@@ -280,6 +280,13 @@ namespace HouseArrest.L3
                 if (dc != null && dc.needsLockpick) lockedRoomDoors++;
             Record(lockedRoomDoors >= 6, $"保留 L2 全部上锁室内门 (needsLockpick={lockedRoomDoors})");
 
+            // Verify b582330 RoomWallVisibilityManager + RoomSlotSortingManager + shared LevelHUDBridge
+            var wallMgr = FindFirstObjectByType<RoomWallVisibilityManager>();
+            var sortMgr = FindFirstObjectByType<RoomSlotSortingManager>();
+            var hudAdapter = FindFirstObjectByType<L3_HUDBridgeAdapter>();
+            Record(wallMgr != null && sortMgr != null, "已接入最新 L2 进房藏墙与房间分层深度排序 (RoomWallVisibility & RoomSlotSorting)");
+            Record(hudAdapter != null && LevelHUDBridge.Instance != null, "已接入团队统一像素风 HUD (LevelHUDBridge + L3_HUDBridgeAdapter)");
+
             if (hasFloorCtrl) L3_FloorController.SetFloor(L3_FloorId.Upstairs);
             yield return new WaitForSeconds(0.15f);
 
@@ -621,7 +628,7 @@ namespace HouseArrest.L3
             L3_PickpocketWindowScheduler mom = FindParentByRole(L3_ParentRole.Mom);
             L3_PickpocketWindowScheduler dad = FindParentByRole(L3_ParentRole.Dad);
 
-            float waitDeadline = Time.time + 16f;
+            float waitDeadline = Time.time + 12f;
             while (Time.time < waitDeadline)
             {
                 bool momClear = true;
@@ -638,8 +645,8 @@ namespace HouseArrest.L3
                 {
                     Vector2 dLocal = (Vector2)dad.transform.position - ds;
                     bool dadInWin = ParentInWindowField != null && (bool)ParentInWindowField.GetValue(dad);
-                    // Safe if Dad is dozing at Sofa, OR far east/south of FrontDoor (x > 46.8 or y < 11.5)
-                    dadClear = dadInWin || dLocal.x > 46.8f || dLocal.y < 11.5f;
+                    // Safe if Dad is dozing at Sofa, OR far east/south of FrontDoor outside his 5u wide vision cone
+                    dadClear = dadInWin || dLocal.x > 47.8f || dLocal.y < 11.0f;
                 }
 
                 if (momClear && dadClear) yield break;
@@ -1059,7 +1066,7 @@ namespace HouseArrest.L3
         {
             foreach (var p in FindObjectsByType<L3_PickpocketWindowScheduler>(FindObjectsSortMode.None))
             {
-                if (p != null && p.enabled && Vector2.Distance(pos, p.transform.position) <= 6.8f)
+                if (p != null && p.enabled && Vector2.Distance(pos, p.transform.position) <= 8.2f)
                     return true;
             }
             var doge = FindFirstObjectByType<L3_DogeBribeInteractable>();

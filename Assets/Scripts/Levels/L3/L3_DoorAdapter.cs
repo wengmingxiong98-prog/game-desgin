@@ -85,6 +85,29 @@ namespace HouseArrest.L3
                 }
             }
 
+            // Prevent trapping the player inside the solid door collider when closing an open door
+            if (doorController.isOpen && interactor != null && doorController.solidCollider is BoxCollider2D doorBox)
+            {
+                Collider2D playerSolid = null;
+                foreach (var c in interactor.GetComponents<Collider2D>())
+                {
+                    if (c != null && c.enabled && !c.isTrigger) { playerSolid = c; break; }
+                }
+                if (playerSolid != null)
+                {
+                    Vector2 centre = doorBox.transform.TransformPoint(doorBox.offset);
+                    Vector3 size = doorBox.transform.TransformVector(doorBox.size);
+                    Bounds doorway = new Bounds(centre, new Vector3(Mathf.Abs(size.x), Mathf.Abs(size.y), 1f));
+                    Bounds playerBounds = playerSolid.bounds;
+                    playerBounds.extents = new Vector3(playerBounds.extents.x, playerBounds.extents.y, 1f);
+                    if (doorway.Intersects(playerBounds))
+                    {
+                        bridge?.Notify("请先走出门框再关门。");
+                        return;
+                    }
+                }
+            }
+
             doorController.TryToggleDoor();
         }
     }

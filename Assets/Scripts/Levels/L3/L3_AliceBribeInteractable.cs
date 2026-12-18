@@ -70,8 +70,9 @@ namespace HouseArrest.L3
             float invScale = Mathf.Abs(transform.lossyScale.y) > 0.01f ? 1f / Mathf.Abs(transform.lossyScale.y) : 1f;
             emoteGo.transform.localPosition = new Vector3(0f, 1.3f * invScale, 0f);
             _emoteRenderer = emoteGo.AddComponent<SpriteRenderer>();
-            _emoteRenderer.sortingLayerName = "Default";
-            _emoteRenderer.sortingOrder = 1525;
+            bool useCharLayer = SortingLayer.NameToID("Characters") != 0;
+            _emoteRenderer.sortingLayerName = useCharLayer ? "Characters" : "Default";
+            _emoteRenderer.sortingOrder = useCharLayer ? 32000 : 1525;
             _emoteRenderer.enabled = false;
         }
 

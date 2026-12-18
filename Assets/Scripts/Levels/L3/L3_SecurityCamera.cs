@@ -93,8 +93,9 @@ namespace HouseArrest.L3
             coneOutline.loop = true;
             coneOutline.startWidth = 0.05f;
             coneOutline.endWidth = 0.05f;
-            coneOutline.sortingLayerName = "Default";
-            coneOutline.sortingOrder = 1510;
+            bool useCharLayer = SortingLayer.NameToID("Characters") != 0;
+            coneOutline.sortingLayerName = useCharLayer ? "Characters" : "Default";
+            coneOutline.sortingOrder = useCharLayer ? 31000 : 1510;
             if (coneOutline.sharedMaterial == null)
             {
                 Shader shader = Shader.Find("Sprites/Default");

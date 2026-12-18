@@ -63,6 +63,7 @@ namespace HouseArrest.L3
         [SerializeField] private Sprite emoteSleepSprite;
         [SerializeField] private AudioClip footstepClip;
         [SerializeField] private AudioClip snoreClip;
+        [SerializeField] private AudioClip tvStaticClip;
 
         private L3_CoreBridge _bridge;
         private L3_PlayerAgent _playerAgent;
@@ -105,15 +106,33 @@ namespace HouseArrest.L3
             windowDoorway = doorway;
             windowSpot = spot;
             windowFacingDirection = spotFacing.sqrMagnitude > 0.001f ? spotFacing.normalized : Vector2.up;
+
+            // Differentiate Mom (hearing patrol: narrow 50-deg cone, wide 7u hearing) vs Dad (vision patrol: wide 100-deg cone, 5u sight)
+            if (role == L3_ParentRole.Mom)
+            {
+                visionRange = 4.0f;
+                visionHalfAngle = 25f;
+                momHearingRange = 7.0f;
+                moveSpeed = 1.7f;
+                chaseSpeed = 2.6f;
+            }
+            else
+            {
+                visionRange = 5.0f;
+                visionHalfAngle = 50f;
+                moveSpeed = 1.55f;
+                chaseSpeed = 2.5f;
+            }
         }
 
-        public void ConfigureFeedback(Sprite alertSprite, Sprite questionSprite, Sprite sleepSprite, AudioClip stepAudio, AudioClip snoreAudio = null)
+        public void ConfigureFeedback(Sprite alertSprite, Sprite questionSprite, Sprite sleepSprite, AudioClip stepAudio, AudioClip snoreAudio = null, AudioClip tvAudio = null)
         {
             emoteAlertSprite = alertSprite;
             emoteQuestionSprite = questionSprite;
             emoteSleepSprite = sleepSprite;
             footstepClip = stepAudio;
             snoreClip = snoreAudio;
+            tvStaticClip = tvAudio;
         }
 
         private void Awake()
@@ -136,8 +155,9 @@ namespace HouseArrest.L3
             float invScale = Mathf.Abs(transform.lossyScale.y) > 0.01f ? 1f / Mathf.Abs(transform.lossyScale.y) : 1f;
             emoteGo.transform.localPosition = new Vector3(0f, 1.35f * invScale, 0f);
             _emoteRenderer = emoteGo.AddComponent<SpriteRenderer>();
-            _emoteRenderer.sortingLayerName = "Default";
-            _emoteRenderer.sortingOrder = 1525;
+            bool useCharLayer = SortingLayer.NameToID("Characters") != 0;
+            _emoteRenderer.sortingLayerName = useCharLayer ? "Characters" : "Default";
+            _emoteRenderer.sortingOrder = useCharLayer ? 32000 : 1525;
             _emoteRenderer.enabled = false;
 
             _sfxSource = gameObject.AddComponent<AudioSource>();
@@ -184,8 +204,9 @@ namespace HouseArrest.L3
             visionConeLine.loop = true;
             visionConeLine.startWidth = 0.045f;
             visionConeLine.endWidth = 0.045f;
-            visionConeLine.sortingLayerName = "Default";
-            visionConeLine.sortingOrder = 1510;
+            bool useCharLayer = SortingLayer.NameToID("Characters") != 0;
+            visionConeLine.sortingLayerName = useCharLayer ? "Characters" : "Default";
+            visionConeLine.sortingOrder = useCharLayer ? 31000 : 1510;
             if (visionConeLine.sharedMaterial == null)
             {
                 Shader shader = Shader.Find("Sprites/Default");
@@ -499,11 +520,12 @@ namespace HouseArrest.L3
 
             if (_loopSource != null)
             {
-                bool shouldSnore = _phase == ParentPhase.AtWindowSpot && parentRole == L3_ParentRole.Dad && snoreClip != null && falloff > 0.02f;
+                bool shouldSnore = _phase == ParentPhase.AtWindowSpot && parentRole == L3_ParentRole.Dad && (snoreClip != null || tvStaticClip != null) && falloff > 0.02f;
                 if (shouldSnore)
                 {
-                    if (_loopSource.clip != snoreClip) _loopSource.clip = snoreClip;
-                    _loopSource.volume = 0.55f * falloff;
+                    AudioClip wantClip = snoreClip != null ? snoreClip : tvStaticClip;
+                    if (_loopSource.clip != wantClip) _loopSource.clip = wantClip;
+                    _loopSource.volume = (wantClip == snoreClip ? 0.55f : 0.25f) * falloff;
                     if (!_loopSource.isPlaying) _loopSource.Play();
                 }
                 else if (_loopSource.isPlaying)

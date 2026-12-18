@@ -30,6 +30,10 @@ namespace HouseArrest.L3.Editor
         private const string BoardedWindowSpritePath = "Assets/Scripts/Levels/L3/L3_BoardedWindowSprite.png";
 
         private const string PlayerAlexPrefabPath = "Assets/Characters/Player_Alex.prefab";
+        private const string PlayerLeoPrefabPath = "Assets/Characters/Player_Leo.prefab";
+        private const string PlayerMiaPrefabPath = "Assets/Characters/Player_Mia.prefab";
+        private const string PlayerNinaPrefabPath = "Assets/Characters/Player_Nina.prefab";
+        private const string SharedHUDPrefabPath = "Assets/HUD UI/Prefabs/HUD.prefab";
         private const string AlexLibPath = "Assets/Characters/Alex_SpriteLibrary.spriteLib";
         private const string LeoLibPath = "Assets/Characters/Leo_SpriteLibrary.spriteLib";
         private const string MiaLibPath = "Assets/Characters/Mia_SpriteLibrary.spriteLib";
@@ -64,7 +68,10 @@ namespace HouseArrest.L3.Editor
         private const string EmoteHeartPath = "Assets/Art/L2/ThirdParty/Kenney/Emotes/emote_heart.png";
         private const string AudioFootstepPath = "Assets/Audio/L2/ThirdParty/footstep.ogg";
         private const string AudioSnorePath = "Assets/Audio/L2/ThirdParty/snore.ogg";
+        private const string AudioTvStaticPath = "Assets/Audio/L2/ThirdParty/tv_static.wav";
         private const string AudioDogBarkPath = "Assets/Audio/L2/ThirdParty/dog_bark.wav";
+
+        private static bool _useRoomSlotSorting;
 
         [MenuItem("HouseArrest/L3/Create L3 Scene from L2 Map", priority = 1)]
         public static void CreateL3FromL2Map()
@@ -72,7 +79,6 @@ namespace HouseArrest.L3.Editor
             BuildL3Scene(preferL2Map: true);
         }
 
-        [MenuItem("HouseArrest/L3/Create L3 Scene from Base.unity", priority = 2)]
         public static void CreateL3FromBaseMap()
         {
             BuildL3Scene(preferL2Map: true);
@@ -142,7 +148,6 @@ namespace HouseArrest.L3.Editor
                 DestroyIfExists("L2 Wardrobe Search UI");
                 DestroyIfExists("L2Floors");
                 DestroyIfExists("StairCorridor");
-                DestroyIfExists("Level HUD");
                 DestroyChildIfExists(upstairsRoot, "L2_Content");
                 DestroyChildIfExists(upstairsRoot, "Dad Public Patrol");
                 DestroyChildIfExists(downstairsRoot, "L2_Content");
@@ -188,13 +193,19 @@ namespace HouseArrest.L3.Editor
             // Remove any missing MonoBehaviours left over from stripped L2 scripts so Console has 0 warnings
             RemoveAllMissingScriptsInScene(scene);
 
-            // Lift L2's Y-sorted furniture (originally on L2's custom Characters sorting layer with negative orders -5056..-271)
-            // into positive Default-layer orders (100..1300) so ALL L2 furniture renders cleanly above Ground (0..32)
-            // without modifying ProjectSettings/TagManager.asset!
-            if (usingL2Map)
+            // Configure latest b582330 RoomWallVisibilityManager & RoomSlotSortingManager from L2_House.unity:
+            // L3_FloorController disables inactive-floor zone colliders automatically, so set restrictToFloor = false
+            // (zero dependency on L2Floors, zero modifications to shared scripts!)
+            _useRoomSlotSorting = ConfigureRoomWallAndSortingManagers();
+
+            // Only normalize furniture sorting orders when running on legacy maps without RoomSlotSortingManager
+            if (usingL2Map && !_useRoomSlotSorting)
             {
                 NormalizeL2FurnitureSortingOrders(scene);
             }
+
+            // Configure unified team pixel-art HUD (LevelHUDBridge + L3_HUDBridgeAdapter) matching L1 & L2
+            ConfigureSharedLevelHUD();
 
             // 0. Ensure Shared SearchSystem_UI.prefab exists (reuse L2's instance if present, else instantiate fresh)
             SearchContainerUI existingSearchUi = Object.FindFirstObjectByType<SearchContainerUI>(FindObjectsInactive.Include);
@@ -315,6 +326,7 @@ namespace HouseArrest.L3.Editor
             Sprite emoteHeart = LoadFirstSprite(EmoteHeartPath);
             AudioClip stepClip = AssetDatabase.LoadAssetAtPath<AudioClip>(AudioFootstepPath);
             AudioClip snoreClip = AssetDatabase.LoadAssetAtPath<AudioClip>(AudioSnorePath);
+            AudioClip tvClip = AssetDatabase.LoadAssetAtPath<AudioClip>(AudioTvStaticPath);
             AudioClip barkClip = AssetDatabase.LoadAssetAtPath<AudioClip>(AudioDogBarkPath);
 
             var aliceObj = CreateArtInteractable("NPC_Alice", upstairsGameplay.transform, us + new Vector2(-3.0f, 14.0f), AlicePrefabPath, new Vector2(1.2f, 1.2f), new Color(0.95f, 0.45f, 0.78f, 0.9f), markerSprite, "Alice", scaleOverride: 0.48f);
@@ -403,7 +415,7 @@ namespace HouseArrest.L3.Editor
             var dadObj = CreateArtInteractable("NPC_Dad", downstairsGameplay.transform, ds + new Vector2(45.5f, 15.0f), DadPrefabPath, new Vector2(1.4f, 1.4f), new Color(0.8f, 0.38f, 0.2f, 0.9f), markerSprite, "Dad", scaleOverride: 0.50f);
             var dadSched = dadObj.AddComponent<L3_PickpocketWindowScheduler>();
             dadSched.Configure(L3_ParentRole.Dad, L3_ItemId.GarageRemote, dadWPs, dadDozeSpot, Vector2.up);
-            dadSched.ConfigureFeedback(emoteAlert, emoteQuestion, emoteSleep, stepClip, snoreClip);
+            dadSched.ConfigureFeedback(emoteAlert, emoteQuestion, emoteSleep, stepClip, snoreClip, tvClip);
 
             // Doge (Real NPC_Doge prefab inside L2's Garden Yard -> Premium Sausage #18, aligned to L2 scale 0.50)
             var dogeObj = CreateArtInteractable("NPC_Doge", downstairsGameplay.transform, ds + new Vector2(58.0f, -14.5f), DogePrefabPath, new Vector2(1.2f, 1.2f), new Color(0.9f, 0.7f, 0.25f, 0.9f), markerSprite, "Doge", scaleOverride: 0.50f);
@@ -454,6 +466,13 @@ namespace HouseArrest.L3.Editor
             playerInstance.tag = L3_Constants.PlayerTag;
             var agent = playerInstance.GetComponent<L3_PlayerAgent>();
             if (agent == null) agent = playerInstance.AddComponent<L3_PlayerAgent>();
+            GameObject[] allCharPrefabs =
+            {
+                AssetDatabase.LoadAssetAtPath<GameObject>(PlayerAlexPrefabPath),
+                AssetDatabase.LoadAssetAtPath<GameObject>(PlayerLeoPrefabPath),
+                AssetDatabase.LoadAssetAtPath<GameObject>(PlayerMiaPrefabPath),
+                AssetDatabase.LoadAssetAtPath<GameObject>(PlayerNinaPrefabPath)
+            };
             agent.Configure(
                 bridge,
                 keypad,
@@ -461,7 +480,8 @@ namespace HouseArrest.L3.Editor
                 AssetDatabase.LoadAssetAtPath<SpriteLibraryAsset>(LeoLibPath),
                 AssetDatabase.LoadAssetAtPath<SpriteLibraryAsset>(MiaLibPath),
                 AssetDatabase.LoadAssetAtPath<SpriteLibraryAsset>(NinaLibPath),
-                interactRadius: 2.8f
+                interactRadius: 2.8f,
+                prefabs: allCharPrefabs
             );
 
             // 4. Bind CinemachineCamera (L2_FollowCamera or CinemachineCamera) tracking target to L3_Player
@@ -565,10 +585,13 @@ namespace HouseArrest.L3.Editor
                     }
                 }
 
-                foreach (var sg in go.GetComponentsInChildren<UnityEngine.Rendering.SortingGroup>(true))
-                    if (sg != null) { sg.sortingLayerName = "Default"; sg.sortingOrder = 1500; }
-                foreach (var sr in go.GetComponentsInChildren<SpriteRenderer>(true))
-                    if (sr != null) { sr.sortingLayerName = "Default"; sr.sortingOrder = 1500; }
+                if (!_useRoomSlotSorting)
+                {
+                    foreach (var sg in go.GetComponentsInChildren<UnityEngine.Rendering.SortingGroup>(true))
+                        if (sg != null) { sg.sortingLayerName = "Default"; sg.sortingOrder = 1500; }
+                    foreach (var sr in go.GetComponentsInChildren<SpriteRenderer>(true))
+                        if (sr != null) { sr.sortingLayerName = "Default"; sr.sortingOrder = 1500; }
+                }
 
                 // Bedroom wardrobe stays a SearchContainer (4 Hangers) just like L2; other wardrobes act as L3 hiding spots
                 if (isBedroomWardrobe) continue;
@@ -726,6 +749,61 @@ namespace HouseArrest.L3.Editor
             }
         }
 
+        private static bool ConfigureRoomWallAndSortingManagers()
+        {
+            var wallMgr = Object.FindFirstObjectByType<RoomWallVisibilityManager>(FindObjectsInactive.Include);
+            if (wallMgr != null)
+            {
+                var so = new SerializedObject(wallMgr);
+                var prop = so.FindProperty("restrictToPlayerFloor");
+                if (prop != null) prop.boolValue = false;
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
+
+            var sortMgr = Object.FindFirstObjectByType<RoomSlotSortingManager>(FindObjectsInactive.Include);
+            if (sortMgr != null)
+            {
+                var so = new SerializedObject(sortMgr);
+                var prop = so.FindProperty("restrictToFloor");
+                if (prop != null) prop.boolValue = false;
+                so.ApplyModifiedPropertiesWithoutUndo();
+                return SortingLayer.NameToID("Characters") != 0;
+            }
+            return false;
+        }
+
+        private static void ConfigureSharedLevelHUD()
+        {
+            var bridge = Object.FindFirstObjectByType<LevelHUDBridge>(FindObjectsInactive.Include);
+            GameObject hudRoot;
+            if (bridge != null)
+            {
+                hudRoot = bridge.gameObject;
+                hudRoot.name = "Level HUD";
+                hudRoot.SetActive(true);
+            }
+            else
+            {
+                hudRoot = new GameObject("Level HUD");
+                bridge = hudRoot.AddComponent<LevelHUDBridge>();
+            }
+
+            GameObject hudPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(SharedHUDPrefabPath);
+            var so = new SerializedObject(bridge);
+            var prefabProp = so.FindProperty("hudPrefab");
+            if (prefabProp != null && hudPrefab != null) prefabProp.objectReferenceValue = hudPrefab;
+            var nameProp = so.FindProperty("levelName");
+            if (nameProp != null) nameProp.stringValue = "L3 — 道高一尺";
+            var objProp = so.FindProperty("objective");
+            if (objProp != null) objProp.stringValue = "逃出家门，冲向派对";
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            if (hudRoot.GetComponent<L3_HUDBridgeAdapter>() == null)
+            {
+                hudRoot.AddComponent<L3_HUDBridgeAdapter>();
+            }
+        }
+
         private static void StripAllL2RuntimeScripts(Scene scene)
         {
             foreach (var root in scene.GetRootGameObjects())
@@ -737,7 +815,7 @@ namespace HouseArrest.L3.Editor
                     var mb = mbs[i];
                     if (mb == null) continue;
                     string tn = mb.GetType().Name;
-                    if (tn.StartsWith("L2") || tn == "LevelHUDBridge")
+                    if (tn.StartsWith("L2"))
                     {
                         Object.DestroyImmediate(mb);
                     }
@@ -865,13 +943,24 @@ namespace HouseArrest.L3.Editor
                 }
             }
 
+            string sortLayer = _useRoomSlotSorting ? "Characters" : "Default";
+            if (_useRoomSlotSorting && go.GetComponent<UnityEngine.Rendering.SortingGroup>() == null)
+            {
+                var rootSg = go.AddComponent<UnityEngine.Rendering.SortingGroup>();
+                rootSg.sortingLayerName = sortLayer;
+                rootSg.sortingOrder = 1500;
+            }
             foreach (var sg in go.GetComponentsInChildren<UnityEngine.Rendering.SortingGroup>(true))
             {
-                if (sg != null) { sg.sortingLayerName = "Default"; sg.sortingOrder = 1500; }
+                if (sg != null) { sg.sortingLayerName = sortLayer; sg.sortingOrder = 1500; }
             }
             foreach (var sr in go.GetComponentsInChildren<SpriteRenderer>(true))
             {
-                if (sr != null) { sr.sortingLayerName = "Default"; sr.sortingOrder = 1500; }
+                if (sr != null)
+                {
+                    sr.sortingLayerName = sortLayer;
+                    if (!_useRoomSlotSorting) sr.sortingOrder = 1500;
+                }
             }
 
             var allCols = go.GetComponentsInChildren<Collider2D>(true);
@@ -944,11 +1033,18 @@ namespace HouseArrest.L3.Editor
             float sy = worldSize.y / Mathf.Max(0.01f, spSize.y);
             go.transform.localScale = new Vector3(sx, sy, 1f);
 
+            string sortLayer = _useRoomSlotSorting ? "Characters" : "Default";
             var sr = go.AddComponent<SpriteRenderer>();
             sr.sprite = sprite;
             sr.color = tint;
-            sr.sortingLayerName = "Default";
-            sr.sortingOrder = 1500;
+            sr.sortingLayerName = sortLayer;
+            sr.sortingOrder = _useRoomSlotSorting ? 0 : 1500;
+            if (_useRoomSlotSorting)
+            {
+                var sg = go.AddComponent<UnityEngine.Rendering.SortingGroup>();
+                sg.sortingLayerName = sortLayer;
+                sg.sortingOrder = 1500;
+            }
 
             var col = go.AddComponent<BoxCollider2D>();
             col.isTrigger = true;
@@ -969,11 +1065,18 @@ namespace HouseArrest.L3.Editor
             float uniformScale = targetWorldSize / maxDim;
             go.transform.localScale = new Vector3(uniformScale, uniformScale, 1f);
 
+            string sortLayer = _useRoomSlotSorting ? "Characters" : "Default";
             var sr = go.AddComponent<SpriteRenderer>();
             sr.sprite = sprite;
             sr.color = tint;
-            sr.sortingLayerName = "Default";
-            sr.sortingOrder = 1500;
+            sr.sortingLayerName = sortLayer;
+            sr.sortingOrder = _useRoomSlotSorting ? 0 : 1500;
+            if (_useRoomSlotSorting)
+            {
+                var sg = go.AddComponent<UnityEngine.Rendering.SortingGroup>();
+                sg.sortingLayerName = sortLayer;
+                sg.sortingOrder = 1500;
+            }
 
             var col = go.AddComponent<BoxCollider2D>();
             col.isTrigger = true;

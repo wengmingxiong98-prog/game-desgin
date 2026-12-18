@@ -173,6 +173,9 @@ namespace HouseArrest.L3
 
             if (coreBridge == null || _hasEnding || _hasFailed) return;
 
+            // When the shared pixel-art HUD (LevelHUDBridge / HUD.prefab) is active, it handles Pause & Esc!
+            if (LevelHUDBridge.IsActive) return;
+
             bool sharedUiOpenNow = SearchContainerUI.IsOpen || CraftingUI.IsOpen;
             if (sharedUiOpenNow || _wasSearchUIOpen)
             {
@@ -207,6 +210,10 @@ namespace HouseArrest.L3
         private void OnGUI()
         {
             if (coreBridge == null) return;
+
+            // When the unified team HUD (LevelHUDBridge / HUD.prefab) is active, yield all OnGUI chrome
+            // so L3 matches L1 & L2 seamlessly without overlapping bars.
+            if (LevelHUDBridge.IsActive) return;
 
             // 0. Screen-edge feedback overlays (Hiding Vignette & Alert/Caught Red Flash)
             bool isHidden = (playerAgent != null && playerAgent.IsHidden) || (player != null && player.IsHidden);

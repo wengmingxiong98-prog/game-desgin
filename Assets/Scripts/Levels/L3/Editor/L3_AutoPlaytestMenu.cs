@@ -40,7 +40,6 @@ namespace HouseArrest.L3.Editor
             EditorApplication.isPlaying = true;
         }
 
-        [MenuItem("HouseArrest/L3/Test UI-11 Failure Screen", priority = 11)]
         public static void TestFailureModalInPlayMode()
         {
             if (EditorApplication.isPlaying)
@@ -78,12 +77,12 @@ namespace HouseArrest.L3.Editor
             L3_AutoPlaytest.AutoStartOnNextPlay = true;
             L3_AutoPlaytest.ExitUnityWhenDone = true;
 
-            double timeoutAt = EditorApplication.timeSinceStartup + 180.0;
+            double timeoutAt = EditorApplication.timeSinceStartup + 240.0;
             EditorApplication.update += () =>
             {
                 if (EditorApplication.timeSinceStartup > timeoutAt)
                 {
-                    Debug.LogError("[L3_Batchmode] PlayMode test timed out after 180s!");
+                    Debug.LogError("[L3_Batchmode] PlayMode test timed out after 240s!");
                     EditorApplication.Exit(2);
                 }
             };

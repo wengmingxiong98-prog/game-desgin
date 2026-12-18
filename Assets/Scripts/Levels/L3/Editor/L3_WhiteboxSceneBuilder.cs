@@ -19,7 +19,6 @@ namespace HouseArrest.L3.Editor
         private const string ConfigAssetPath = "Assets/Scripts/Levels/L3/L3_DefaultConfig.asset";
         private const string WhiteboxSpritePath = "Assets/Scripts/Levels/L3/L3_WhiteboxSquare.png";
 
-        [MenuItem("HouseArrest/L3/Build L3 Whitebox Scene")]
         public static void BuildWhiteboxScene()
         {
             Sprite squareSprite = EnsureWhiteboxSprite();
