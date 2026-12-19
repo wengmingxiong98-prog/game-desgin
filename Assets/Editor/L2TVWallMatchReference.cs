@@ -11,6 +11,15 @@ public static class L2TVWallMatchReference
 {
     const string Request="Temp/L2TVWallMatchReference.request";
     static L2TVWallMatchReference(){EditorApplication.update+=Poll;}
+    // Extend both jambs to the door collider, even when its prefab pivot is offset.
+    internal static float DoorCenterX(Transform room, float fallback)
+    {
+        var door = room.GetComponentInChildren<DoorController>(true);
+        if (door == null || door.solidCollider == null) return fallback;
+        var solid = door.solidCollider;
+        return solid.transform.TransformPoint(solid.offset).x;
+    }
+
     static void Poll()
     {
         if(!File.Exists(Request)||EditorApplication.isCompiling||EditorApplication.isUpdating)return;
@@ -55,7 +64,7 @@ public static class L2TVWallMatchReference
         }
         var fullFloor=AssetDatabase.LoadAssetAtPath<TileBase>(AssetDatabase.GUIDToAssetPath(File.ReadAllLines("Assets/Editor/L2TVRoomOriginalBorder.txt")[0].Split(',')[2])); foreach(var candidate in AssetDatabase.FindAssets("floors-walls02_111 t:Tile")){var t=AssetDatabase.LoadAssetAtPath<TileBase>(AssetDatabase.GUIDToAssetPath(candidate));if(t!=null && t.name=="floors-walls02_111"){fullFloor=t;break;}} if(fullFloor.name!="floors-walls02_111")throw new Exception("Floor tile missing"); for(int y=-2;y<=3;y++){ground.SetTile(new Vector3Int(-14,y,0),fullFloor);ground.SetTile(new Vector3Int(-7,y,0),fullFloor);} var air=room.Find("AirWall_DadTVRoom")??room.Find("Room Perimeter Collision");
         foreach(var c in air.GetComponents<Collider2D>())Undo.DestroyObjectImmediate(c);
-        float left=gf.position.x-14,right=gf.position.x-6,bottom=gf.position.y-2,top=gf.position.y+5,doorX=gf.position.x-6;
+        float left=gf.position.x-14,right=gf.position.x-6,bottom=gf.position.y-2,top=gf.position.y+5,doorX=DoorCenterX(room,right);
         Edge(new Vector2(left,bottom),new Vector2(right,bottom));
         Edge(new Vector2(left,bottom),new Vector2(left,top));
         Edge(new Vector2(left,top),new Vector2(right,top));

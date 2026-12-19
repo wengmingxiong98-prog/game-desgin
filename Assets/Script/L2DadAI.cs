@@ -102,7 +102,8 @@ public sealed class L2DadAI : MonoBehaviour, IL2Parent
         var floorMember = GetComponent<L2FloorMember>();
         if (floorMember == null) floorMember = gameObject.AddComponent<L2FloorMember>();
         floorMember.floor = floor;
-        motor = new ParentMotor2D(gameObject, floor);
+        // Same body footprint as the player (L2PlayerPhysics), on the capsule authored on the root like the player's.
+        motor = new ParentMotor2D(gameObject, floor, L2PlayerPhysics.WorldSize, L2PlayerPhysics.WorldOffset, GetComponent<CapsuleCollider2D>());
         if (showViewCone)
         {
             cone = gameObject.AddComponent<LineRenderer>();
@@ -194,7 +195,9 @@ public sealed class L2DadAI : MonoBehaviour, IL2Parent
                 break;
             case State.Chase:
                 Vector2 me = transform.position;
-                var decision = pursuit.Decide(sees, Vector2.Distance(me, pursuit.Target), catchDistance, Time.time, loseSightTime);
+                float gap = Vector2.Distance(me, pursuit.Target);
+                if (sees && motor.Touching(playerCollider, .2f)) gap = 0f;   // bodies touch = caught
+                var decision = pursuit.Decide(sees, gap, catchDistance, Time.time, loseSightTime);
                 if (decision == ParentPursuit.Action.Catch) { EnterCatch(); break; }
                 if (decision == ParentPursuit.Action.Investigate)
                 {

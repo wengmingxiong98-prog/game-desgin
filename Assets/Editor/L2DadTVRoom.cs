@@ -82,8 +82,7 @@ public static class L2DadTVRoom
         rug.GetComponent<TilemapRenderer>().sortingOrder=2;
         var shelf=L2LivingRoomFit.Patch(decor,"Bookcase",sprites,80,224,2,4,.6f,centre+new Vector3(-3.1f,-3.25f,0));
         var shelfBox=shelf.gameObject.AddComponent<BoxCollider2D>();shelfBox.size=new Vector2(1.7f,.65f);shelfBox.offset=new Vector2(1,.45f);
-        var table=L2LivingRoomFit.Patch(decor,"Side Table",sprites,96,208,1,2,.7f,centre+new Vector3(1.75f,-3.0f,0));
-        var tableBox=table.gameObject.AddComponent<BoxCollider2D>();tableBox.size=new Vector2(.8f,.55f);tableBox.offset=new Vector2(.5f,.4f);
+        L2LivingRoomFit.Patch(decor,"Side Table",sprites,96,208,1,2,.7f,centre+new Vector3(1.75f,-3.0f,0));
         // The item remains a reusable, working pickup prefab; static furniture remains Tilemap.
         var oldSnack=room.Find("TVRoom_Snack");if(oldSnack!=null)Undo.DestroyObjectImmediate(oldSnack.gameObject);
         var snackPrefab=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/L2Routes/Snack.prefab");

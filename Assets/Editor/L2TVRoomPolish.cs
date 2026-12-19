@@ -90,7 +90,10 @@ public static class L2TVRoomPolish
         Edge(new Vector2(area.xMin,area.yMax),new Vector2(area.xMax,area.yMax));
         Edge(new Vector2(area.xMax,area.yMin),new Vector2(area.xMax,33.56f));
         Edge(new Vector2(area.xMax,35.56f),new Vector2(area.xMax,area.yMax));
-        void Edge(Vector2 a,Vector2 z){var e=perimeter.AddComponent<EdgeCollider2D>();e.points=new[]{(Vector2)perimeter.transform.InverseTransformPoint(a),(Vector2)perimeter.transform.InverseTransformPoint(z)};e.edgeRadius=.04f;}
+        float doorX=L2TVWallMatchReference.DoorCenterX(room,area.xMax);
+        Edge(new Vector2(area.xMax,33.56f),new Vector2(doorX,33.56f));
+        Edge(new Vector2(area.xMax,35.56f),new Vector2(doorX,35.56f));
+        void Edge(Vector2 a,Vector2 z){if(Vector2.Distance(a,z)<.001f)return;var e=perimeter.AddComponent<EdgeCollider2D>();e.points=new[]{(Vector2)perimeter.transform.InverseTransformPoint(a),(Vector2)perimeter.transform.InverseTransformPoint(z)};e.edgeRadius=.04f;}
         Physics2D.SyncTransforms();
         var openPoints=new[]{new Vector2(-49.1f,33.0f),new Vector2(-48.0f,32.8f),new Vector2(-48.0f,36.6f),new Vector2(-46.0f,34.5f)};
         int clear=0;

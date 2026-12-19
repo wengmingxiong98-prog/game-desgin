@@ -5,7 +5,9 @@ using UnityEngine;
 public sealed class ParentMotor2D
 {
     const float Cell = .4f, Skin = .015f;
-    static readonly Vector2 Size = new Vector2(.44f, .72f);
+    // Default footprint (Level 3 keeps it). Level 2 passes the player's capsule so parents collide exactly like the player.
+    public static readonly Vector2 DefaultSize = new Vector2(.44f, .72f);
+    readonly Vector2 Size, Offset;
     static readonly Vector2Int[] Steps = { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right };
     readonly Rigidbody2D body;
     readonly CapsuleCollider2D shape;
@@ -22,8 +24,15 @@ public sealed class ParentMotor2D
     public bool Blocked { get; private set; }
 
     public ParentMotor2D(GameObject owner, string floorName)
+        : this(owner, floorName, DefaultSize, Vector2.zero, null) { }
+
+    // worldSize / worldOffset are in world units (independent of the owner's scale).
+    // existing: a capsule already authored on the owner (Level 2 parents carry one like the player); null = add one.
+    public ParentMotor2D(GameObject owner, string floorName, Vector2 worldSize, Vector2 worldOffset, CapsuleCollider2D existing)
     {
         floor = floorName;
+        Size = worldSize;
+        Offset = worldOffset;
         body = owner.GetComponent<Rigidbody2D>();
         if (body == null) body = owner.AddComponent<Rigidbody2D>();
         body.bodyType = RigidbodyType2D.Kinematic;
@@ -31,11 +40,14 @@ public sealed class ParentMotor2D
         body.freezeRotation = true;
         body.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
         // Keep the original L3 pickpocket trigger separate from the movement collider.
-        shape = owner.AddComponent<CapsuleCollider2D>();
+        shape = existing != null ? existing : owner.AddComponent<CapsuleCollider2D>();
         var scale = owner.transform.lossyScale;
-        shape.size = new Vector2(Size.x / Mathf.Abs(scale.x), Size.y / Mathf.Abs(scale.y));
+        float sx = Mathf.Max(1e-4f, Mathf.Abs(scale.x)), sy = Mathf.Max(1e-4f, Mathf.Abs(scale.y));
+        shape.size = new Vector2(Size.x / sx, Size.y / sy);
+        shape.offset = new Vector2(Offset.x / sx, Offset.y / sy);
         shape.direction = CapsuleDirection2D.Vertical;
         shape.isTrigger = false;
+        shape.enabled = true;
     }
 
     public void Reset(Vector2 position)
@@ -47,7 +59,7 @@ public sealed class ParentMotor2D
         for (int pass = 0; pass < 5 && shape.enabled; pass++)
         {
             bool corrected = false;
-            foreach (var c in Physics2D.OverlapCapsuleAll(body.position, Size, CapsuleDirection2D.Vertical, 0))
+            foreach (var c in Physics2D.OverlapCapsuleAll(body.position + Offset, Size, CapsuleDirection2D.Vertical, 0))
             {
                 if (c.isTrigger || Ignore(c) || c.attachedRigidbody != null && c.attachedRigidbody.bodyType != RigidbodyType2D.Static) continue;
                 var gap = shape.Distance(c);
@@ -64,6 +76,15 @@ public sealed class ParentMotor2D
     }
 
     public void Stop() => speed = 0;
+
+    // Body-to-body contact. With player-sized capsules the centres can stay farther apart than the
+    // catch distance (side by side ~0.9, stacked ~2.3), so a catch also counts when the bodies touch.
+    public bool Touching(Collider2D other, float gap)
+    {
+        if (other == null || shape == null || !shape.enabled || !other.enabled) return false;
+        var d = shape.Distance(other);
+        return d.isValid && d.distance <= gap;
+    }
 
     public bool Seek(Vector2 target, float rate, float tolerance)
     {
@@ -91,7 +112,7 @@ public sealed class ParentMotor2D
     {
         Vector2 delta = to - from;
         if (delta.sqrMagnitude < .000001f) return true;
-        Physics2D.CapsuleCast(from, Size, CapsuleDirection2D.Vertical, 0, delta.normalized,
+        Physics2D.CapsuleCast(from + Offset, Size, CapsuleDirection2D.Vertical, 0, delta.normalized,
             filter, hits, delta.magnitude + Skin);
         foreach (var hit in hits)
         {
