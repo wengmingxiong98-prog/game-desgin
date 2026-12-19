@@ -2134,7 +2134,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 231, y: -30}
+  m_AnchoredPosition: {x: 165, y: -30}
   m_SizeDelta: {x: 310, y: 82}
   m_Pivot: {x: 0, y: 1}
 --- !u!1 &10134
@@ -5573,7 +5573,7 @@ MonoBehaviour:
     scale: {x: 1, y: 1}
   - label: BottomCenter_Interaction/Interaction_Prompt
     target: {fileID: 10133}
-    position: {x: 231, y: -30}
+    position: {x: 165, y: -30}
     scale: {x: 1, y: 1}
   - label: BottomCenter_Interaction/Interaction_Prompt/Prompt_Background
     target: {fileID: 10135}

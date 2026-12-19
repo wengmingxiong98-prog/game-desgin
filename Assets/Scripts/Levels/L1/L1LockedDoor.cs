@@ -5,8 +5,15 @@ using UnityEngine.InputSystem;
 /// L1 final step: the bedroom door needs a Lockpick. Without one it stays closed
 /// and shows "需要开锁器"; with one it consumes the pick and opens.
 /// </summary>
-public sealed class L1LockedDoor : MonoBehaviour
+public sealed class L1LockedDoor : MonoBehaviour, IResumePart
 {
+    void IResumePart.Transfer(ResumeRecord d)
+    {
+        d.Field(nameof(isOpen), ref isOpen);
+        d.Field(nameof(alexFreeLockUsed), ref alexFreeLockUsed);
+        if (d.reading) ApplyState();
+    }
+
     [SerializeField] private PlayerBackpack inventory;
     [SerializeField] private SpriteRenderer visual;
     [SerializeField] private Sprite closedSprite;

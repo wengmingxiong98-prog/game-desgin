@@ -7,12 +7,21 @@ using UnityEngine;
 namespace HouseArrest.L3
 {
     [RequireComponent(typeof(Collider2D))]
-    public class L3_CollectibleInteractable : MonoBehaviour, IL3_Interactable
+    public class L3_CollectibleInteractable : MonoBehaviour, IL3_Interactable, IResumePart
     {
         [SerializeField] private string displayName = "课本收集品";
         [SerializeField] private SearchItemType collectibleType = SearchItemType.Textbook;
 
         private bool _collected;
+
+        void IResumePart.Transfer(ResumeRecord record)
+        {
+            bool wasCollected = _collected;
+            record.Field(nameof(_collected), ref _collected);
+            if (!record.reading) return;
+            if (_collected && !wasCollected) CollectibleTracker.Add(collectibleType);
+            gameObject.SetActive(!_collected);
+        }
 
         public bool IsCollected => _collected;
 

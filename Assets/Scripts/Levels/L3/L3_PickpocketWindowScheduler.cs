@@ -15,8 +15,40 @@ namespace HouseArrest.L3
     }
 
     [RequireComponent(typeof(Collider2D))]
-    public class L3_PickpocketWindowScheduler : MonoBehaviour, IL3_Interactable
+    public class L3_PickpocketWindowScheduler : MonoBehaviour, IL3_Interactable, IResumePart
     {
+        void IResumePart.Transfer(ResumeRecord d)
+        {
+            d.Position(this);
+            d.Field(nameof(_waypointIndex), ref _waypointIndex);
+            d.Field(nameof(_phase), ref _phase);
+            d.Field(nameof(_inPickpocketWindow), ref _inPickpocketWindow);
+            d.Field(nameof(_hasReachedWindowDoorway), ref _hasReachedWindowDoorway);
+            d.Field(nameof(_returningViaDoorway), ref _returningViaDoorway);
+            d.Field(nameof(_alreadyPickpocketed), ref _alreadyPickpocketed);
+            d.Field(nameof(_stateTimer), ref _stateTimer);
+            d.Field(nameof(_movingToWindowElapsed), ref _movingToWindowElapsed);
+            d.Field(nameof(_hearingCooldownTimer), ref _hearingCooldownTimer);
+            d.Field(nameof(_sightResumeGraceTimer), ref _sightResumeGraceTimer);
+            d.Field(nameof(_investigateTarget), ref _investigateTarget);
+            d.Field(nameof(_facingDirection), ref _facingDirection);
+            pursuit.Transfer(d);
+            d.Field(nameof(_isDispatchedUpstairs), ref _isDispatchedUpstairs);
+            d.Field(nameof(_upstairsDispatchTimer), ref _upstairsDispatchTimer);
+            d.Field(nameof(_homeReturnPos), ref _homeReturnPos);
+            d.Field(nameof(_upstairsStairTop), ref _upstairsStairTop);
+            if (!d.reading || !_isDispatchedUpstairs) return;
+
+            _homeParent = transform.parent;
+            var upstairs = GameObject.Find("1F");
+            if (upstairs != null) transform.SetParent(upstairs.transform, true);
+            enabled = true;
+            foreach (var collider in GetComponentsInChildren<Collider2D>(true)) collider.enabled = true;
+            L3_FloorController.ForceRefresh();
+        }
+
+        internal Transform SaveHomeParent => _isDispatchedUpstairs ? _homeParent : null;
+
         private enum ParentPhase
         {
             Patrol,

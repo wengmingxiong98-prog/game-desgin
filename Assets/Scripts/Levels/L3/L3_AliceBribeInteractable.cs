@@ -8,8 +8,17 @@ using UnityEngine;
 namespace HouseArrest.L3
 {
     [RequireComponent(typeof(Collider2D))]
-    public class L3_AliceBribeInteractable : MonoBehaviour, IL3_Interactable
+    public class L3_AliceBribeInteractable : MonoBehaviour, IL3_Interactable, IResumePart
     {
+        void IResumePart.Transfer(ResumeRecord d)
+        {
+            d.Field(nameof(_waypointIndex), ref _waypointIndex);
+            d.Field(nameof(_facing), ref _facing);
+            d.Field(nameof(_snitchCooldownTimer), ref _snitchCooldownTimer);
+            d.Field(nameof(_runningToReport), ref _runningToReport);
+            d.Position(this);
+        }
+
         [Header("Patrol & Bounds")]
         [SerializeField] private Transform[] wanderWaypoints;
         [SerializeField] private float moveSpeed = 1.7f;

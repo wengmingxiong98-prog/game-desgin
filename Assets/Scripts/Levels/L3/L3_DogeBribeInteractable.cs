@@ -8,8 +8,27 @@ using UnityEngine;
 namespace HouseArrest.L3
 {
     [RequireComponent(typeof(Collider2D))]
-    public class L3_DogeBribeInteractable : MonoBehaviour, IL3_Interactable
+    public class L3_DogeBribeInteractable : MonoBehaviour, IL3_Interactable, IResumePart
     {
+        void IResumePart.Transfer(ResumeRecord d)
+        {
+            d.Field(nameof(_barkCooldownTimer), ref _barkCooldownTimer);
+            d.Position(this);
+            d.Field(nameof(_fetchingKey), ref _fetchingKey);
+            d.Field(nameof(_bringingKey), ref _bringingKey);
+            d.Field(nameof(_fetchHomePos), ref _fetchHomePos);
+            d.Field(nameof(_bringTargetPos), ref _bringTargetPos);
+            d.Clock(nameof(_fetchDeadline), ref _fetchDeadline);
+            if (!d.reading || (!_fetchingKey && !_bringingKey)) return;
+
+            _pendingBridge = FindFirstObjectByType<L3_CoreBridge>();
+            _fetchMotor ??= new ParentMotor2D(gameObject, null);
+            _fetchMotor.Reset(transform.position, resolveOverlap: false);
+            _keyInMouth.sprite = carriedKey;
+            _keyInMouth.enabled = _bringingKey && carriedKey != null;
+            L3_FloorController.ForceRefresh();
+        }
+
         [SerializeField] private float barkCooldown = 4f;
         [SerializeField] private SpriteRenderer bodyRenderer;
         [SerializeField] private Color happyColor = new Color(0.45f, 0.85f, 0.55f);

@@ -28,7 +28,7 @@ public sealed class L2BedroomWardrobeInput : MonoBehaviour
             wardrobe.TryInteract(player);
     }
 
-    private bool CanUseWardrobe()
+    internal bool CanUseWardrobe()
     {
         if (!L2Floors.CountsOn(this, L2Floors.Current) || !wardrobe.isActiveAndEnabled) return false;
         if (player == null || !player.isActiveAndEnabled)

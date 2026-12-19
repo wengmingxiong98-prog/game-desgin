@@ -7,7 +7,7 @@ using UnityEngine;
 
 namespace HouseArrest.L3
 {
-    public class L3_DoorAdapter : MonoBehaviour, IL3_Interactable
+    public class L3_DoorAdapter : MonoBehaviour, IL3_Interactable, IResumePart
     {
         [SerializeField] private DoorController doorController;
         [SerializeField] private bool requiresReinforcedLock;
@@ -16,6 +16,11 @@ namespace HouseArrest.L3
         private bool _initialNeedsLockpick;
         private bool _initialRequiresReinforced;
         private bool _fixedOpenPassage;
+
+        void IResumePart.Transfer(ResumeRecord record)
+        {
+            record.Field(nameof(requiresReinforcedLock), ref requiresReinforcedLock);
+        }
 
         public void ConfigureAsReinforcedLock(bool reinforced, bool allowYardKey = false)
         {

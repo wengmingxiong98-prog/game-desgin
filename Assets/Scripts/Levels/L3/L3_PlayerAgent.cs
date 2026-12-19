@@ -11,8 +11,22 @@ using HouseArrest.HUDUI;
 
 namespace HouseArrest.L3
 {
-    public class L3_PlayerAgent : MonoBehaviour
+    public class L3_PlayerAgent : MonoBehaviour, IResumePart
     {
+        void IResumePart.Transfer(ResumeRecord d)
+        {
+            d.Position(this);
+            d.Field(nameof(_positionBeforeHide), ref _positionBeforeHide);
+            bool hidden = _isHidden;
+            d.Field("hidden", ref hidden);
+            if (d.reading && hidden)
+            {
+                Vector3 spot = transform.position;
+                WarpTo(_positionBeforeHide);
+                ToggleHide(spot, "", coreBridge);
+            }
+        }
+
         [Header("References")]
         [SerializeField] private L3_CoreBridge coreBridge;
         [SerializeField] private L3_KeypadOverlay keypadOverlay;
