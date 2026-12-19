@@ -52,6 +52,8 @@ public sealed class L2MomAI : MonoBehaviour, IL2Parent
     bool arrived;
     int waypoint;
     Vector2? destination;
+    float searchDeadline, stalledSince;
+    Vector2 searchAnchor;
     readonly ParentPursuit pursuit = new ParentPursuit();
     Vector2 investigatePoint, facing = Vector2.left;
     float nextLook;
@@ -63,6 +65,9 @@ public sealed class L2MomAI : MonoBehaviour, IL2Parent
     SpriteRenderer body;
     LineRenderer cone;
     ParentMotor2D motor;
+    Collider2D kitchenZone;
+    DoorController kitchenDoor;
+    Vector2? kitchenExit;
 
     void OnEnable()
     {
@@ -94,10 +99,13 @@ public sealed class L2MomAI : MonoBehaviour, IL2Parent
         floor = anchor.root.name;
         // Stacked floors: Mom belongs to her floor (hidden while the player is on the other one).
         if (GetComponent<L2FloorMember>() == null) gameObject.AddComponent<L2FloorMember>().floor = floor;
-        // Same body footprint as the player (L2PlayerPhysics), on the capsule authored on the root like the player's.
-        motor = new ParentMotor2D(gameObject, floor, L2PlayerPhysics.WorldSize, L2PlayerPhysics.WorldOffset, GetComponent<CapsuleCollider2D>());
+        // Player-width body on the player's feet line (L2ParentBody), on the capsule authored on the root like the player's.
+        motor = new ParentMotor2D(gameObject, floor, L2ParentBody.Size, L2ParentBody.Offset, GetComponent<CapsuleCollider2D>());
+        motor.SearchBudget = 6000;   // whole-floor routes (noise / chase outside the home room)
+        kitchenZone = GameObject.Find("Room_Kitchen")?.GetComponent<Collider2D>();
+        kitchenDoor = GameObject.Find("Door_Kitchen")?.GetComponent<DoorController>();
         home = cookSpot != null ? cookSpot.position : transform.position;
-        motor.Reset(home);
+        motor.Reset(home, false);   // stand at the stove even though it overlaps the counter
         if (showViewCone)
         {
             cone = gameObject.AddComponent<LineRenderer>();
@@ -155,6 +163,17 @@ public sealed class L2MomAI : MonoBehaviour, IL2Parent
                 if (sees) { EnterAlert(); break; }
                 if (HearsRunning() && Vector2.Distance(investigatePoint, playerCollider.bounds.center) > 1.5f)
                     EnterInvestigate(playerCollider.bounds.center);
+                if (Vector2.Distance(transform.position, searchAnchor) > .25f)
+                {
+                    searchAnchor = transform.position;
+                    stalledSince = Time.time;
+                }
+                if (Time.time >= searchDeadline || (!arrived && Time.time - stalledSince >= 2.5f))
+                {
+                    pursuit.Reset();
+                    ResumePatrol();
+                    break;
+                }
                 if (!arrived)
                 {
                     if (Follow(walkSpeed * 1.3f)) { arrived = true; stateUntil = Time.time + investigateTime; nextLook = 0; }
@@ -234,6 +253,8 @@ public sealed class L2MomAI : MonoBehaviour, IL2Parent
     // ---- states ----
     void EnterCooking()
     {
+        // The stove spot overlaps the kitchen island; the walk ends next to it, so step onto it.
+        if (cookSpot != null && Vector2.Distance(transform.position, cookSpot.position) < 2f) motor.Reset(cookSpot.position, false);
         state = State.Cooking;
         stateUntil = Time.time + cookTime;
         facing = Vector2.left; Face(facing);
@@ -263,10 +284,33 @@ public sealed class L2MomAI : MonoBehaviour, IL2Parent
 
     void EnterInvestigate(Vector2 point)
     {
+        // A blocked destination or repeated noise must not extend the same search indefinitely.
+        if (state != State.Investigate)
+        {
+            searchAnchor = transform.position;
+            stalledSince = Time.time;
+            searchDeadline = Time.time + investigateTime + Mathf.Clamp(
+                Vector2.Distance(searchAnchor, point) / Mathf.Max(.1f, walkSpeed), 2f, 10f);
+        }
+        else if ((point - investigatePoint).sqrMagnitude < .25f) return;
         animator.SetBool("IsCooking", false);
         animator.SetBool("IsChasing", false);
+        var stateBefore = state;
         if (state != State.Investigate) animator.SetTrigger("Investigate");
         state = State.Investigate;
+        // Move all the way through the kitchen opening before turning along the hall.
+        // Use the authored door even when its solid collider is disabled (open).
+        if (stateBefore != State.Investigate) kitchenExit = null;
+        if (kitchenZone != null && kitchenDoor != null && kitchenDoor.solidCollider is BoxCollider2D door)
+        {
+            if (kitchenZone.OverlapPoint(point)) kitchenExit = null;
+            else if (kitchenZone.OverlapPoint(transform.position))
+            {
+                Vector2 centre = door.transform.TransformPoint(door.offset);
+                // The floor opening extends one tile above the door art.
+                kitchenExit = centre + new Vector2(1.5f, .5f) - L2ParentBody.Offset;
+            }
+        }
         investigatePoint = point;
         arrived = false;
         destination = point;
@@ -297,7 +341,7 @@ public sealed class L2MomAI : MonoBehaviour, IL2Parent
 
     void OnPlayerCaught()
     {
-        motor.Reset(home);
+        motor.Reset(home, false);   // stand at the stove even though it overlaps the counter
         destination = null;
         waypoint = FirstPatrolPoint();
         pursuit.Reset();
@@ -343,6 +387,16 @@ public sealed class L2MomAI : MonoBehaviour, IL2Parent
     // ---- movement / animation ----
     bool Follow(float speed)
     {
+        if (state == State.Investigate && kitchenExit.HasValue)
+        {
+            if (!motor.Seek(kitchenExit.Value, speed, .2f))
+            {
+                if (motor.Direction != Vector2.zero) Face(motor.Direction);
+                SetSpeed(motor.Direction == Vector2.zero ? 0 : speed);
+                return false;
+            }
+            kitchenExit = null;
+        }
         if (!destination.HasValue || motor.Seek(destination.Value, speed, .12f) ||
             (motor.Blocked && state != State.Chase))
         {

@@ -69,9 +69,8 @@ public static class L2TVWallMatchReference
         Edge(new Vector2(left,bottom),new Vector2(left,top));
         Edge(new Vector2(left,top),new Vector2(right,top));
         Edge(new Vector2(right,bottom),new Vector2(right,gf.position.y));
-        Edge(new Vector2(right,gf.position.y+2),new Vector2(right,top));
-        Edge(new Vector2(right,gf.position.y),new Vector2(doorX,gf.position.y));
-        Edge(new Vector2(right,gf.position.y+2),new Vector2(doorX,gf.position.y+2));
+        // Doorway opening is 3 units tall (y .. y+3) so the player's 2.29 capsule and the parents (same size) fit through.
+        Edge(new Vector2(right,gf.position.y+3),new Vector2(right,top));
         void Edge(Vector2 a,Vector2 b){if(Vector2.Distance(a,b)<.001f)return;var e=Undo.AddComponent<EdgeCollider2D>(air.gameObject);e.points=new[]{(Vector2)air.InverseTransformPoint(a),(Vector2)air.InverseTransformPoint(b)};e.edgeRadius=.04f;}
         var desk=room.Find("TV Room Decoration/Computer Desk Grid");
         if(desk!=null)

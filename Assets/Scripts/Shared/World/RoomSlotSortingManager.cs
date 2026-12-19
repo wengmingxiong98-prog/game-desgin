@@ -38,6 +38,7 @@ public sealed class RoomSlotSortingManager : MonoBehaviour
     {
         public SortingGroup group;
         public bool isCharacter;
+        public bool isLevel2Mom;
         public Transform characterAnchor;
     }
 
@@ -84,6 +85,7 @@ public sealed class RoomSlotSortingManager : MonoBehaviour
             if (character)
             {
                 entry.characterAnchor = FindCharacterAnchor(group.transform);
+                entry.isLevel2Mom = go.GetComponentInParent<L2MomAI>(true) != null;
             }
             groupEntries.Add(entry);
         }
@@ -213,7 +215,10 @@ public sealed class RoomSlotSortingManager : MonoBehaviour
                 var room = FindRoomFor(anchor, anchor.position);
                 if (room == null) continue; // outside room zones: let GroundYSort handle the fallback order
                 entry.group.sortingLayerName = "Characters";
-                entry.group.sortingOrder = SlotOrder(room, RoomSortSlot.Player);
+                // The cooking anchor overlaps the high kitchen furniture.
+                entry.group.sortingOrder = entry.isLevel2Mom && room.roomName == "Kitchen"
+                    ? SlotOrder(room, RoomSortSlot.DecorationsHigh) + 1
+                    : SlotOrder(room, RoomSortSlot.Player);
             }
             else
             {
