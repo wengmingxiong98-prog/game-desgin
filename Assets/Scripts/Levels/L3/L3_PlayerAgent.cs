@@ -57,6 +57,8 @@ namespace HouseArrest.L3
         private bool _simulateAfterHide;
         private Vector2 _lastFramePosition;
         private IL3_Interactable _currentTarget;
+        private SearchContainer[] _searchContainers;
+        private SearchContainer _currentSearchTarget;
         private L3_HidingSpot _currentHidingSpot;
         private string _currentPrompt = "";
         private SpriteRenderer _bodyVisualRenderer;
@@ -231,6 +233,7 @@ namespace HouseArrest.L3
             _safeBoxes = FindObjectsByType<L3_SafeBoxInteractable>(FindObjectsInactive.Include, FindObjectsSortMode.None);
             _craftingDesks = FindObjectsByType<L3_CraftingDesk>(FindObjectsInactive.Include, FindObjectsSortMode.None);
             _hidingSpots = FindObjectsByType<L3_HidingSpot>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            _searchContainers = FindObjectsByType<SearchContainer>(FindObjectsInactive.Include, FindObjectsSortMode.None);
             SearchUIState.LevelModalOpen = IsAnyPanelOpen;
             if (coreBridge != null)
             {
@@ -241,7 +244,7 @@ namespace HouseArrest.L3
         private void OnEnable()
         {
             SearchUIState.LevelPromptKey = GetWorldPromptKey;
-            SearchUIState.InteractionScope = AllowSharedInteraction;
+            SearchUIState.InteractionScope = UsesSharedInteractionInput;
             if (coreBridge != null)
             {
                 coreBridge.OnCharacterChanged += ApplyCharacterVisual;
@@ -257,13 +260,14 @@ namespace HouseArrest.L3
             }
             if (SearchUIState.LevelModalOpen == IsAnyPanelOpen) SearchUIState.LevelModalOpen = null;
             if (SearchUIState.LevelPromptKey == GetWorldPromptKey) SearchUIState.LevelPromptKey = null;
-            if (SearchUIState.InteractionScope == AllowSharedInteraction) SearchUIState.InteractionScope = null;
+            if (SearchUIState.InteractionScope == UsesSharedInteractionInput) SearchUIState.InteractionScope = null;
         }
 
         private void Update()
         {
             if (coreBridge == null) return;
             _currentTarget = null;
+            _currentSearchTarget = null;
             _currentHidingSpot = null;
 
             bool sharedUiOpen = SearchContainerUI.IsOpen || CraftingUI.IsOpen;
@@ -342,9 +346,17 @@ namespace HouseArrest.L3
                 }
             }
 
-            if (L3_InputHelper.InteractPressedThisFrame() && !SearchUIState.IsInteractionUsedThisFrame &&
-                _currentTarget is MonoBehaviour target)
-                TryInteractWith(target);
+            if (L3_InputHelper.InteractPressedThisFrame() && !SearchUIState.IsInteractionUsedThisFrame)
+            {
+                if (_currentTarget is MonoBehaviour target)
+                    TryInteractWith(target);
+                else if (_currentSearchTarget != null && SearchContainerUI.Instance != null &&
+                         TryGetComponent<PlayerBackpack>(out var inventory))
+                {
+                    SearchUIState.MarkInteractionUsed();
+                    SearchContainerUI.Instance.Open(_alexMovement, inventory, _currentSearchTarget);
+                }
+            }
         }
 
         private void SyncL3MovementLock(bool shouldLock)
@@ -496,9 +508,29 @@ namespace HouseArrest.L3
                 }
             }
 
+            _currentSearchTarget = null;
+            foreach (var container in _searchContainers)
+            {
+                if (container == null || !container.isActiveAndEnabled ||
+                    container.GetComponent<IL3_Interactable>() is MonoBehaviour target &&
+                    target.isActiveAndEnabled && target is not L3_HidingSpot) continue;
+
+                Vector2 point = container.InteractionPoint;
+                float distSq = (point - origin).sqrMagnitude;
+                if (distSq >= bestDistSq ||
+                    (point - (Vector2)transform.position).sqrMagnitude > container.InteractionRange * container.InteractionRange ||
+                    !CanReachWithoutWall(origin, point, container.transform)) continue;
+
+                bestDistSq = distSq;
+                _currentSearchTarget = container;
+                best = null;
+            }
+
             _currentTarget = best;
             _currentHidingSpot = FindNearbyHidingSpot();
-            _currentPrompt = best?.GetPromptText(coreBridge) ?? _currentHidingSpot?.GetPromptText(coreBridge) ?? "";
+            _currentPrompt = _currentSearchTarget != null
+                ? $"[E] 搜索{_currentSearchTarget.ContainerName}"
+                : best?.GetPromptText(coreBridge) ?? _currentHidingSpot?.GetPromptText(coreBridge) ?? "";
         }
 
         private string GetWorldPromptKey(InteractablePromptEffect effect)
@@ -520,20 +552,11 @@ namespace HouseArrest.L3
             return HasSearchPrompt(effect) ? "E" : null;
         }
 
-        private bool HasSearchPrompt(InteractablePromptEffect effect)
-        {
-            var container = effect.GetComponentInParent<SearchContainer>();
-            return container != null && container.isActiveAndEnabled &&
-                ((Vector2)transform.position - container.InteractionPoint).sqrMagnitude <=
-                container.InteractionRange * container.InteractionRange && AllowSharedInteraction(container);
-        }
+        private bool HasSearchPrompt(InteractablePromptEffect effect) =>
+            _currentSearchTarget != null && effect.GetComponentInParent<SearchContainer>() == _currentSearchTarget;
 
-        private bool AllowSharedInteraction(Component component)
-        {
-            if (component is not SearchContainer container) return true;
-            return !IsHidden && !_botDriving &&
-                CanReachWithoutWall(InteractionOrigin(transform.position), container.InteractionPoint, container.transform);
-        }
+        // The player agent selects and activates L3 search containers with the same E handler as pickups.
+        private bool UsesSharedInteractionInput(Component component) => component is not SearchContainer;
 
         private L3_HidingSpot FindNearbyHidingSpot()
         {
