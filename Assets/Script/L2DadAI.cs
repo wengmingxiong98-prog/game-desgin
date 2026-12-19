@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.Tilemaps;
 
 // Drives the team's NPC_Dad (art + animator from the character branch) in Level 2.
 // Design (08-L2 §3/§8): Dad is the VISION patrol: wide view, weak hearing. He watches TV on the
@@ -49,10 +48,10 @@ public sealed class L2DadAI : MonoBehaviour, IL2Parent
     }
 
     State state;
-    float stateUntil, nextLook, doorPauseUntil, nextStep;
+    float stateUntil, nextLook, nextStep;
     bool arrived, returning;
     int waypoint;
-    List<Vector2> path = new List<Vector2>();
+    Vector2? destination;
     readonly ParentPursuit pursuit = new ParentPursuit();
     Vector2 investigatePoint, facing = Vector2.up;
     string floor;
@@ -63,7 +62,7 @@ public sealed class L2DadAI : MonoBehaviour, IL2Parent
     Vector3 standingVisualScale, standingVisualPosition;
     Quaternion standingVisualRotation;
     LineRenderer cone;
-    Tilemap ground;
+    ParentMotor2D motor;
     L2Emote emote;
     L2Sound sound;
     SpriteRenderer tvGlow;
@@ -78,6 +77,7 @@ public sealed class L2DadAI : MonoBehaviour, IL2Parent
 
     void OnDisable()
     {
+        motor?.Stop();
         L2FrontDoorRoute.NoiseMade -= OnNoise;
         L2FrontDoorRoute.PlayerWasCaught -= OnPlayerCaught;
         L2Parents.Unregister(this);
@@ -102,7 +102,7 @@ public sealed class L2DadAI : MonoBehaviour, IL2Parent
         var floorMember = GetComponent<L2FloorMember>();
         if (floorMember == null) floorMember = gameObject.AddComponent<L2FloorMember>();
         floorMember.floor = floor;
-        ground = GameObject.Find(floor).transform.Find("Ground").GetComponent<Tilemap>();
+        motor = new ParentMotor2D(gameObject, floor);
         if (showViewCone)
         {
             cone = gameObject.AddComponent<LineRenderer>();
@@ -116,8 +116,8 @@ public sealed class L2DadAI : MonoBehaviour, IL2Parent
 
     void ResetRoutine()
     {
-        if (sofaSpot != null) transform.position = sofaSpot.position;
-        path.Clear();
+        if (sofaSpot != null) motor.Reset(sofaSpot.position);
+        destination = null;
         waypoint = 0;
         pursuit.Reset();
         animator.ResetTrigger("Investigate");
@@ -130,8 +130,14 @@ public sealed class L2DadAI : MonoBehaviour, IL2Parent
         ApplySeatedPose();
     }
 
+    void FixedUpdate()
+    {
+        if (motor != null && !DisabledForTests) motor.Tick();
+    }
+
     void Update()
     {
+        motor.Stop();
         if (player == null || player.IsEscaped || DisabledForTests)
         {
             SetSpeed(0);
@@ -160,8 +166,8 @@ public sealed class L2DadAI : MonoBehaviour, IL2Parent
                 {
                     if (returning) { EnterWatchTV(); break; }
                     waypoint++;
-                    if (waypoints == null || waypoint >= waypoints.Length) { returning = true; path = L2Grid.FindPath(ground, transform.position, sofaSpot.position); }
-                    else { path = L2Grid.FindPath(ground, transform.position, waypoints[waypoint].position); stateUntil = Time.time + waitAtWaypoint; }
+                    if (waypoints == null || waypoint >= waypoints.Length) { returning = true; destination = sofaSpot.position; }
+                    else { destination = waypoints[waypoint].position; stateUntil = Time.time + waitAtWaypoint; }
                 }
                 break;
             case State.Investigate:
@@ -190,16 +196,14 @@ public sealed class L2DadAI : MonoBehaviour, IL2Parent
                 Vector2 me = transform.position;
                 var decision = pursuit.Decide(sees, Vector2.Distance(me, pursuit.Target), catchDistance, Time.time, loseSightTime);
                 if (decision == ParentPursuit.Action.Catch) { EnterCatch(); break; }
-                if (decision == ParentPursuit.Action.Chase &&
-                    !FirstObstacle(me, (pursuit.Target - me).normalized, Vector2.Distance(me, pursuit.Target), out _))
+                if (decision == ParentPursuit.Action.Investigate)
                 {
-                    path.Clear();
-                    Move(pursuit.Target, chaseSpeed);
+                    animator.SetBool("IsChasing", false);
+                    EnterInvestigate(pursuit.Target);
                 }
-                else if (decision == ParentPursuit.Action.Investigate) { animator.SetBool("IsChasing", false); EnterInvestigate(pursuit.Target); }
                 else
                 {
-                    if (path.Count == 0) path = L2Grid.FindPath(ground, me, pursuit.Target);
+                    destination = pursuit.Target;
                     Follow(chaseSpeed);
                 }
                 break;
@@ -232,8 +236,8 @@ public sealed class L2DadAI : MonoBehaviour, IL2Parent
     // Editor tests only.
     public void PlaceForTest(Vector2 position, State resting, float seconds)
     {
-        transform.position = position;
-        path.Clear();
+        motor.Reset(position);
+        destination = null;
         if (resting == State.Doze) { EnterDoze(); stateUntil = Time.time + seconds; }
         else { EnterWatchTV(); stateUntil = Time.time + seconds; }
     }
@@ -246,7 +250,6 @@ public sealed class L2DadAI : MonoBehaviour, IL2Parent
         waypoint = 0;
         stateUntil = Time.time + tvTime;
         SetSpeed(0);
-        if (sofaSpot != null && ((Vector2)transform.position - (Vector2)sofaSpot.position).sqrMagnitude < 1f) transform.position = sofaSpot.position;
         if (tv != null) Face((Vector2)tv.position - (Vector2)transform.position);
         animator.SetBool("IsChasing", false);
         animator.SetBool("IsDozing", false);
@@ -277,8 +280,8 @@ public sealed class L2DadAI : MonoBehaviour, IL2Parent
         returning = false;
         waypoint = FirstWaypoint();
         stateUntil = 0;
-        path = waypoints != null && waypoints.Length > 0 ? L2Grid.FindPath(ground, transform.position, waypoints[waypoint].position) : new List<Vector2>();
-        if (path.Count == 0 && (waypoints == null || waypoints.Length == 0)) GoBackToSofa();
+        destination = waypoints != null && waypoints.Length > 0 ? waypoints[waypoint].position : (Vector2?)null;
+        if (waypoints == null || waypoints.Length == 0) GoBackToSofa();
     }
 
     // The first waypoint sits on the sofa itself; start the walk at the next one.
@@ -291,7 +294,7 @@ public sealed class L2DadAI : MonoBehaviour, IL2Parent
         state = State.Patrol;
         returning = true;
         stateUntil = 0;
-        path = sofaSpot != null ? L2Grid.FindPath(ground, transform.position, sofaSpot.position) : new List<Vector2>();
+        destination = sofaSpot != null ? sofaSpot.position : (Vector2?)null;
     }
 
     void EnterInvestigate(Vector2 point)
@@ -302,7 +305,7 @@ public sealed class L2DadAI : MonoBehaviour, IL2Parent
         state = State.Investigate;
         investigatePoint = point;
         arrived = false;
-        path = L2Grid.FindPath(ground, transform.position, point);
+        destination = point;
     }
 
     void EnterAlert()
@@ -316,7 +319,7 @@ public sealed class L2DadAI : MonoBehaviour, IL2Parent
     void EnterChase()
     {
         state = State.Chase;
-        path.Clear();
+        destination = null;
         animator.SetBool("IsChasing", true);
     }
 
@@ -346,9 +349,8 @@ public sealed class L2DadAI : MonoBehaviour, IL2Parent
         ? ((Vector2)tv.position - SightOrigin).normalized : facing;
 
     readonly List<RaycastHit2D> hits = new List<RaycastHit2D>(16);
-    bool FirstObstacle(Vector2 origin, Vector2 direction, float range, out float distance)
+    bool SightBlocked(Vector2 origin, Vector2 direction, float range)
     {
-        distance = range;
         var filter = new ContactFilter2D { useTriggers = false };
         Physics2D.Raycast(origin, direction, filter, hits, range);
         foreach (var hit in hits)
@@ -357,7 +359,6 @@ public sealed class L2DadAI : MonoBehaviour, IL2Parent
             if (!L2Floors.CountsOn(hit.collider, floor)) continue;
             // Allow leaving a seat or furniture footprint that contains the starting point.
             if (hit.fraction == 0 && hit.collider.OverlapPoint(origin)) continue;
-            distance = hit.distance;
             return true;
         }
         return false;
@@ -374,65 +375,22 @@ public sealed class L2DadAI : MonoBehaviour, IL2Parent
         Vector2 offset = target - origin;
         float distance = offset.magnitude;
         if (!ParentPursuit.InView(SightDirection, offset, ViewRange, viewAngle * .5f, catchDistance)) return false;
-        return distance < .001f || !FirstObstacle(origin, offset / distance, distance, out _);
+        return distance < .001f || !SightBlocked(origin, offset / distance, distance);
     }
 
     // ---- movement / animation (same rules as Mom: opens unlocked doors, never locked ones) ----
     bool Follow(float speed)
     {
-        while (path.Count > 0 && ((Vector2)transform.position - path[0]).sqrMagnitude < .0025f) path.RemoveAt(0);
-        if (path.Count == 0) { SetSpeed(0); return true; }
-        if (Time.time < doorPauseUntil) { SetSpeed(0); return false; }
-        var door = ClosedDoorBetween(transform.position, path[0], floor);
-        if (door != null && Vector2.Distance(door.solidCollider.ClosestPoint(transform.position), transform.position) > .9f)
+        if (!destination.HasValue || motor.Seek(destination.Value, speed, .12f) ||
+            (motor.Blocked && state != State.Chase))
         {
-            Move(door.solidCollider.ClosestPoint(transform.position), Mathf.Max(walkSpeed, .1f));
-            return false;
-        }
-        if (door != null)
-        {
-            if (door.isLocked) { path.Clear(); SetSpeed(0); return true; }
-            Face((Vector2)door.transform.position - (Vector2)transform.position);
-            door.isOpen = true;
-            door.ApplyDoorState();
-            doorPauseUntil = Time.time + .6f;
+            motor.Stop();
             SetSpeed(0);
-            return false;
+            return true;
         }
-        Move(path[0], speed);
+        if (motor.Direction != Vector2.zero) Face(motor.Direction);
+        SetSpeed(motor.Direction == Vector2.zero ? 0 : speed);
         return false;
-    }
-
-    static DoorController ClosedDoorBetween(Vector2 from, Vector2 to, string floor)
-    {
-        Vector2 offset = to - from;
-        if (offset.sqrMagnitude < 1e-6f) return null;
-        foreach (var hit in Physics2D.RaycastAll(from, offset.normalized, offset.magnitude + .4f))
-        {
-            if (hit.collider.isTrigger) continue;
-            var door = hit.collider.GetComponentInParent<DoorController>();
-            if (door != null && !door.isOpen && hit.collider == door.solidCollider && L2Floors.CountsOn(door, floor)) return door;
-        }
-        return null;
-    }
-
-    void Move(Vector2 target, float speed)
-    {
-        Vector2 position = transform.position;
-        Vector2 next = Vector2.MoveTowards(position, target, speed * Time.deltaTime);
-        Vector2 step = next - position;
-        if (step.sqrMagnitude > 0)
-        {
-            Face(step);
-            if (FirstObstacle(position, step.normalized, step.magnitude + .01f, out _))
-            {
-                path.Clear();
-                SetSpeed(0);
-                return;
-            }
-        }
-        transform.position = new Vector3(next.x, next.y, transform.position.z);
-        SetSpeed(speed);
     }
 
     void Face(Vector2 direction)

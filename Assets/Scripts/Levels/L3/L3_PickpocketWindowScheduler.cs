@@ -4,9 +4,7 @@
 // 4-state AI: Patrol -> MovingToWindow (vision active) -> AtWindowSpot (full window timer starts on arrival!)
 // plus Investigating state reacting to OnAlertTriggered (cameras, Alice, Doge, hearing, failed pickpockets).
 
-using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.Tilemaps;
 
 namespace HouseArrest.L3
 {
@@ -83,9 +81,7 @@ namespace HouseArrest.L3
         private bool _alreadyPickpocketed;
         private float _stateTimer;
         private float _movingToWindowElapsed;
-        private Tilemap _windowGround;
-        private List<Vector2> _windowPath;
-        private int _windowPathIndex;
+        private ParentMotor2D motor;
         private float _hearingCooldownTimer;
         private float _sightResumeGraceTimer;
         private float _currentMoveSpeed;
@@ -149,6 +145,7 @@ namespace HouseArrest.L3
             _animator = GetComponentInChildren<Animator>();
             if (bodyRenderer == null) bodyRenderer = GetComponentInChildren<SpriteRenderer>();
             _initialPosition = transform.position;
+            motor = new ParentMotor2D(gameObject, null);
             _sightFilter = new ContactFilter2D { useTriggers = false };
             SetupVisionConeRenderer();
             SetupEmoteAndAudio();
@@ -188,6 +185,7 @@ namespace HouseArrest.L3
 
         private void OnDisable()
         {
+            motor?.Stop();
             if (_bridge != null)
             {
                 _bridge.OnAlertTriggered -= HandleAlertTriggered;
@@ -260,7 +258,7 @@ namespace HouseArrest.L3
 
         public void ResetForNewRun()
         {
-            transform.position = _initialPosition;
+            motor.Reset(_initialPosition);
             _facingDirection = Vector2.down;
             _waypointIndex = 0;
             _phase = ParentPhase.Patrol;
@@ -270,7 +268,6 @@ namespace HouseArrest.L3
             _alreadyPickpocketed = false;
             _stateTimer = GetPatrolDuration();
             _movingToWindowElapsed = 0f;
-            _windowPath = null;
             _hearingCooldownTimer = 0f;
             _sightResumeGraceTimer = 0f;
             pursuit.Reset();
@@ -298,8 +295,11 @@ namespace HouseArrest.L3
             }
         }
 
+        private void FixedUpdate() => motor.Tick();
+
         private void Update()
         {
+            motor.Stop();
             if (_bridge == null) _bridge = FindFirstObjectByType<L3_CoreBridge>();
             if (_bridge == null || _bridge.IsLevelCleared) return;
 
@@ -331,7 +331,6 @@ namespace HouseArrest.L3
                         _hasReachedWindowDoorway = windowDoorway == null;
                         _returningViaDoorway = false;
                         _movingToWindowElapsed = 0f;
-                        _windowPath = null;
                         UpdateColor();
                     }
                     else
@@ -363,7 +362,7 @@ namespace HouseArrest.L3
                     }
                     else if (_movingToWindowElapsed > (parentRole == L3_ParentRole.Dad ? 22f : 14f))
                     {
-                        Debug.LogWarning($"[L3] {parentRole} timed out heading to {windowSpot.position} at {transform.position}, waypoint {_windowPathIndex}/{_windowPath?.Count}");
+                        Debug.LogWarning($"[L3] {parentRole} timed out heading to {windowSpot.position} at {transform.position}");
                         _phase = ParentPhase.Patrol;
                         _inPickpocketWindow = false;
                         _returningViaDoorway = _hasReachedWindowDoorway && windowDoorway != null;
@@ -726,39 +725,11 @@ namespace HouseArrest.L3
             return parentRole == L3_ParentRole.Mom ? cfg.momCookingWindowSeconds : cfg.dadDozingWindowSeconds;
         }
 
-        private bool IsBlockedByWall(Vector2 origin, Vector2 dir, float dist)
-        {
-            // Proactively open unlocked interior doors slightly ahead of the parent
-            int doorHits = Physics2D.CircleCast(origin, 0.3f, dir, _sightFilter, _sightHits, Mathf.Max(dist, 0.85f));
-            for (int i = 0; i < doorHits; i++)
-            {
-                var col = _sightHits[i].collider;
-                if (col == null || col.transform.IsChildOf(transform) || col.CompareTag(L3_Constants.PlayerTag)) continue;
-                var door = col.GetComponentInParent<DoorController>();
-                if (door != null && !door.isLocked && !door.isOpen && !door.gameObject.name.Contains("Door_Front"))
-                {
-                    // NPCs ignore needsLockpick just like L2: open the door physically without unlocking player lockpick requirement
-                    door.isOpen = true;
-                    door.ApplyDoorState();
-                }
-            }
-
-            int count = Physics2D.CircleCast(origin, 0.3f, dir, _sightFilter, _sightHits, dist);
-            for (int i = 0; i < count; i++)
-            {
-                var col = _sightHits[i].collider;
-                if (col == null || col.transform.IsChildOf(transform) || col.CompareTag(L3_Constants.PlayerTag)) continue;
-                if (!col.enabled || col.isTrigger) continue;
-                return true;
-            }
-            return false;
-        }
-
         private bool MoveTowardWindowSpotStep()
         {
             if (windowSpot == null) return true;
             if (parentRole == L3_ParentRole.Dad)
-                return FollowPathToSofa();
+                return MoveStepToward(windowSpot.position, moveSpeed);
 
             if (windowDoorway != null && !_hasReachedWindowDoorway)
             {
@@ -766,48 +737,6 @@ namespace HouseArrest.L3
                 {
                     _hasReachedWindowDoorway = true;
                 }
-                return false;
-            }
-
-            return MoveStepToward(windowSpot.position, moveSpeed);
-        }
-
-        private bool FollowPathToSofa()
-        {
-            if (_windowPath == null)
-            {
-                Vector2 seat = windowSpot.position;
-                if (_windowGround == null)
-                {
-                    foreach (var tilemap in FindObjectsByType<Tilemap>(FindObjectsSortMode.None))
-                    {
-                        if (tilemap.name != "Ground" || !tilemap.HasTile(tilemap.WorldToCell(seat))) continue;
-                        _windowGround = tilemap;
-                        break;
-                    }
-                }
-
-                if (_windowGround == null) return MoveStepToward(seat, moveSpeed);
-                _windowPath = L2Grid.FindPath(_windowGround, transform.position, seat);
-                _windowPathIndex = 0;
-            }
-
-            if (_windowPathIndex < _windowPath.Count)
-            {
-                // Grid waypoints already account for furniture. The local obstacle lookahead
-                // can stall on the inside of a narrow turn, so reach each corner before turning.
-                Vector2 position = transform.position;
-                Vector2 waypoint = _windowPath[_windowPathIndex];
-                Vector2 next = Vector2.MoveTowards(position, waypoint, moveSpeed * Time.deltaTime);
-                Vector2 travelled = next - position;
-                // Never discard a movement step at high frame rates.
-                if (travelled.sqrMagnitude > 0f)
-                {
-                    _facingDirection = travelled.normalized;
-                    _currentMoveSpeed = moveSpeed;
-                    transform.position = new Vector3(next.x, next.y, transform.position.z);
-                }
-                if ((next - waypoint).sqrMagnitude < 0.0025f) _windowPathIndex++;
                 return false;
             }
 
@@ -837,33 +766,13 @@ namespace HouseArrest.L3
 
         private bool MoveStepToward(Vector2 target, float speed, bool advanceOnBlock = false)
         {
-            Vector2 pos = transform.position;
-            Vector2 delta = target - pos;
-            if (delta.sqrMagnitude <= 0.35f * 0.35f) return true;
-
-            Vector2 dir = delta.normalized;
-            float step = Mathf.Min(speed * Time.deltaTime, delta.magnitude);
-            if (IsBlockedByWall(pos, dir, step + 0.35f))
+            if (motor.Seek(target, speed, .35f)) return true;
+            if (motor.Blocked && advanceOnBlock) return true;
+            if (motor.Direction != Vector2.zero)
             {
-                Vector2 altX = new Vector2(Mathf.Sign(delta.x), 0f);
-                Vector2 altY = new Vector2(0f, Mathf.Sign(delta.y));
-                if (Mathf.Abs(delta.x) > 0.1f && !IsBlockedByWall(pos, altX, step + 0.35f))
-                {
-                    dir = altX;
-                }
-                else if (Mathf.Abs(delta.y) > 0.1f && !IsBlockedByWall(pos, altY, step + 0.35f))
-                {
-                    dir = altY;
-                }
-                else
-                {
-                    return advanceOnBlock;
-                }
+                _facingDirection = motor.Direction;
+                _currentMoveSpeed = speed;
             }
-
-            _facingDirection = dir;
-            _currentMoveSpeed = speed;
-            transform.position = new Vector3(pos.x + dir.x * step, pos.y + dir.y * step, transform.position.z);
             return false;
         }
 

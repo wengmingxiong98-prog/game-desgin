@@ -1,0 +1,208 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// Both levels submit movement intent from Update. Only FixedUpdate advances the body.
+public sealed class ParentMotor2D
+{
+    const float Cell = .4f, Skin = .015f;
+    static readonly Vector2 Size = new Vector2(.44f, .72f);
+    static readonly Vector2Int[] Steps = { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right };
+    readonly Rigidbody2D body;
+    readonly CapsuleCollider2D shape;
+    readonly string floor;
+    readonly ContactFilter2D filter = new ContactFilter2D { useTriggers = false };
+    readonly List<RaycastHit2D> hits = new List<RaycastHit2D>(16);
+    readonly List<Vector2> path = new List<Vector2>();
+    readonly Dictionary<Vector2Int, Vector2Int> previous = new Dictionary<Vector2Int, Vector2Int>();
+    readonly Dictionary<Vector2Int, int> cost = new Dictionary<Vector2Int, int>();
+    readonly SortedSet<(int score, int h, int x, int y)> open = new SortedSet<(int,int,int,int)>();
+    float speed, retryAt, nextPlan, arrival;
+    Vector2 goal, plannedGoal;
+    public Vector2 Direction { get; private set; }
+    public bool Blocked { get; private set; }
+
+    public ParentMotor2D(GameObject owner, string floorName)
+    {
+        floor = floorName;
+        body = owner.GetComponent<Rigidbody2D>();
+        if (body == null) body = owner.AddComponent<Rigidbody2D>();
+        body.bodyType = RigidbodyType2D.Kinematic;
+        body.gravityScale = 0;
+        body.freezeRotation = true;
+        body.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
+        // Keep the original L3 pickpocket trigger separate from the movement collider.
+        shape = owner.AddComponent<CapsuleCollider2D>();
+        var scale = owner.transform.lossyScale;
+        shape.size = new Vector2(Size.x / Mathf.Abs(scale.x), Size.y / Mathf.Abs(scale.y));
+        shape.direction = CapsuleDirection2D.Vertical;
+        shape.isTrigger = false;
+    }
+
+    public void Reset(Vector2 position)
+    {
+        body.position = position;
+        // Authored sofa and cooking anchors can sit inside the furniture footprint.
+        // Resolve the initial overlap at spawn/reset only, never warp on a chase step.
+        Physics2D.SyncTransforms();
+        for (int pass = 0; pass < 5 && shape.enabled; pass++)
+        {
+            bool corrected = false;
+            foreach (var c in Physics2D.OverlapCapsuleAll(body.position, Size, CapsuleDirection2D.Vertical, 0))
+            {
+                if (c.isTrigger || Ignore(c) || c.attachedRigidbody != null && c.attachedRigidbody.bodyType != RigidbodyType2D.Static) continue;
+                var gap = shape.Distance(c);
+                if (!gap.isValid || !gap.isOverlapped) continue;
+                body.position += gap.normal * (gap.distance - Skin * 2);
+                corrected = true;
+            }
+            if (!corrected) break;
+        }
+        path.Clear();
+        Direction = Vector2.zero;
+        speed = retryAt = nextPlan = 0;
+        Blocked = false;
+    }
+
+    public void Stop() => speed = 0;
+
+    public bool Seek(Vector2 target, float rate, float tolerance)
+    {
+        if ((goal - target).sqrMagnitude > .25f)
+        {
+            retryAt = 0;
+            Blocked = false;
+        }
+        goal = target;
+        arrival = tolerance;
+        bool arrived = (body.position - goal).sqrMagnitude <= tolerance * tolerance;
+        speed = arrived ? 0 : rate;
+        return arrived;
+    }
+
+    bool Ignore(Collider2D c) => c.attachedRigidbody == body ||
+        (!string.IsNullOrEmpty(floor) && !L2Floors.CountsOn(c, floor));
+
+    static bool CanOpen(DoorController door, Collider2D c) =>
+        door != null && c == door.solidCollider && !door.isLocked && !door.UnavailableInLevel2 &&
+        !door.name.StartsWith("Door_Front") && !door.name.StartsWith("Door_Backyard");
+
+    // Test swept edges, not just grid centres. An edge collider may sit between two clear cells.
+    bool Clear(Vector2 from, Vector2 to)
+    {
+        Vector2 delta = to - from;
+        if (delta.sqrMagnitude < .000001f) return true;
+        Physics2D.CapsuleCast(from, Size, CapsuleDirection2D.Vertical, 0, delta.normalized,
+            filter, hits, delta.magnitude + Skin);
+        foreach (var hit in hits)
+        {
+            var c = hit.collider;
+            if (Ignore(c) || c.CompareTag("Player") || c.GetComponentInParent<AlexMovement>() != null) continue;
+            if (CanOpen(c.GetComponentInParent<DoorController>(), c)) continue;
+            if (hit.distance == 0 && from == body.position && Separating(c, delta)) continue;
+            return false;
+        }
+        return true;
+    }
+
+    bool Separating(Collider2D other, Vector2 step)
+    {
+        var gap = shape.Distance(other);
+        return gap.isValid && Vector2.Dot(gap.normal, step) < 0;
+    }
+
+    int Estimate(Vector2 point) => Mathf.FloorToInt(Vector2.Distance(point, goal) / Cell);
+
+    // Bounded A* in local world coordinates, including furniture and dynamic door states.
+    void Plan(Vector2 start)
+    {
+        path.Clear();
+        plannedGoal = goal;
+        nextPlan = Time.fixedTime + .25f;
+        previous.Clear();
+        cost.Clear();
+        open.Clear();
+        cost[Vector2Int.zero] = 0;
+        open.Add((Estimate(start), Estimate(start), 0, 0));
+        Vector2Int best = default;
+        float closest = (goal - start).sqrMagnitude;
+        int budget = 1800;
+        while (open.Count > 0 && budget-- > 0)
+        {
+            var top = open.Min;
+            open.Remove(top);
+            var key = new Vector2Int(top.x, top.y);
+            int g = cost[key];
+            if (g + top.h != top.score) continue;
+            Vector2 here = start + (Vector2)key * Cell;
+            float distance = (here - goal).sqrMagnitude;
+            if (distance < closest) { best = key; closest = distance; }
+            if (distance <= arrival * arrival || (distance < 1f && Clear(here, goal)))
+            {
+                best = key;
+                break;
+            }
+            foreach (var dir in Steps)
+            {
+                var next = key + dir;
+                if (cost.TryGetValue(next, out int old) && old <= g + 1) continue;
+                Vector2 point = start + (Vector2)next * Cell;
+                if (!Clear(here, point)) continue;
+                previous[next] = key;
+                cost[next] = g + 1;
+                int h = Estimate(point);
+                open.Add((g + 1 + h, h, next.x, next.y));
+            }
+        }
+        // Stored in reverse so consuming a corner never shifts the list.
+        for (var k = best; k != Vector2Int.zero; k = previous[k])
+            path.Add(start + (Vector2)k * Cell);
+        if (path.Count == 0) { Blocked = true; retryAt = Time.fixedTime + .45f; }
+    }
+
+    public void Tick()
+    {
+        Direction = Vector2.zero;
+        if (speed <= 0 || !shape.enabled || !body.simulated || Time.fixedTime < retryAt) return;
+        Vector2 here = body.position;
+        if ((here - goal).sqrMagnitude <= arrival * arrival) return;
+        Blocked = false;
+        Vector2 target = goal;
+        if (Clear(here, goal)) path.Clear();
+        else
+        {
+            while (path.Count > 0 && (here - path[path.Count - 1]).sqrMagnitude < .0001f)
+                path.RemoveAt(path.Count - 1);
+            if (path.Count == 0 || (Time.fixedTime >= nextPlan && (goal - plannedGoal).sqrMagnitude > .36f))
+                Plan(here);
+            if (path.Count == 0) return;
+            while (path.Count > 1 && Clear(here, path[path.Count - 2])) path.RemoveAt(path.Count - 1);
+            target = path[path.Count - 1];
+        }
+        Vector2 delta = target - here;
+        float step = Mathf.Min(speed * Time.fixedDeltaTime, delta.magnitude);
+        Vector2 dir = delta.normalized;
+        // A stale path cannot authorize movement. Sweep the actual body again every physics step.
+        shape.Cast(dir, filter, hits, step + Skin);
+        foreach (var hit in hits)
+        {
+            Collider2D c = hit.collider;
+            if (Ignore(c) || (hit.distance == 0 && Separating(c, dir))) continue;
+            var door = c.GetComponentInParent<DoorController>();
+            if (CanOpen(door, c))
+            {
+                door.isOpen = true;
+                door.ApplyDoorState();
+                return;
+            }
+            step = Mathf.Min(step, Mathf.Max(0, hit.distance - Skin));
+        }
+        if (step < .00001f)
+        {
+            path.Clear();
+            retryAt = Time.fixedTime + .1f;
+            return;
+        }
+        Direction = dir;
+        body.MovePosition(here + dir * step);
+    }
+}
