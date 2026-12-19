@@ -219,7 +219,7 @@ public sealed class RoomSlotSortingManager : MonoBehaviour
                 // Use the character's root (player root / NPC root), not a child SortingGroup offset,
                 // so NPCs switch room bands at the same boundaries as the player.
                 Transform anchor = entry.characterAnchor != null ? entry.characterAnchor : entry.group.transform;
-                var room = FindRoomFor(anchor, anchor.position);
+                var room = FindRoomFor(anchor, CharacterFootPoint(anchor));
                 if (room == null) continue; // outside room zones: let GroundYSort handle the fallback order
                 entry.group.sortingLayerName = "Characters";
                 // The cooking anchor overlaps the high kitchen furniture.
@@ -382,6 +382,14 @@ public sealed class RoomSlotSortingManager : MonoBehaviour
         string f = L2Floors.FloorOf(t);
         if (!string.IsNullOrEmpty(f)) return f;
         return L2Floors.Current;
+    }
+
+    private static Vector2 CharacterFootPoint(Transform anchor)
+    {
+        var collider = anchor != null ? anchor.GetComponentInChildren<Collider2D>() : null;
+        return collider != null
+            ? new Vector2(collider.bounds.center.x, collider.bounds.min.y + .04f)
+            : (Vector2)anchor.position;
     }
 
     private static Transform FindCharacterAnchor(Transform t)
