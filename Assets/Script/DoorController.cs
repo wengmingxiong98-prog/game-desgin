@@ -88,8 +88,15 @@ public class DoorController : MonoBehaviour
             }
         }
 
-        isOpen = !isOpen;
+        SetOpen(!isOpen);
+    }
+
+    public void SetOpen(bool open)
+    {
+        bool changed = open != isOpen;
+        isOpen = open;
         ApplyDoorState();
+        if (changed) DoorOpeningAudio.Play(transform.position);
     }
 
     public void ApplyDoorState()

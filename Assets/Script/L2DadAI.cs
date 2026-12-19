@@ -141,12 +141,14 @@ public sealed class L2DadAI : MonoBehaviour, IL2Parent
         motor.Stop();
         if (player == null || player.IsEscaped || DisabledForTests)
         {
+            ParentDetectionWarning.Report(this, false);
             SetSpeed(0);
             if (cone != null) cone.enabled = false;
             return;
         }
         bool aggroOff = GameTestMode.NpcAggroDisabled;
         bool sees = !aggroOff && CanSeePlayer();
+        ParentDetectionWarning.Report(this, sees && player.CanShowParentWarning);
         if (sees) pursuit.Observe(playerCollider.bounds.center, Time.time);
 
         switch (state)

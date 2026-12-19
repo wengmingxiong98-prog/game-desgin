@@ -104,6 +104,7 @@ namespace HouseArrest.L3
         private void UnlockAndExit(L3_CoreBridge bridge, string message)
         {
             bridge.SetFlag(L3_Constants.FlagGarageUnlocked, true);
+            DoorOpeningAudio.Play(transform.position);
             if (visualRenderer != null) visualRenderer.color = unlockedColor;
             bridge.Notify(message);
             bridge.CompleteExit(L3_ExitId.L3_GarageGate);

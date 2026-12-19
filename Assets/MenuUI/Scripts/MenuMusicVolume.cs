@@ -26,6 +26,7 @@ namespace HouseArrest.MenuUI
             switch (scene.path)
             {
                 case MenuFolder + "MainMenu.unity":
+                case "Assets/Scenes/MainMenu.unity":
                 case MenuFolder + "CharacterSelection.unity":
                 case MenuFolder + "LevelSelection.unity":
                     if (menuMusic == null)
@@ -35,10 +36,12 @@ namespace HouseArrest.MenuUI
                         DontDestroyOnLoad(menuMusic.gameObject);
                         menuListener = menuMusic.gameObject.AddComponent<AudioListener>();
                     }
-                    UpdateMenuListener(scene);
+                    UpdateMenuListener();
                     return;
+                case MenuFolder + "Credits.unity":
+                case MenuFolder + "Settings.unity":
                 case MenuFolder + "Loading.unity":
-                    UpdateMenuListener(scene);
+                    UpdateMenuListener();
                     return;
             }
 
@@ -62,12 +65,13 @@ namespace HouseArrest.MenuUI
             if (track != null) CreateSource(track, scene);
         }
 
-        private static void UpdateMenuListener(Scene scene)
+        private static void UpdateMenuListener()
         {
             if (menuListener == null) return;
             foreach (var listener in FindObjectsByType<AudioListener>(FindObjectsSortMode.None))
             {
-                if (listener.gameObject.scene == scene && listener.isActiveAndEnabled)
+                if (listener != menuListener && listener.isActiveAndEnabled &&
+                    !listener.TryGetComponent<MenuClickAudio>(out _))
                 {
                     menuListener.enabled = false;
                     return;
@@ -93,7 +97,7 @@ namespace HouseArrest.MenuUI
             source.spatialBlend = 0;
             source.clip = clip;
             var volume = player.AddComponent<MenuMusicVolume>();
-            volume.baseVolume = .55f;
+            volume.baseVolume = track == "pixel_dreams" ? .55f : .45f;
             volume.ApplyVolume();
             source.Play();
             return source;

@@ -211,8 +211,7 @@ public sealed class ParentMotor2D
             var door = c.GetComponentInParent<DoorController>();
             if (CanOpen(door, c))
             {
-                door.isOpen = true;
-                door.ApplyDoorState();
+                door.SetOpen(true);
                 return;
             }
             step = Mathf.Min(step, Mathf.Max(0, hit.distance - Skin));

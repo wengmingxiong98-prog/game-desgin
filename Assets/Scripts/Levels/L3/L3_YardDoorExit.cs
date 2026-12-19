@@ -84,6 +84,7 @@ namespace HouseArrest.L3
 
                 bridge.ConsumeItem(tool);
                 bridge.SetFlag(L3_Constants.FlagYardDoorPried, true);
+                DoorOpeningAudio.Play(transform.position);
                 if (visualRenderer != null) visualRenderer.color = priedColor;
                 bridge.Notify($"使用【{L3_Constants.GetItemDisplayName(tool)}】撬开了加固后院门！（被抓后保持已撬开）");
 

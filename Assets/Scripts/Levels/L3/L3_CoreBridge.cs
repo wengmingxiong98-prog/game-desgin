@@ -292,6 +292,7 @@ namespace HouseArrest.L3
             }
 
             _inventory[item] = current + amount;
+            ItemPickupAudio.Play();
             Notify($"获得道具：{L3_Constants.GetItemDisplayName(item)}");
             OnInventoryChanged?.Invoke();
             return true;
@@ -553,6 +554,7 @@ namespace HouseArrest.L3
         {
             if (_levelCleared) return;
             _levelCleared = true;
+            LevelSuccessAudio.Play();
             SearchUIState.InteractionBlocked = true;
 
             L3_EndingType ending = _remainingPartySeconds > 0f

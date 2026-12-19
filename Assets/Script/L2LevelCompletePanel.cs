@@ -43,6 +43,7 @@ public sealed class L2LevelCompletePanel : MonoBehaviour
     {
         if (Completed) return;
         Completed = true;
+        LevelSuccessAudio.Play();
         route = how;
         seconds = L2HUD.ElapsedSeconds;
         var bridge = LevelHUDBridge.Instance;

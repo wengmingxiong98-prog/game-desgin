@@ -301,6 +301,7 @@ public sealed class L2WardrobeLootUI : MonoBehaviour
         }
 
         inventory.TryRemoveAt(index, out _);
+        ItemPickupAudio.PlayTransfer();
         SetStatus(ItemName(item) + " 已放入" + container.ContainerName + "。");
     }
 
@@ -315,13 +316,14 @@ public sealed class L2WardrobeLootUI : MonoBehaviour
             return;
         }
 
-        if (!inventory.TryAddItem(item))
+        if (!inventory.TryAddItem(item, playPickupSound: false))
         {
             SetStatus("背包已满（4/4）。");
             return;
         }
 
         container.TryRemoveAt(index, out _);
+        ItemPickupAudio.PlayTransfer();
         SetStatus(ItemName(item) + " 已放入背包。");
     }
 

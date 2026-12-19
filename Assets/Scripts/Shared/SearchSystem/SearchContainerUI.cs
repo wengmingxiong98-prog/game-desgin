@@ -775,6 +775,7 @@ public sealed class SearchContainerUI : MonoBehaviour
         }
 
         inventory.TryRemoveAt(index, out _);
+        ItemPickupAudio.PlayTransfer();
         SetStatus(ItemName(item) + " 已放入" + sectionName + "。");
     }
 
@@ -789,13 +790,14 @@ public sealed class SearchContainerUI : MonoBehaviour
             return;
         }
 
-        if (!inventory.TryAddItem(item))
+        if (!inventory.TryAddItem(item, playPickupSound: false))
         {
             SetStatus("背包已满（" + inventory.Capacity + "/" + inventory.Capacity + "）。");
             return;
         }
 
         container.TryRemoveAt(sectionIndex, index, out _);
+        ItemPickupAudio.PlayTransfer();
         SetStatus(ItemName(item) + " 已放入背包。");
     }
 

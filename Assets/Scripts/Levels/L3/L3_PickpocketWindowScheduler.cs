@@ -301,7 +301,11 @@ namespace HouseArrest.L3
         {
             motor.Stop();
             if (_bridge == null) _bridge = FindFirstObjectByType<L3_CoreBridge>();
-            if (_bridge == null || _bridge.IsLevelCleared) return;
+            if (_bridge == null || _bridge.IsLevelCleared)
+            {
+                ParentDetectionWarning.Report(this, false);
+                return;
+            }
 
             // F1 test mode: NPC aggro off — drop any active alert/chase and keep patrolling.
             if (GameTestMode.NpcAggroDisabled && (_phase == ParentPhase.Alert || _phase == ParentPhase.Chase || _phase == ParentPhase.Catch))
@@ -319,6 +323,7 @@ namespace HouseArrest.L3
             }
 
             _currentMoveSpeed = 0f;
+            bool seesPlayer = false;
 
             switch (_phase)
             {
@@ -337,7 +342,7 @@ namespace HouseArrest.L3
                     {
                         PatrolStep();
                     }
-                    CheckActiveDetection();
+                    seesPlayer = CheckActiveDetection();
                     break;
 
                 case ParentPhase.MovingToWindow:
@@ -373,7 +378,7 @@ namespace HouseArrest.L3
                     else
                     {
                         // Still walking in hallway/kitchen — vision & hearing remain active!
-                        CheckActiveDetection();
+                        seesPlayer = CheckActiveDetection();
                     }
                     break;
 
@@ -394,7 +399,7 @@ namespace HouseArrest.L3
                 case ParentPhase.Investigating:
                     _stateTimer -= Time.deltaTime;
                     InvestigateStep();
-                    CheckActiveDetection();
+                    seesPlayer = CheckActiveDetection();
                     if (_stateTimer <= 0f)
                     {
                         _phase = ParentPhase.Patrol;
@@ -406,7 +411,8 @@ namespace HouseArrest.L3
 
                 case ParentPhase.Alert:
                     _stateTimer -= Time.deltaTime;
-                    if (CanSeePlayer(out Vector2 alertSeenPos))
+                    seesPlayer = CanSeePlayer(out Vector2 alertSeenPos);
+                    if (seesPlayer)
                     {
                         pursuit.Observe(alertSeenPos, Time.time);
                         Vector2 toP = alertSeenPos - (Vector2)transform.position;
@@ -430,6 +436,7 @@ namespace HouseArrest.L3
 
                 case ParentPhase.Chase:
                     bool visible = CanSeePlayer(out Vector2 chaseSeenPos);
+                    seesPlayer = visible;
                     if (visible) pursuit.Observe(chaseSeenPos, Time.time);
                     var decision = pursuit.Decide(visible, Vector2.Distance(transform.position, pursuit.Target),
                         catchDistance, Time.time, loseSightDuration);
@@ -458,6 +465,7 @@ namespace HouseArrest.L3
 
                 case ParentPhase.Catch:
                     _stateTimer -= Time.deltaTime;
+                    seesPlayer = _stateTimer > 0f && CanSeePlayer(out _);
                     if (_stateTimer <= 0f)
                     {
                         _phase = ParentPhase.Patrol;
@@ -469,6 +477,7 @@ namespace HouseArrest.L3
                     break;
             }
 
+            ParentDetectionWarning.Report(this, seesPlayer && !GameTestMode.NpcAggroDisabled);
             UpdateAnimatorAndFacing();
             UpdateVisionConeVisual();
             UpdateEmoteAndAudioFeedback();
@@ -580,17 +589,20 @@ namespace HouseArrest.L3
             return Mathf.Clamp01(1f - Vector2.Distance(transform.position, p.position) / 12f);
         }
 
-        private void CheckActiveDetection()
+        private bool CheckActiveDetection()
         {
-            if (GameTestMode.NpcAggroDisabled) return;
-            if (_sightResumeGraceTimer <= 0f)
+            if (GameTestMode.NpcAggroDisabled) return false;
+            bool seesPlayer = false;
+            if (_sightResumeGraceTimer <= 0f && CanSeePlayer(out Vector2 seenPos))
             {
-                CheckDirectSightCapture();
+                EnterAlert(seenPos);
+                seesPlayer = true;
             }
             if (parentRole == L3_ParentRole.Mom)
             {
                 CheckMomHearing();
             }
+            return seesPlayer;
         }
 
         private void InvestigateStep()
@@ -820,14 +832,6 @@ namespace HouseArrest.L3
             }
 
             return true;
-        }
-
-        private void CheckDirectSightCapture()
-        {
-            if (CanSeePlayer(out Vector2 seenPos))
-            {
-                EnterAlert(seenPos);
-            }
         }
 
         private void UpdateColor()

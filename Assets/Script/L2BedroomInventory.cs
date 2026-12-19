@@ -6,6 +6,6 @@ public sealed class L2BedroomInventory:MonoBehaviour {
  PlayerBackpack Inventory => GetComponent<PlayerBackpack>();
  public const int SlotCount=4; public int Capacity=>Inventory.Capacity; public int UsedSlots=>Inventory.UsedSlots;public bool IsFull=>Inventory.IsFull;
  public L2BedroomItem GetSlot(int i)=>L2SharedItems.FromShared(Inventory.GetSlot(i));
- public bool TryAddItem(L2BedroomItem t)=>Inventory.TryAddItem(L2SharedItems.ToShared(t));
+ public bool TryAddItem(L2BedroomItem t, bool playPickupSound = true)=>Inventory.TryAddItem(L2SharedItems.ToShared(t), playPickupSound);
  public bool TryRemoveAt(int i,out L2BedroomItem removed){bool ok=Inventory.TryRemoveAt(i,out var t);removed=L2SharedItems.FromShared(t);return ok;}
 }
