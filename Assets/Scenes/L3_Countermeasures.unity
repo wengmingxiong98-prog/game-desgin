@@ -73993,9 +73993,9 @@ MonoBehaviour:
   visionHalfAngle: 25
   momHearingRange: 7
   hearingAlertCooldown: 4
-  alertPauseDuration: 0.45
+  alertPauseDuration: 0.5
   loseSightDuration: 2
-  catchDistance: 0.95
+  catchDistance: 0.8
   alertInvestigateDuration: 4.5
   sightResumeGraceSeconds: 0.8
   bodyRenderer: {fileID: 0}
@@ -87174,9 +87174,9 @@ MonoBehaviour:
   visionHalfAngle: 50
   momHearingRange: 5.5
   hearingAlertCooldown: 4
-  alertPauseDuration: 0.45
+  alertPauseDuration: 0.5
   loseSightDuration: 2
-  catchDistance: 0.95
+  catchDistance: 0.8
   alertInvestigateDuration: 4.5
   sightResumeGraceSeconds: 0.8
   bodyRenderer: {fileID: 0}

@@ -54,8 +54,9 @@ public sealed class L2MomAI : MonoBehaviour, IL2Parent
     bool arrived;
     int waypoint;
     List<Vector2> path = new List<Vector2>();
-    Vector2 investigatePoint, lastSeen, facing = Vector2.left;
-    float lastSeenTime = -99, nextLook, doorPauseUntil;
+    readonly ParentPursuit pursuit = new ParentPursuit();
+    Vector2 investigatePoint, facing = Vector2.left;
+    float nextLook, doorPauseUntil;
     string floor;
     Vector3 home;
     L2FrontDoorRoute player;
@@ -122,7 +123,7 @@ public sealed class L2MomAI : MonoBehaviour, IL2Parent
         }
         bool aggroOff = GameTestMode.NpcAggroDisabled;
         bool sees = !aggroOff && CanSeePlayer();
-        if (sees) { lastSeen = playerCollider.bounds.center; lastSeenTime = Time.time; }
+        if (sees) pursuit.Observe(playerCollider.bounds.center, Time.time);
 
         switch (state)
         {
@@ -164,18 +165,19 @@ public sealed class L2MomAI : MonoBehaviour, IL2Parent
                 Face((Vector2)playerCollider.bounds.center - (Vector2)transform.position);
                 if (Time.time >= stateUntil)
                 {
-                    if (Time.time - lastSeenTime < .3f) EnterChase();
-                    else EnterInvestigate(lastSeen);
+                    if (pursuit.ConfirmAlert(Time.time)) EnterChase();
+                    else EnterInvestigate(pursuit.Target);
                 }
                 break;
             case State.Chase:
                 Vector2 me = transform.position;
-                if (!aggroOff && Vector2.Distance(me, playerCollider.bounds.center) < catchDistance && player.CurrentFloor == floor && !player.IsHiddenAway) { EnterCatch(); break; }
-                if (sees) { path.Clear(); Move(lastSeen, chaseSpeed); }
-                else if (Time.time - lastSeenTime > loseSightTime) { animator.SetBool("IsChasing", false); EnterInvestigate(lastSeen); }
+                var decision = pursuit.Decide(sees, Vector2.Distance(me, pursuit.Target), catchDistance, Time.time, loseSightTime);
+                if (decision == ParentPursuit.Action.Catch) { EnterCatch(); break; }
+                if (decision == ParentPursuit.Action.Chase) { path.Clear(); Move(pursuit.Target, chaseSpeed); }
+                else if (decision == ParentPursuit.Action.Investigate) { animator.SetBool("IsChasing", false); EnterInvestigate(pursuit.Target); }
                 else
                 {
-                    if (path.Count == 0) path = L2Grid.FindPath(ground, me, lastSeen);
+                    if (path.Count == 0) path = L2Grid.FindPath(ground, me, pursuit.Target);
                     Follow(chaseSpeed);
                 }
                 break;
@@ -287,7 +289,7 @@ public sealed class L2MomAI : MonoBehaviour, IL2Parent
         transform.position = home;
         path.Clear();
         waypoint = FirstPatrolPoint();
-        lastSeenTime = -99;
+        pursuit.Reset();
         EnterCooking();
     }
 
@@ -300,13 +302,13 @@ public sealed class L2MomAI : MonoBehaviour, IL2Parent
 
     // ---- senses ----
     // Once she is chasing she keeps tracking a little further; the cone shows the real range.
-    float ViewRange => state == State.Chase ? viewDistance * 1.5f : viewDistance;
+    float ViewRange => ParentPursuit.Range(viewDistance, state == State.Chase);
 
     bool HearsRunning()
     {
         if (GameTestMode.NpcAggroDisabled) return false;
-        return player.CurrentFloor == floor && player.IsMoving && !player.IsSneaking && !player.IsHiddenAway &&
-               Vector2.Distance(transform.position, playerCollider.bounds.center) <= hearRunningRadius;
+        return player.CurrentFloor == floor && !player.IsHiddenAway &&
+               NpcHearing.Hears(player.IsMoving && !player.IsSneaking, Vector2.Distance(transform.position, playerCollider.bounds.center), hearRunningRadius);
     }
 
     bool CanSeePlayer()
@@ -316,9 +318,8 @@ public sealed class L2MomAI : MonoBehaviour, IL2Parent
         Vector2 origin = transform.position;
         Vector2 offset = (Vector2)playerCollider.bounds.center - origin;
         float distance = offset.magnitude;
-        if (distance < catchDistance) return true;
-        float range = ViewRange;
-        if (distance > range || Vector2.Angle(facing, offset) > viewAngle * .5f) return false;
+        if (!ParentPursuit.InView(facing, offset, ViewRange, viewAngle * .5f, catchDistance)) return false;
+        if (distance < .001f) return true;
         foreach (var hit in Physics2D.RaycastAll(origin, offset / distance, distance))
         {
             if (hit.collider.isTrigger || hit.collider == playerCollider || hit.transform.IsChildOf(transform)) continue;

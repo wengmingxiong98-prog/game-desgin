@@ -39,6 +39,6 @@ MonoBehaviour:
   yardFenceNoiseRadius: 5
   aliceVisionRange: 4.2
   aliceVisionAngle: 80
-  dogeHearingRange: 4.5
+  dogeHearingRange: 6
   whiteboxPlayerMoveSpeed: 4.5
   whiteboxInteractRadius: 1.6

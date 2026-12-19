@@ -24,6 +24,7 @@ namespace HouseArrest.L3
         private SpriteRenderer _emoteRenderer;
         private AudioSource _sfxSource;
         private Color _initialColor = Color.white;
+        private readonly DogeReaction reaction = new DogeReaction();
         private float _barkCooldownTimer;
         private float _emoteHideTime;
 
@@ -60,6 +61,7 @@ namespace HouseArrest.L3
 
         public void ResetForNewRun()
         {
+            reaction.Cancel();
             _barkCooldownTimer = 0f;
             _emoteHideTime = 0f;
             if (_emoteRenderer != null) _emoteRenderer.enabled = false;
@@ -80,6 +82,7 @@ namespace HouseArrest.L3
 
         private void OnDisable()
         {
+            reaction.Cancel();
             if (_sfxSource != null && _sfxSource.isPlaying) _sfxSource.Stop();
         }
 
@@ -93,7 +96,7 @@ namespace HouseArrest.L3
                 _emoteRenderer.enabled = false;
             }
 
-            if (GameTestMode.NpcAggroDisabled) return;
+            if (GameTestMode.NpcAggroDisabled) { reaction.Cancel(); return; }
 
             if (_barkCooldownTimer > 0f)
             {
@@ -102,7 +105,10 @@ namespace HouseArrest.L3
             }
 
             if (_bridge.GetFlag(L3_Constants.FlagDogeBribed) || _bridge.IsImmuneToAliceAndDoge())
+            {
+                reaction.Cancel();
                 return;
+            }
 
             if (_playerAgent == null) _playerAgent = FindFirstObjectByType<L3_PlayerAgent>();
             if (_playerAgent == null && _player == null) _player = FindFirstObjectByType<L3_WhiteboxPlayer>();
@@ -111,27 +117,29 @@ namespace HouseArrest.L3
             bool makingNoise = false;
             if (_playerAgent != null)
             {
-                if (_playerAgent.IsHidden) return;
+                if (_playerAgent.IsHidden) { reaction.Cancel(); return; }
                 playerTf = _playerAgent.transform;
                 makingNoise = _playerAgent.IsMakingNoise;
             }
             else if (_player != null)
             {
-                if (_player.IsHidden) return;
+                if (_player.IsHidden) { reaction.Cancel(); return; }
                 playerTf = _player.transform;
                 makingNoise = _player.IsMakingNoise;
             }
             if (playerTf == null) return;
 
             float dist = Vector2.Distance(transform.position, playerTf.position);
-            if (dist <= _bridge.GetConfig().dogeHearingRange && makingNoise)
+            bool animated = _animator != null && _animator.runtimeAnimatorController != null;
+            if (!reaction.Pending && NpcHearing.Hears(makingNoise, dist, _bridge.GetConfig().dogeHearingRange))
+            {
+                reaction.Spot(Time.time, DogeReaction.SpotSeconds);
+                if (animated) _animator.SetTrigger("Spot");
+            }
+            if (reaction.TryBark(Time.time))
             {
                 _barkCooldownTimer = barkCooldown;
-                if (_animator != null && _animator.runtimeAnimatorController != null)
-                {
-                    _animator.SetTrigger("Spot");
-                    _animator.SetTrigger("Bark");
-                }
+                if (animated) _animator.SetTrigger("Bark");
                 ShowEmote(emoteBarkSprite, 2.2f);
                 if (_sfxSource != null && barkClip != null
                     && (L3_FloorController.Instance == null || L3_FloorController.CurrentFloor == L3_FloorId.Downstairs))

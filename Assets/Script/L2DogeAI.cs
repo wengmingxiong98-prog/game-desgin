@@ -20,7 +20,8 @@ public sealed class L2DogeAI : MonoBehaviour
     public float walkSpeed = 1.1f;
     public float runSpeed = 2.4f;
     public float hearRunningRadius = 6f;
-    public float spotTime = .6f;
+    public float spotTime = DogeReaction.SpotSeconds;
+    readonly DogeReaction reaction = new DogeReaction();
     public float barkQuietTime = 2.5f;     // stops barking after this long without running nearby
     public float summonEvery = 4f;
     [Header("Feedback (optional)")]
@@ -94,7 +95,7 @@ public sealed class L2DogeAI : MonoBehaviour
                 break;
             case State.Spot:
                 FacePlayer();
-                if (Time.time >= stateUntil) EnterBark();
+                if (reaction.TryBark(Time.time)) EnterBark();
                 break;
             case State.Bark:
                 FacePlayer();
@@ -171,7 +172,7 @@ public sealed class L2DogeAI : MonoBehaviour
     {
         state = State.Spot;
         path.Clear();
-        stateUntil = Time.time + spotTime;
+        reaction.Spot(Time.time, spotTime);
         animator.SetTrigger("Spot");
         emote?.Show(emote.alert);
     }
@@ -201,8 +202,8 @@ public sealed class L2DogeAI : MonoBehaviour
     bool HearsRunning()
     {
         if (GameTestMode.NpcAggroDisabled) return false;
-        return playerCollider != null && player.CurrentFloor == floor && player.IsMoving && !player.IsSneaking && !player.IsHiddenAway &&
-               Vector2.Distance(transform.position, playerCollider.bounds.center) <= hearRunningRadius;
+        return playerCollider != null && player.CurrentFloor == floor && !player.IsHiddenAway &&
+               NpcHearing.Hears(player.IsMoving && !player.IsSneaking, Vector2.Distance(transform.position, playerCollider.bounds.center), hearRunningRadius);
     }
 
     // ---- movement ----

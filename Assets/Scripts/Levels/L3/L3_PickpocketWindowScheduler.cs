@@ -47,9 +47,9 @@ namespace HouseArrest.L3
         [SerializeField] private float visionHalfAngle = 45f;
         [SerializeField] private float momHearingRange = 5.5f;
         [SerializeField] private float hearingAlertCooldown = 4f;
-        [SerializeField] private float alertPauseDuration = 0.45f;
+        [SerializeField] private float alertPauseDuration = 0.5f;
         [SerializeField] private float loseSightDuration = 2.0f;
-        [SerializeField] private float catchDistance = 0.95f;
+        [SerializeField] private float catchDistance = 0.8f;
         [SerializeField] private float alertInvestigateDuration = 4.5f;
         [SerializeField] private float sightResumeGraceSeconds = 0.8f;
         [SerializeField] private SpriteRenderer bodyRenderer;
@@ -89,11 +89,11 @@ namespace HouseArrest.L3
         private float _hearingCooldownTimer;
         private float _sightResumeGraceTimer;
         private float _currentMoveSpeed;
-        private float _lastSeenPlayerTime = -99f;
+        private readonly ParentPursuit pursuit = new ParentPursuit();
         private float _nextStepSoundTime;
         private float _lastAlertNotifyTime = -99f;
         private Vector2 _investigateTarget;
-        private Vector2 _lastSeenPlayerPos;
+        private float ViewRange => ParentPursuit.Range(visionRange, _phase == ParentPhase.Chase);
         private Vector2 _facingDirection = Vector2.down;
         private SpriteRenderer _emoteRenderer;
         private AudioSource _sfxSource;
@@ -273,7 +273,7 @@ namespace HouseArrest.L3
             _windowPath = null;
             _hearingCooldownTimer = 0f;
             _sightResumeGraceTimer = 0f;
-            _lastSeenPlayerTime = -99f;
+            pursuit.Reset();
             _lastAlertNotifyTime = -99f;
             _currentMoveSpeed = 0f;
             if (_loopSource != null && _loopSource.isPlaying) _loopSource.Stop();
@@ -363,7 +363,7 @@ namespace HouseArrest.L3
                     }
                     else if (_movingToWindowElapsed > (parentRole == L3_ParentRole.Dad ? 22f : 14f))
                     {
-                        // Safety valve: never deadlock indefinitely in MovingToWindow
+                        Debug.LogWarning($"[L3] {parentRole} timed out heading to {windowSpot.position} at {transform.position}, waypoint {_windowPathIndex}/{_windowPath?.Count}");
                         _phase = ParentPhase.Patrol;
                         _inPickpocketWindow = false;
                         _returningViaDoorway = _hasReachedWindowDoorway && windowDoorway != null;
@@ -409,21 +409,20 @@ namespace HouseArrest.L3
                     _stateTimer -= Time.deltaTime;
                     if (CanSeePlayer(out Vector2 alertSeenPos))
                     {
-                        _lastSeenPlayerPos = alertSeenPos;
-                        _lastSeenPlayerTime = Time.time;
+                        pursuit.Observe(alertSeenPos, Time.time);
                         Vector2 toP = alertSeenPos - (Vector2)transform.position;
                         if (toP.sqrMagnitude > 0.01f) _facingDirection = toP.normalized;
                     }
                     if (_stateTimer <= 0f)
                     {
-                        if (Time.time - _lastSeenPlayerTime <= 0.35f)
+                        if (pursuit.ConfirmAlert(Time.time))
                         {
                             EnterChase();
                         }
                         else
                         {
                             _phase = ParentPhase.Investigating;
-                            _investigateTarget = _lastSeenPlayerPos;
+                            _investigateTarget = pursuit.Target;
                             _stateTimer = alertInvestigateDuration;
                             UpdateColor();
                         }
@@ -431,15 +430,11 @@ namespace HouseArrest.L3
                     break;
 
                 case ParentPhase.Chase:
-                    if (CanSeePlayer(out Vector2 chaseSeenPos))
-                    {
-                        _lastSeenPlayerPos = chaseSeenPos;
-                        _lastSeenPlayerTime = Time.time;
-                    }
-
-                    Transform activePlayer = GetActivePlayerTransform(out bool playerHidden);
-                    if (activePlayer != null && !playerHidden && Vector2.Distance(transform.position, activePlayer.position) <= catchDistance
-                        && HasClearSightLine(activePlayer.position))
+                    bool visible = CanSeePlayer(out Vector2 chaseSeenPos);
+                    if (visible) pursuit.Observe(chaseSeenPos, Time.time);
+                    var decision = pursuit.Decide(visible, Vector2.Distance(transform.position, pursuit.Target),
+                        catchDistance, Time.time, loseSightDuration);
+                    if (decision == ParentPursuit.Action.Catch)
                     {
                         _phase = ParentPhase.Catch;
                         _stateTimer = 0.25f;
@@ -449,17 +444,17 @@ namespace HouseArrest.L3
                         break;
                     }
 
-                    if (Time.time - _lastSeenPlayerTime > loseSightDuration)
+                    if (decision == ParentPursuit.Action.Investigate)
                     {
                         _phase = ParentPhase.Investigating;
-                        _investigateTarget = _lastSeenPlayerPos;
+                        _investigateTarget = pursuit.Target;
                         _stateTimer = alertInvestigateDuration;
                         SetBoolIfExists("IsChasing", false);
                         UpdateColor();
                         break;
                     }
 
-                    MoveStepToward(_lastSeenPlayerPos, chaseSpeed, advanceOnBlock: false);
+                    MoveStepToward(pursuit.Target, chaseSpeed, advanceOnBlock: false);
                     break;
 
                 case ParentPhase.Catch:
@@ -485,8 +480,7 @@ namespace HouseArrest.L3
             if (GameTestMode.NpcAggroDisabled) return;
             _phase = ParentPhase.Alert;
             _inPickpocketWindow = false;
-            _lastSeenPlayerPos = seenPos;
-            _lastSeenPlayerTime = Time.time;
+            pursuit.Observe(seenPos, Time.time);
             _stateTimer = alertPauseDuration;
             Vector2 toP = seenPos - (Vector2)transform.position;
             if (toP.sqrMagnitude > 0.01f) _facingDirection = toP.normalized;
@@ -651,7 +645,7 @@ namespace HouseArrest.L3
                 float t = (float)i / segments;
                 float rad = (baseDeg - visionHalfAngle + t * (visionHalfAngle * 2f)) * Mathf.Deg2Rad;
                 Vector2 dir = new Vector2(Mathf.Cos(rad), Mathf.Sin(rad));
-                float rayDist = RaycastWallDistance(origin, dir, visionRange);
+                float rayDist = RaycastWallDistance(origin, dir, ViewRange);
                 visionConeLine.SetPosition(i + 1, origin + (Vector3)(dir * rayDist));
             }
 
@@ -738,7 +732,7 @@ namespace HouseArrest.L3
             }
 
             if (playerTf == null || !makingNoise) return;
-            if (Vector2.Distance(transform.position, playerTf.position) <= momHearingRange)
+            if (NpcHearing.Hears(makingNoise, Vector2.Distance(transform.position, playerTf.position), momHearingRange))
             {
                 _hearingCooldownTimer = hearingAlertCooldown;
                 TriggerIfExists("Alert");
@@ -834,7 +828,8 @@ namespace HouseArrest.L3
                 Vector2 waypoint = _windowPath[_windowPathIndex];
                 Vector2 next = Vector2.MoveTowards(position, waypoint, moveSpeed * Time.deltaTime);
                 Vector2 travelled = next - position;
-                if (travelled.sqrMagnitude > 0.00001f)
+                // Never discard a movement step at high frame rates.
+                if (travelled.sqrMagnitude > 0f)
                 {
                     _facingDirection = travelled.normalized;
                     _currentMoveSpeed = moveSpeed;
@@ -926,12 +921,7 @@ namespace HouseArrest.L3
             if (playerTf == null || isHidden) return false;
 
             Vector2 toPlayer = (Vector2)playerTf.position - (Vector2)transform.position;
-            float dist = toPlayer.magnitude;
-            if (dist > visionRange || dist < 0.01f) return false;
-
-            float angle = Vector2.Angle(_facingDirection, toPlayer.normalized);
-            if (angle > visionHalfAngle) return false;
-
+            if (!ParentPursuit.InView(_facingDirection, toPlayer, ViewRange, visionHalfAngle, catchDistance)) return false;
             if (!HasClearSightLine(playerTf.position)) return false;
             playerPos = playerTf.position;
             return true;

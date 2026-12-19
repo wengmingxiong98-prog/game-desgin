@@ -57,7 +57,7 @@ namespace HouseArrest.L3
         [Header("Alice & Doge")]
         public float aliceVisionRange = 4.2f;
         public float aliceVisionAngle = 80f;
-        public float dogeHearingRange = 4.5f;
+        public float dogeHearingRange = 6f;
 
         [Header("Whitebox Test Harness")]
         public float whiteboxPlayerMoveSpeed = 4.5f;
