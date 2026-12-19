@@ -16,6 +16,10 @@ namespace HouseArrest.L3
         private bool _initialNeedsLockpick;
         private bool _initialRequiresReinforced;
         private bool _fixedOpenPassage;
+        private L3_DogeBribeInteractable _doge;
+
+        private L3_DogeBribeInteractable YardDoge =>
+            acceptsYardKey ? (_doge ??= FindFirstObjectByType<L3_DogeBribeInteractable>()) : null;
 
         void IResumePart.Transfer(ResumeRecord record)
         {
@@ -75,6 +79,9 @@ namespace HouseArrest.L3
             }
             if (requiresReinforcedLock)
             {
+                var doge = YardDoge;
+                if (doge != null && doge.HasPendingItem && bridge != null && !bridge.HasItem(L3_ItemId.ReinforcedLockpickKit))
+                    return doge.PendingItemPrompt;
                 if (acceptsYardKey && bridge != null && bridge.HasItem(L3_ItemId.PremiumSausage) && !bridge.GetFlag(L3_Constants.FlagDogeBribed))
                     return "[E] 在门边递出【高级香肠】，让 Doge 叼来【后院钥匙】";
                 if (acceptsYardKey && bridge != null && bridge.HasItem(L3_ItemId.YardKey))
@@ -111,14 +118,16 @@ namespace HouseArrest.L3
 
             if (requiresReinforcedLock)
             {
-                if (acceptsYardKey && bridge != null && bridge.HasItem(L3_ItemId.PremiumSausage) && !bridge.GetFlag(L3_Constants.FlagDogeBribed))
+                var doge = YardDoge;
+                if (doge != null && doge.HasPendingItem && bridge != null && !bridge.HasItem(L3_ItemId.ReinforcedLockpickKit))
                 {
-                    var doge = FindFirstObjectByType<L3_DogeBribeInteractable>();
-                    if (doge != null)
-                    {
-                        doge.StartFetchYardKey(bridge, transform.position);
-                        return;
-                    }
+                    doge.TryClaimPendingItem(bridge);
+                    return;
+                }
+                if (doge != null && bridge != null && bridge.HasItem(L3_ItemId.PremiumSausage) && !bridge.GetFlag(L3_Constants.FlagDogeBribed))
+                {
+                    doge.StartFetchYardKey(bridge, transform.position);
+                    return;
                 }
                 if (acceptsYardKey && bridge != null && bridge.HasItem(L3_ItemId.YardKey))
                 {

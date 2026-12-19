@@ -302,16 +302,41 @@ public sealed class RoomSlotSortingManager : MonoBehaviour
                 yardFrontOrder = Mathf.Max(yardFrontOrder, SlotOrder(room, RoomSortSlot.Player));
             }
         }
+        var renderers = yardDepthProps.GetComponentsInChildren<TilemapRenderer>(true);
         if (yardMinY >= yardMaxY)
         {
+            ApplyYardPropDepthWithinBands(renderers);
             yardDepthProps = null;
             return;
         }
 
-        foreach (var renderer in yardDepthProps.GetComponentsInChildren<TilemapRenderer>(true))
+        foreach (var renderer in renderers)
         {
             renderer.sortingLayerName = "Characters";
             renderer.sortingOrder = YardDepthOrder(renderer.transform.position.y);
+        }
+    }
+
+    private void ApplyYardPropDepthWithinBands(TilemapRenderer[] renderers)
+    {
+        // Scenes without yard zone colliders still have authored room bands.
+        // Sort props within their band without crossing the wall or player slots.
+        var ranges = new Dictionary<int, Vector2>();
+        foreach (var renderer in renderers)
+        {
+            float footY = renderer.transform.parent.position.y;
+            int order = renderer.sortingOrder;
+            ranges[order] = ranges.TryGetValue(order, out var range)
+                ? new Vector2(Mathf.Min(range.x, footY), Mathf.Max(range.y, footY))
+                : new Vector2(footY, footY);
+        }
+
+        foreach (var renderer in renderers)
+        {
+            Vector2 range = ranges[renderer.sortingOrder];
+            if (Mathf.Approximately(range.x, range.y)) continue;
+            float depth = Mathf.InverseLerp(range.y, range.x, renderer.transform.parent.position.y);
+            renderer.sortingOrder += Mathf.RoundToInt(Mathf.Lerp(-8f, 8f, depth));
         }
     }
 

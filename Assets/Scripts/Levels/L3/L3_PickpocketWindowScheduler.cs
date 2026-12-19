@@ -186,6 +186,7 @@ namespace HouseArrest.L3
             _sightFilter = new ContactFilter2D { useTriggers = false };
             SetupVisionConeRenderer();
             SetupEmoteAndAudio();
+            L3_FloorController.OnFloorChanged += HandleFloorChanged;
         }
 
         private void SetupEmoteAndAudio()
@@ -231,8 +232,15 @@ namespace HouseArrest.L3
             if (_sfxSource != null && _sfxSource.isPlaying) _sfxSource.Stop();
         }
 
+        private void HandleFloorChanged(L3_FloorId floor)
+        {
+            if (floor == L3_FloorId.Downstairs)
+                ReturnToHomeFloorIfDispatched();
+        }
+
         private void OnDestroy()
         {
+            L3_FloorController.OnFloorChanged -= HandleFloorChanged;
             if (_runtimeConeMat != null) Destroy(_runtimeConeMat);
         }
 
@@ -372,7 +380,7 @@ namespace HouseArrest.L3
             _isDispatchedUpstairs = false;
             _upstairsDispatchTimer = 0f;
             if (_homeParent != null) transform.SetParent(_homeParent, true);
-            transform.position = _homeReturnPos;
+            motor.Reset(_homeReturnPos, resolveOverlap: false);
             _phase = ParentPhase.Patrol;
             _stateTimer = GetPatrolDuration();
             SetBoolIfExists("IsChasing", false);
