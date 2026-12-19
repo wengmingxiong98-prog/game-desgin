@@ -104820,6 +104820,7 @@ MonoBehaviour:
   - {fileID: 516659153}
   - {fileID: 1635141722}
   yardDepthProps: {fileID: 567249686}
+  garageDepthProps: {fileID: 1118381683}
   wallOffset: 0
   furnitureLowOffset: 10
   decorationsLowOffset: 20

@@ -113558,6 +113558,7 @@ MonoBehaviour:
     centerY: 6.5600014
   restrictToFloor: 1
   yardDepthProps: {fileID: 567249686}
+  garageDepthProps: {fileID: 1118381683}
   wallOffset: 0
   furnitureLowOffset: 10
   decorationsLowOffset: 20

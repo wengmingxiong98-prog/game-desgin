@@ -49,6 +49,7 @@ public sealed class RoomSlotSortingManager : MonoBehaviour
     [SerializeField] private Transform[] nonCharacterGroupExclusions = new Transform[0];
 
     [SerializeField] private Transform yardDepthProps;
+    [SerializeField] private Transform garageDepthProps;
     private float yardMinY, yardMaxY;
     private int yardRearOrder, yardFrontOrder;
 
@@ -94,6 +95,7 @@ public sealed class RoomSlotSortingManager : MonoBehaviour
 
         ApplyFolderSorting();
         InitializeYardDepth();
+        InitializeGarageDepth();
     }
 
     private bool IsUnderExcludedRoot(Transform t)
@@ -220,7 +222,9 @@ public sealed class RoomSlotSortingManager : MonoBehaviour
                 entry.group.sortingLayerName = "Characters";
                 entry.group.sortingOrder = yardDepthProps != null && IsYardBand(room)
                     ? YardDepthOrder(anchor.position.y)
-                    : SlotOrder(room, RoomSortSlot.Player);
+                    : garageDepthProps != null && room.roomName == "Garage"
+                        ? GarageDepthOrder(room, anchor.position.y)
+                        : SlotOrder(room, RoomSortSlot.Player);
             }
             else
             {
@@ -236,6 +240,37 @@ public sealed class RoomSlotSortingManager : MonoBehaviour
                 entry.group.sortingOrder = SlotOrder(room, slot);
             }
         }
+    }
+
+    private float garageCenterY;
+
+    private void InitializeGarageDepth()
+    {
+        if (garageDepthProps == null) return;
+        var room = Array.Find(rooms, band => band != null && band.roomName == "Garage");
+        if (room == null || room.zones.Length == 0 || room.zones[0] is not BoxCollider2D zone)
+        {
+            garageDepthProps = null;
+            return;
+        }
+        garageCenterY = zone.transform.TransformPoint(zone.offset).y;
+
+        foreach (var renderer in garageDepthProps.GetComponentsInChildren<Renderer>(true))
+        {
+            var prop = renderer.transform;
+            while (prop.parent != garageDepthProps) prop = prop.parent;
+            var footprint = prop.GetComponentInChildren<BoxCollider2D>(true);
+            float footY = footprint != null ? footprint.transform.TransformPoint(footprint.offset).y : prop.position.y;
+            renderer.sortingLayerName = "Characters";
+            renderer.sortingOrder = GarageDepthOrder(room, footY);
+        }
+    }
+
+    private int GarageDepthOrder(RoomBand room, float footY)
+    {
+        // Keep the furniture inside the garage's sorting band while preserving foot-depth order.
+        float depth = Mathf.Clamp((garageCenterY - footY) * 4f, -24f, 24f);
+        return SlotOrder(room, RoomSortSlot.Player) + Mathf.RoundToInt(depth);
     }
 
     private static bool IsYardBand(RoomBand room) =>

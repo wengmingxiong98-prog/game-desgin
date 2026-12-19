@@ -705,6 +705,8 @@ namespace HouseArrest.L3.Editor
                 if (prop != null) prop.boolValue = false;
                 so.FindProperty("yardDepthProps").objectReferenceValue =
                     downstairsRoot?.transform.Find("yard/Non-Collision /Garden Dressing");
+                so.FindProperty("garageDepthProps").objectReferenceValue =
+                    downstairsRoot?.transform.Find("Garage/Screenshot Garage Dressing");
                 so.ApplyModifiedPropertiesWithoutUndo();
                 return SortingLayer.NameToID("Characters") != 0;
             }
