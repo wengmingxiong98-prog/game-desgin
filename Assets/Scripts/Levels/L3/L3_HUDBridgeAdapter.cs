@@ -105,6 +105,10 @@ namespace HouseArrest.L3
             var hud = _hudBridge.Hud;
             if (hud != null)
             {
+                if (_coreBridge != null && _coreBridge.RemainingPartySeconds <= 0f && hud.countdown != null)
+                {
+                    hud.countdown.text = "Miss the Party";
+                }
                 if (_coreBridge != null)
                 {
                     L3_CharacterId activeChar = _coreBridge.ActiveCharacter;

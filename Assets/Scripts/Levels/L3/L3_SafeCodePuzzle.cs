@@ -12,7 +12,7 @@ namespace HouseArrest.L3
     {
         [Header("Mode")]
         [SerializeField] private bool isConfiscatedSafe = false;
-        [SerializeField] private L3_ItemId rewardItem = L3_ItemId.Key2;
+        [SerializeField] private L3_ItemId rewardItem = L3_ItemId.Key1;
         [SerializeField] private L3_KeypadOverlay keypadOverlay;
         [SerializeField] private SpriteRenderer visualRenderer;
         [SerializeField] private Color openedColor = new Color(0.45f, 0.8f, 0.55f);
@@ -30,6 +30,9 @@ namespace HouseArrest.L3
             if (keypadOverlay == null) keypadOverlay = FindFirstObjectByType<L3_KeypadOverlay>();
             if (visualRenderer == null) visualRenderer = GetComponent<SpriteRenderer>();
             if (visualRenderer != null) _initialColor = visualRenderer.color;
+            if (isConfiscatedSafe && FindFirstObjectByType<L3_CoreBridge>() is { } bridge &&
+                !bridge.GetConfig().keepConfiscatedSafe)
+                gameObject.SetActive(false);
         }
 
         public void ResetForNewRun()
@@ -62,14 +65,14 @@ namespace HouseArrest.L3
                     : "没收保险柜（空）";
             }
 
-            if (_rewardTaken) return "父母卧室保险柜（已取走钥匙 #2）";
+            if (_rewardTaken) return $"父母卧室保险柜（已取走{L3_Constants.GetItemDisplayName(rewardItem)}）";
 
             if (bridge.GetFlag(L3_Constants.FlagSafeOpen))
                 return $"[E] 取出【{L3_Constants.GetItemDisplayName(rewardItem)}】";
 
             return bridge.HasItem(L3_ItemId.SafeClue)
                 ? "[E] 输入保险柜密码（已持有密码线索）"
-                : "[E] 父母卧室保险柜（需要书房/客厅的密码线索）";
+                : "[E] 父母卧室保险柜（需要书房的密码线索）";
         }
 
         public bool CanInteract(L3_CoreBridge bridge)

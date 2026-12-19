@@ -19,7 +19,7 @@ MonoBehaviour:
   baseSafeBoxSlots: 2
   ninaSafeBoxSlots: 3
   sneakSpeedMultiplier: 0.5
-  partyTimeLimitSeconds: 1200
+  partyTimeLimitSeconds: 720
   cameraAlertSeconds: 2
   sockBlindDurationSeconds: 30
   sockReusable: 0

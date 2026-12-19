@@ -112,7 +112,7 @@ namespace HouseArrest.L3
             var cfg = GetConfig();
             _remainingChances = MaxChances;
             _alexMischiefChargesRemaining = activeCharacter == L3_CharacterId.Alex ? 1 : 0;
-            _remainingPartySeconds = Mathf.Max(0f, cfg.partyTimeLimitSeconds - GameSession.ElapsedBeforeCountermeasures);
+            _remainingPartySeconds = Mathf.Max(0f, cfg.partyTimeLimitSeconds);
             _levelCleared = false;
             _pendingUpstairsAlert = null;
             OnInventoryChanged?.Invoke();
@@ -214,6 +214,7 @@ namespace HouseArrest.L3
                 case L3_ItemId.Bedsheet: searchType = SearchItemType.Bedsheet; return true;
                 case L3_ItemId.BedsheetRope: searchType = SearchItemType.BedsheetRope; return true;
                 case L3_ItemId.ReinforcedLockpickKit: searchType = SearchItemType.LockpickKit; return true;
+                case L3_ItemId.YardKey: searchType = SearchItemType.YardKey; return true;
                 case L3_ItemId.GarageRemote: searchType = SearchItemType.GarageRemote; return true;
                 default: searchType = SearchItemType.None; return false;
             }
@@ -363,6 +364,7 @@ namespace HouseArrest.L3
                 case SearchItemType.Bedsheet: item = L3_ItemId.Bedsheet; return true;
                 case SearchItemType.BedsheetRope: item = L3_ItemId.BedsheetRope; return true;
                 case SearchItemType.LockpickKit: item = L3_ItemId.ReinforcedLockpickKit; return true;
+                case SearchItemType.YardKey: item = L3_ItemId.YardKey; return true;
                 case SearchItemType.GarageRemote: item = L3_ItemId.GarageRemote; return true;
                 default: item = L3_ItemId.None; return false;
             }
@@ -549,6 +551,10 @@ namespace HouseArrest.L3
             OnPlayerCaught?.Invoke(reason, isFinal);
         }
 
+        public int GetCompletionStars(L3_EndingType ending) =>
+            1 + (ending == L3_EndingType.Party ? 1 : 0) +
+            (CollectibleTracker.Count(SearchItemType.Textbook) >= 3 ? 1 : 0);
+
         public void CompleteExit(L3_ExitId exitId)
         {
             if (_levelCleared) return;
@@ -560,9 +566,7 @@ namespace HouseArrest.L3
                 : L3_EndingType.MissTheParty;
 
             // Report L3 completion to shared MenuUI progression (1-3 stars)
-            int stars = ending == L3_EndingType.Party
-                ? (_remainingChances >= MaxChances ? 3 : 2)
-                : 1;
+            int stars = GetCompletionStars(ending);
             if (L3_AutoPlaytest.Instance == null || !L3_AutoPlaytest.Instance.IsRunning)
                 LevelProgress.CompleteLevel(3, stars);
 

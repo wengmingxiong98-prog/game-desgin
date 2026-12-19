@@ -26,10 +26,21 @@ namespace HouseArrest.L3
         private Color _initialColor = Color.white;
         private readonly DogeReaction reaction = new DogeReaction();
         private float _barkCooldownTimer;
+        private bool _fetchingKey;
+        private ParentMotor2D _fetchMotor;
+        [SerializeField] private Sprite carriedKey;
+        private SpriteRenderer _keyInMouth;
+        private Vector2 _restPosition;
+        private float _fetchDeadline;
+        private bool _bringingKey;
+        private Vector2 _fetchHomePos;
+        private Vector2 _bringTargetPos;
+        private L3_CoreBridge _pendingBridge;
         private float _emoteHideTime;
 
-        public void ConfigureFeedback(Sprite barkSprite, Sprite heartSprite, AudioClip barkAudio)
+        public void ConfigureFeedback(Sprite barkSprite, Sprite heartSprite, AudioClip barkAudio, Sprite yardKeySprite = null)
         {
+            carriedKey = yardKeySprite;
             emoteBarkSprite = barkSprite;
             emoteHeartSprite = heartSprite;
             barkClip = barkAudio;
@@ -37,6 +48,14 @@ namespace HouseArrest.L3
 
         private void Awake()
         {
+            _restPosition = transform.position;
+            var mouth = new GameObject("Carried Yard Key");
+            mouth.transform.SetParent(transform, false);
+            mouth.transform.localPosition = new Vector3(0.42f, 0.55f, 0f);
+            _keyInMouth = mouth.AddComponent<SpriteRenderer>();
+            _keyInMouth.sortingLayerName = "Characters";
+            _keyInMouth.sortingOrder = 31500;
+            _keyInMouth.enabled = false;
             _bridge = FindFirstObjectByType<L3_CoreBridge>();
             _playerAgent = FindFirstObjectByType<L3_PlayerAgent>();
             _player = FindFirstObjectByType<L3_WhiteboxPlayer>();
@@ -62,6 +81,10 @@ namespace HouseArrest.L3
         public void ResetForNewRun()
         {
             reaction.Cancel();
+            _fetchingKey = _bringingKey = false;
+            _keyInMouth.enabled = false;
+            _pendingBridge = null;
+            _fetchMotor?.Reset(_restPosition);
             _barkCooldownTimer = 0f;
             _emoteHideTime = 0f;
             if (_emoteRenderer != null) _emoteRenderer.enabled = false;
@@ -86,8 +109,81 @@ namespace HouseArrest.L3
             if (_sfxSource != null && _sfxSource.isPlaying) _sfxSource.Stop();
         }
 
+        public void StartFetchYardKey(L3_CoreBridge bridge, Vector2 doorWorldPos)
+        {
+            if (bridge == null || _fetchingKey || _bringingKey || bridge.GetFlag(L3_Constants.FlagDogeBribed)) return;
+            if (!bridge.HasItem(L3_ItemId.PremiumSausage)) return;
+
+            bridge.ConsumeItem(L3_ItemId.PremiumSausage);
+            _pendingBridge = bridge;
+            _fetchMotor ??= new ParentMotor2D(gameObject, null);
+            _fetchDeadline = Time.time + 20f;
+            _fetchHomePos = transform.position;
+            _bringTargetPos = doorWorldPos + new Vector2(1.4f, 0f);
+            _fetchingKey = true;
+            _bringingKey = false;
+            ShowEmote(emoteHeartSprite, 4.0f);
+            bridge.Notify("Doge 闻到了【高级香肠】！正去取【后院钥匙】...");
+        }
+
+        private void FixedUpdate() => _fetchMotor?.Tick();
+
         private void Update()
         {
+            if (_fetchingKey || _bringingKey)
+            {
+                if (Time.time >= _fetchDeadline)
+                {
+                    _fetchMotor.Stop();
+                    _keyInMouth.enabled = false;
+                    _fetchingKey = _bringingKey = false;
+                    _pendingBridge.TryAddItem(L3_ItemId.PremiumSausage);
+                    _pendingBridge.Notify("Doge 没能走到后院门，请清出通道后重试。");
+                    _pendingBridge = null;
+                    if (_animator != null && _animator.runtimeAnimatorController != null) _animator.SetFloat("Speed", 0f);
+                    return;
+                }
+
+                Vector2 target = _fetchingKey ? _fetchHomePos + new Vector2(1.2f, 0.8f) : _bringTargetPos;
+                Vector2 pos = transform.position;
+                Vector2 delta = target - pos;
+                if (_fetchMotor.Seek(target, 2.4f, 0.35f))
+                {
+                    if (_fetchingKey)
+                    {
+                        _fetchingKey = false;
+                        _bringingKey = true;
+                        _keyInMouth.sprite = carriedKey;
+                        _keyInMouth.enabled = carriedKey != null;
+                    }
+                    else
+                    {
+                        _bringingKey = false;
+                        _keyInMouth.enabled = false;
+                        if (_pendingBridge != null)
+                        {
+                            _pendingBridge.SetFlag(L3_Constants.FlagDogeBribed, true);
+                            _pendingBridge.TryAddItem(L3_ItemId.YardKey);
+                            _pendingBridge.Notify("Doge 把【后院钥匙】叼到门边交给了你！现在可以开门进入后院。");
+                        }
+                        if (bodyRenderer != null) bodyRenderer.color = happyColor;
+                        ShowEmote(emoteHeartSprite, 3.0f);
+                        if (_animator != null && _animator.runtimeAnimatorController != null) _animator.SetFloat("Speed", 0f);
+                    }
+                }
+                else
+                {
+                    Vector2 dir = delta.normalized;
+
+                    if (Mathf.Abs(dir.x) > 0.05f)
+                    {
+                        if (bodyRenderer != null) bodyRenderer.flipX = dir.x > 0f;
+                        _keyInMouth.transform.localPosition = new Vector3(Mathf.Sign(dir.x) * 0.42f, 0.55f, 0f);
+                    }
+                    if (_animator != null && _animator.runtimeAnimatorController != null) _animator.SetFloat("Speed", 2.4f);
+                }
+                return;
+            }
             if (_bridge == null) _bridge = FindFirstObjectByType<L3_CoreBridge>();
             if (_bridge == null || _bridge.IsLevelCleared) return;
 
@@ -184,9 +280,10 @@ namespace HouseArrest.L3
 
             bridge.ConsumeItem(L3_ItemId.PremiumSausage);
             bridge.SetFlag(L3_Constants.FlagDogeBribed, true);
+            bridge.TryAddItem(L3_ItemId.YardKey);
             if (bodyRenderer != null) bodyRenderer.color = happyColor;
             ShowEmote(emoteHeartSprite, 3.0f);
-            bridge.Notify("成功用【高级香肠】收买 Doge！后院路线已安全。");
+            bridge.Notify("Doge 开心地收下了【高级香肠】，摇着尾巴把【后院钥匙】叼给了你！");
         }
     }
 }

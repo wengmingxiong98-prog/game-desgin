@@ -205,9 +205,10 @@ namespace HouseArrest.L3
 
             _runningToReport = false;
             _snitchCooldownTimer = snitchCooldown;
+            ShowEmote(emoteAlertSprite, 2.8f);
             if (_animator != null && _animator.runtimeAnimatorController != null)
                 _animator.SetTrigger("Shout");
-            _bridge.TriggerAlert("Alice 向父母告状", transform.position);
+            _bridge.TriggerAlert("Alice 大喊：『爸妈！他溜到走廊啦！』Mom 正在赶上二楼巡逻！", transform.position);
         }
 
         private void Move(Vector2 dir, float step)
@@ -292,7 +293,7 @@ namespace HouseArrest.L3
                     _animator.SetTrigger("Spot");
                 }
                 ShowEmote(emoteAlertSprite, 2.2f);
-                _bridge.Notify("Alice 看到你了，正在跑去向爸妈告状！");
+                _bridge.Notify("Alice 看到你了，正在大喊通知 Mom 上楼！");
             }
         }
 
@@ -301,14 +302,14 @@ namespace HouseArrest.L3
         public string GetPromptText(L3_CoreBridge bridge)
         {
             if (bridge.GetFlag(L3_Constants.FlagAliceBribed))
-                return $"Alice（已收买：车库密码是 {bridge.GetConfig().garagePasscode}）";
+                return "Alice（已收买：已交出【车库遥控器】，不再告状）";
 
             if (bridge.HasItem(L3_ItemId.Cake))
-                return "[E] 用【蛋糕】收买 Alice，换取车库密码线索";
+                return "[E] 用【蛋糕】收买 Alice，换取【车库遥控器】";
 
             return bridge.IsImmuneToAliceAndDoge()
-                ? "Alice（Mia 特性生效：不会告状；给蛋糕仍可换车库密码）"
-                : "Alice（容易去告状！可去一楼厨房冰箱拿【蛋糕】收买）";
+                ? "Alice（Mia 特性生效：不会告状；给蛋糕可换【车库遥控器】）"
+                : "Alice（容易大喊告状！可去一楼厨房冰箱拿【蛋糕】收买换【车库遥控器】）";
         }
 
         public bool CanInteract(L3_CoreBridge bridge) => bridge != null;
@@ -319,23 +320,23 @@ namespace HouseArrest.L3
 
             if (bridge.GetFlag(L3_Constants.FlagAliceBribed))
             {
-                bridge.Notify($"Alice 小声说：“车库密码是 {bridge.GetConfig().garagePasscode}，别告诉爸妈哦！”");
+                bridge.Notify("Alice 小声说：“车库遥控器已经给你啦，别告诉爸妈哦！”");
                 return;
             }
 
             if (!bridge.HasItem(L3_ItemId.Cake))
             {
-                bridge.Notify("Alice 说：“哼，除非给我吃冰箱里的【蛋糕】，不然我就去告状！”");
+                bridge.Notify("Alice 说：“哼，除非给我吃冰箱里的【蛋糕】，不然我就大喊叫爸妈！”");
                 return;
             }
 
             bridge.ConsumeItem(L3_ItemId.Cake);
             _runningToReport = false;
             bridge.SetFlag(L3_Constants.FlagAliceBribed, true);
-            bridge.TryAddItem(L3_ItemId.GarageClue);
+            bridge.TryAddItem(L3_ItemId.GarageRemote);
             if (bodyRenderer != null) bodyRenderer.color = bribedColor;
             ShowEmote(emoteHeartSprite, 3.0f);
-            bridge.Notify($"成功收买 Alice！她不再告状，并告诉你车库密码：{bridge.GetConfig().garagePasscode}");
+            bridge.Notify("成功收买 Alice！她不再告状，并偷偷塞给你【车库遥控器】！");
         }
 
         #endregion

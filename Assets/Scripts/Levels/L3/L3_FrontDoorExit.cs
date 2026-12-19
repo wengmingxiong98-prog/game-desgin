@@ -1,7 +1,7 @@
 // SWE 305 House Arrest - Level 3
 // Exit 1: Double-Lock Front Door (L3_FrontDoor)
 // Main chain: Key #1 (11) + Key #2 (12) -> Unlock both locks (each persists after being caught) -> Exit.
-// Shortcut: Mom Backup Key (13, pickpocketed while Mom cooks in kitchen) -> Instant unlock & Exit.
+// Key #1 comes from the bedroom safe; Key #2 can be pickpocketed from either parent.
 
 using UnityEngine;
 
@@ -51,9 +51,6 @@ namespace HouseArrest.L3
             if (lock1 && lock2)
                 return "[E] 推开双锁大门逃出！";
 
-            if (bridge.HasItem(L3_ItemId.MomBackupKey))
-                return "[E] 使用【妈妈备用钥匙】直接打开双锁大门逃出！";
-
             if (!lock1 && !lock2 && bridge.HasItem(L3_ItemId.Key1) && bridge.HasItem(L3_ItemId.Key2))
                 return "[E] 使用【钥匙 #1 + 钥匙 #2】同时打开双锁大门逃出！";
 
@@ -64,7 +61,7 @@ namespace HouseArrest.L3
                 return "[E] 使用【钥匙 #2】打开第二道门锁";
 
             int opened = (lock1 ? 1 : 0) + (lock2 ? 1 : 0);
-            return $"[E] 双锁大门（已开 {opened}/2 锁；需要钥匙#1+#2 或 妈妈备用钥匙）";
+            return $"[E] 双锁大门（已开 {opened}/2 锁；需要大门钥匙 #1 和 #2）";
         }
 
         public bool CanInteract(L3_CoreBridge bridge) => bridge != null && !bridge.IsLevelCleared;
@@ -79,18 +76,6 @@ namespace HouseArrest.L3
             // Already unlocked
             if (lock1 && lock2)
             {
-                OpenFrontDoorAndExit(bridge);
-                return;
-            }
-
-            // Shortcut: Mom's Backup Key opens both locks immediately
-            if (bridge.HasItem(L3_ItemId.MomBackupKey))
-            {
-                bridge.ConsumeItem(L3_ItemId.MomBackupKey);
-                bridge.SetFlag(L3_Constants.FlagFrontLock1Open, true);
-                bridge.SetFlag(L3_Constants.FlagFrontLock2Open, true);
-                UpdateVisual(bridge);
-                bridge.Notify("使用【妈妈备用钥匙】直接解开了大门双锁！");
                 OpenFrontDoorAndExit(bridge);
                 return;
             }
@@ -125,7 +110,7 @@ namespace HouseArrest.L3
                 return;
             }
 
-            bridge.Notify("大门装了双锁！需要主卧【钥匙#1】+ 保险柜【钥匙#2】，或趁 Mom 做饭时扒窃【妈妈备用钥匙】。");
+            bridge.Notify("大门装了双锁！需要主卧保险柜里的【大门钥匙 #1】和从 Mom 或 Dad 身上扒窃的【大门钥匙 #2】。");
         }
 
         private void OpenFrontDoorAndExit(L3_CoreBridge bridge)
@@ -134,6 +119,13 @@ namespace HouseArrest.L3
             {
                 _sceneDoor.isOpen = true;
                 _sceneDoor.ApplyDoorState();
+            }
+            var agent = FindFirstObjectByType<L3_PlayerAgent>();
+            if (agent != null)
+            {
+                agent.TriggerInteractAnimation();
+                var rb = agent.GetComponent<Rigidbody2D>();
+                if (rb != null) rb.linearVelocity = Vector2.zero;
             }
             bridge.CompleteExit(L3_ExitId.L3_FrontDoor);
         }

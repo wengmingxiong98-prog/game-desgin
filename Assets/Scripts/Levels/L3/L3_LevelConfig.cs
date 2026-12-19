@@ -17,8 +17,8 @@ namespace HouseArrest.L3
         public int baseSafeBoxSlots = 2;
         public int ninaSafeBoxSlots = 3;
         [Range(0.2f, 1f)] public float sneakSpeedMultiplier = 0.5f;
-        [Tooltip("Party countdown limit in seconds (default 20 min = 1200s).")]
-        public float partyTimeLimitSeconds = 1200f;
+        [Tooltip("Party countdown limit in seconds (default 12 min = 720s).")]
+        public float partyTimeLimitSeconds = 720f;
 
         [Header("Security Cameras (x3)")]
         public float cameraAlertSeconds = 2f;

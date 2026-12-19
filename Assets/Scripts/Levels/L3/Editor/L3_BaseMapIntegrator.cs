@@ -53,6 +53,7 @@ namespace HouseArrest.L3.Editor
 
         private const string HangerSpritePath = "Assets/Prefabs/Interactables/Art/Pickups/Pickup_Hanger.png";
         private const string SockSpritePath = "Assets/Prefabs/Interactables/Art/Camera_SockOverlay.png";
+        private const string TextbookSpritePath = "Assets/Art/L2/UserProvided/LivingRoomReference/LR_Books.png";
         private const string LockpickSpritePath = "Assets/Prefabs/Interactables/Art/Pickups/Pickup_ImprovisedLockpick.png";
         private const string ScrewdriverSpritePath = "Assets/Prefabs/Interactables/Art/Pickups/Pickup_Screwdriver.png";
         private const string KeyYellowSpritePath = "Assets/Prefabs/Interactables/Art/Pickups/Pickup_Key_Yellow.png";
@@ -265,23 +266,55 @@ namespace HouseArrest.L3.Editor
                 if (doorName.Contains("Door_Backyard")) door.needsLockpick = false;
                 if (doorName.StartsWith("Door_ParentsRoom"))
                 {
-                    door.name = "Door_ParentsRoom (主卧 · 需简易开锁器)";
-                    door.needsLockpick = true;
+                    door.name = "Door_ParentsRoom (主卧 · 强化锁)";
+                    door.needsLockpick = false;
                 }
                 else if (doorName.StartsWith("Door_AliceRoom"))
                 {
                     door.name = "Door_AliceRoom (需简易开锁器)";
                     door.needsLockpick = true;
                 }
-                door.ApplyDoorState();
-                if (door.GetComponent<L3_DoorAdapter>() == null)
+                else if (doorName.StartsWith("Garage_Door"))
                 {
-                    door.gameObject.AddComponent<L3_DoorAdapter>();
+                    door.name = "Garage_Door (需简易开锁器)";
+                    door.needsLockpick = true;
+                }
+                door.ApplyDoorState();
+                var adapter = door.GetComponent<L3_DoorAdapter>();
+                if (adapter == null)
+                {
+                    adapter = door.gameObject.AddComponent<L3_DoorAdapter>();
+                }
+                if (doorName.StartsWith("Door_ParentsRoom"))
+                {
+                    adapter.ConfigureAsReinforcedLock(true);
+                }
+                else if (doorName.Contains("Door_Backyard"))
+                {
+                    door.name = "Door_Backyard (后院门 · 强化锁 / 后院钥匙)";
+                    adapter.ConfigureAsReinforcedLock(true, allowYardKey: true);
                 }
             }
 
             // Convert L2's built-in Wardrobe prefabs into L3 hiding spots (disabling conflicting Wardrobe/SearchContainer on L3 instances)
             AdaptExistingWardrobesForL3();
+
+            // Nudge L2's decorative Slippers slightly right so they sit cleanly off the wall line in L3
+            var slippersGo = GameObject.Find("Slippers");
+            if (slippersGo != null)
+            {
+                slippersGo.transform.position += new Vector3(0.55f, 0f, 0f);
+            }
+
+            // Remove/hide leftover L2 Snack pickups (L3 uses Premium Sausage in kitchen cabinet)
+            foreach (var tr in Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                if (tr != null && tr.name.StartsWith("Item_Snack"))
+                {
+                    tr.gameObject.SetActive(false);
+                    try { Object.DestroyImmediate(tr.gameObject); } catch { }
+                }
+            }
 
             // 2. Create Floor-Separated Gameplay Containers
             GameObject upstairsGameplay = new GameObject("--- L3_UPSTAIRS_OBJECTS ---");
@@ -300,31 +333,33 @@ namespace HouseArrest.L3.Editor
             // =========================================================================
             Transform spawnPoint = CreatePoint("Spawn_PlayerBedroom", upstairsGameplay.transform, us + new Vector2(9.77f, -6.10f));
 
-            // Player Bedroom (PlayerRoom)
+            // Player Bedroom (PlayerRoom): keep Sock; Hangers are inside the bedroom wardrobe SearchContainer
             CreateSpriteProp("SafeBox_Bedroom", upstairsGameplay.transform, us + new Vector2(11.4f, -8.4f), 1.15f, new Color(0.76f, 0.9f, 1f, 1f), chestSprite, "安全箱\nSafeBox")
                 .AddComponent<L3_SafeBoxInteractable>();
             CreateZoneInteractable("CraftingDesk_Bedroom", upstairsGameplay.transform, us + new Vector2(5.5f, -2.2f), new Vector2(1.6f, 1.05f), new Color(1f, 0.85f, 0.45f, 0.9f), zoneFrameSprite, "书桌制作台\nCrafting")
                 .AddComponent<L3_CraftingDesk>();
-            CreateArtPickup("Pickup_Hanger_Bedroom", upstairsGameplay.transform, us + new Vector2(10.5f, -2.5f), L3_ItemId.Hanger, "卧室衣柜", HangerSpritePath, markerSprite);
             CreateArtPickup("Pickup_Sock_Bedroom", upstairsGameplay.transform, us + new Vector2(4.2f, -4.5f), L3_ItemId.Sock, "卧室洗衣篮", SockSpritePath, markerSprite);
-            CreateArtPickup("Pickup_BasicLockpick_Desk", upstairsGameplay.transform, us + new Vector2(8.0f, -2.2f), L3_ItemId.BasicLockpick, "主角书桌", LockpickSpritePath, markerSprite);
 
             // Study Room (StudyRoom: L2 Bookcase at (4.7,5.4), Writing desk at (11.0,0.7))
             // Use clean invisible hiding trigger over L2's existing Bookcase so zero extra furniture is added on L2's map!
             CreateSpritePickup("Pickup_SafeClue_Study", upstairsGameplay.transform, us + new Vector2(9.5f, 2.5f), L3_ItemId.SafeClue, "书房书桌", clueNoteSprite, 0.9f);
             CreateArtPickup("Pickup_Screwdriver_Study", upstairsGameplay.transform, us + new Vector2(11.5f, 3.8f), L3_ItemId.Screwdriver, "书房抽屉", ScrewdriverSpritePath, markerSprite);
+            CreateCollectibleProp("Collectible_Textbook_1_Study", upstairsGameplay.transform, us + new Vector2(6.8f, 1.5f), "课本 #1（书房）", TextbookSpritePath);
             CreateHidingSpot("Hide_StudyWardrobe", upstairsGameplay.transform, us + new Vector2(4.7f, 4.45f), "书房书柜", zoneFrameSprite, new Vector2(0f, 0.75f));
 
-            // Parents' Bedroom (MainBedRoom: L2 Double Bed at (-16.5,12.2), Dressing Table at (-11.0,7.2), Chest at (-17.5,7.2))
-            CreateArtPickup("Pickup_Key1_ParentsRoom", upstairsGameplay.transform, us + new Vector2(-11.0f, 9.0f), L3_ItemId.Key1, "父母主卧梳妆台", KeyYellowSpritePath, markerSprite);
-            CreateSpriteProp("Safe_ParentsBedroom_Key2", upstairsGameplay.transform, us + new Vector2(-19.8f, 12.2f), 1.3f, new Color(0.84f, 0.87f, 0.94f, 1f), chestSprite, "保险柜\n(钥匙#2)")
+            // Parents' Bedroom (MainBedRoom: L2 Double Bed at (-16.5,12.2))
+            // Safe (passcode 1203 from Study) holds Key #1; Key #2 is pickpocketed from Mom or Dad!
+            CreateCollectibleProp("Collectible_Textbook_2_MainBedroom", upstairsGameplay.transform, us + new Vector2(-11.0f, 9.0f), "课本 #2（主卧）", TextbookSpritePath);
+            CreateSpriteProp("Safe_ParentsBedroom_Key1", upstairsGameplay.transform, us + new Vector2(-19.8f, 12.2f), 1.3f, new Color(0.84f, 0.87f, 0.94f, 1f), chestSprite, "保险柜\n(钥匙#1)")
                 .AddComponent<L3_SafeCodePuzzle>();
             var confSafeObj = CreateSpriteProp("ConfiscatedSafe_ParentsBedroom", upstairsGameplay.transform, us + new Vector2(-19.8f, 15.0f), 1.2f, Color.white, lockedToolboxSprite, "没收保险柜\n(可选)");
             confSafeObj.AddComponent<L3_SafeCodePuzzle>().ConfigureAsConfiscatedSafe(true);
-            CreateHidingSpot("Hide_ParentsBed", upstairsGameplay.transform, us + new Vector2(-16.5f, 10.6f), "父母大床", zoneFrameSprite);
+            CreateHidingSpot("Hide_ParentsBed", upstairsGameplay.transform, us + new Vector2(-16.5f, 12.2f), "父母大床", zoneFrameSprite, new Vector2(0f, -1.6f));
 
-            // Alice's Bedroom (Single Bed at (11.0,12.2), Bookcase at (8.0,14.2)) + Real NPC_Alice in upstairs hallway
-            CreateHidingSpot("Hide_AliceBed", upstairsGameplay.transform, us + new Vector2(11.0f, 10.6f), "妹妹床下", zoneFrameSprite);
+            // Alice's Bedroom (Single Bed at (11.0,12.2), Desk/Bookcase at (8.0,14.2)) + Real NPC_Alice in upstairs hallway
+            CreateHidingSpot("Hide_AliceBed", upstairsGameplay.transform, us + new Vector2(11.0f, 12.2f), "妹妹床下", zoneFrameSprite, new Vector2(-1.4f, 0f));
+            CreateArtPickup("Pickup_Screwdriver_AliceRoom", upstairsGameplay.transform, us + new Vector2(8.0f, 14.0f), L3_ItemId.Screwdriver, "Alice 房间书桌", ScrewdriverSpritePath, markerSprite);
+            CreateArtPickup("Pickup_Sock_AliceRoom", upstairsGameplay.transform, us + new Vector2(4.5f, 10.5f), L3_ItemId.Sock, "Alice 房间角落", SockSpritePath, markerSprite);
             Transform[] aliceWPs =
             {
                 CreatePoint("WP_Alice_1", upstairsGameplay.transform, us + new Vector2(-3.0f, 15.0f)),
@@ -387,33 +422,33 @@ namespace HouseArrest.L3.Editor
                 .AddComponent<L3_GarageGateExit>();
 
             // EXIT 3: Reinforced Yard Door (inside L2's Garden Yard, right fence gate)
-            CreateZoneInteractable("Exit3_YardDoor", downstairsGameplay.transform, ds + new Vector2(62.2f, -5.0f), new Vector2(1.4f, 3.0f), new Color(0.35f, 0.95f, 0.52f, 0.95f), zoneFrameSprite, "出口3：加固后院门")
+            CreateZoneInteractable("Exit3_YardDoor", downstairsGameplay.transform, ds + new Vector2(62.2f, -5.0f), new Vector2(1.4f, 3.0f), new Color(0.35f, 0.95f, 0.52f, 0.95f), zoneFrameSprite, "出口3：外围院门（无锁）")
                 .AddComponent<L3_YardDoorExit>();
 
-            // Nailed Downstairs Windows (clear of L2's Living Room plants & Kitchen Fridge)
-            CreateStretchedSpriteProp("NailedWindow_LivingRoom", downstairsGameplay.transform, ds + new Vector2(54.0f, 13.5f), new Vector2(1.0f, 2.2f), Color.white, boardedWindowSprite, "钉死窗户")
-                .AddComponent<L3_NailedWindowFeedback>();
-            CreateStretchedSpriteProp("NailedWindow_Kitchen", downstairsGameplay.transform, ds + new Vector2(25.5f, 3.5f), new Vector2(1.0f, 2.2f), Color.white, boardedWindowSprite, "钉死窗户")
-                .AddComponent<L3_NailedWindowFeedback>();
+            // Kitchen:
+            // 1) Silver Fridge (NO lock -> invisible SearchContainer trigger directly on L2's silver fridge, opens shared Search UI with Cake)
+            // 2) Locked Storage Cabinet (Basic Lock -> BasicLockpick or Alex trait -> Premium Sausage for Doge)
+            var fridgeObj = new GameObject("Kitchen_Fridge_Cake");
+            fridgeObj.transform.SetParent(downstairsGameplay.transform);
+            fridgeObj.transform.position = new Vector3(ds.x + 25.4f, ds.y + 6.7f, 0f);
+            var fridgeCol = fridgeObj.AddComponent<BoxCollider2D>();
+            fridgeCol.isTrigger = true;
+            fridgeCol.size = new Vector2(1.4f, 1.8f);
+            ConfigureSearchContainer(fridgeObj, "厨房冰箱", SearchItemType.Cake, slotCount: 4);
 
-            // Kitchen: BOTH bribe food items are LOCKED in L3 (Basic Lock -> BasicLockpick or Alex trait):
-            // 1) Locked Fridge -> Cake (bribes Alice for Garage passcode)
-            // 2) Locked Storage Cabinet -> Premium Sausage (bribes Doge in Garden Yard)
-            var lockedFridge = CreateArtInteractable("Kitchen_LockedFridge_Cake", downstairsGameplay.transform, ds + new Vector2(25.4f, 5.8f), CakePrefabPath, new Vector2(0.85f, 0.85f), new Color(1f, 0.72f, 0.84f), markerSprite, "厨房上锁冰箱\n(基础锁·蛋糕)");
-            lockedFridge.AddComponent<L3_KitchenCabinet>().Configure("厨房上锁冰箱", L3_ItemId.Cake, L3_Constants.FlagKitchenFridgeOpen, L3_Constants.FlagAliceBribed);
-
-            var kitchenCab = CreateArtInteractable("Kitchen_LockedCabinet_Basic", downstairsGameplay.transform, ds + new Vector2(31.8f, 6.2f), KitchenToolboxPrefabPath, new Vector2(1.8f, 1.3f), new Color(0.82f, 0.6f, 0.3f, 0.9f), markerSprite, "厨房上锁储物柜\n(基础锁·高级香肠)");
+            var kitchenCab = CreateArtInteractable("Kitchen_LockedCabinet_Basic", downstairsGameplay.transform, ds + new Vector2(30.8f, 6.2f), KitchenToolboxPrefabPath, new Vector2(1.8f, 1.3f), new Color(0.82f, 0.6f, 0.3f, 0.9f), markerSprite, "厨房上锁储物柜\n(基础锁·高级香肠)");
             kitchenCab.AddComponent<L3_KitchenCabinet>().Configure("厨房上锁储物柜", L3_ItemId.PremiumSausage, L3_Constants.FlagKitchenCabinetOpen, L3_Constants.FlagDogeBribed);
 
-            // Garage: Crowbar in front of L2 Tool_Bench (33.0, -12.8), clear of BlackCar_On_Lift (34.23, -16.0)
-            // Living Room already has L2's built-in HidingSpot_Wardrobe_LivingRoom (adapted above), so DO NOT spawn a duplicate cabinet!
-            CreateArtPickup("Pickup_Crowbar_Garage", downstairsGameplay.transform, ds + new Vector2(33.0f, -13.8f), L3_ItemId.Crowbar, "车库工具台", CrowbarSpritePath, markerSprite);
+            // Garage: Screwdriver on Tool_Bench (Crowbar removed), Garage Door uses Basic Lock, Garage Exit uses Reinforced Lock or Alice's Remote
+            CreateArtPickup("Pickup_Screwdriver_Garage", downstairsGameplay.transform, ds + new Vector2(33.0f, -13.8f), L3_ItemId.Screwdriver, "车库工具台", ScrewdriverSpritePath, markerSprite);
+            CreateCollectibleProp("Collectible_Textbook_3_LivingRoom", downstairsGameplay.transform, ds + new Vector2(48.0f, 11.10f), "课本 #3（客厅）", TextbookSpritePath);
             CreateHidingSpot("Hide_GarageShelf", downstairsGameplay.transform, ds + new Vector2(41.6f, -17.55f), "车库木箱堆", zoneFrameSprite, new Vector2(0f, -0.65f));
             CreateHidingSpot("Hide_KitchenShelf", downstairsGameplay.transform, ds + new Vector2(30f, 2.45f), "厨房中岛", zoneFrameSprite, new Vector2(0f, 0.75f));
 
             // Mom patrols the entrance before cooking in the kitchen.
             Transform momKitchenDoorway = CreatePoint("Doorway_Mom_Kitchen", downstairsGameplay.transform, ds + new Vector2(33.5f, 4.0f));
-            Transform momCookSpot = CreatePoint("Spot_Mom_Cooking", downstairsGameplay.transform, ds + new Vector2(27.6f, 5.5f));
+            // Mom stands directly below the Island chopping board on the checkered rug facing UP
+            Transform momCookSpot = CreatePoint("Spot_Mom_Cooking", downstairsGameplay.transform, ds + new Vector2(30.0f, 2.65f));
             Transform[] momWPs =
             {
                 CreatePoint("WP_Mom_1", downstairsGameplay.transform, ds + new Vector2(40.0f, 14.0f)),
@@ -422,11 +457,12 @@ namespace HouseArrest.L3.Editor
             };
             var momObj = CreateArtInteractable("NPC_Mom", downstairsGameplay.transform, ds + new Vector2(40.0f, 14.0f), MomPrefabPath, new Vector2(1.3f, 1.3f), new Color(0.9f, 0.25f, 0.38f, 0.9f), markerSprite, "Mom", scaleOverride: 0.50f);
             var momSched = momObj.AddComponent<L3_PickpocketWindowScheduler>();
-            momSched.Configure(L3_ParentRole.Mom, L3_ItemId.MomBackupKey, momWPs, momCookSpot, Vector2.up, momKitchenDoorway);
+            momSched.Configure(L3_ParentRole.Mom, L3_ItemId.Key2, momWPs, momCookSpot, Vector2.up, momKitchenDoorway);
             momSched.ConfigureFeedback(emoteAlert, emoteQuestion, emoteSleep, stepClip);
 
-            // The seat leaves room for the player capsule behind Dad, on the TV side of the sofa collider.
-            Transform dadDozeSpot = CreatePoint("Spot_Dad_TVSofa", downstairsGameplay.transform, ds + new Vector2(48.5f, 14.7f));
+            // Dad sits squarely on the red sofa cushion and enters/exits via the front of the sofa (never climbs over the backrest!)
+            Transform dadSofaFront = CreatePoint("Spot_Dad_SofaFront", downstairsGameplay.transform, ds + new Vector2(51.6f, 12.6f));
+            Transform dadDozeSpot = CreatePoint("Spot_Dad_TVSofa", downstairsGameplay.transform, ds + new Vector2(48.5f, 13.85f));
             Transform[] dadWPs =
             {
                 CreatePoint("WP_Dad_1", downstairsGameplay.transform, ds + new Vector2(45.5f, 15.0f)),
@@ -436,12 +472,13 @@ namespace HouseArrest.L3.Editor
             };
             var dadObj = CreateArtInteractable("NPC_Dad", downstairsGameplay.transform, ds + new Vector2(45.5f, 15.0f), DadPrefabPath, new Vector2(1.4f, 1.4f), new Color(0.8f, 0.38f, 0.2f, 0.9f), markerSprite, "Dad", scaleOverride: 0.50f);
             var dadSched = dadObj.AddComponent<L3_PickpocketWindowScheduler>();
-            dadSched.Configure(L3_ParentRole.Dad, L3_ItemId.GarageRemote, dadWPs, dadDozeSpot, Vector2.up);
+            dadSched.Configure(L3_ParentRole.Dad, L3_ItemId.Key2, dadWPs, dadDozeSpot, Vector2.down, dadSofaFront);
             dadSched.ConfigureFeedback(emoteAlert, emoteQuestion, emoteSleep, stepClip, snoreClip, tvClip);
 
             // Doge (Real NPC_Doge prefab inside L2's Garden Yard -> Premium Sausage #18, aligned to L2 scale 0.50)
             var dogeObj = CreateArtInteractable("NPC_Doge", downstairsGameplay.transform, ds + new Vector2(58.0f, -14.5f), DogePrefabPath, new Vector2(1.2f, 1.2f), new Color(0.9f, 0.7f, 0.25f, 0.9f), markerSprite, "Doge", scaleOverride: 0.50f);
-            dogeObj.AddComponent<L3_DogeBribeInteractable>().ConfigureFeedback(emoteBark, emoteHeart, barkClip);
+            dogeObj.AddComponent<L3_DogeBribeInteractable>().ConfigureFeedback(emoteBark, emoteHeart, barkClip,
+                LoadFirstSprite("Assets/Art/L2/ThirdParty/Kenney/kenney_1bit_key_yellow.png"));
 
             // Cameras #2 (Entrance) & #3 (Yard) using Real Interactable_Camera prefab
             var cam2 = CreateArtInteractable("Camera_2_Entrance", downstairsGameplay.transform, ds + new Vector2(44.0f, 16.5f), CameraPrefabPath, new Vector2(0.9f, 0.9f), new Color(1f, 0.95f, 0.25f, 0.9f), markerSprite, "摄像头#2");
@@ -963,7 +1000,7 @@ namespace HouseArrest.L3.Editor
             return go;
         }
 
-        private static GameObject CreateStretchedSpriteProp(string name, Transform parent, Vector2 pos, Vector2 worldSize, Color tint, Sprite sprite, string label)
+        private static GameObject CreateStretchedSpriteProp(string name, Transform parent, Vector2 pos, Vector2 worldSize, Color tint, Sprite sprite, string label, bool belowFurniture = false)
         {
             GameObject go = new GameObject(name);
             go.transform.SetParent(parent);
@@ -974,13 +1011,13 @@ namespace HouseArrest.L3.Editor
             float sy = worldSize.y / Mathf.Max(0.01f, spSize.y);
             go.transform.localScale = new Vector3(sx, sy, 1f);
 
-            string sortLayer = _useRoomSlotSorting ? "Characters" : "Default";
+            string sortLayer = (!belowFurniture && _useRoomSlotSorting) ? "Characters" : "Default";
             var sr = go.AddComponent<SpriteRenderer>();
             sr.sprite = sprite;
             sr.color = tint;
             sr.sortingLayerName = sortLayer;
-            sr.sortingOrder = _useRoomSlotSorting ? 0 : 1500;
-            if (_useRoomSlotSorting)
+            sr.sortingOrder = belowFurniture ? 5 : (_useRoomSlotSorting ? 0 : 1500);
+            if (!belowFurniture && _useRoomSlotSorting)
             {
                 var sg = go.AddComponent<UnityEngine.Rendering.SortingGroup>();
                 sg.sortingLayerName = sortLayer;
@@ -993,6 +1030,30 @@ namespace HouseArrest.L3.Editor
 
             AttachPixelSparkleEffect(go.transform, detectRange: 2.2f);
             return go;
+        }
+
+        private static void CreateCollectibleProp(string name, Transform parent, Vector2 pos, string label, string spritePath)
+        {
+            Sprite sp = LoadFirstSprite(spritePath);
+            var go = CreateSpriteProp(name, parent, pos, 0.85f, Color.white, sp, $"{label}\n(收集品)");
+            go.AddComponent<L3_CollectibleInteractable>().Configure(label, SearchItemType.Textbook);
+        }
+
+        private static void ConfigureSearchContainer(GameObject target, string displayName, SearchItemType itemInSlot0, int slotCount = 4)
+        {
+            var sc = target.GetComponent<SearchContainer>();
+            if (sc == null) sc = target.AddComponent<SearchContainer>();
+            var so = new SerializedObject(sc);
+            so.FindProperty("containerName").stringValue = displayName;
+            so.FindProperty("initializeWithHangers").boolValue = false;
+            so.FindProperty("interactRange").floatValue = 2.2f;
+            var slotsProp = so.FindProperty("slots");
+            slotsProp.arraySize = Mathf.Max(1, slotCount);
+            for (int i = 0; i < slotsProp.arraySize; i++)
+            {
+                slotsProp.GetArrayElementAtIndex(i).enumValueIndex = i == 0 ? (int)itemInSlot0 : (int)SearchItemType.None;
+            }
+            so.ApplyModifiedPropertiesWithoutUndo();
         }
 
         private static GameObject CreateSpriteProp(string name, Transform parent, Vector2 pos, float targetWorldSize, Color tint, Sprite sprite, string label)

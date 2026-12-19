@@ -37,16 +37,12 @@ namespace HouseArrest.L3
                 return "[E] 从车库门逃出！";
 
             if (bridge.HasItem(L3_ItemId.GarageRemote))
-                return "[E] 按下【车库遥控器】直接打开车库门！";
+                return "[E] 按下【车库遥控器】直接打开车库出口！";
 
-            var cfg = bridge.GetConfig();
-            if (cfg.enableGarageNonBribeRoute && bridge.HasItem(cfg.garageNonBribeRequiredItem))
-                return $"[E] 使用【{L3_Constants.GetItemDisplayName(cfg.garageNonBribeRequiredItem)}】强行开启车库门（不贿赂线）";
+            if (bridge.HasItem(L3_ItemId.ReinforcedLockpickKit))
+                return "[E] 用【强化撬锁套装】撬开强化锁车库出口！";
 
-            if (bridge.HasItem(L3_ItemId.GarageClue) || bridge.GetFlag(L3_Constants.FlagAliceBribed))
-                return "[E] 输入车库门密码（已获得 Alice 线索）";
-
-            return "[E] 车库门上锁（需要 Alice 的密码线索、车库遥控器或撬棍）";
+            return "[E] 车库出口（强化锁：仅限【强化撬锁套装】开启，或收买 Alice 拿【车库遥控器】）";
         }
 
         public bool CanInteract(L3_CoreBridge bridge) => bridge != null && !bridge.IsLevelCleared;
@@ -61,48 +57,32 @@ namespace HouseArrest.L3
                 return;
             }
 
-            // Route 1: Shortcut via Dad's Garage Remote
+            // Route 1: Bribe Alice -> Garage Remote
             if (bridge.HasItem(L3_ItemId.GarageRemote))
             {
                 bridge.ConsumeItem(L3_ItemId.GarageRemote);
-                UnlockAndExit(bridge, "使用【车库遥控器】一键升起了车库卷帘门！");
+                UnlockAndExit(interactor, bridge, "使用【车库遥控器】一键升起了车库卷帘门，成功逃出！");
                 return;
             }
 
-            // Route 3: Non-bribe route (configurable TBD item)
-            var cfg = bridge.GetConfig();
-            if (cfg.enableGarageNonBribeRoute && bridge.HasItem(cfg.garageNonBribeRequiredItem))
+            // Route 2: Reinforced lock -> ONLY ReinforcedLockpickKit (Screwdriver is for crafting only)
+            if (bridge.HasItem(L3_ItemId.ReinforcedLockpickKit))
             {
-                bridge.ConsumeItem(cfg.garageNonBribeRequiredItem);
-                UnlockAndExit(bridge, $"使用【{L3_Constants.GetItemDisplayName(cfg.garageNonBribeRequiredItem)}】（不贿赂线）打开了车库门！");
+                bridge.ConsumeItem(L3_ItemId.ReinforcedLockpickKit);
+                UnlockAndExit(interactor, bridge, "用【强化撬锁套装】撬开了车库出口强化锁，成功逃出！");
                 return;
             }
 
-            // Route 2: Passcode keypad (Bribe Alice gives hint)
-            if (!bridge.HasItem(L3_ItemId.GarageClue) && !bridge.GetFlag(L3_Constants.FlagAliceBribed))
-            {
-                bridge.Notify("收买 Alice 可获得密码线索，也可找遥控器或撬棍开门。");
-                return;
-            }
-
-            if (keypadOverlay == null) keypadOverlay = FindFirstObjectByType<L3_KeypadOverlay>();
-            if (keypadOverlay != null)
-            {
-                keypadOverlay.Open(
-                    "车库门密码锁",
-                    cfg.garagePasscode,
-                    $"Alice 告诉你的车库密码：{cfg.garagePasscode}",
-                    onSuccess: () => UnlockAndExit(bridge, "密码正确！车库门缓缓升起！")
-                );
-            }
-            else
-            {
-                bridge.Notify("缺少 L3_KeypadOverlay 组件，无法打开密码界面。");
-            }
+            bridge.Notify("车库出口装有强化锁！只能用【强化撬锁套装】（书桌用衣架+螺丝刀合成）开启，或用蛋糕收买 Alice 获取【车库遥控器】。");
         }
 
-        private void UnlockAndExit(L3_CoreBridge bridge, string message)
+        private void UnlockAndExit(GameObject interactor, L3_CoreBridge bridge, string message)
         {
+            var agent = interactor != null ? interactor.GetComponent<L3_PlayerAgent>() : FindFirstObjectByType<L3_PlayerAgent>();
+            if (agent != null) agent.TriggerInteractAnimation();
+            var rb = interactor != null ? interactor.GetComponent<Rigidbody2D>() : null;
+            if (rb != null) rb.linearVelocity = Vector2.zero;
+
             bridge.SetFlag(L3_Constants.FlagGarageUnlocked, true);
             if (visualRenderer != null) visualRenderer.color = unlockedColor;
             bridge.Notify(message);

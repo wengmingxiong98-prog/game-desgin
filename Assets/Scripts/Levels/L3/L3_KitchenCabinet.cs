@@ -19,25 +19,34 @@ namespace HouseArrest.L3
         [SerializeField] private string bribedSkipFlag = L3_Constants.FlagDogeBribed;
         [SerializeField] private SpriteRenderer visualRenderer;
         [SerializeField] private Color openedColor = new Color(0.55f, 0.7f, 0.55f);
+        [SerializeField] private bool useSearchContainerUI;
 
+        private SearchContainer _searchContainer;
         private bool _rewardTaken;
         private Color _initialColor;
 
         public L3_LockType LockType => lockType;
         public L3_ItemId RewardItem => rewardItem;
 
-        public void Configure(string label, L3_ItemId reward, string flagName, string skipRespawnFlag)
+        public void Configure(string label, L3_ItemId reward, string flagName, string skipRespawnFlag, bool openSearchUI = false)
         {
             if (!string.IsNullOrEmpty(label)) containerLabel = label;
             rewardItem = reward;
             if (!string.IsNullOrEmpty(flagName)) unlockedFlagName = flagName;
             bribedSkipFlag = skipRespawnFlag ?? "";
+            useSearchContainerUI = openSearchUI;
         }
 
         private void Awake()
         {
             if (visualRenderer == null) visualRenderer = GetComponentInChildren<SpriteRenderer>();
             if (visualRenderer != null) _initialColor = visualRenderer.color;
+            _searchContainer = GetComponent<SearchContainer>();
+            if (useSearchContainerUI && _searchContainer != null)
+            {
+                // Disable SearchContainer's own E-key handler until unlocked (L3_KitchenCabinet opens it after unlock)
+                _searchContainer.enabled = false;
+            }
         }
 
         public void ResetForNewRun()
@@ -59,7 +68,15 @@ namespace HouseArrest.L3
 
         public string GetPromptText(L3_CoreBridge bridge)
         {
-            if (_rewardTaken) return $"{containerLabel}（已空）";
+            if (useSearchContainerUI && _searchContainer != null)
+            {
+                if (bridge.GetFlag(unlockedFlagName))
+                    return $"[E] 搜索{containerLabel}";
+            }
+            else if (_rewardTaken)
+            {
+                return $"{containerLabel}（已空）";
+            }
 
             if (bridge.GetFlag(unlockedFlagName))
                 return $"[E] 拿取【{L3_Constants.GetItemDisplayName(rewardItem)}】";
@@ -73,11 +90,12 @@ namespace HouseArrest.L3
             return $"[E] {containerLabel}（基础锁：需要简易撬锁器，或由 Alex 免道具开启）";
         }
 
-        public bool CanInteract(L3_CoreBridge bridge) => bridge != null && !_rewardTaken;
+        public bool CanInteract(L3_CoreBridge bridge) => bridge != null && (useSearchContainerUI || !_rewardTaken);
 
         public void Interact(GameObject interactor, L3_CoreBridge bridge)
         {
-            if (bridge == null || _rewardTaken) return;
+            if (bridge == null) return;
+            if (!useSearchContainerUI && _rewardTaken) return;
 
             if (!bridge.GetFlag(unlockedFlagName))
             {
@@ -99,6 +117,14 @@ namespace HouseArrest.L3
                 }
 
                 if (visualRenderer != null) visualRenderer.color = openedColor;
+            }
+
+            if (useSearchContainerUI && _searchContainer != null && SearchContainerUI.Instance != null)
+            {
+                var move = interactor != null ? interactor.GetComponent<AlexMovement>() : FindFirstObjectByType<AlexMovement>();
+                var bp = PlayerBackpack.Instance != null ? PlayerBackpack.Instance : FindFirstObjectByType<PlayerBackpack>();
+                SearchContainerUI.Instance.Open(move, bp, _searchContainer);
+                return;
             }
 
             if (bridge.TryAddItem(rewardItem))

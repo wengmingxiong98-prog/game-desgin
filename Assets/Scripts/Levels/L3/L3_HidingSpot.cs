@@ -10,12 +10,20 @@ namespace HouseArrest.L3
     {
         [SerializeField] private string spotName = "躲藏点";
 
+        private void Awake()
+        {
+            foreach (var collider in GetComponents<Collider2D>())
+            {
+                if (collider.isTrigger) collider.enabled = true;
+            }
+        }
+
         public void Configure(string displayName)
         {
             spotName = displayName;
         }
 
-        public string GetPromptText(L3_CoreBridge bridge) => $"F 躲进 / 离开 {spotName}";
+        public string GetPromptText(L3_CoreBridge bridge) => $"[F] 躲进{spotName}";
 
         public bool CanInteract(L3_CoreBridge bridge) => true;
 
