@@ -150,12 +150,20 @@ public sealed class InteractablePromptEffect : MonoBehaviour
 
         if (!SearchUIState.InteractionBlocked && !(hideWhenUIBlocked && (SearchContainerUI.IsOpen || CraftingUI.IsOpen)))
         {
-            nearbyPlayer = FindActivePlayer();
-            if (nearbyPlayer != null && !nearbyPlayer.IsHiding)
+            var levelPromptKey = SearchUIState.LevelPromptKey;
+            if (levelPromptKey != null)
             {
-                Vector3 focus = WorldRangePosition;
-                Vector2 delta = (Vector2)nearbyPlayer.transform.position - (Vector2)focus;
-                nowInRange = delta.sqrMagnitude <= detectRange * detectRange;
+                nowInRange = !string.IsNullOrEmpty(levelPromptKey(this));
+            }
+            else
+            {
+                nearbyPlayer = FindActivePlayer();
+                if (nearbyPlayer != null && !nearbyPlayer.IsHiding)
+                {
+                    Vector3 focus = WorldRangePosition;
+                    Vector2 delta = (Vector2)nearbyPlayer.transform.position - (Vector2)focus;
+                    nowInRange = delta.sqrMagnitude <= detectRange * detectRange;
+                }
             }
         }
         else
@@ -173,11 +181,14 @@ public sealed class InteractablePromptEffect : MonoBehaviour
     {
         GUI.depth = 10;
         GameUIFont.Apply();
+        var levelPromptKey = SearchUIState.LevelPromptKey;
+        string activeKey = levelPromptKey?.Invoke(this);
         if (!IsPreviewForced)
         {
+            if (levelPromptKey != null && string.IsNullOrEmpty(activeKey)) return;
             if (!SearchUIState.Allows(this)) return;
             if (SearchUIState.InteractionBlocked) return;
-            if (!IsPlayerInRange) return;
+            if (levelPromptKey == null && !IsPlayerInRange) return;
             if (hideWhenUIBlocked && (SearchContainerUI.IsOpen || CraftingUI.IsOpen))
                 return;
         }
@@ -227,8 +238,8 @@ public sealed class InteractablePromptEffect : MonoBehaviour
         }
 
         bool overridePrompt = promptOverrideActive && !string.IsNullOrEmpty(promptOverrideText);
-        string shownPrompt = overridePrompt ? promptOverrideText : promptText;
-        bool showPrompt = overridePrompt || (showE && !string.IsNullOrEmpty(promptText));
+        string shownPrompt = activeKey ?? (overridePrompt ? promptOverrideText : promptText);
+        bool showPrompt = overridePrompt || (showE && !string.IsNullOrEmpty(shownPrompt));
         if (showPrompt)
         {
             GUI.color = oldColor;

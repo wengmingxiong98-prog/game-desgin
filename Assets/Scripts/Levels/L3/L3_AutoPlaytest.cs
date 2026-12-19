@@ -244,6 +244,9 @@ namespace HouseArrest.L3
         private void HandleUnityLog(string condition, string stackTrace, LogType type)
         {
             if (!_isRunning) return;
+            // The editor search index can throw on startup in batch mode, independently of the scene.
+            if (Application.isBatchMode && type == LogType.Exception &&
+                stackTrace.Contains("UnityEditor.Search.SearchInit.IndexationOnStartup")) return;
             if (type == LogType.Error || type == LogType.Exception || type == LogType.Assert)
             {
                 _capturedErrors.Add($"[{type}] {condition}");
@@ -419,12 +422,16 @@ namespace HouseArrest.L3
             yield return WalkZStairs(goingDown: true);
 
             downRoot = FindDownstairsRoot();
-            yield return WaitForKitchenSafeFromMom(downRoot);
+            Vector2 kitchenLookout = (Vector2)downRoot.transform.position + new Vector2(36f, 1.5f);
+            yield return WalkToWorldPoint(kitchenLookout, "静步到厨房门外，准备趁 Mom 背身往返冰箱...", _ => { },
+                stopDist: 0.65f, forceSneak: true);
+            yield return WaitForFreshCookingWindow();
             yield return WalkAndInteractByName("Kitchen_LockedFridge_Cake", "潜行进厨房 → 撬开上锁冰箱拿【蛋糕】", forceSneak: true);
             Record(_bridge.GetFlag(L3_Constants.FlagKitchenFridgeOpen) && _bridge.HasItem(L3_ItemId.Cake), "[路线2A] 撬开上锁冰箱获得蛋糕");
 
-            // Wait until Mom is clear of kitchen doorway, then quietly climb back upstairs via ZStairs -> Bribe Alice!
-            yield return WaitForKitchenExitSafeFromMom(downRoot);
+            // Leave through the same doorway before the cooking window closes.
+            yield return WalkToWorldPoint(kitchenLookout, "拿到蛋糕，趁 Mom 还在做饭静步撤出厨房...", _ => { },
+                stopDist: 0.65f, forceSneak: true);
             yield return WalkZStairs(goingDown: false);
             bool bribedAlice = false;
             yield return WalkToMovingAliceAndBribe(ok => bribedAlice = ok);
@@ -762,6 +769,22 @@ namespace HouseArrest.L3
                 _currentStep = "潜行观察玄关，等待 Mom/Dad 离开正门区域...";
                 _agent.SetBotDriveState(true, moving: false, sneaking: true, moveDirX: 0f);
                 yield return new WaitForSeconds(0.25f);
+            }
+        }
+
+        private IEnumerator WaitForFreshCookingWindow()
+        {
+            var mom = FindParentByRole(L3_ParentRole.Mom);
+            float deadline = Time.time + 50f;
+            float requiredSeconds = _bridge.GetConfig().momCookingWindowSeconds - 0.5f;
+            while (mom != null && mom.isActiveAndEnabled && Time.time < deadline)
+            {
+                if (mom.IsPickpocketWindowActive && ParentTimerField != null &&
+                    (float)ParentTimerField.GetValue(mom) >= requiredSeconds) yield break;
+
+                _currentStep = "在厨房门外静候 Mom 刚开始背身做饭...";
+                _agent.SetBotDriveState(true, moving: false, sneaking: true, moveDirX: 0f);
+                yield return new WaitForSeconds(0.2f);
             }
         }
 

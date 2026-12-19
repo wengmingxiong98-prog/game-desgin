@@ -40,6 +40,8 @@ public sealed class SearchContainer : MonoBehaviour
 
     public bool UsesSections => sections != null && sections.Length > 0;
     public int SectionCount => UsesSections ? sections.Length : 1;
+    internal Vector2 InteractionPoint => interactPoint != null ? interactPoint.position : transform.position;
+    internal float InteractionRange => interactRange;
 
     public string ContainerName
     {
@@ -300,7 +302,7 @@ public sealed class SearchContainer : MonoBehaviour
         AlexMovement best = null;
         float bestDistance = float.MaxValue;
         if (!SearchUIState.Allows(this)) return null;
-        Vector2 point = interactPoint != null ? interactPoint.position : transform.position;
+        Vector2 point = InteractionPoint;
 
         for (int i = 0; i < players.Length; i++)
         {

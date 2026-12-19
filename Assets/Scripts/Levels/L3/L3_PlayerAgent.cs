@@ -54,8 +54,10 @@ namespace HouseArrest.L3
         private bool _lockedMovementByL3;
         private bool _botDriving;
         private Vector3 _positionBeforeHide;
+        private bool _simulateAfterHide;
         private Vector2 _lastFramePosition;
         private IL3_Interactable _currentTarget;
+        private L3_HidingSpot _currentHidingSpot;
         private string _currentPrompt = "";
         private SpriteRenderer _bodyVisualRenderer;
 
@@ -238,6 +240,8 @@ namespace HouseArrest.L3
 
         private void OnEnable()
         {
+            SearchUIState.LevelPromptKey = GetWorldPromptKey;
+            SearchUIState.InteractionScope = AllowSharedInteraction;
             if (coreBridge != null)
             {
                 coreBridge.OnCharacterChanged += ApplyCharacterVisual;
@@ -252,11 +256,15 @@ namespace HouseArrest.L3
                 coreBridge.OnCharacterChanged -= ApplyCharacterVisual;
             }
             if (SearchUIState.LevelModalOpen == IsAnyPanelOpen) SearchUIState.LevelModalOpen = null;
+            if (SearchUIState.LevelPromptKey == GetWorldPromptKey) SearchUIState.LevelPromptKey = null;
+            if (SearchUIState.InteractionScope == AllowSharedInteraction) SearchUIState.InteractionScope = null;
         }
 
         private void Update()
         {
             if (coreBridge == null) return;
+            _currentTarget = null;
+            _currentHidingSpot = null;
 
             bool sharedUiOpen = SearchContainerUI.IsOpen || CraftingUI.IsOpen;
             // Panels that were adapted onto the shared SearchContainerUI (e.g. Safe Box) are controlled
@@ -325,7 +333,7 @@ namespace HouseArrest.L3
             // E = interact / search; F = hide in / leave nearby hiding spots (settings keycaps).
             if (L3_InputHelper.HidePressedThisFrame() && !SearchUIState.IsInteractionUsedThisFrame)
             {
-                var spot = FindNearbyHidingSpot();
+                var spot = _currentHidingSpot;
                 if (spot != null)
                 {
                     SearchUIState.MarkInteractionUsed();
@@ -489,15 +497,42 @@ namespace HouseArrest.L3
             }
 
             _currentTarget = best;
-            if (best != null)
+            _currentHidingSpot = FindNearbyHidingSpot();
+            _currentPrompt = best?.GetPromptText(coreBridge) ?? _currentHidingSpot?.GetPromptText(coreBridge) ?? "";
+        }
+
+        private string GetWorldPromptKey(InteractablePromptEffect effect)
+        {
+            if (coreBridge == null || coreBridge.IsLevelCleared || IsHidden || _botDriving) return null;
+
+            var target = effect.GetComponentInParent<IL3_Interactable>();
+            if (target is L3_HidingSpot spot)
             {
-                _currentPrompt = best.GetPromptText(coreBridge);
+                bool canHide = spot == _currentHidingSpot;
+                bool canSearch = HasSearchPrompt(effect);
+                if (canHide) return canSearch ? "E / F" : "F";
+                return canSearch ? "E" : null;
             }
-            else
-            {
-                var spot = FindNearbyHidingSpot();
-                _currentPrompt = spot != null ? spot.GetPromptText(coreBridge) : "";
-            }
+            if (target is MonoBehaviour behaviour)
+                return behaviour.isActiveAndEnabled && ReferenceEquals(target, _currentTarget) &&
+                    target.CanInteract(coreBridge) ? "E" : null;
+
+            return HasSearchPrompt(effect) ? "E" : null;
+        }
+
+        private bool HasSearchPrompt(InteractablePromptEffect effect)
+        {
+            var container = effect.GetComponentInParent<SearchContainer>();
+            return container != null && container.isActiveAndEnabled &&
+                ((Vector2)transform.position - container.InteractionPoint).sqrMagnitude <=
+                container.InteractionRange * container.InteractionRange && AllowSharedInteraction(container);
+        }
+
+        private bool AllowSharedInteraction(Component component)
+        {
+            if (component is not SearchContainer container) return true;
+            return !IsHidden && !_botDriving &&
+                CanReachWithoutWall(InteractionOrigin(transform.position), container.InteractionPoint, container.transform);
         }
 
         private L3_HidingSpot FindNearbyHidingSpot()
@@ -556,25 +591,24 @@ namespace HouseArrest.L3
             if (target is L3_DoorAdapter && Vector2.Distance(origin, targetCol.bounds.center) > 1.55f &&
                 (!targetCol.isTrigger || (nearest - origin).sqrMagnitude > 0.4f * 0.4f)) return false;
 
-            return CanReachWithoutWall(origin, nearest, targetCol) ||
-                CanReachWithoutWall(origin, targetCol.bounds.center, targetCol);
+            var door = targetCol.GetComponentInParent<DoorController>();
+            return CanReachWithoutWall(origin, nearest, targetCol.transform, door?.solidCollider) ||
+                CanReachWithoutWall(origin, targetCol.bounds.center, targetCol.transform, door?.solidCollider);
         }
 
-        private bool CanReachWithoutWall(Vector2 origin, Vector2 targetPt, Collider2D targetCol)
+        private bool CanReachWithoutWall(Vector2 origin, Vector2 targetPt, Transform targetRoot, Collider2D allowedDoor = null)
         {
             Vector2 delta = targetPt - origin;
             float dist = delta.magnitude;
             if (dist < 0.1f) return true;
 
-            var doorCtrl = targetCol.GetComponentInParent<DoorController>();
             var hits = Physics2D.RaycastAll(origin, delta / dist, dist);
             for (int i = 0; i < hits.Length; i++)
             {
                 var h = hits[i].collider;
                 if (h == null || !h.enabled || h.isTrigger) continue;
                 if (h == _solidCollider || h.transform.IsChildOf(transform)) continue;
-                if (h == targetCol || h.transform.IsChildOf(targetCol.transform)) continue;
-                if (doorCtrl != null && h == doorCtrl.solidCollider) continue;
+                if (h.transform == targetRoot || h.transform.IsChildOf(targetRoot) || h == allowedDoor) continue;
                 return false;
             }
             return true;
@@ -589,6 +623,11 @@ namespace HouseArrest.L3
             }
 
             _positionBeforeHide = transform.position;
+            if (_body != null)
+            {
+                _simulateAfterHide = _body.simulated;
+                _body.simulated = false;
+            }
             WarpTo(spotPosition);
             _isHidden = true;
             SyncL3MovementLock(true);
@@ -643,9 +682,7 @@ namespace HouseArrest.L3
         {
             if (_isHidden)
             {
-                _isHidden = false;
-                WarpTo(_positionBeforeHide);
-                SetVisualAlpha(1f);
+                RestorePositionAfterHide();
             }
             if (_alexMovement != null && _alexMovement.IsHiding)
             {
@@ -655,10 +692,16 @@ namespace HouseArrest.L3
 
         private void ExitHide(L3_CoreBridge bridge)
         {
+            RestorePositionAfterHide();
+            bridge?.Notify("已离开躲藏点。");
+        }
+
+        private void RestorePositionAfterHide()
+        {
             _isHidden = false;
             WarpTo(_positionBeforeHide);
+            if (_body != null) _body.simulated = _simulateAfterHide;
             SetVisualAlpha(1f);
-            bridge?.Notify("已离开躲藏点。");
         }
 
         internal void WarpTo(Vector3 position)

@@ -10,24 +10,38 @@ namespace HouseArrest.L3
     public class L3_DoorAdapter : MonoBehaviour, IL3_Interactable
     {
         [SerializeField] private DoorController doorController;
+        private bool _initialized;
         private bool _initialNeedsLockpick;
+        private bool _fixedOpenPassage;
 
-        private void Awake()
+        public static bool IsFixedOpenPassage(DoorController door)
         {
+            if (door == null || !door.isOpen) return false;
+            foreach (var collider in door.GetComponents<Collider2D>())
+                if (collider.enabled) return false;
+            return true;
+        }
+
+        private void Awake() => Initialize();
+
+        private void Initialize()
+        {
+            if (_initialized) return;
+            _initialized = true;
             if (doorController == null) doorController = GetComponent<DoorController>();
-            if (doorController != null)
-            {
-                _initialNeedsLockpick = doorController.needsLockpick;
-                doorController.interactionHandledExternally = true;
-                doorController.enabled = false;
-                doorController.ApplyDoorState();
-            }
+            if (doorController == null) return;
+
+            _fixedOpenPassage = IsFixedOpenPassage(doorController);
+            _initialNeedsLockpick = doorController.needsLockpick;
+            doorController.interactionHandledExternally = true;
+            doorController.enabled = false;
+            if (!_fixedOpenPassage) doorController.ApplyDoorState();
         }
 
         public void ResetToInitialState()
         {
-            if (doorController == null) doorController = GetComponent<DoorController>();
-            if (doorController == null) return;
+            Initialize();
+            if (doorController == null || _fixedOpenPassage) return;
             doorController.needsLockpick = _initialNeedsLockpick;
             doorController.isOpen = false;
             doorController.ApplyDoorState();
@@ -53,11 +67,11 @@ namespace HouseArrest.L3
             return doorController.isOpen ? "[E] 关门" : "[E] 开门";
         }
 
-        public bool CanInteract(L3_CoreBridge bridge) => doorController != null;
+        public bool CanInteract(L3_CoreBridge bridge) => doorController != null && !_fixedOpenPassage;
 
         public void Interact(GameObject interactor, L3_CoreBridge bridge)
         {
-            if (doorController == null) return;
+            if (!CanInteract(bridge)) return;
             if (doorController.isLocked)
             {
                 bridge?.Notify(string.IsNullOrEmpty(doorController.requiredItem)

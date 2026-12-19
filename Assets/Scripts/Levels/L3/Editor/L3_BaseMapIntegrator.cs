@@ -12,7 +12,6 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using UnityEngine.Tilemaps;
 using UnityEngine.U2D.Animation;
 
 namespace HouseArrest.L3.Editor
@@ -178,9 +177,13 @@ namespace HouseArrest.L3.Editor
                 // so zero L2 gameplay runs on top of L3
                 StripAllL2RuntimeScripts(scene);
 
-                // Align imprecise adjacent-room AirWall boundaries (WashRoom<->Kitchen, Study<->PlayerRoom,
-                // Alice<->Study, MainBedRoom<->Bath/TV, Hallway<->Garage, missing DadTVRoom walls, stray x=34 column)
-                RefineL2AirWalls(upstairsRoot, downstairsRoot);
+                foreach (var prompt in Object.FindObjectsByType<InteractablePromptEffect>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                {
+                    if (prompt.gameObject.name == "StudyWindow")
+                        Object.DestroyImmediate(prompt);
+                }
+
+                // Keep the source map geometry. Level-specific restrictions belong on L3 interaction objects.
             }
 
             // Disable any L1-specific UI inherited from Base.unity inside L3_Countermeasures ONLY
@@ -238,7 +241,7 @@ namespace HouseArrest.L3.Editor
             managers.AddComponent<L3_SceneDoorGuard>();
 
             // Wrap all existing DoorControllers from L2 map:
-            // - Preserve L2's 6 needsLockpick room doors + compactOpenVisual/fittedClosedVisual visuals (Option A)
+            // - Preserve the shared door visuals and restore L3 access to rooms unavailable in L2.
             // - Keep Door_Front locked for L3 Exit1_FrontDoor (double-lock / Mom backup key)
             // - Unlock Door_Backyard (L2 used Yard Key which doesn't exist in L3; L3 Exit3_YardDoor handles reinforced lock)
             var existingDoors = Object.FindObjectsByType<DoorController>(FindObjectsInactive.Include, FindObjectsSortMode.None);
@@ -247,22 +250,26 @@ namespace HouseArrest.L3.Editor
                 if (door == null) continue;
                 door.interactionHandledExternally = true;
                 door.enabled = false;
-                if (door.gameObject.name.Contains("Door_Front"))
+                if (L3_DoorAdapter.IsFixedOpenPassage(door)) continue;
+                string doorName = door.gameObject.name;
+                if (doorName.Contains("Door_Front"))
                 {
                     door.isLocked = true;
                     door.needsLockpick = false;
                     door.ApplyDoorState();
                     continue;
                 }
-                if (door.gameObject.name.Contains("Door_Backyard"))
+                door.isLocked = false;
+                if (doorName.Contains("Door_Backyard")) door.needsLockpick = false;
+                if (doorName.StartsWith("Door_ParentsRoom"))
                 {
-                    door.isLocked = false;
-                    door.needsLockpick = false;
+                    door.name = "Door_ParentsRoom (主卧 · 需简易开锁器)";
+                    door.needsLockpick = true;
                 }
-                else
+                else if (doorName.StartsWith("Door_AliceRoom"))
                 {
-                    // Preserve L2's needsLockpick state on Study/DadTV/Parents/Alice/Kitchen/Bathroom1F!
-                    door.isLocked = false;
+                    door.name = "Door_AliceRoom (需简易开锁器)";
+                    door.needsLockpick = true;
                 }
                 door.ApplyDoorState();
                 if (door.GetComponent<L3_DoorAdapter>() == null)
@@ -304,7 +311,7 @@ namespace HouseArrest.L3.Editor
             // Use clean invisible hiding trigger over L2's existing Bookcase so zero extra furniture is added on L2's map!
             CreateSpritePickup("Pickup_SafeClue_Study", upstairsGameplay.transform, us + new Vector2(9.5f, 2.5f), L3_ItemId.SafeClue, "书房书桌", clueNoteSprite, 0.9f);
             CreateArtPickup("Pickup_Screwdriver_Study", upstairsGameplay.transform, us + new Vector2(11.5f, 3.8f), L3_ItemId.Screwdriver, "书房抽屉", ScrewdriverSpritePath, markerSprite);
-            CreateHidingSpot("Hide_StudyWardrobe", upstairsGameplay.transform, us + new Vector2(7.0f, 5.0f), "书房书柜", zoneFrameSprite);
+            CreateHidingSpot("Hide_StudyWardrobe", upstairsGameplay.transform, us + new Vector2(4.7f, 4.45f), "书房书柜", zoneFrameSprite, new Vector2(0f, 0.75f));
 
             // Parents' Bedroom (MainBedRoom: L2 Double Bed at (-16.5,12.2), Dressing Table at (-11.0,7.2), Chest at (-17.5,7.2))
             CreateArtPickup("Pickup_Key1_ParentsRoom", upstairsGameplay.transform, us + new Vector2(-11.0f, 9.0f), L3_ItemId.Key1, "父母主卧梳妆台", KeyYellowSpritePath, markerSprite);
@@ -362,6 +369,14 @@ namespace HouseArrest.L3.Editor
             // =========================================================================
 
             // EXIT 1: Double-Lock Front Door (aligned with L2's Door_Front at (40.0, 17.0))
+            if (usingL2Map && downstairsRoot != null)
+            {
+                // Seal the outer edge left open for the L2 exit sequence. L3 finishes at the door interaction.
+                var frontBoundary = new GameObject("FrontDoor_OuterBoundary");
+                frontBoundary.transform.SetParent(downstairsRoot.transform, false);
+                frontBoundary.transform.localPosition = new Vector2(42f, 19f);
+                frontBoundary.AddComponent<BoxCollider2D>().size = new Vector2(2.6f, 0.16f);
+            }
             CreateZoneInteractable("Exit1_FrontDoor", downstairsGameplay.transform, ds + new Vector2(40.0f, 15.0f), new Vector2(3.0f, 1.1f), new Color(1f, 0.36f, 0.32f, 0.95f), zoneFrameSprite, "出口1：双锁大门")
                 .AddComponent<L3_FrontDoorExit>();
 
@@ -391,8 +406,8 @@ namespace HouseArrest.L3.Editor
             // Garage: Crowbar in front of L2 Tool_Bench (33.0, -12.8), clear of BlackCar_On_Lift (34.23, -16.0)
             // Living Room already has L2's built-in HidingSpot_Wardrobe_LivingRoom (adapted above), so DO NOT spawn a duplicate cabinet!
             CreateArtPickup("Pickup_Crowbar_Garage", downstairsGameplay.transform, ds + new Vector2(33.0f, -13.8f), L3_ItemId.Crowbar, "车库工具台", CrowbarSpritePath, markerSprite);
-            CreateHidingSpot("Hide_GarageShelf", downstairsGameplay.transform, ds + new Vector2(40.8f, -14.5f), "车库货架", zoneFrameSprite);
-            CreateHidingSpot("Hide_KitchenShelf", downstairsGameplay.transform, ds + new Vector2(26.5f, 1.5f), "厨房货架", zoneFrameSprite);
+            CreateHidingSpot("Hide_GarageShelf", downstairsGameplay.transform, ds + new Vector2(41.6f, -17.55f), "车库木箱堆", zoneFrameSprite, new Vector2(0f, -0.65f));
+            CreateHidingSpot("Hide_KitchenShelf", downstairsGameplay.transform, ds + new Vector2(30f, 2.45f), "厨房中岛", zoneFrameSprite, new Vector2(0f, 0.75f));
 
             // Mom patrols the entrance before cooking in the kitchen.
             Transform momKitchenDoorway = CreatePoint("Doorway_Mom_Kitchen", downstairsGameplay.transform, ds + new Vector2(33.5f, 4.0f));
@@ -618,113 +633,6 @@ namespace HouseArrest.L3.Editor
                 var spot = go.GetComponent<L3_HidingSpot>() ?? go.AddComponent<L3_HidingSpot>();
                 spot.Configure(spotLabel);
             }
-        }
-
-        private static void RefineL2AirWalls(GameObject upstairsRoot, GameObject downstairsRoot)
-        {
-            if (downstairsRoot != null)
-            {
-                Transform awTf = downstairsRoot.transform.Find("AirWall");
-                Tilemap tm = awTf != null ? awTf.GetComponent<Tilemap>() : null;
-                TileBase wallTile = FindAnyTile(tm);
-                if (tm != null && wallTile != null)
-                {
-                    // Remove stray x=34 column protruding 1 tile into MeetingRoom/Hallway beside WashRoom & Kitchen
-                    for (int y = -2; y <= 2; y++) tm.SetTile(new Vector3Int(34, y, 0), null);
-                    for (int y = 5; y <= 12; y++) tm.SetTile(new Vector3Int(34, y, 0), null);
-                    for (int y = 15; y <= 16; y++) tm.SetTile(new Vector3Int(34, y, 0), null);
-
-                    // WashRoom <-> Kitchen horizontal dividing wall (visual y=7..10; previously only y=8)
-                    for (int x = 25; x <= 33; x++)
-                    {
-                        tm.SetTile(new Vector3Int(x, 9, 0), wallTile);
-                        tm.SetTile(new Vector3Int(x, 7, 0), wallTile);
-                    }
-
-                    // Kitchen <-> Hallway south dividing wall (visual y=-3..0; previously only y=-2)
-                    for (int x = 25; x <= 33; x++)
-                    {
-                        tm.SetTile(new Vector3Int(x, -1, 0), wallTile);
-                    }
-
-                    // Hallway <-> Garage dividing wall (visual y=-11..-8; keep doorway x=39..40 open)
-                    for (int x = 25; x <= 43; x++)
-                    {
-                        if (x == 39 || x == 40) continue;
-                        tm.SetTile(new Vector3Int(x, -9, 0), wallTile);
-                        tm.SetTile(new Vector3Int(x, -11, 0), wallTile);
-                    }
-
-                    // 1F North exterior wall (visual y=17..20; keep FrontDoor x=40..43 open)
-                    for (int x = 25; x <= 54; x++)
-                    {
-                        if (x == 33 || x == 34 || (x >= 40 && x <= 43)) continue;
-                        tm.SetTile(new Vector3Int(x, 17, 0), wallTile);
-                    }
-
-                    RebuildTilemapCollision(tm);
-                }
-            }
-
-            if (upstairsRoot != null)
-            {
-                Transform awTf = upstairsRoot.transform.Find("AirWall");
-                Tilemap tm = awTf != null ? awTf.GetComponent<Tilemap>() : null;
-                TileBase wallTile = FindAnyTile(tm);
-                if (tm != null && wallTile != null)
-                {
-                    // Missing vertical & south walls around DadTVRoom (matches TV Room Frame; doorway at x=-6, y=0..1)
-                    for (int y = -3; y <= 3; y++) tm.SetTile(new Vector3Int(-15, y, 0), wallTile);
-                    for (int x = -14; x <= -7; x++) tm.SetTile(new Vector3Int(x, -3, 0), wallTile);
-                    int[] tvRightYs = { -3, -2, -1, 2, 3, 4 };
-                    foreach (int y in tvRightYs) tm.SetTile(new Vector3Int(-6, y, 0), wallTile);
-
-                    // AliceRoom <-> StudyRoom dividing wall (visual y=6..9; previously only y=7)
-                    for (int x = 3; x <= 12; x++)
-                    {
-                        tm.SetTile(new Vector3Int(x, 8, 0), wallTile);
-                        tm.SetTile(new Vector3Int(x, 6, 0), wallTile);
-                    }
-
-                    // StudyRoom <-> PlayerRoom dividing wall (visual y=-2..1; previously only y=-1)
-                    for (int x = 3; x <= 12; x++)
-                    {
-                        tm.SetTile(new Vector3Int(x, 0, 0), wallTile);
-                    }
-
-                    // MainBedRoom <-> PrivateWashroom / DadTVRoom dividing wall (keep doorway x=-20..-19 open)
-                    for (int x = -21; x <= -7; x++)
-                    {
-                        if (x == -20 || x == -19) continue;
-                        tm.SetTile(new Vector3Int(x, 6, 0), wallTile);
-                        tm.SetTile(new Vector3Int(x, 4, 0), wallTile);
-                    }
-
-                    RebuildTilemapCollision(tm);
-                }
-            }
-        }
-
-        private static TileBase FindAnyTile(Tilemap tm)
-        {
-            if (tm == null) return null;
-            foreach (var pos in tm.cellBounds.allPositionsWithin)
-            {
-                TileBase t = tm.GetTile(pos);
-                if (t != null) return t;
-            }
-            return null;
-        }
-
-        private static void RebuildTilemapCollision(Tilemap tm)
-        {
-            if (tm == null) return;
-            tm.CompressBounds();
-            tm.RefreshAllTiles();
-            var tmCol = tm.GetComponent<TilemapCollider2D>();
-            if (tmCol != null) tmCol.ProcessTilemapChanges();
-            var comp = tm.GetComponent<CompositeCollider2D>();
-            if (comp != null) comp.GenerateGeometry();
         }
 
         private static void NormalizeL2FurnitureSortingOrders(Scene scene)
@@ -1006,13 +914,13 @@ namespace HouseArrest.L3.Editor
             go.AddComponent<L3_ItemPickup>().Configure(itemId, locationHint);
         }
 
-        private static void CreateHidingSpot(string name, Transform parent, Vector2 pos, string displayName, Sprite zoneFrameSprite)
+        private static void CreateHidingSpot(string name, Transform parent, Vector2 pos, string displayName, Sprite zoneFrameSprite, Vector2 sparkleOffset = default)
         {
-            var go = CreateZoneInteractable(name, parent, pos, new Vector2(1.5f, 1.15f), new Color(0.45f, 0.85f, 1f, 0.88f), zoneFrameSprite, $"躲藏:{displayName}");
+            var go = CreateZoneInteractable(name, parent, pos, new Vector2(1.5f, 1.15f), new Color(0.45f, 0.85f, 1f, 0.88f), zoneFrameSprite, $"躲藏:{displayName}", sparkleOffset);
             go.AddComponent<L3_HidingSpot>().Configure(displayName);
         }
 
-        private static GameObject CreateZoneInteractable(string name, Transform parent, Vector2 pos, Vector2 size, Color color, Sprite frameSprite, string label)
+        private static GameObject CreateZoneInteractable(string name, Transform parent, Vector2 pos, Vector2 size, Color color, Sprite frameSprite, string label, Vector2 sparkleOffset = default)
         {
             // Zero placeholder box! Uses a clean invisible trigger over L2's real furniture/doors
             // paired with the team's unified 4-frame pixel sparkle (InteractablePromptEffect_Pixel.prefab).
@@ -1024,7 +932,7 @@ namespace HouseArrest.L3.Editor
             col.isTrigger = true;
             col.size = size;
 
-            AttachPixelSparkleEffect(go.transform, detectRange: Mathf.Max(2.2f, Mathf.Max(size.x, size.y) * 0.85f));
+            AttachPixelSparkleEffect(go.transform, detectRange: Mathf.Max(2.2f, Mathf.Max(size.x, size.y) * 0.85f), localOffset: sparkleOffset);
             return go;
         }
 
@@ -1093,14 +1001,14 @@ namespace HouseArrest.L3.Editor
             return go;
         }
 
-        private static void AttachPixelSparkleEffect(Transform parent, float detectRange = 2.2f)
+        private static void AttachPixelSparkleEffect(Transform parent, float detectRange = 2.2f, Vector2 localOffset = default)
         {
             GameObject sparklePrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PixelSparklePrefabPath);
             if (sparklePrefab == null) return;
 
             GameObject fx = (GameObject)PrefabUtility.InstantiatePrefab(sparklePrefab, parent);
             fx.name = "SparklePrompt";
-            fx.transform.localPosition = Vector3.zero;
+            fx.transform.localPosition = localOffset;
             // Counter parent non-uniform scale so sparkle stays crisp
             Vector3 ps = parent.localScale;
             fx.transform.localScale = new Vector3(
