@@ -55,16 +55,35 @@ public static class GameUIFont
             ApplyFont(skin.verticalScrollbar, font);
         }
 
-        // Hover / active / focused states still swap the button background, but text stays the
-        // normal text color (no white text on mouse focus).
-        var button = skin.button;
-        if (button != null)
-        {
-            Color textColor = button.normal.textColor;
-            if (button.hover.textColor != textColor) button.hover.textColor = textColor;
-            if (button.active.textColor != textColor) button.active.textColor = textColor;
-            if (button.focused.textColor != textColor) button.focused.textColor = textColor;
-        }
+        // Hover / active / focused states still swap the background, but text keeps its normal
+        // color (no white/black text when the mouse hovers over a control).
+        KeepTextColor(skin.button);
+        KeepTextColor(skin.box);
+        KeepTextColor(skin.label);
+    }
+
+    /// <summary>
+    /// Copies the style's normal text color to every interactive state so a label, box or button
+    /// does not recolor its text when the mouse hovers or presses it. Call this on every custom
+    /// GUIStyle that overrides normal.textColor (GUI.Label also uses hover/active states in
+    /// Unity's IMGUI, so setting only normal.textColor turns text white on hover).
+    /// </summary>
+    public static GUIStyle KeepTextColor(GUIStyle style)
+    {
+        if (style == null) return style;
+        CopyTextColor(style.normal, style.hover);
+        CopyTextColor(style.normal, style.active);
+        CopyTextColor(style.normal, style.focused);
+        CopyTextColor(style.onNormal, style.onHover);
+        CopyTextColor(style.onNormal, style.onActive);
+        CopyTextColor(style.onNormal, style.onFocused);
+        return style;
+    }
+
+    private static void CopyTextColor(GUIStyleState from, GUIStyleState to)
+    {
+        if (from == null || to == null) return;
+        if (to.textColor != from.textColor) to.textColor = from.textColor;
     }
 
     private static void ApplyFont(GUIStyle style, Font font)

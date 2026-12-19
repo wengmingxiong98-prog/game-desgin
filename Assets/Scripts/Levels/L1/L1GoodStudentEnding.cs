@@ -216,24 +216,24 @@ public sealed class L1GoodStudentEnding : MonoBehaviour
 
     private void DrawEndingView(Rect panel, float s)
     {
-        var titleStyle = new GUIStyle(GUI.skin.label)
+        var titleStyle = GameUIFont.KeepTextColor(new GUIStyle(GUI.skin.label)
         {
             fontSize = Mathf.Max(1, Mathf.RoundToInt(titleFontSize * s)),
             fontStyle = FontStyle.Bold,
             alignment = TextAnchor.MiddleCenter,
             clipping = TextClipping.Clip,
             normal = { textColor = titleColor }
-        };
+        });
         GUI.Label(new Rect(panel.x + 30f * s, panel.y + titleTop * s, panel.width - 60f * s, 46f * s),
             endingTitle, titleStyle);
 
-        var bodyStyle = new GUIStyle(GUI.skin.label)
+        var bodyStyle = GameUIFont.KeepTextColor(new GUIStyle(GUI.skin.label)
         {
             fontSize = Mathf.Max(1, Mathf.RoundToInt(endingBodyFontSize * s)),
             alignment = TextAnchor.MiddleCenter,
             wordWrap = true,
             normal = { textColor = bodyColor }
-        };
+        });
         GUI.Label(new Rect(panel.x + 50f * s, panel.y + endingBodyTop * s,
                 panel.width - 100f * s, endingBodyHeight * s),
             endingDescription, bodyStyle);
@@ -262,14 +262,14 @@ public sealed class L1GoodStudentEnding : MonoBehaviour
             GUI.Box(rect, GUIContent.none);
         GUI.color = oldColor;
 
-        var style = new GUIStyle(GUI.skin.label)
+        var style = GameUIFont.KeepTextColor(new GUIStyle(GUI.skin.label)
         {
             fontSize = Mathf.Max(1, Mathf.RoundToInt(buttonFontSize * s)),
             fontStyle = FontStyle.Bold,
             alignment = TextAnchor.MiddleCenter,
             clipping = TextClipping.Clip,
             normal = { textColor = buttonTextColor }
-        };
+        });
         GUI.Label(new Rect(rect.x, rect.y, rect.width, rect.height), label, style);
 
         if (!navigating && GUI.Button(rect, GUIContent.none, GUIStyle.none))

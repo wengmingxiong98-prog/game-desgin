@@ -54,8 +54,6 @@ public sealed class InteractablePromptEffect : MonoBehaviour
     [Header("Gating")]
     [SerializeField] private bool hideWhenUIBlocked = true;
 
-    private static readonly Color CreamText = new Color32(255, 232, 185, 255);
-
     private Camera worldCamera;
     private AlexMovement nearbyPlayer;
     private float appearTime;
@@ -79,7 +77,9 @@ public sealed class InteractablePromptEffect : MonoBehaviour
         EditorPreviewAll = false;
         EditorPreviewTarget = null;
     }
-    private bool IsEditorPreviewForced => EditorPreviewAll || (EditorPreviewTarget != null && EditorPreviewTarget == this);
+    private bool IsEditorPreviewForced => !Application.isPlaying && (EditorPreviewAll || (EditorPreviewTarget != null && EditorPreviewTarget == this));
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetEditorPreviewOnPlay() { EditorPreviewAll = false; EditorPreviewTarget = null; }
 #endif
     private bool IsPreviewForced
     {
@@ -243,25 +243,36 @@ public sealed class InteractablePromptEffect : MonoBehaviour
         if (showPrompt)
         {
             GUI.color = oldColor;
-            var style = new GUIStyle(GUI.skin.label)
+            var style = GameUIFont.KeepTextColor(new GUIStyle(GUI.skin.label)
             {
                 fontSize = Mathf.Max(1, Mathf.RoundToInt(promptFontSize * s)),
+                fontStyle = FontStyle.Bold,
                 alignment = TextAnchor.MiddleCenter,
-                normal = { textColor = CreamText }
-            };
+                clipping = TextClipping.Clip,
+                normal = { textColor = new Color32(58, 37, 24, 255) }
+            });
             float contentW = Mathf.Max(36f, shownPrompt.Length * promptFontSize * 0.78f + 18f);
             float labelW = contentW * s;
             float labelH = 24f * s;
             float labelY = (Screen.height - screen.y) + promptLabelOffset.y * s + bob;
             var labelRect = new Rect(x - labelW * 0.5f, labelY - labelH * 0.5f, labelW, labelH);
 
-            var oldBg = GUI.backgroundColor;
-            GUI.backgroundColor = new Color(0.12f, 0.08f, 0.05f, 0.72f);
-            GUI.Box(labelRect, GUIContent.none);
-            GUI.backgroundColor = oldBg;
+            // Custom pixel keycap (cream fill + dark-brown border), matching the bottom blue prompt's keycap.
+            DrawPixelKeycap(labelRect, s);
             GUI.Label(labelRect, shownPrompt, style);
         }
         GUI.color = oldColor;
+    }
+
+    private static void DrawPixelKeycap(Rect rect, float s)
+    {
+        Color old = GUI.color;
+        float border = Mathf.Max(2f, 2f * s);
+        GUI.color = new Color32(58, 37, 24, 255);
+        GUI.DrawTexture(rect, Texture2D.whiteTexture);
+        GUI.color = new Color32(255, 236, 196, 255);
+        GUI.DrawTexture(new Rect(rect.x + border, rect.y + border, rect.width - 2f * border, rect.height - 2f * border), Texture2D.whiteTexture);
+        GUI.color = old;
     }
 
     private static AlexMovement FindActivePlayer()

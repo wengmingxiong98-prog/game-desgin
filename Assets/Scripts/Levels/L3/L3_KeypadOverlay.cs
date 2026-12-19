@@ -121,14 +121,14 @@ namespace HouseArrest.L3
             DrawRotatedPanel(panel, panelTexture);
 
             // Header: title + close button
-            var titleStyle = new GUIStyle(GUI.skin.label)
+            var titleStyle = GameUIFont.KeepTextColor(new GUIStyle(GUI.skin.label)
             {
                 fontSize = Mathf.Max(1, Mathf.RoundToInt(23f * s)),
                 fontStyle = FontStyle.Bold,
                 alignment = TextAnchor.MiddleLeft,
                 clipping = TextClipping.Clip,
                 normal = { textColor = TitleColor }
-            };
+            });
             GUI.Label(new Rect(panel.x + 28f * s, panel.y + 26f * s, panel.width - 150f * s, 46f * s), _title ?? "输入密码", titleStyle);
 
             Rect closeRect = new Rect(panel.xMax - 132f * s, panel.y + 22f * s, 108f * s, 40f * s);
@@ -137,12 +137,12 @@ namespace HouseArrest.L3
             // Hint
             if (!string.IsNullOrEmpty(_hint))
             {
-                var hintStyle = new GUIStyle(GUI.skin.label)
+                var hintStyle = GameUIFont.KeepTextColor(new GUIStyle(GUI.skin.label)
                 {
                     fontSize = Mathf.Max(1, Mathf.RoundToInt(14f * s)),
                     wordWrap = true,
                     normal = { textColor = InkColor }
-                };
+                });
                 GUI.Label(new Rect(panel.x + 30f * s, panel.y + 84f * s, panel.width - 60f * s, 44f * s), "线索：" + _hint, hintStyle);
             }
 
@@ -157,24 +157,24 @@ namespace HouseArrest.L3
             }
             else GUI.Box(codeRect, GUIContent.none);
 
-            var codeStyle = new GUIStyle(GUI.skin.label)
+            var codeStyle = GameUIFont.KeepTextColor(new GUIStyle(GUI.skin.label)
             {
                 fontSize = Mathf.Max(1, Mathf.RoundToInt(28f * s)),
                 fontStyle = FontStyle.Bold,
                 alignment = TextAnchor.MiddleCenter,
                 normal = { textColor = new Color32(255, 255, 255, 255) }
-            };
+            });
             GUI.Label(codeRect, string.IsNullOrEmpty(_entered) ? "- - - -" : _entered, codeStyle);
 
             if (!string.IsNullOrEmpty(_feedback))
             {
-                var fbStyle = new GUIStyle(GUI.skin.label)
+                var fbStyle = GameUIFont.KeepTextColor(new GUIStyle(GUI.skin.label)
                 {
                     fontSize = Mathf.Max(1, Mathf.RoundToInt(15f * s)),
                     fontStyle = FontStyle.Bold,
                     alignment = TextAnchor.MiddleCenter,
                     normal = { textColor = new Color(0.8f, 0.16f, 0.12f, 1f) }
-                };
+                });
                 GUI.Label(new Rect(panel.x + 20f * s, panel.y + 208f * s, panel.width - 40f * s, 28f * s), _feedback, fbStyle);
             }
 
@@ -214,13 +214,13 @@ namespace HouseArrest.L3
             }
             else GUI.Box(rect, GUIContent.none);
 
-            var style = new GUIStyle(GUI.skin.label)
+            var style = GameUIFont.KeepTextColor(new GUIStyle(GUI.skin.label)
             {
                 fontSize = Mathf.Max(1, Mathf.RoundToInt((label.Length > 1 ? 17f : 24f) * s)),
                 fontStyle = FontStyle.Bold,
                 alignment = TextAnchor.MiddleCenter,
                 normal = { textColor = focused ? Color.white : InkColor }
-            };
+            });
             GUI.Label(rect, label, style);
             return GUI.Button(rect, GUIContent.none, GUIStyle.none);
         }
@@ -246,13 +246,13 @@ namespace HouseArrest.L3
                 float icon = 22f * s;
                 GUI.DrawTexture(new Rect(rect.x + 12f * s, rect.center.y - icon * 0.5f, icon, icon), closeIcon, ScaleMode.ScaleToFit, true);
             }
-            var style = new GUIStyle(GUI.skin.label)
+            var style = GameUIFont.KeepTextColor(new GUIStyle(GUI.skin.label)
             {
                 fontSize = Mathf.Max(1, Mathf.RoundToInt(16f * s)),
                 fontStyle = FontStyle.Bold,
                 alignment = TextAnchor.MiddleCenter,
                 normal = { textColor = darkText ? CreamColor : InkColor }
-            };
+            });
             GUI.Label(rect, label, style);
             if (GUI.Button(rect, GUIContent.none, GUIStyle.none))
             {

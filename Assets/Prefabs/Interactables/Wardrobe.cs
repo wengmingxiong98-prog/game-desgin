@@ -385,6 +385,9 @@ public sealed class Wardrobe : MonoBehaviour, IResumePart
         GUI.depth = 10;
         GameUIFont.Apply(); if (SearchContainerUI.IsOpen || CraftingUI.IsOpen || SearchUIState.InteractionBlocked)
             return;
+        // When a world prompt effect exists the shared HUD interaction prompt is used instead of this legacy box.
+        if (GetComponent<InteractablePromptEffect>() != null)
+            return;
 
         string text = Prompt;
         if (string.IsNullOrEmpty(text))

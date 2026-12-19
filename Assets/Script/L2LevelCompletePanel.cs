@@ -22,6 +22,9 @@ public sealed class L2LevelCompletePanel : MonoBehaviour
     [SerializeField] private Texture2D filledStarTexture;
     [SerializeField] private Texture2D emptyStarTexture;
 
+    [Header("Social-Death Cutscene (shown before rating)")]
+    [SerializeField] private Texture2D cutsceneTexture; // L2_Dad_Doge
+
     [Header("Rules")]
     [Tooltip("逃脱用时不超过这个秒数得一颗星。")]
     [SerializeField] private float timeTargetSeconds = 300f;
@@ -34,9 +37,9 @@ public sealed class L2LevelCompletePanel : MonoBehaviour
     bool navigating;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void ResetStatics() { Completed = false; }
+    static void ResetStatics() { Completed = false; LevelCompleteCutscene.Reset(); }
 
-    void Awake() { instance = this; Completed = false; SearchUIState.InteractionBlocked = false; TimeTargetSeconds = timeTargetSeconds; }
+    void Awake() { instance = this; Completed = false; SearchUIState.InteractionBlocked = false; TimeTargetSeconds = timeTargetSeconds; LevelCompleteCutscene.Reset(); }
 
     /// <summary>Called by L2FrontDoorRoute when the player gets out.</summary>
     public static void Complete(string how)
@@ -51,12 +54,21 @@ public sealed class L2LevelCompletePanel : MonoBehaviour
         stars = 1 + (neverCaught ? 1 : 0) + (seconds <= target ? 1 : 0);
         GameSession.RecordLevelTime(2, seconds);
         LevelProgress.CompleteLevel(2, stars);
+        LevelCompleteCutscene.Show(instance != null ? instance.cutsceneTexture : null);
     }
 
     void OnGUI()
     {
         GUI.depth = -100;
         GameUIFont.Apply(); if (!Completed) return;
+
+        // Social-death cutscene first; the star-rating panel appears after it is dismissed.
+        if (LevelCompleteCutscene.IsShowing)
+        {
+            LevelCompleteCutscene.Draw();
+            return;
+        }
+
         float s = Mathf.Clamp(Screen.height / 720f, 0.8f, 3f);
         var old = GUI.color;
         GUI.color = new Color(0, 0, 0, .68f); GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), Texture2D.whiteTexture); GUI.color = old;
@@ -111,11 +123,11 @@ public sealed class L2LevelCompletePanel : MonoBehaviour
         if (!navigating && GUI.Button(r, GUIContent.none, GUIStyle.none)) click();
     }
 
-    static GUIStyle Style(int size, float s, Color c, bool bold) => new GUIStyle(GUI.skin.label)
+    static GUIStyle Style(int size, float s, Color c, bool bold) => GameUIFont.KeepTextColor(new GUIStyle(GUI.skin.label)
     {
         fontSize = Mathf.Max(1, Mathf.RoundToInt(size * s)), fontStyle = bold ? FontStyle.Bold : FontStyle.Normal,
         alignment = TextAnchor.MiddleCenter, clipping = TextClipping.Clip, normal = { textColor = c }
-    };
+    });
 
     static string Clock(float t) { int v = Mathf.Max(0, Mathf.RoundToInt(t)); return (v / 60).ToString("00") + ":" + (v % 60).ToString("00"); }
 }

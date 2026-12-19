@@ -140,8 +140,8 @@ public sealed class L1CraftingDesk : MonoBehaviour
         if (nearbyPlayer == null || inventory == null) return;
 
         string text = IsStudyUnlocked()
-            ? studyPromptText + "    E  使用制作台"
-            : (inventory.HasHanger ? "E  使用制作台" : "E  使用制作台（需要材料）");
+            ? studyPromptText + "    E  合成"
+            : (inventory.HasHanger ? "E  合成" : "E  合成（需要材料）");
         var style = new GUIStyle(GUI.skin.box)
         {
             fontSize = 20,

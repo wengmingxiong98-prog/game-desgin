@@ -83,22 +83,22 @@ public sealed class SearchHud : MonoBehaviour
         float iconH = headerIconSize.y * s;
         DrawIcon(backpackIcon, new Rect(barRect.x + padding * s, headerY + (headerHeight * s - iconH) * 0.5f, iconW, iconH));
 
-        var titleStyle = new GUIStyle(GUI.skin.label)
+        var titleStyle = GameUIFont.KeepTextColor(new GUIStyle(GUI.skin.label)
         {
             fontSize = Mathf.Max(1, Mathf.RoundToInt(titleFontSize * s)),
             fontStyle = FontStyle.Bold,
             alignment = TextAnchor.MiddleLeft,
             normal = { textColor = titleColor }
-        };
+        });
         GUI.Label(new Rect(barRect.x + (padding + 26f) * s, headerY, barRect.width * 0.55f, headerHeight * s),
             "背包 " + inventory.UsedSlots + "/" + capacity, titleStyle);
 
-        var hintStyle = new GUIStyle(GUI.skin.label)
+        var hintStyle = GameUIFont.KeepTextColor(new GUIStyle(GUI.skin.label)
         {
             fontSize = Mathf.Max(1, Mathf.RoundToInt(hintFontSize * s)),
             alignment = TextAnchor.MiddleRight,
             normal = { textColor = new Color(1f, 1f, 1f, 0.66f) }
-        };
+        });
         GUI.Label(new Rect(barRect.x + barRect.width - (padding + 62f) * s, headerY, 60f * s, headerHeight * s),
             "Tab/B", hintStyle);
 
@@ -152,12 +152,12 @@ public sealed class SearchHud : MonoBehaviour
                     string name = SearchItemDatabase.Instance != null
                         ? SearchItemDatabase.Instance.GetDisplayName(item)
                         : SearchItemNames.DisplayName(item);
-                    var itemStyle = new GUIStyle(GUI.skin.label)
+                    var itemStyle = GameUIFont.KeepTextColor(new GUIStyle(GUI.skin.label)
                     {
                         fontSize = Mathf.Max(1, Mathf.RoundToInt(12f * s)),
                         alignment = TextAnchor.MiddleCenter,
                         normal = { textColor = DarkBrownText }
-                    };
+                    });
                     GUI.Label(slotRect, name, itemStyle);
                 }
             }

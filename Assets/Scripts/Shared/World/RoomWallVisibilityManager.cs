@@ -260,14 +260,6 @@ public sealed class RoomWallVisibilityManager : MonoBehaviour
             : (Vector2)player.transform.position;
     }
 
-    private static Vector2 CharacterFootPoint(AlexMovement player)
-    {
-        var collider = player != null ? player.GetComponent<Collider2D>() : null;
-        return collider != null
-            ? new Vector2(collider.bounds.center.x, collider.bounds.min.y + .04f)
-            : (Vector2)player.transform.position;
-    }
-
     private void RestoreAllWalls()
     {
         for (int i = 0; i < allWalls.Count; i++)
