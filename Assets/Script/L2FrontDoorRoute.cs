@@ -166,6 +166,7 @@ public sealed class L2FrontDoorRoute : MonoBehaviour
             if (distance < bestDistance) { bestDistance = distance; best = door; }
         }
         if (best == null) return;
+        if (best.UnavailableInLevel2) { Notify("本关未开放。"); return; }
         if (!GameTestMode.AllConditionsTrue)
         {
             if (best.isLocked) { Notify("This door is locked."); return; }

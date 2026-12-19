@@ -190,7 +190,12 @@ public sealed class L2DadAI : MonoBehaviour, IL2Parent
                 Vector2 me = transform.position;
                 var decision = pursuit.Decide(sees, Vector2.Distance(me, pursuit.Target), catchDistance, Time.time, loseSightTime);
                 if (decision == ParentPursuit.Action.Catch) { EnterCatch(); break; }
-                if (decision == ParentPursuit.Action.Chase) { path.Clear(); Move(pursuit.Target, chaseSpeed); }
+                if (decision == ParentPursuit.Action.Chase &&
+                    !FirstObstacle(me, (pursuit.Target - me).normalized, Vector2.Distance(me, pursuit.Target), out _))
+                {
+                    path.Clear();
+                    Move(pursuit.Target, chaseSpeed);
+                }
                 else if (decision == ParentPursuit.Action.Investigate) { animator.SetBool("IsChasing", false); EnterInvestigate(pursuit.Target); }
                 else
                 {
@@ -335,6 +340,29 @@ public sealed class L2DadAI : MonoBehaviour, IL2Parent
     // ---- senses ----
     float ViewRange => ParentPursuit.Range(viewDistance, state == State.Chase);
 
+    // The seated sprite is translated and rotated independently of the pathfinding root.
+    Vector2 SightOrigin => body != null ? (Vector2)body.bounds.center : (Vector2)transform.position;
+    Vector2 SightDirection => state == State.WatchTV && tv != null
+        ? ((Vector2)tv.position - SightOrigin).normalized : facing;
+
+    readonly List<RaycastHit2D> hits = new List<RaycastHit2D>(16);
+    bool FirstObstacle(Vector2 origin, Vector2 direction, float range, out float distance)
+    {
+        distance = range;
+        var filter = new ContactFilter2D { useTriggers = false };
+        Physics2D.Raycast(origin, direction, filter, hits, range);
+        foreach (var hit in hits)
+        {
+            if (hit.collider == playerCollider || hit.transform.IsChildOf(transform)) continue;
+            if (!L2Floors.CountsOn(hit.collider, floor)) continue;
+            // Allow leaving a seat or furniture footprint that contains the starting point.
+            if (hit.fraction == 0 && hit.collider.OverlapPoint(origin)) continue;
+            distance = hit.distance;
+            return true;
+        }
+        return false;
+    }
+
     bool CanSeePlayer()
     {
         if (GameTestMode.NpcAggroDisabled) return false;
@@ -342,18 +370,11 @@ public sealed class L2DadAI : MonoBehaviour, IL2Parent
         if (state == State.Doze) return false;                                         // asleep
         Vector2 target = playerCollider.bounds.center;
         if (state == State.WatchTV && tvBlindSpot != null && tvBlindSpot.OverlapPoint(target)) return false;   // behind the sofa
-        Vector2 origin = transform.position;
+        Vector2 origin = SightOrigin;
         Vector2 offset = target - origin;
         float distance = offset.magnitude;
-        if (!ParentPursuit.InView(facing, offset, ViewRange, viewAngle * .5f, catchDistance)) return false;
-        if (distance < .001f) return true;
-        foreach (var hit in Physics2D.RaycastAll(origin, offset / distance, distance))
-        {
-            if (hit.collider.isTrigger || hit.collider == playerCollider || hit.transform.IsChildOf(transform)) continue;
-            if (!L2Floors.CountsOn(hit.collider, floor)) continue;
-            return false;
-        }
-        return true;
+        if (!ParentPursuit.InView(SightDirection, offset, ViewRange, viewAngle * .5f, catchDistance)) return false;
+        return distance < .001f || !FirstObstacle(origin, offset / distance, distance, out _);
     }
 
     // ---- movement / animation (same rules as Mom: opens unlocked doors, never locked ones) ----
@@ -399,8 +420,18 @@ public sealed class L2DadAI : MonoBehaviour, IL2Parent
     {
         Vector2 position = transform.position;
         Vector2 next = Vector2.MoveTowards(position, target, speed * Time.deltaTime);
-        if ((next - position).sqrMagnitude > 0) Face(next - position);
-        transform.position = next;
+        Vector2 step = next - position;
+        if (step.sqrMagnitude > 0)
+        {
+            Face(step);
+            if (FirstObstacle(position, step.normalized, step.magnitude + .01f, out _))
+            {
+                path.Clear();
+                SetSpeed(0);
+                return;
+            }
+        }
+        transform.position = new Vector3(next.x, next.y, transform.position.z);
         SetSpeed(speed);
     }
 
@@ -468,16 +499,10 @@ public sealed class L2DadAI : MonoBehaviour, IL2Parent
     {
         if (cone == null) return;
         cone.enabled = player.CurrentFloor == floor && state != State.Doze;
-        const int segments = 14;
-        float range = ViewRange;
-        cone.positionCount = segments + 2;
-        Vector3 origin = transform.position;
-        cone.SetPosition(0, origin);
-        for (int i = 0; i <= segments; i++)
-        {
-            float angle = -viewAngle * .5f + viewAngle * i / segments;
-            cone.SetPosition(i + 1, origin + (Vector3)((Vector2)(Quaternion.Euler(0, 0, angle) * facing) * range));
-        }
+        if (!cone.enabled) return;
+        Vector3 origin = SightOrigin;
+        origin.z = transform.position.z;
+        ParentVisionCone.Draw(cone, origin, SightDirection, viewAngle * .5f, ViewRange);
         // Dad's cone is blue-ish (Mom's is yellow); red when he sees the player.
         var color = state == State.Chase || sees ? new Color(1, .25f, .2f, .9f)
             : state == State.Investigate || state == State.Alert ? new Color(1, .6f, .1f, .85f) : new Color(.4f, .75f, 1f, .6f);

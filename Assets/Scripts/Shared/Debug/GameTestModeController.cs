@@ -115,7 +115,7 @@ public sealed class GameTestModeController : MonoBehaviour
         doorSnaps.Clear();
         foreach (var door in UnityEngine.Object.FindObjectsByType<DoorController>(FindObjectsInactive.Include, FindObjectsSortMode.None))
         {
-            if (door == null) continue;
+            if (door == null || door.UnavailableInLevel2) continue;
             doorSnaps[door] = new DoorSnapshot
             {
                 isLocked = door.isLocked,

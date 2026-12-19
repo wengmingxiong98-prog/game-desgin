@@ -393,16 +393,8 @@ public sealed class L2MomAI : MonoBehaviour, IL2Parent
     {
         if (cone == null) return;
         cone.enabled = player.CurrentFloor == floor;
-        const int segments = 10;
-        float range = ViewRange;
-        cone.positionCount = segments + 2;
-        Vector3 origin = transform.position;
-        cone.SetPosition(0, origin);
-        for (int i = 0; i <= segments; i++)
-        {
-            float angle = -viewAngle * .5f + viewAngle * i / segments;
-            cone.SetPosition(i + 1, origin + (Vector3)((Vector2)(Quaternion.Euler(0, 0, angle) * facing) * range));
-        }
+        if (!cone.enabled) return;
+        ParentVisionCone.Draw(cone, transform.position, facing, viewAngle * .5f, ViewRange);
         var color = state == State.Chase || sees ? new Color(1, .25f, .2f, .9f)
             : state == State.Investigate || state == State.Alert ? new Color(1, .6f, .1f, .85f) : new Color(1, .9f, .3f, .6f);
         cone.startColor = cone.endColor = color;

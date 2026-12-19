@@ -55,6 +55,26 @@ public sealed class ParentPursuit
     }
 }
 
+// Visual outline only. Each level still checks line of sight before detection.
+public static class ParentVisionCone
+{
+    public static void Draw(LineRenderer line, Vector3 origin, Vector2 facing, float halfAngle, float range)
+    {
+        const int segments = 14;
+        Vector2 forward = facing.sqrMagnitude > .000001f ? facing.normalized : Vector2.down;
+        line.loop = true;
+        line.useWorldSpace = true;
+        line.positionCount = segments + 2;
+        line.SetPosition(0, origin);
+        for (int i = 0; i <= segments; i++)
+        {
+            float angle = halfAngle * (2f * i / segments - 1f);
+            Vector2 ray = Quaternion.Euler(0f, 0f, angle) * forward;
+            line.SetPosition(i + 1, origin + (Vector3)(ray * range));
+        }
+    }
+}
+
 public static class NpcHearing
 {
     public static bool Hears(bool noisy, float distance, float radius) =>

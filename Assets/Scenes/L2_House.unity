@@ -5135,7 +5135,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &125007253
 Transform:
   m_ObjectHideFlags: 0
@@ -28838,7 +28838,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &318220886
 Transform:
   m_ObjectHideFlags: 0
@@ -42955,7 +42955,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &586359153
 Transform:
   m_ObjectHideFlags: 0
@@ -58643,7 +58643,8 @@ Transform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 1617076877}
   m_Father: {fileID: 546996772}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &846265448
@@ -75029,7 +75030,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1035520452
 Transform:
   m_ObjectHideFlags: 0
@@ -78844,7 +78845,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 2702355429435706002, guid: 16c6621cd9598a648b4334973e66f2cd, type: 3}
       propertyPath: m_Name
-      value: "Door_AliceRoom (\u9700\u7B80\u6613\u5F00\u9501\u5668)"
+      value: "Door_AliceRoom (\u672C\u5173\u672A\u5F00\u653E)"
       objectReference: {fileID: 0}
     - target: {fileID: 3470760737063585785, guid: 16c6621cd9598a648b4334973e66f2cd, type: 3}
       propertyPath: isOpen
@@ -78852,11 +78853,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3470760737063585785, guid: 16c6621cd9598a648b4334973e66f2cd, type: 3}
       propertyPath: isLocked
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 3470760737063585785, guid: 16c6621cd9598a648b4334973e66f2cd, type: 3}
       propertyPath: needsLockpick
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3470760737063585785, guid: 16c6621cd9598a648b4334973e66f2cd, type: 3}
       propertyPath: compactOpenVisual
@@ -89293,7 +89294,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1290739032
 Transform:
   m_ObjectHideFlags: 0
@@ -90620,7 +90621,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 2702355429435706002, guid: 16c6621cd9598a648b4334973e66f2cd, type: 3}
       propertyPath: m_Name
-      value: "Door_ParentsRoom (\u4E3B\u5367 \xB7 \u9700\u7B80\u6613\u5F00\u9501\u5668)"
+      value: "Door_ParentsRoom (\u672C\u5173\u672A\u5F00\u653E)"
       objectReference: {fileID: 0}
     - target: {fileID: 3470760737063585785, guid: 16c6621cd9598a648b4334973e66f2cd, type: 3}
       propertyPath: isOpen
@@ -90628,11 +90629,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3470760737063585785, guid: 16c6621cd9598a648b4334973e66f2cd, type: 3}
       propertyPath: isLocked
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 3470760737063585785, guid: 16c6621cd9598a648b4334973e66f2cd, type: 3}
       propertyPath: needsLockpick
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3470760737063585785, guid: 16c6621cd9598a648b4334973e66f2cd, type: 3}
       propertyPath: compactOpenVisual
@@ -102924,12 +102925,12 @@ Transform:
   m_GameObject: {fileID: 1617076876}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 30, y: 2.5499992, z: 0}
+  m_LocalPosition: {x: 28.72366, y: 4.3704292, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1960523434}
-  m_Father: {fileID: 1988325489}
+  m_Father: {fileID: 843910217}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!156049354 &1617076878
 Grid:
@@ -109712,7 +109713,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1808897781
 Transform:
   m_ObjectHideFlags: 0
@@ -119078,7 +119079,7 @@ TilemapRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: -1451792905
   m_SortingLayer: 1
-  m_SortingOrder: -2816
+  m_SortingOrder: -2836
   m_MaskInteraction: 0
   m_ChunkSize: {x: 32, y: 32, z: 32}
   m_ChunkCullingBounds: {x: 1.1990291, y: 1.1116505, z: 0}
@@ -120147,7 +120148,6 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 1617076877}
   - {fileID: 2122760967}
   - {fileID: 1136213459}
   - {fileID: 1262681795}
@@ -123128,7 +123128,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3470760737063585785, guid: 16c6621cd9598a648b4334973e66f2cd, type: 3}
       propertyPath: isLocked
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 3470760737063585785, guid: 16c6621cd9598a648b4334973e66f2cd, type: 3}
       propertyPath: openSprite
@@ -123140,10 +123140,6 @@ PrefabInstance:
       objectReference: {fileID: 3690376339112375621, guid: 1365df318cc9100418041a47b548e64c, type: 3}
     - target: {fileID: 3470760737063585785, guid: 16c6621cd9598a648b4334973e66f2cd, type: 3}
       propertyPath: requiredItem
-      value: Lockpick Kit
-      objectReference: {fileID: 0}
-    - target: {fileID: 3470760737063585785, guid: 16c6621cd9598a648b4334973e66f2cd, type: 3}
-      propertyPath: solidCollider
       value: 
       objectReference: {fileID: 0}
     - target: {fileID: 3470760737063585785, guid: 16c6621cd9598a648b4334973e66f2cd, type: 3}
@@ -123549,7 +123545,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &2023844964
 Transform:
   m_ObjectHideFlags: 0

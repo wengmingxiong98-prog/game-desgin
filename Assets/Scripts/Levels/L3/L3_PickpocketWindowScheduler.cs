@@ -608,19 +608,6 @@ namespace HouseArrest.L3
             MoveStepToward(_investigateTarget, moveSpeed * 1.3f, advanceOnBlock: false);
         }
 
-        private float RaycastWallDistance(Vector2 origin, Vector2 dir, float maxDistance)
-        {
-            int hitCount = Physics2D.Raycast(origin, dir, _sightFilter, _sightHits, maxDistance);
-            float nearest = maxDistance;
-            for (int i = 0; i < hitCount; i++)
-            {
-                var col = _sightHits[i].collider;
-                if (col == null || col.transform.IsChildOf(transform) || col.CompareTag(L3_Constants.PlayerTag)) continue;
-                if (_sightHits[i].distance < nearest) nearest = _sightHits[i].distance;
-            }
-            return nearest;
-        }
-
         private void UpdateVisionConeVisual()
         {
             if (visionConeLine == null) return;
@@ -632,22 +619,7 @@ namespace HouseArrest.L3
                 return;
             }
 
-            const int segments = 12;
-            visionConeLine.positionCount = segments + 2;
-            Vector3 origin = transform.position;
-            visionConeLine.SetPosition(0, origin);
-
-            Vector2 forward = _facingDirection.sqrMagnitude > 0.001f ? _facingDirection.normalized : Vector2.down;
-            float baseDeg = Mathf.Atan2(forward.y, forward.x) * Mathf.Rad2Deg;
-
-            for (int i = 0; i <= segments; i++)
-            {
-                float t = (float)i / segments;
-                float rad = (baseDeg - visionHalfAngle + t * (visionHalfAngle * 2f)) * Mathf.Deg2Rad;
-                Vector2 dir = new Vector2(Mathf.Cos(rad), Mathf.Sin(rad));
-                float rayDist = RaycastWallDistance(origin, dir, ViewRange);
-                visionConeLine.SetPosition(i + 1, origin + (Vector3)(dir * rayDist));
-            }
+            ParentVisionCone.Draw(visionConeLine, transform.position, _facingDirection, visionHalfAngle, ViewRange);
 
             Color coneCol = (_phase == ParentPhase.Investigating || _phase == ParentPhase.Alert || _phase == ParentPhase.Chase || _phase == ParentPhase.Catch)
                 ? alertConeColor : patrolConeColor;

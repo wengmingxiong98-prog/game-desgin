@@ -70,8 +70,13 @@ public class DoorController : MonoBehaviour
         ApplyDoorState();
     }
 
+    // These rooms belong to the next level even when the same door prefab is reused.
+    public bool UnavailableInLevel2 => gameObject.scene.name == "L2_House" &&
+        (name == "Garage_Door" || name.StartsWith("Door_ParentsRoom") || name.StartsWith("Door_AliceRoom"));
+
     public void TryToggleDoor()
     {
+        if (UnavailableInLevel2) return;
         if (!GameTestMode.AllConditionsTrue)
         {
             if (needsLockpick) return;   // the player's E handler consumes a Lockpick first and clears this
