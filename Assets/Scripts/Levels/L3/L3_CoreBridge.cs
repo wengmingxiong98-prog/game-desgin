@@ -12,8 +12,28 @@ using UnityEngine;
 
 namespace HouseArrest.L3
 {
-    public class L3_CoreBridge : MonoBehaviour
+    public class L3_CoreBridge : MonoBehaviour, IResumePart
     {
+        void IResumePart.Transfer(ResumeRecord d)
+        {
+            d.Field(nameof(activeCharacter), ref activeCharacter);
+            d.Field(nameof(_remainingChances), ref _remainingChances);
+            d.Field(nameof(_alexMischiefChargesRemaining), ref _alexMischiefChargesRemaining);
+            d.Field(nameof(_remainingPartySeconds), ref _remainingPartySeconds);
+            d.Clock(nameof(_captureGraceUntil), ref _captureGraceUntil);
+            d.Field(nameof(_pendingUpstairsAlert), ref _pendingUpstairsAlert);
+            d.Clock(nameof(_upstairsAlertExpires), ref _upstairsAlertExpires);
+            d.Items(nameof(_inventory), _inventory);
+            d.Items(nameof(_safeBox), _safeBox);
+            d.Items(nameof(_confiscatedSafe), _confiscatedSafe);
+            var flags = new List<string>(_flags);
+            d.Field("flags", ref flags);
+            if (!d.reading) return;
+            _flags.Clear();
+            _flags.UnionWith(flags);
+            foreach (var flag in flags) OnFlagChanged?.Invoke(flag);
+        }
+
         [Header("Configuration")]
         [SerializeField] private L3_LevelConfig config;
 

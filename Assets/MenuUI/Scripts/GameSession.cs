@@ -6,6 +6,8 @@ namespace HouseArrest.MenuUI
     public static class GameSession
     {
         public static CharacterData selectedCharacter;
+        internal static float BedroomSeconds => bedroomEscapeSeconds;
+        internal static float HouseSeconds => houseEscapeSeconds;
         private static float bedroomEscapeSeconds;
         private static float houseEscapeSeconds;
 

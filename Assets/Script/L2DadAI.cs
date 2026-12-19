@@ -5,8 +5,32 @@ using UnityEngine;
 // Design (08-L2 §3/§8): Dad is the VISION patrol: wide view, weak hearing. He watches TV on the
 // sofa (blind spot behind the sofa), dozes off (blind, snoring), then patrols the living room and
 // goes back to the sofa. Loud noises (study window bars) and Doge's barking wake him up.
-public sealed class L2DadAI : MonoBehaviour, IL2Parent
+public sealed class L2DadAI : MonoBehaviour, IL2Parent, IResumePart
 {
+    void IResumePart.Transfer(ResumeRecord d)
+    {
+        d.Position(this);
+        d.Field(nameof(state), ref state);
+        d.Clock(nameof(stateUntil), ref stateUntil);
+        d.Clock(nameof(nextLook), ref nextLook);
+        d.Field(nameof(arrived), ref arrived);
+        d.Field(nameof(waypoint), ref waypoint);
+        d.Clock(nameof(searchDeadline), ref searchDeadline);
+        d.Clock(nameof(stalledSince), ref stalledSince);
+        d.Field(nameof(searchAnchor), ref searchAnchor);
+        d.Field(nameof(investigatePoint), ref investigatePoint);
+        d.Field(nameof(facing), ref facing);
+        d.Point(nameof(destination), ref destination);
+        d.Field(nameof(returning), ref returning);
+        pursuit.Transfer(d);
+        if (!d.reading || animator == null) return;
+        Face(facing);
+        animator.SetBool("IsChasing", state == State.Chase);
+        animator.SetBool("IsWatchingTV", state == State.WatchTV || state == State.Doze);
+        animator.SetBool("IsDozing", state == State.Doze);
+        ApplySeatedPose();
+    }
+
     public enum State { WatchTV, Doze, Patrol, Investigate, Alert, Chase, Catch }
 
     [Header("Route")]

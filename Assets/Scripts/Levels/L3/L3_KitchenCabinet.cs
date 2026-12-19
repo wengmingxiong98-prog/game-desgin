@@ -9,8 +9,14 @@ using UnityEngine;
 namespace HouseArrest.L3
 {
     [RequireComponent(typeof(Collider2D))]
-    public class L3_KitchenCabinet : MonoBehaviour, IL3_Interactable
+    public class L3_KitchenCabinet : MonoBehaviour, IL3_Interactable, IResumePart
     {
+        void IResumePart.Transfer(ResumeRecord d)
+        {
+            d.Field(nameof(_rewardTaken), ref _rewardTaken);
+            if (d.reading && _rewardTaken && visualRenderer != null) visualRenderer.color = openedColor;
+        }
+
         [Header("Cabinet Settings")]
         [SerializeField] private string containerLabel = "厨房上锁储物柜";
         [SerializeField] private L3_LockType lockType = L3_LockType.Basic;

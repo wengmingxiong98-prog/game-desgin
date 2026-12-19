@@ -8,8 +8,26 @@ using UnityEngine.Tilemaps;
 // running nearby makes him spot the player and bark, which calls the nearest parent over.
 // A snack at the back door bribes him: he fetches the Yard Key from his dog house (Walk + key at
 // the mouth, no extra animation) and slides it under the back door. Once bribed he stays quiet.
-public sealed class L2DogeAI : MonoBehaviour
+public sealed class L2DogeAI : MonoBehaviour, IResumePart
 {
+    void IResumePart.Transfer(ResumeRecord d)
+    {
+        d.Position(this);
+        d.Field(nameof(state), ref state);
+        d.Clock(nameof(stateUntil), ref stateUntil);
+        d.Clock(nameof(lastHeard), ref lastHeard);
+        d.Clock(nameof(nextSummon), ref nextSummon);
+        d.Clock(nameof(nextBark), ref nextBark);
+        d.Field(nameof(bribed), ref bribed);
+        d.Field(nameof(path), ref path);
+        if (d.reading && (state == State.Fetch || state == State.Bring))
+        {
+            var route = FindFirstObjectByType<L2FrontDoorRoute>();
+            if (route != null) deliver = route.DeliverKey;
+            if (keyInMouth != null) keyInMouth.enabled = state == State.Bring && carriedKey != null;
+        }
+    }
+
     public enum State { Wander, Spot, Bark, Fetch, Bring, Happy }
 
     [Header("Places")]

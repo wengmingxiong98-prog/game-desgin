@@ -155,7 +155,13 @@ namespace HouseArrest.L3
                     {
                         _lastPrompt = prompt;
                         if (string.IsNullOrWhiteSpace(prompt)) hud.HideInteractionPrompt();
-                        else hud.ShowInteractionPrompt(prompt);
+                        else
+                        {
+                            bool usesF = prompt.StartsWith("[F] ");
+                            var key = hud.interactionPrompt?.transform.Find("Key_Text")?.GetComponent<UnityEngine.UI.Text>();
+                            if (key != null) key.text = usesF ? "F" : "E";
+                            hud.ShowInteractionPrompt(usesF || prompt.StartsWith("[E] ") ? prompt.Substring(4) : prompt);
+                        }
                     }
                 }
             }

@@ -1155,6 +1155,11 @@ MonoBehaviour:
   selectedTexture: {fileID: 2800000, guid: fdde333334acdf84d80fe4e789a14d27, type: 3}
   accent: {fileID: 961356737}
   selectedIndex: -1
+  resumeCharacters:
+  - {fileID: 11400000, guid: 4bac1be69e7bbd6469f9cb4a40a7f6dd, type: 2}
+  - {fileID: 11400000, guid: b68ad331eca2cc34c926a928c91f7e59, type: 2}
+  - {fileID: 11400000, guid: 5e3540b51efb64a40b40615adf613a27, type: 2}
+  - {fileID: 11400000, guid: 6032d989ad8f1c747bf697000ab75fff, type: 2}
   loadingScreen: {fileID: 1401522834}
 --- !u!224 &573773339
 RectTransform:

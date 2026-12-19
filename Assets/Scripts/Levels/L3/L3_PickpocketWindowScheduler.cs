@@ -15,8 +15,26 @@ namespace HouseArrest.L3
     }
 
     [RequireComponent(typeof(Collider2D))]
-    public class L3_PickpocketWindowScheduler : MonoBehaviour, IL3_Interactable
+    public class L3_PickpocketWindowScheduler : MonoBehaviour, IL3_Interactable, IResumePart
     {
+        void IResumePart.Transfer(ResumeRecord d)
+        {
+            d.Position(this);
+            d.Field(nameof(_waypointIndex), ref _waypointIndex);
+            d.Field(nameof(_phase), ref _phase);
+            d.Field(nameof(_inPickpocketWindow), ref _inPickpocketWindow);
+            d.Field(nameof(_hasReachedWindowDoorway), ref _hasReachedWindowDoorway);
+            d.Field(nameof(_returningViaDoorway), ref _returningViaDoorway);
+            d.Field(nameof(_alreadyPickpocketed), ref _alreadyPickpocketed);
+            d.Field(nameof(_stateTimer), ref _stateTimer);
+            d.Field(nameof(_movingToWindowElapsed), ref _movingToWindowElapsed);
+            d.Field(nameof(_hearingCooldownTimer), ref _hearingCooldownTimer);
+            d.Field(nameof(_sightResumeGraceTimer), ref _sightResumeGraceTimer);
+            d.Field(nameof(_investigateTarget), ref _investigateTarget);
+            d.Field(nameof(_facingDirection), ref _facingDirection);
+            pursuit.Transfer(d);
+        }
+
         private enum ParentPhase
         {
             Patrol,

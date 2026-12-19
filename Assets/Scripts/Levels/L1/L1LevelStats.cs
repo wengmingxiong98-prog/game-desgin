@@ -17,6 +17,7 @@ public static class L1LevelStats
     public static bool IsTracking { get; private set; }
 
     private static float startTime;
+    internal static void RestoreTime(float elapsed) { startTime = Time.time - elapsed; ElapsedSeconds = elapsed; }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     public static void ResetStatic()

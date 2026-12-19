@@ -36,6 +36,13 @@ public sealed class ParentPursuit
     float seenAt = float.NegativeInfinity;
 
     public void Reset() { seenAt = float.NegativeInfinity; Target = default; }
+    internal void Transfer(ResumeRecord d)
+    {
+        Vector2 target = Target;
+        d.Field("target", ref target);
+        d.Clock(nameof(seenAt), ref seenAt);
+        if (d.reading) Target = target;
+    }
     public void Observe(Vector2 position, float now) { Target = position; seenAt = now; }
     public bool ConfirmAlert(float now) => now - seenAt < .3f;
 

@@ -8,8 +8,14 @@ using UnityEngine;
 namespace HouseArrest.L3
 {
     [RequireComponent(typeof(Collider2D))]
-    public class L3_DogeBribeInteractable : MonoBehaviour, IL3_Interactable
+    public class L3_DogeBribeInteractable : MonoBehaviour, IL3_Interactable, IResumePart
     {
+        void IResumePart.Transfer(ResumeRecord d)
+        {
+            d.Field(nameof(_barkCooldownTimer), ref _barkCooldownTimer);
+            d.Position(this);
+        }
+
         [SerializeField] private float barkCooldown = 4f;
         [SerializeField] private SpriteRenderer bodyRenderer;
         [SerializeField] private Color happyColor = new Color(0.45f, 0.85f, 0.55f);

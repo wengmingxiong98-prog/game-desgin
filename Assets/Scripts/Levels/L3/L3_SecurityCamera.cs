@@ -8,8 +8,17 @@ using UnityEngine;
 namespace HouseArrest.L3
 {
     [RequireComponent(typeof(Collider2D))]
-    public class L3_SecurityCamera : MonoBehaviour, IL3_Interactable
+    public class L3_SecurityCamera : MonoBehaviour, IL3_Interactable, IResumePart
     {
+        void IResumePart.Transfer(ResumeRecord d)
+        {
+            d.Field(nameof(_sweepTimer), ref _sweepTimer);
+            d.Field(nameof(_currentAngle), ref _currentAngle);
+            d.Field(nameof(_suspicionSeconds), ref _suspicionSeconds);
+            d.Clock(nameof(_blindUntilTime), ref _blindUntilTime);
+            d.Field(nameof(_alertSentThisSpotting), ref _alertSentThisSpotting);
+        }
+
         [Header("Camera Sweep Settings")]
         [SerializeField] private string cameraLabel = "摄像头";
         [SerializeField] private float baseAngleDegrees = -90f;

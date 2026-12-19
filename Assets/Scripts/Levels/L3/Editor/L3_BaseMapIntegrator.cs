@@ -11,6 +11,7 @@ using System.IO;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.Tilemaps;
 using UnityEngine.SceneManagement;
 using UnityEngine.U2D.Animation;
 
@@ -203,7 +204,8 @@ namespace HouseArrest.L3.Editor
             // Configure latest b582330 RoomWallVisibilityManager & RoomSlotSortingManager from L2_House.unity:
             // L3_FloorController disables inactive-floor zone colliders automatically, so set restrictToFloor = false
             // (zero dependency on L2Floors, zero modifications to shared scripts!)
-            _useRoomSlotSorting = ConfigureRoomWallAndSortingManagers();
+            _useRoomSlotSorting = ConfigureRoomWallAndSortingManagers(downstairsRoot);
+            if (usingL2Map) ConfigureYardFenceLayers(downstairsRoot);
 
             // Only normalize furniture sorting orders when running on legacy maps without RoomSlotSortingManager
             if (usingL2Map && !_useRoomSlotSorting)
@@ -663,7 +665,28 @@ namespace HouseArrest.L3.Editor
             }
         }
 
-        private static bool ConfigureRoomWallAndSortingManagers()
+        private static void ConfigureYardFenceLayers(GameObject downstairsRoot)
+        {
+            var source = downstairsRoot?.transform.Find("yard/Non-Collision /Fence")?.GetComponent<Tilemap>();
+            if (source == null || source.transform.parent.Find("Fence (Rear)") != null) return;
+
+            var rear = Object.Instantiate(source, source.transform.parent);
+            rear.name = "Fence (Rear)";
+            rear.GetComponent<TilemapRenderer>().sortingOrder = -1556;
+            foreach (var cell in source.cellBounds.allPositionsWithin)
+            {
+                if (!source.HasTile(cell)) continue;
+                bool isRear = (cell.y == -12 && cell.x >= 45 && cell.x <= 57) ||
+                              (cell.y == 6 && cell.x >= 57 && cell.x <= 64);
+                if (isRear) source.SetTile(cell, null);
+                else rear.SetTile(cell, null);
+            }
+
+            var collisionRenderer = downstairsRoot.transform.Find("yard/Collision/Fence")?.GetComponent<TilemapRenderer>();
+            if (collisionRenderer != null) collisionRenderer.enabled = false;
+        }
+
+        private static bool ConfigureRoomWallAndSortingManagers(GameObject downstairsRoot)
         {
             var wallMgr = Object.FindFirstObjectByType<RoomWallVisibilityManager>(FindObjectsInactive.Include);
             if (wallMgr != null)
@@ -680,6 +703,10 @@ namespace HouseArrest.L3.Editor
                 var so = new SerializedObject(sortMgr);
                 var prop = so.FindProperty("restrictToFloor");
                 if (prop != null) prop.boolValue = false;
+                so.FindProperty("yardDepthProps").objectReferenceValue =
+                    downstairsRoot?.transform.Find("yard/Non-Collision /Garden Dressing");
+                so.FindProperty("garageDepthProps").objectReferenceValue =
+                    downstairsRoot?.transform.Find("Garage/Screenshot Garage Dressing");
                 so.ApplyModifiedPropertiesWithoutUndo();
                 return SortingLayer.NameToID("Characters") != 0;
             }

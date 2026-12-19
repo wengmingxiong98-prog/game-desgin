@@ -49,6 +49,11 @@ public sealed class RoomSlotSortingManager : MonoBehaviour
     [Tooltip("Non-character SortingGroups under these roots keep their authored order (for example L3's helper-object roots). Characters are still sorted.")]
     [SerializeField] private Transform[] nonCharacterGroupExclusions = new Transform[0];
 
+    [SerializeField] private Transform yardDepthProps;
+    [SerializeField] private Transform garageDepthProps;
+    private float yardMinY, yardMaxY;
+    private int yardRearOrder, yardFrontOrder;
+
     [Header("Slot offsets inside one room band")]
     [SerializeField] private int wallOffset = 0;
     [SerializeField] private int furnitureLowOffset = 10;
@@ -91,6 +96,8 @@ public sealed class RoomSlotSortingManager : MonoBehaviour
         }
 
         ApplyFolderSorting();
+        InitializeYardDepth();
+        InitializeGarageDepth();
     }
 
     private bool IsUnderExcludedRoot(Transform t)
@@ -218,7 +225,11 @@ public sealed class RoomSlotSortingManager : MonoBehaviour
                 // The cooking anchor overlaps the high kitchen furniture.
                 entry.group.sortingOrder = entry.isLevel2Mom && room.roomName == "Kitchen"
                     ? SlotOrder(room, RoomSortSlot.DecorationsHigh) + 1
-                    : SlotOrder(room, RoomSortSlot.Player);
+                    : yardDepthProps != null && IsYardBand(room)
+                        ? YardDepthOrder(anchor.position.y)
+                        : garageDepthProps != null && room.roomName == "Garage"
+                            ? GarageDepthOrder(room, anchor.position.y)
+                            : SlotOrder(room, RoomSortSlot.Player);
             }
             else
             {
@@ -234,6 +245,80 @@ public sealed class RoomSlotSortingManager : MonoBehaviour
                 entry.group.sortingOrder = SlotOrder(room, slot);
             }
         }
+    }
+
+    private float garageCenterY;
+
+    private void InitializeGarageDepth()
+    {
+        if (garageDepthProps == null) return;
+        var room = Array.Find(rooms, band => band != null && band.roomName == "Garage");
+        if (room == null || room.zones.Length == 0 || room.zones[0] is not BoxCollider2D zone)
+        {
+            garageDepthProps = null;
+            return;
+        }
+        garageCenterY = zone.transform.TransformPoint(zone.offset).y;
+
+        foreach (var renderer in garageDepthProps.GetComponentsInChildren<Renderer>(true))
+        {
+            var prop = renderer.transform;
+            while (prop.parent != garageDepthProps) prop = prop.parent;
+            var footprint = prop.GetComponentInChildren<BoxCollider2D>(true);
+            float footY = footprint != null ? footprint.transform.TransformPoint(footprint.offset).y : prop.position.y;
+            renderer.sortingLayerName = "Characters";
+            renderer.sortingOrder = GarageDepthOrder(room, footY);
+        }
+    }
+
+    private int GarageDepthOrder(RoomBand room, float footY)
+    {
+        // Keep the furniture inside the garage's sorting band while preserving foot-depth order.
+        float depth = Mathf.Clamp((garageCenterY - footY) * 4f, -24f, 24f);
+        return SlotOrder(room, RoomSortSlot.Player) + Mathf.RoundToInt(depth);
+    }
+
+    private static bool IsYardBand(RoomBand room) =>
+        room.roomName.StartsWith("Backyard_", StringComparison.Ordinal);
+
+    private void InitializeYardDepth()
+    {
+        if (yardDepthProps == null) return;
+        yardMinY = float.PositiveInfinity;
+        yardMaxY = float.NegativeInfinity;
+        yardRearOrder = int.MaxValue;
+        yardFrontOrder = int.MinValue;
+        foreach (var room in rooms)
+        {
+            if (room == null || !IsYardBand(room)) continue;
+            foreach (var zone in room.zones)
+            {
+                if (zone is not BoxCollider2D box) continue;
+                var low = box.transform.TransformPoint(box.offset - box.size * 0.5f);
+                var high = box.transform.TransformPoint(box.offset + box.size * 0.5f);
+                yardMinY = Mathf.Min(yardMinY, low.y, high.y);
+                yardMaxY = Mathf.Max(yardMaxY, low.y, high.y);
+                yardRearOrder = Mathf.Min(yardRearOrder, SlotOrder(room, RoomSortSlot.Player));
+                yardFrontOrder = Mathf.Max(yardFrontOrder, SlotOrder(room, RoomSortSlot.Player));
+            }
+        }
+        if (yardMinY >= yardMaxY)
+        {
+            yardDepthProps = null;
+            return;
+        }
+
+        foreach (var renderer in yardDepthProps.GetComponentsInChildren<TilemapRenderer>(true))
+        {
+            renderer.sortingLayerName = "Characters";
+            renderer.sortingOrder = YardDepthOrder(renderer.transform.position.y);
+        }
+    }
+
+    private int YardDepthOrder(float footY)
+    {
+        float depth = Mathf.InverseLerp(yardMaxY, yardMinY, footY);
+        return Mathf.RoundToInt(Mathf.Lerp(yardRearOrder, yardFrontOrder, depth));
     }
 
     public int SlotOrder(RoomBand room, RoomSortSlot slot)

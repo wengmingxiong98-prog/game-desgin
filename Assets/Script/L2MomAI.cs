@@ -4,8 +4,30 @@ using UnityEngine;
 // Drives the team's NPC_Mom (art + animator from the character branch) in Level 2:
 // cooks in the kitchen, patrols the ground floor, hears running and loud noises,
 // sees with a view cone, alerts, chases, and catches the player (back to the bedroom).
-public sealed class L2MomAI : MonoBehaviour, IL2Parent
+public sealed class L2MomAI : MonoBehaviour, IL2Parent, IResumePart
 {
+    void IResumePart.Transfer(ResumeRecord d)
+    {
+        d.Position(this);
+        d.Field(nameof(state), ref state);
+        d.Clock(nameof(stateUntil), ref stateUntil);
+        d.Clock(nameof(nextLook), ref nextLook);
+        d.Field(nameof(arrived), ref arrived);
+        d.Field(nameof(waypoint), ref waypoint);
+        d.Clock(nameof(searchDeadline), ref searchDeadline);
+        d.Clock(nameof(stalledSince), ref stalledSince);
+        d.Field(nameof(searchAnchor), ref searchAnchor);
+        d.Field(nameof(investigatePoint), ref investigatePoint);
+        d.Field(nameof(facing), ref facing);
+        d.Point(nameof(destination), ref destination);
+        d.Point(nameof(kitchenExit), ref kitchenExit);
+        pursuit.Transfer(d);
+        if (!d.reading || animator == null) return;
+        Face(facing);
+        animator.SetBool("IsChasing", state == State.Chase);
+        animator.SetBool("IsCooking", state == State.Cooking);
+    }
+
     public enum State { Cooking, Patrol, Investigate, Alert, Chase, Catch }
 
     [Header("Route")]

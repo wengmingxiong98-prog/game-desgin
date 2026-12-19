@@ -8,8 +8,14 @@ using UnityEngine;
 namespace HouseArrest.L3
 {
     [RequireComponent(typeof(Collider2D))]
-    public class L3_SafeCodePuzzle : MonoBehaviour, IL3_Interactable
+    public class L3_SafeCodePuzzle : MonoBehaviour, IL3_Interactable, IResumePart
     {
+        void IResumePart.Transfer(ResumeRecord d)
+        {
+            d.Field(nameof(_rewardTaken), ref _rewardTaken);
+            if (d.reading && _rewardTaken && visualRenderer != null) visualRenderer.color = openedColor;
+        }
+
         [Header("Mode")]
         [SerializeField] private bool isConfiscatedSafe = false;
         [SerializeField] private L3_ItemId rewardItem = L3_ItemId.Key2;

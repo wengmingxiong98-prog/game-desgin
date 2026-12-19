@@ -8,8 +8,27 @@ using UnityEngine.InputSystem;
 /// F near the wardrobe: doors open, the player shrinks into the cabinet, doors close.
 /// F while hidden: doors open, the player steps back out, doors close.
 /// </summary>
-public sealed class Wardrobe : MonoBehaviour
+public sealed class Wardrobe : MonoBehaviour, IResumePart
 {
+    void IResumePart.Transfer(ResumeRecord d)
+    {
+        d.Field(nameof(outsidePosition), ref outsidePosition);
+        bool open = IsOpen, occupied = IsOccupied;
+        d.Field("open", ref open);
+        d.Field("occupied", ref occupied);
+        if (!d.reading || !isActiveAndEnabled) return;
+        SetOpen(open);
+        if (!occupied) return;
+        var player = FindFirstObjectByType<AlexMovement>();
+        if (player == null) return;
+        player.transform.position = outsidePosition;
+        if (!player.BeginHiding(hidePoint != null ? hidePoint.position : transform.position)) return;
+        occupant = player;
+        SetSolidEnabled(false);
+        ApplyPose(1f);
+        player.SetHidden(true);
+    }
+
     [Header("Visual")]
     [SerializeField] private SpriteRenderer visual;
     [SerializeField] private Sprite closedSprite;

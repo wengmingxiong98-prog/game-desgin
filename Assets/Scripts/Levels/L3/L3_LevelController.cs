@@ -9,8 +9,15 @@ using UnityEngine.SceneManagement;
 
 namespace HouseArrest.L3
 {
-    public class L3_LevelController : MonoBehaviour
+    public class L3_LevelController : MonoBehaviour, IResumePart
     {
+        void IResumePart.Transfer(ResumeRecord d)
+        {
+            d.Field(nameof(currentObjective), ref currentObjective);
+            d.Field(nameof(_elapsedLevelSeconds), ref _elapsedLevelSeconds);
+            if (d.reading) onObjectiveUpdated?.Invoke(currentObjective);
+        }
+
         [Header("References")]
         [SerializeField] private L3_CoreBridge coreBridge;
         [SerializeField] private Transform playerTransform;

@@ -14,8 +14,15 @@ using UnityEngine.SceneManagement;
 /// When the last chance is lost the shared Game Over screen opens (retry reloads this level).
 /// </summary>
 [DefaultExecutionOrder(-50)]
-public sealed class LevelHUDBridge : MonoBehaviour
+public sealed class LevelHUDBridge : MonoBehaviour, IResumePart
 {
+    void IResumePart.Transfer(ResumeRecord d)
+    {
+        d.Field(nameof(remaining), ref remaining);
+        d.Field(nameof(objective), ref objective);
+        if (d.reading && hud != null) { hud.UpdateStrikeDisplay(remaining, maximum); hud.UpdateObjective(objective); }
+    }
+
     public static LevelHUDBridge Instance { get; private set; }
     /// <summary>True while a level HUD is shown; the older OnGUI panels hide themselves then.</summary>
     public static bool IsActive => Instance != null && Instance.isActiveAndEnabled && Instance.hud != null;
