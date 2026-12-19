@@ -57,6 +57,16 @@ public sealed class GameTestModeController : MonoBehaviour
     private GUIStyle bodyStyle;
     private GUIStyle buttonStyle;
     private GUIStyle noteStyle;
+    private Texture2D panelTexture;
+    private Texture2D normalButtonTexture;
+    private Texture2D selectedButtonTexture;
+    private const float RefWidth = 560f;
+    private const float RefHeight = 376f;
+    private static readonly Color CreamText = new Color32(255, 232, 185, 255);
+    private static readonly Color DarkBrown = new Color32(58, 37, 24, 255);
+    private static readonly Color TitleBlue = new Color32(31, 78, 121, 255);
+    private static readonly Rect NormalButtonUV = new Rect(76f / 2172f, 128f / 724f, 2020f / 2172f, 468f / 724f);
+    private static readonly Rect SelectedButtonUV = new Rect(76f / 2172f, 120f / 724f, 2020f / 2172f, 486f / 724f);
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Bootstrap()
@@ -245,47 +255,124 @@ public sealed class GameTestModeController : MonoBehaviour
         float s = Mathf.Clamp(Screen.height / 720f, 0.8f, 2.2f);
         if (titleStyle == null)
         {
-            titleStyle = new GUIStyle(GUI.skin.label) { fontStyle = FontStyle.Bold, normal = { textColor = new Color32(255, 232, 185, 255) } };
-            bodyStyle = new GUIStyle(GUI.skin.label) { normal = { textColor = new Color32(235, 225, 205, 255) } };
-            noteStyle = new GUIStyle(GUI.skin.label) { wordWrap = true, normal = { textColor = new Color32(200, 190, 170, 255) } };
-            buttonStyle = new GUIStyle(GUI.skin.button) { alignment = TextAnchor.MiddleLeft };
+            titleStyle = GameUIFont.KeepTextColor(new GUIStyle(GUI.skin.label)
+            {
+                fontStyle = FontStyle.Bold,
+                alignment = TextAnchor.MiddleLeft,
+                clipping = TextClipping.Clip,
+                normal = { textColor = TitleBlue }
+            });
+            bodyStyle = GameUIFont.KeepTextColor(new GUIStyle(GUI.skin.label)
+            {
+                alignment = TextAnchor.MiddleLeft,
+                clipping = TextClipping.Clip,
+                normal = { textColor = DarkBrown }
+            });
+            noteStyle = GameUIFont.KeepTextColor(new GUIStyle(GUI.skin.label)
+            {
+                wordWrap = true,
+                alignment = TextAnchor.UpperLeft,
+                normal = { textColor = new Color(0.36f, 0.28f, 0.21f, 0.95f) }
+            });
+            buttonStyle = GameUIFont.KeepTextColor(new GUIStyle(GUI.skin.label)
+            {
+                fontStyle = FontStyle.Bold,
+                alignment = TextAnchor.MiddleCenter,
+                clipping = TextClipping.Clip,
+                normal = { textColor = CreamText }
+            });
         }
-        titleStyle.fontSize = Mathf.RoundToInt(17f * s);
-        bodyStyle.fontSize = Mathf.RoundToInt(12f * s);
-        noteStyle.fontSize = Mathf.RoundToInt(11f * s);
-        buttonStyle.fontSize = Mathf.RoundToInt(14f * s);
+        titleStyle.fontSize = Mathf.Max(1, Mathf.RoundToInt(17f * s));
+        bodyStyle.fontSize = Mathf.Max(1, Mathf.RoundToInt(11f * s));
+        noteStyle.fontSize = Mathf.Max(1, Mathf.RoundToInt(10f * s));
+        buttonStyle.fontSize = Mathf.Max(1, Mathf.RoundToInt(13f * s));
 
-        float w = 390f * s;
-        GUILayout.BeginArea(new Rect(12f * s, 12f * s, w, 420f * s), GUI.skin.box);
-        GUILayout.Label("测试模式 TEST MODE   [F1 开关]", titleStyle);
-        EditorLabel("场景：" + SceneManager.GetActiveScene().name + "    玩家：" + PlayerInfo(), bodyStyle);
-        GUILayout.Space(4f * s);
+        if (panelTexture == null || normalButtonTexture == null || selectedButtonTexture == null)
+        {
+            if (panelTexture == null) panelTexture = Resources.Load<Texture2D>("MenuUIExit/popup_panel");
+            if (normalButtonTexture == null) normalButtonTexture = Resources.Load<Texture2D>("MenuUIExit/normal_button");
+            if (selectedButtonTexture == null) selectedButtonTexture = Resources.Load<Texture2D>("MenuUIExit/selected_button");
+        }
 
-        if (ToggleButton(GameTestMode.NpcAggroDisabled, "关闭 NPC 索敌（不追不抓，仍巡逻）", s))
+        var panel = new Rect(12f * s, 12f * s, RefWidth * s, RefHeight * s);
+        DrawPanel(panel, s);
+
+        float x = panel.x + 66f * s;
+        float contentW = panel.width - 132f * s;
+        float y = panel.y + 42f * s;
+
+        GUI.Label(new Rect(x, y, contentW, 24f * s), "测试模式 TEST MODE   [F1 开关]", titleStyle);
+        y += 24f * s;
+        GUI.Label(new Rect(x, y, contentW, 18f * s), "场景：" + SceneManager.GetActiveScene().name + "    玩家：" + PlayerInfo(), bodyStyle);
+        y += 26f * s;
+
+        const float buttonH = 31f;
+        const float buttonGap = 5f;
+        if (DrawMenuButton(new Rect(x, y, contentW, buttonH * s), ToggleLabel(GameTestMode.NpcAggroDisabled, "关闭 NPC 索敌（不追不抓，仍巡逻）"), GameTestMode.NpcAggroDisabled, s))
             GameTestMode.NpcAggroDisabled = !GameTestMode.NpcAggroDisabled;
+        y += (buttonH + buttonGap) * s;
 
-        if (ToggleButton(GameTestMode.AllDoorsOpen, "开启所有门（解锁 + 打开，关闭恢复）", s))
+        if (DrawMenuButton(new Rect(x, y, contentW, buttonH * s), ToggleLabel(GameTestMode.AllDoorsOpen, "开启所有门（解锁 + 打开，关闭恢复）"), GameTestMode.AllDoorsOpen, s))
             GameTestMode.AllDoorsOpen = !GameTestMode.AllDoorsOpen;
+        y += (buttonH + buttonGap) * s;
 
-        if (ToggleButton(GameTestMode.AllConditionsTrue, "所有判断为 true（绕过锁/道具/材料/学习条件）", s))
+        if (DrawMenuButton(new Rect(x, y, contentW, buttonH * s), ToggleLabel(GameTestMode.AllConditionsTrue, "所有判断为 true（绕过锁/道具/材料/学习条件）"), GameTestMode.AllConditionsTrue, s))
             GameTestMode.AllConditionsTrue = !GameTestMode.AllConditionsTrue;
+        y += (buttonH + buttonGap) * s;
 
-        if (ToggleButton(GameTestMode.ShowInteractionPoints, "交互点显示模式（显示全部交互提示）", s))
+        if (DrawMenuButton(new Rect(x, y, contentW, buttonH * s), ToggleLabel(GameTestMode.ShowInteractionPoints, "交互点显示模式（显示全部交互提示）"), GameTestMode.ShowInteractionPoints, s))
             GameTestMode.ShowInteractionPoints = !GameTestMode.ShowInteractionPoints;
+        y += (buttonH + buttonGap) * s;
 
         var tuner = FindHudTuner();
         bool tuning = tuner != null && tuner.IsTuning;
-        if (ToggleButton(tuning, "UI 调整模式（HUD 调参，F2 也可退出）", s))
+        if (DrawMenuButton(new Rect(x, y, contentW, buttonH * s), ToggleLabel(tuning, "UI 调整模式（HUD 调参，F2 也可退出）"), tuning, s))
             ToggleHudTuner();
+        y += (buttonH + buttonGap) * s;
 
-        GUILayout.Space(4f * s);
-        if (GUILayout.Button("关闭全部测试选项并恢复门状态", buttonStyle, GUILayout.Height(28f * s)))
+        if (DrawMenuButton(new Rect(x, y, contentW, buttonH * s), "关闭全部测试选项并恢复门状态", false, s))
             CloseAllCheats();
+        y += (buttonH + 6f) * s;
 
-        GUILayout.Space(3f * s);
-        EditorLabel("F1 隐藏/显示面板。选项只在本次 Play 生效；切换场景自动关闭。", noteStyle);
-        GUILayout.EndArea();
+        GUI.Label(new Rect(x, y, contentW, 32f * s),
+            "F1 隐藏/显示面板。选项只在本次 Play 生效；切换场景自动关闭。", noteStyle);
     }
+
+    private void DrawPanel(Rect panel, float s)
+    {
+        if (panelTexture != null)
+        {
+            GUI.DrawTexture(panel, panelTexture, ScaleMode.StretchToFill, true);
+            return;
+        }
+        Color old = GUI.color;
+        GUI.color = new Color32(74, 45, 28, 255);
+        GUI.DrawTexture(panel, Texture2D.whiteTexture);
+        GUI.color = new Color32(255, 243, 222, 255);
+        GUI.DrawTexture(new Rect(panel.x + 4f * s, panel.y + 4f * s, panel.width - 8f * s, panel.height - 8f * s), Texture2D.whiteTexture);
+        GUI.color = old;
+    }
+
+    private bool DrawMenuButton(Rect rect, string label, bool active, float s)
+    {
+        bool hover = rect.Contains(Event.current.mousePosition);
+        bool highlight = active || hover;
+        Texture2D tex = highlight && selectedButtonTexture != null ? selectedButtonTexture : normalButtonTexture;
+        Color old = GUI.color;
+        if (active) GUI.color = new Color(0.84f, 1f, 0.84f, 1f);
+        if (tex != null)
+            GUI.DrawTextureWithTexCoords(rect, tex, highlight ? SelectedButtonUV : NormalButtonUV, true);
+        else
+        {
+            GUI.color = highlight ? new Color32(52, 118, 170, 255) : new Color32(40, 96, 146, 255);
+            GUI.DrawTexture(rect, Texture2D.whiteTexture);
+        }
+        GUI.color = old;
+        GUI.Label(rect, label, buttonStyle);
+        return GUI.Button(rect, GUIContent.none, GUIStyle.none);
+    }
+
+    private static string ToggleLabel(bool active, string label) => (active ? "[ON]  " : "[OFF] ") + label;
 
     private static void EditorLabel(string text, GUIStyle style)
     {
@@ -300,12 +387,4 @@ public sealed class GameTestModeController : MonoBehaviour
         return "(" + p.x.ToString("0.0") + ", " + p.y.ToString("0.0") + ")";
     }
 
-    private bool ToggleButton(bool active, string label, float s)
-    {
-        Color old = GUI.backgroundColor;
-        GUI.backgroundColor = active ? new Color(0.48f, 0.95f, 0.55f, 1f) : Color.white;
-        bool clicked = GUILayout.Button((active ? "[ON]  " : "[OFF] ") + label, buttonStyle, GUILayout.Height(28f * s));
-        GUI.backgroundColor = old;
-        return clicked;
-    }
 }

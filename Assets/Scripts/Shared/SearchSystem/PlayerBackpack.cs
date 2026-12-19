@@ -275,6 +275,13 @@ public sealed class PlayerBackpack : MonoBehaviour
 
     public void ShowMessage(string text)
     {
+        // Match L2/L3: while the shared HUD is active, feedback appears in its
+        // yellow-framed notification panel (same style as L2FrontDoorRoute.Notify).
+        if (LevelHUDBridge.IsActive)
+        {
+            LevelHUDBridge.Instance.Notify(text, messageSeconds);
+            return;
+        }
         message = text;
         messageUntil = Time.unscaledTime + messageSeconds;
     }
@@ -282,7 +289,7 @@ public sealed class PlayerBackpack : MonoBehaviour
     private void OnGUI()
     {
         GUI.depth = 10;
-        GameUIFont.Apply(); if (SearchContainerUI.IsOpen || CraftingUI.IsOpen || SearchUIState.InteractionBlocked)
+        GameUIFont.Apply(); if (LevelHUDBridge.IsActive || SearchContainerUI.IsOpen || CraftingUI.IsOpen || SearchUIState.InteractionBlocked)
             return;
 
         if (!string.IsNullOrEmpty(message) && Time.unscaledTime < messageUntil)

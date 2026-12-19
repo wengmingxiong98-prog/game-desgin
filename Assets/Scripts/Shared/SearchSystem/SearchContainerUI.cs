@@ -255,12 +255,12 @@ public sealed class SearchContainerUI : MonoBehaviour
         if (!isOpen || inventory == null) return;
         hasContainer = container != null;
 
-        var hintStyle = new GUIStyle(GUI.skin.label)
+        var hintStyle = GameUIFont.KeepTextColor(new GUIStyle(GUI.skin.label)
         {
             fontSize = Mathf.Max(1, Mathf.RoundToInt(hintFontSize * s)),
             alignment = TextAnchor.MiddleCenter,
             normal = { textColor = new Color(1f, 1f, 1f, 0.92f) }
-        };
+        });
         string hintText;
         if (!hasContainer)
             hintText = "拖动标题栏移动面板     Tab / B 或 Esc 关闭背包";
@@ -280,12 +280,12 @@ public sealed class SearchContainerUI : MonoBehaviour
             GUI.DrawTexture(boxRect, Texture2D.whiteTexture);
             GUI.color = oldColor;
 
-            var statusStyle = new GUIStyle(GUI.skin.label)
+            var statusStyle = GameUIFont.KeepTextColor(new GUIStyle(GUI.skin.label)
             {
                 fontSize = Mathf.Max(1, Mathf.RoundToInt(statusFontSize * s)),
                 alignment = TextAnchor.MiddleCenter,
                 normal = { textColor = CreamText }
-            };
+            });
             GUI.Label(boxRect, status, statusStyle);
         }
     }
@@ -398,22 +398,22 @@ public sealed class SearchContainerUI : MonoBehaviour
         // Header: icon + title + used/capacity + drag handle icon.
         DrawIcon(headerIcon, Rel(panel, headerIconOffset, headerIconSize));
 
-        var titleStyle = new GUIStyle(GUI.skin.label)
+        var titleStyle = GameUIFont.KeepTextColor(new GUIStyle(GUI.skin.label)
         {
             fontSize = Mathf.Max(1, Mathf.RoundToInt(titleFontSize * s)),
             fontStyle = FontStyle.Bold,
             alignment = TextAnchor.MiddleLeft,
             clipping = TextClipping.Clip,
             normal = { textColor = titleColor }
-        };
+        });
         GUI.Label(Rel(panel, titleOffset, titleSize), title, titleStyle);
 
-        var countStyle = new GUIStyle(GUI.skin.label)
+        var countStyle = GameUIFont.KeepTextColor(new GUIStyle(GUI.skin.label)
         {
             fontSize = Mathf.Max(1, Mathf.RoundToInt(CountFontSize() * s)),
             alignment = TextAnchor.MiddleRight,
             normal = { textColor = DarkBrownText }
-        };
+        });
         GUI.Label(Rel(panel, countOffset, countSize), used + "/" + capacity, countStyle);
 
         int columns = Mathf.Max(1, gridColumns);
@@ -485,22 +485,22 @@ public sealed class SearchContainerUI : MonoBehaviour
 
         DrawIcon(icon, Rel(panel, iconOff, headerIconSize));
 
-        var titleStyle = new GUIStyle(GUI.skin.label)
+        var titleStyle = GameUIFont.KeepTextColor(new GUIStyle(GUI.skin.label)
         {
             fontSize = Mathf.Max(1, Mathf.RoundToInt(titleFontSize * s)),
             fontStyle = FontStyle.Bold,
             alignment = TextAnchor.MiddleLeft,
             clipping = TextClipping.Clip,
             normal = { textColor = active ? titleColor : inactiveSectionTitleColor }
-        };
+        });
         GUI.Label(Rel(panel, titleOff, titleSize), container.GetSectionName(sectionIndex), titleStyle);
 
-        var countStyle = new GUIStyle(GUI.skin.label)
+        var countStyle = GameUIFont.KeepTextColor(new GUIStyle(GUI.skin.label)
         {
             fontSize = Mathf.Max(1, Mathf.RoundToInt(CountFontSize() * s)),
             alignment = TextAnchor.MiddleRight,
             normal = { textColor = DarkBrownText }
-        };
+        });
         GUI.Label(Rel(panel, countOff, countSize),
             container.GetSectionUsedSlots(sectionIndex) + "/" + container.GetSectionCapacity(sectionIndex), countStyle);
 
@@ -591,12 +591,12 @@ public sealed class SearchContainerUI : MonoBehaviour
                 GUI.color = old;
             }
 
-            var emptyStyle = new GUIStyle(GUI.skin.label)
+            var emptyStyle = GameUIFont.KeepTextColor(new GUIStyle(GUI.skin.label)
             {
                 fontSize = Mathf.Max(1, Mathf.RoundToInt(emptyLabelFontSize * s)),
                 alignment = TextAnchor.MiddleCenter,
                 normal = { textColor = new Color(0.36f, 0.26f, 0.20f, 0.65f) }
-            };
+            });
             GUI.Label(Rel(rect, emptyLabelPosition, emptyLabelSize), "空", emptyStyle);
             return;
         }
@@ -611,13 +611,13 @@ public sealed class SearchContainerUI : MonoBehaviour
         if (icon != null)
             DrawSprite(icon, Rel(rect, itemIconPosition, itemIconSize));
 
-        var itemStyle = new GUIStyle(GUI.skin.label)
+        var itemStyle = GameUIFont.KeepTextColor(new GUIStyle(GUI.skin.label)
         {
             fontSize = Mathf.Max(1, Mathf.RoundToInt(itemLabelFontSize * s)),
             alignment = TextAnchor.MiddleCenter,
             clipping = TextClipping.Clip,
             normal = { textColor = DarkBrownText }
-        };
+        });
         GUI.Label(Rel(rect, itemLabelPosition, itemLabelSize), text, itemStyle);
     }
 
@@ -634,13 +634,13 @@ public sealed class SearchContainerUI : MonoBehaviour
 
         DrawIcon(closeIcon, Rel(rect, closeIconOffset, closeIconSize));
 
-        var style = new GUIStyle(GUI.skin.label)
+        var style = GameUIFont.KeepTextColor(new GUIStyle(GUI.skin.label)
         {
             fontSize = Mathf.Max(1, Mathf.RoundToInt(closeLabelFontSize * s)),
             fontStyle = FontStyle.Bold,
             alignment = TextAnchor.MiddleCenter,
             normal = { textColor = CreamText }
-        };
+        });
         GUI.Label(Rel(rect, closeLabelOffset, closeLabelSize), "关闭", style);
 
         if (GUI.Button(rect, GUIContent.none, GUIStyle.none))
