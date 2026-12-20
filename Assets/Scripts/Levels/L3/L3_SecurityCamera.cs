@@ -1,6 +1,6 @@
 // SWE 305 House Arrest - Level 3
 // Fixed sweeping security camera (L3 has x3).
-// Features: oscillating vision cone with Obstacle raycast occlusion, suspicion buildup,
+// Features: oscillating vision cone, suspicion buildup,
 // runtime visual cone rendering, and Sock (#19) blinding for 30 seconds.
 
 using UnityEngine;
@@ -26,7 +26,6 @@ namespace HouseArrest.L3
         [SerializeField] private float sweepSpeed = 1.0f;
         [SerializeField] private float visionRange = 5.5f;
         [SerializeField] private float coneHalfAngle = 22f;
-        [SerializeField] private LayerMask obstacleMask;
 
         [Header("Visuals")]
         [SerializeField] private SpriteRenderer bodyRenderer;
@@ -38,8 +37,6 @@ namespace HouseArrest.L3
         private L3_CoreBridge _bridge;
         private L3_PlayerAgent _playerAgent;
         private L3_WhiteboxPlayer _cachedPlayer;
-        private readonly RaycastHit2D[] _rayHits = new RaycastHit2D[8];
-        private ContactFilter2D _wallFilter;
         private float _sweepTimer;
         private float _currentAngle;
         private float _suspicionSeconds;
@@ -74,19 +71,6 @@ namespace HouseArrest.L3
             _playerAgent = FindFirstObjectByType<L3_PlayerAgent>();
             _cachedPlayer = FindFirstObjectByType<L3_WhiteboxPlayer>();
             if (bodyRenderer == null) bodyRenderer = GetComponentInChildren<SpriteRenderer>();
-
-            if (obstacleMask.value == 0)
-            {
-                int obsLayer = LayerMask.NameToLayer(L3_Constants.ObstacleLayerName);
-                obstacleMask = obsLayer >= 0 ? (1 << obsLayer) : Physics2D.DefaultRaycastLayers;
-            }
-
-            _wallFilter = new ContactFilter2D
-            {
-                useTriggers = false,
-                useLayerMask = true,
-                layerMask = obstacleMask
-            };
 
             SetupConeRenderer();
         }
@@ -203,24 +187,10 @@ namespace HouseArrest.L3
             Vector2 origin = transform.position;
             Vector2 target = playerTf.position;
             Vector2 toPlayer = target - origin;
-            float dist = toPlayer.magnitude;
-            if (dist < 0.01f ||
-                !SecurityCamera.IsWithinSector(toPlayer, AngleToDir(_currentAngle), visionRange, coneHalfAngle)) return false;
-
-            return RaycastWallDistance(origin, toPlayer / dist, dist) >= dist;
-        }
-
-        private float RaycastWallDistance(Vector2 origin, Vector2 dir, float maxDistance)
-        {
-            int hitCount = Physics2D.Raycast(origin, dir, _wallFilter, _rayHits, maxDistance);
-            float nearest = maxDistance;
-            for (int i = 0; i < hitCount; i++)
-            {
-                var col = _rayHits[i].collider;
-                if (col == null || col.gameObject == gameObject || col.CompareTag(L3_Constants.PlayerTag)) continue;
-                if (_rayHits[i].distance < nearest) nearest = _rayHits[i].distance;
-            }
-            return nearest;
+            // L2 cameras use an empty occlusion mask. Keep detection and the outline
+            // on the same sector even when a collider intersects it.
+            return toPlayer.sqrMagnitude >= 0.0001f &&
+                SecurityCamera.IsWithinSector(toPlayer, AngleToDir(_currentAngle), visionRange, coneHalfAngle);
         }
 
         private void UpdateVisuals(bool seesPlayer)
@@ -247,8 +217,7 @@ namespace HouseArrest.L3
                 float t = (float)i / segments;
                 float a = _currentAngle - coneHalfAngle + t * (coneHalfAngle * 2f);
                 Vector2 dir = AngleToDir(a);
-                float rayDist = RaycastWallDistance(origin, dir, visionRange);
-                coneOutline.SetPosition(i + 1, origin + (Vector3)(dir * rayDist));
+                coneOutline.SetPosition(i + 1, origin + (Vector3)(dir * visionRange));
             }
 
             Color c = Color.Lerp(normalConeColor, alertConeColor, SuspicionNormalized);
