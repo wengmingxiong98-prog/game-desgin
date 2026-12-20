@@ -88,26 +88,26 @@ public sealed class L1StatsHud : MonoBehaviour
         float y = panel.y + padding * s;
         float contentWidth = panel.width - padding * 2f * s;
 
-        var titleStyle = new GUIStyle(GUI.skin.label)
+        var titleStyle = GameUIFont.KeepTextColor(new GUIStyle(GUI.skin.label)
         {
             fontSize = Mathf.Max(1, Mathf.RoundToInt(titleFontSize * s)),
             fontStyle = FontStyle.Bold,
             alignment = TextAnchor.MiddleLeft,
             clipping = TextClipping.Clip,
             normal = { textColor = titleColor }
-        };
+        });
         float titleH = titleFontSize * 1.35f * s;
         GUI.Label(new Rect(x, y, contentWidth, titleH),
             levelTitle + "  ·  " + objectiveText, titleStyle);
         y += titleH + rowGap * s;
 
-        var bodyStyle = new GUIStyle(GUI.skin.label)
+        var bodyStyle = GameUIFont.KeepTextColor(new GUIStyle(GUI.skin.label)
         {
             fontSize = Mathf.Max(1, Mathf.RoundToInt(bodyFontSize * s)),
             alignment = TextAnchor.MiddleLeft,
             clipping = TextClipping.Clip,
             normal = { textColor = CreamText }
-        };
+        });
         float bodyH = bodyFontSize * 1.4f * s;
 
         // Row 1: elapsed time + remaining chances (placeholder hearts).
@@ -139,13 +139,13 @@ public sealed class L1StatsHud : MonoBehaviour
         }
         y += bodyH + rowGap * s;
 
-        var smallStyle = new GUIStyle(GUI.skin.label)
+        var smallStyle = GameUIFont.KeepTextColor(new GUIStyle(GUI.skin.label)
         {
             fontSize = Mathf.Max(1, Mathf.RoundToInt(smallFontSize * s)),
             alignment = TextAnchor.MiddleLeft,
             clipping = TextClipping.Clip,
             normal = { textColor = MutedText }
-        };
+        });
         float smallH = smallFontSize * 1.35f * s;
         GUI.Label(new Rect(x, y, contentWidth, smallH),
             "评分占位：通关★ / " + L1LevelStats.FormattedTimeTarget() + " 内★ / 收集 " +

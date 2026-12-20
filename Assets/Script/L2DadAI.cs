@@ -5,8 +5,32 @@ using UnityEngine;
 // Design (08-L2 §3/§8): Dad is the VISION patrol: wide view, weak hearing. He watches TV on the
 // sofa (blind spot behind the sofa), dozes off (blind, snoring), then patrols the living room and
 // goes back to the sofa. Loud noises (study window bars) and Doge's barking wake him up.
-public sealed class L2DadAI : MonoBehaviour, IL2Parent
+public sealed class L2DadAI : MonoBehaviour, IL2Parent, IResumePart
 {
+    void IResumePart.Transfer(ResumeRecord d)
+    {
+        d.Position(this);
+        d.Field(nameof(state), ref state);
+        d.Clock(nameof(stateUntil), ref stateUntil);
+        d.Clock(nameof(nextLook), ref nextLook);
+        d.Field(nameof(arrived), ref arrived);
+        d.Field(nameof(waypoint), ref waypoint);
+        d.Clock(nameof(searchDeadline), ref searchDeadline);
+        d.Clock(nameof(stalledSince), ref stalledSince);
+        d.Field(nameof(searchAnchor), ref searchAnchor);
+        d.Field(nameof(investigatePoint), ref investigatePoint);
+        d.Field(nameof(facing), ref facing);
+        d.Point(nameof(destination), ref destination);
+        d.Field(nameof(returning), ref returning);
+        pursuit.Transfer(d);
+        if (!d.reading || animator == null) return;
+        Face(facing);
+        animator.SetBool("IsChasing", state == State.Chase);
+        animator.SetBool("IsWatchingTV", state == State.WatchTV || state == State.Doze);
+        animator.SetBool("IsDozing", state == State.Doze);
+        ApplySeatedPose();
+    }
+
     public enum State { WatchTV, Doze, Patrol, Investigate, Alert, Chase, Catch }
 
     [Header("Route")]
@@ -52,6 +76,9 @@ public sealed class L2DadAI : MonoBehaviour, IL2Parent
     bool arrived, returning;
     int waypoint;
     Vector2? destination;
+    float searchDeadline, stalledSince;
+    Vector2 searchAnchor;
+    Transform tvWalls;
     readonly ParentPursuit pursuit = new ParentPursuit();
     Vector2 investigatePoint, facing = Vector2.up;
     string floor;
@@ -99,11 +126,13 @@ public sealed class L2DadAI : MonoBehaviour, IL2Parent
         sound = GetComponent<L2Sound>();
         var anchor = sofaSpot != null ? sofaSpot : waypoints != null && waypoints.Length > 0 ? waypoints[0] : transform;
         floor = anchor.root.name;
+        tvWalls = anchor.root.Find("DadTVRoom/AirWall_DadTVRoom");
         var floorMember = GetComponent<L2FloorMember>();
         if (floorMember == null) floorMember = gameObject.AddComponent<L2FloorMember>();
         floorMember.floor = floor;
-        // Same body footprint as the player (L2PlayerPhysics), on the capsule authored on the root like the player's.
-        motor = new ParentMotor2D(gameObject, floor, L2PlayerPhysics.WorldSize, L2PlayerPhysics.WorldOffset, GetComponent<CapsuleCollider2D>());
+        // Player-width body on the player's feet line (L2ParentBody), on the capsule authored on the root like the player's.
+        motor = new ParentMotor2D(gameObject, floor, L2ParentBody.Size, L2ParentBody.Offset, GetComponent<CapsuleCollider2D>());
+        motor.SearchBudget = 6000;   // whole-floor routes (noise / chase outside the home room)
         if (showViewCone)
         {
             cone = gameObject.AddComponent<LineRenderer>();
@@ -117,7 +146,7 @@ public sealed class L2DadAI : MonoBehaviour, IL2Parent
 
     void ResetRoutine()
     {
-        if (sofaSpot != null) motor.Reset(sofaSpot.position);
+        if (sofaSpot != null) motor.Reset(sofaSpot.position, false);   // sit on the sofa itself
         destination = null;
         waypoint = 0;
         pursuit.Reset();
@@ -175,6 +204,17 @@ public sealed class L2DadAI : MonoBehaviour, IL2Parent
                 break;
             case State.Investigate:
                 if (sees) { EnterAlert(); break; }
+                if (Vector2.Distance(transform.position, searchAnchor) > .25f)
+                {
+                    searchAnchor = transform.position;
+                    stalledSince = Time.time;
+                }
+                if (Time.time >= searchDeadline || (!arrived && Time.time - stalledSince >= 2.5f))
+                {
+                    pursuit.Reset();
+                    GoBackToSofa();
+                    break;
+                }
                 if (!arrived)
                 {
                     if (Follow(walkSpeed * 1.3f)) { arrived = true; stateUntil = Time.time + investigateTime; nextLook = 0; }
@@ -235,7 +275,7 @@ public sealed class L2DadAI : MonoBehaviour, IL2Parent
         body.transform.localScale = scale;
         body.transform.localRotation = standingVisualRotation * lean;
         body.transform.localPosition = standingVisualPosition + standingVisualRotation * (hip - lean * hip)
-            + (sitting ? new Vector3(.14f, 1.19f, 0f) : Vector3.zero);
+            + (sitting ? new Vector3(-.19f, .23f, 0f) : Vector3.zero);
     }
 
     // Editor tests only.
@@ -250,6 +290,8 @@ public sealed class L2DadAI : MonoBehaviour, IL2Parent
     // ---- states ----
     void EnterWatchTV()
     {
+        // Back from the patrol: the sofa seat is inside the sofa's footprint, so the walk ends next to it; sit down on it.
+        if (sofaSpot != null && Vector2.Distance(transform.position, sofaSpot.position) < 2f) motor.Reset(sofaSpot.position, false);
         state = State.WatchTV;
         returning = false;
         waypoint = 0;
@@ -304,6 +346,15 @@ public sealed class L2DadAI : MonoBehaviour, IL2Parent
 
     void EnterInvestigate(Vector2 point)
     {
+        // A blocked destination or repeated noise must not extend the same search indefinitely.
+        if (state != State.Investigate)
+        {
+            searchAnchor = transform.position;
+            stalledSince = Time.time;
+            searchDeadline = Time.time + investigateTime + Mathf.Clamp(
+                Vector2.Distance(searchAnchor, point) / Mathf.Max(.1f, walkSpeed), 2f, 10f);
+        }
+        else if ((point - investigatePoint).sqrMagnitude < .25f) return;
         Wake();
         animator.SetBool("IsChasing", false);
         if (state != State.Investigate) animator.SetTrigger("Investigate");
@@ -386,8 +437,30 @@ public sealed class L2DadAI : MonoBehaviour, IL2Parent
     // ---- movement / animation (same rules as Mom: opens unlocked doors, never locked ones) ----
     bool Follow(float speed)
     {
-        if (!destination.HasValue || motor.Seek(destination.Value, speed, .12f) ||
-            (motor.Blocked && state != State.Chase))
+        Vector2 here = transform.position;
+        Vector2 target = destination ?? here;
+        bool crossing = false;
+        if (tvWalls != null && destination.HasValue)
+        {
+            // AirWall_DadTVRoom has a single opening at local x=-6, y=0..3.
+            Vector2 centre = (Vector2)tvWalls.TransformPoint(new Vector3(-6f, 1.5f)) - L2ParentBody.Offset;
+            float side = target.x < centre.x ? -1f : 1f;
+            float progress = (here.x - centre.x) * side;
+            Vector2 inside = tvWalls.InverseTransformPoint(here);
+            Vector2 goal = tvWalls.InverseTransformPoint(target);
+            bool InRoom(Vector2 p) => p.x >= -14 && p.x < -6 && p.y >= -2 && p.y <= 5;
+            if ((InRoom(inside) || InRoom(goal) || (progress >= 0 && Mathf.Abs(here.y - centre.y) < .35f)) && progress < .65f &&
+                (progress < 0 || Mathf.Abs(here.y - centre.y) < .35f) &&
+                (target.x - centre.x) * side > .65f)
+            {
+                // Align on the approach side, then clear the jamb before turning.
+                bool approach = progress < -.65f && Mathf.Abs(here.y - centre.y) > .14f;
+                target = centre + Vector2.right * side * (approach ? -.85f : .85f);
+                crossing = true;
+            }
+        }
+        bool reached = motor.Seek(target, speed, .1f);
+        if (!destination.HasValue || (!crossing && (reached || (motor.Blocked && state != State.Chase))))
         {
             motor.Stop();
             SetSpeed(0);

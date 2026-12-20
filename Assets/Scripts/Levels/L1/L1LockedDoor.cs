@@ -5,8 +5,15 @@ using UnityEngine.InputSystem;
 /// L1 final step: the bedroom door needs a Lockpick. Without one it stays closed
 /// and shows "需要开锁器"; with one it consumes the pick and opens.
 /// </summary>
-public sealed class L1LockedDoor : MonoBehaviour
+public sealed class L1LockedDoor : MonoBehaviour, IResumePart
 {
+    void IResumePart.Transfer(ResumeRecord d)
+    {
+        d.Field(nameof(isOpen), ref isOpen);
+        d.Field(nameof(alexFreeLockUsed), ref alexFreeLockUsed);
+        if (d.reading) ApplyState();
+    }
+
     [SerializeField] private PlayerBackpack inventory;
     [SerializeField] private SpriteRenderer visual;
     [SerializeField] private Sprite closedSprite;
@@ -24,6 +31,19 @@ public sealed class L1LockedDoor : MonoBehaviour
 
     public bool IsOpen => isOpen;
     public bool AlexFreeLockUsed => alexFreeLockUsed;
+
+    /// <summary>HUD interaction-prompt action text, mirroring TryOpen() conditions.</summary>
+    public string GetHudAction()
+    {
+        if (isOpen) return completeLevelWhenOpen ? "离开卧室" : "门已经打开了";
+        if (GameTestMode.AllConditionsTrue) return "开门";
+        var bag = inventory != null ? inventory : PlayerBackpack.Instance;
+        // Match L2: the prompt shows the action ("撬锁"); missing-tool feedback is a HUD notification.
+        if (bag != null && bag.HasLockpick) return "撬锁";
+        if (CharacterRules.HasPranksterTrait && !alexFreeLockUsed && alexFreeBasicLocks > 0)
+            return "淘气：免道具开门（1/1）";
+        return "撬锁";
+    }
 
     private void Awake()
     {
@@ -92,12 +112,12 @@ public sealed class L1LockedDoor : MonoBehaviour
                 return;
             }
 
-            inventory?.ShowMessage("门锁住了，需要开锁器。");
+            inventory?.ShowMessage("门锁着，需要简易开锁器（用衣架合成）。");
             return;
         }
 
         inventory.ConsumeLockpick();
-        OpenDoor("用开锁器打开了门。");
+        OpenDoor("用简易开锁器打开了门，开锁器用掉了。");
     }
 
     private void OpenDoor(string message)
@@ -168,13 +188,13 @@ public sealed class L1LockedDoor : MonoBehaviour
 
         string text;
         if (isOpen)
-            text = "门已经打开了";
+            text = completeLevelWhenOpen ? "E  离开卧室" : "E  门已经打开了";
         else if (inventory != null && inventory.HasLockpick)
-            text = "E  使用开锁器开门";
+            text = "E  撬锁";
         else if (CharacterRules.HasPranksterTrait && !alexFreeLockUsed && alexFreeBasicLocks > 0)
             text = "E  淘气：免道具开锁（1/1）";
         else
-            text = "门锁住了：需要开锁器";
+            text = "E  撬锁";
 
         var style = new GUIStyle(GUI.skin.box)
         {

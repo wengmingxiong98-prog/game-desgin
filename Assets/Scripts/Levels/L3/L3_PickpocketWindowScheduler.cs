@@ -15,8 +15,40 @@ namespace HouseArrest.L3
     }
 
     [RequireComponent(typeof(Collider2D))]
-    public class L3_PickpocketWindowScheduler : MonoBehaviour, IL3_Interactable
+    public class L3_PickpocketWindowScheduler : MonoBehaviour, IL3_Interactable, IResumePart
     {
+        void IResumePart.Transfer(ResumeRecord d)
+        {
+            d.Position(this);
+            d.Field(nameof(_waypointIndex), ref _waypointIndex);
+            d.Field(nameof(_phase), ref _phase);
+            d.Field(nameof(_inPickpocketWindow), ref _inPickpocketWindow);
+            d.Field(nameof(_hasReachedWindowDoorway), ref _hasReachedWindowDoorway);
+            d.Field(nameof(_returningViaDoorway), ref _returningViaDoorway);
+            d.Field(nameof(_alreadyPickpocketed), ref _alreadyPickpocketed);
+            d.Field(nameof(_stateTimer), ref _stateTimer);
+            d.Field(nameof(_movingToWindowElapsed), ref _movingToWindowElapsed);
+            d.Field(nameof(_hearingCooldownTimer), ref _hearingCooldownTimer);
+            d.Field(nameof(_sightResumeGraceTimer), ref _sightResumeGraceTimer);
+            d.Field(nameof(_investigateTarget), ref _investigateTarget);
+            d.Field(nameof(_facingDirection), ref _facingDirection);
+            pursuit.Transfer(d);
+            d.Field(nameof(_isDispatchedUpstairs), ref _isDispatchedUpstairs);
+            d.Field(nameof(_upstairsDispatchTimer), ref _upstairsDispatchTimer);
+            d.Field(nameof(_homeReturnPos), ref _homeReturnPos);
+            d.Field(nameof(_upstairsStairTop), ref _upstairsStairTop);
+            if (!d.reading || !_isDispatchedUpstairs) return;
+
+            _homeParent = transform.parent;
+            var upstairs = GameObject.Find("1F");
+            if (upstairs != null) transform.SetParent(upstairs.transform, true);
+            enabled = true;
+            foreach (var collider in GetComponentsInChildren<Collider2D>(true)) collider.enabled = true;
+            L3_FloorController.ForceRefresh();
+        }
+
+        internal Transform SaveHomeParent => _isDispatchedUpstairs ? _homeParent : null;
+
         private enum ParentPhase
         {
             Patrol,
@@ -89,6 +121,11 @@ namespace HouseArrest.L3
         private float _nextStepSoundTime;
         private float _lastAlertNotifyTime = -99f;
         private Vector2 _investigateTarget;
+        private bool _isDispatchedUpstairs;
+        private float _upstairsDispatchTimer;
+        private Transform _homeParent;
+        private Vector3 _homeReturnPos;
+        private Vector2 _upstairsStairTop;
         private float ViewRange => ParentPursuit.Range(visionRange, _phase == ParentPhase.Chase);
         private Vector2 _facingDirection = Vector2.down;
         private SpriteRenderer _emoteRenderer;
@@ -149,6 +186,7 @@ namespace HouseArrest.L3
             _sightFilter = new ContactFilter2D { useTriggers = false };
             SetupVisionConeRenderer();
             SetupEmoteAndAudio();
+            L3_FloorController.OnFloorChanged += HandleFloorChanged;
         }
 
         private void SetupEmoteAndAudio()
@@ -194,8 +232,15 @@ namespace HouseArrest.L3
             if (_sfxSource != null && _sfxSource.isPlaying) _sfxSource.Stop();
         }
 
+        private void HandleFloorChanged(L3_FloorId floor)
+        {
+            if (floor == L3_FloorId.Downstairs)
+                ReturnToHomeFloorIfDispatched();
+        }
+
         private void OnDestroy()
         {
+            L3_FloorController.OnFloorChanged -= HandleFloorChanged;
             if (_runtimeConeMat != null) Destroy(_runtimeConeMat);
         }
 
@@ -258,6 +303,7 @@ namespace HouseArrest.L3
 
         public void ResetForNewRun()
         {
+            ReturnToHomeFloorIfDispatched();
             motor.Reset(_initialPosition);
             _facingDirection = Vector2.down;
             _waypointIndex = 0;
@@ -295,6 +341,53 @@ namespace HouseArrest.L3
             }
         }
 
+        /// <summary>
+        /// Dispatches this parent upstairs (2F) to patrol after a 2F camera or Alice alert,
+        /// then returns them cleanly to their downstairs home floor.
+        /// </summary>
+        public void DispatchUpstairsPatrol(Transform upstairsParent, Vector2 stairTopPos, Vector2 alertWorldPos, float durationSec = 14f)
+        {
+            if (_bridge != null && _bridge.IsLevelCleared) return;
+            if (!_isDispatchedUpstairs)
+            {
+                _homeParent = transform.parent;
+                _homeReturnPos = transform.position;
+                _upstairsStairTop = stairTopPos;
+                if (upstairsParent != null) transform.SetParent(upstairsParent, true);
+                transform.position = new Vector3(stairTopPos.x, stairTopPos.y, transform.position.z);
+                _isDispatchedUpstairs = true;
+            }
+
+            _upstairsDispatchTimer = Mathf.Max(_upstairsDispatchTimer, durationSec);
+            gameObject.SetActive(true);
+            enabled = true;
+            foreach (var r in GetComponentsInChildren<Renderer>(true)) r.enabled = true;
+            foreach (var c in GetComponentsInChildren<Collider2D>(true)) c.enabled = true;
+
+            _phase = ParentPhase.Investigating;
+            _inPickpocketWindow = false;
+            _investigateTarget = alertWorldPos;
+            _stateTimer = durationSec;
+            _sightResumeGraceTimer = 0.2f;
+            SetBoolIfExists("IsChasing", false);
+            TriggerIfExists("Investigate");
+            UpdateColor();
+        }
+
+        public void ReturnToHomeFloorIfDispatched()
+        {
+            if (!_isDispatchedUpstairs) return;
+            _isDispatchedUpstairs = false;
+            _upstairsDispatchTimer = 0f;
+            if (_homeParent != null) transform.SetParent(_homeParent, true);
+            motor.Reset(_homeReturnPos, resolveOverlap: false);
+            _phase = ParentPhase.Patrol;
+            _stateTimer = GetPatrolDuration();
+            SetBoolIfExists("IsChasing", false);
+            UpdateColor();
+            L3_FloorController.ForceRefresh();
+        }
+
         private void FixedUpdate() => motor.Tick();
 
         private void Update()
@@ -315,6 +408,17 @@ namespace HouseArrest.L3
                 _stateTimer = GetPatrolDuration();
                 SetBoolIfExists("IsChasing", false);
                 UpdateColor();
+            }
+
+            if (_isDispatchedUpstairs)
+            {
+                _upstairsDispatchTimer -= Time.deltaTime;
+                if ((L3_FloorController.Instance != null && L3_FloorController.CurrentFloor != L3_FloorId.Upstairs)
+                    || (_upstairsDispatchTimer <= 0f && _phase != ParentPhase.Chase && _phase != ParentPhase.Catch))
+                {
+                    ReturnToHomeFloorIfDispatched();
+                    return;
+                }
             }
 
             if (_sightResumeGraceTimer > 0f)
@@ -360,8 +464,8 @@ namespace HouseArrest.L3
                         if (!_alreadyPickpocketed)
                         {
                             string hint = parentRole == L3_ParentRole.Mom
-                                ? "【扒窃窗口】Mom 正在厨房背身做饭！静步(Shift)绕后按 E 可偷备用钥匙。"
-                                : "【扒窃窗口】Dad 正在客厅看电视打瞌睡！静步(Shift)绕后按 E 可偷车库遥控器。";
+                                ? "【扒窃窗口】Mom 正在厨房背身做饭！静步(Shift)绕后按 E 可偷【大门钥匙 #2】。"
+                                : "【扒窃窗口】Dad 正在客厅看电视打瞌睡！静步(Shift)绕后按 E 可偷【大门钥匙 #2】。";
                             _bridge.Notify(hint);
                         }
                     }
@@ -443,9 +547,13 @@ namespace HouseArrest.L3
                     if (decision == ParentPursuit.Action.Catch)
                     {
                         _phase = ParentPhase.Catch;
-                        _stateTimer = 0.25f;
+                        _stateTimer = 0.85f;
                         SetBoolIfExists("IsChasing", false);
                         TriggerIfExists("Catch");
+                        // Hold player in place while full Catch animation plays
+                        Transform pTf = GetActivePlayerTransform(out _);
+                        var pRb = pTf != null ? pTf.GetComponent<Rigidbody2D>() : null;
+                        if (pRb != null) pRb.linearVelocity = Vector2.zero;
                         UpdateColor();
                         break;
                     }
@@ -581,8 +689,8 @@ namespace HouseArrest.L3
 
         private float ComputeAudioFalloff()
         {
-            // Match L2Sound: mute downstairs audio completely when player is upstairs
-            if (L3_FloorController.Instance != null && L3_FloorController.CurrentFloor != L3_FloorId.Downstairs)
+            // Match L2Sound: mute downstairs audio completely when player is upstairs (unless dispatched upstairs)
+            if (!_isDispatchedUpstairs && L3_FloorController.Instance != null && L3_FloorController.CurrentFloor != L3_FloorId.Downstairs)
                 return 0f;
             Transform p = GetActivePlayerTransform(out _);
             if (p == null) return 0f;
@@ -838,7 +946,7 @@ namespace HouseArrest.L3
         {
             if (bodyRenderer != null)
             {
-                bodyRenderer.color = IsPickpocketWindowActive ? windowOpenColor : patrolColor;
+                bodyRenderer.color = Color.white;
             }
         }
 
@@ -869,7 +977,7 @@ namespace HouseArrest.L3
             if (_phase != ParentPhase.AtWindowSpot)
                 return $"{parentRole} 正在巡逻（等待扒窃窗口）";
 
-            return $"[Shift + 绕后 + E] 扒窃 {parentRole} 的【{L3_Constants.GetItemDisplayName(pickpocketReward)}】";
+            return $"[E] 按住 Shift 并绕到背后，扒窃 {parentRole} 的【{L3_Constants.GetItemDisplayName(pickpocketReward)}】";
         }
 
         public bool CanInteract(L3_CoreBridge bridge) => bridge != null && !_alreadyPickpocketed;

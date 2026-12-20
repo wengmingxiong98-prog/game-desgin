@@ -259,6 +259,7 @@ namespace HouseArrest.HUDUI
 
         private void Navigate(string sceneName)
         {
+            ExitSave.Save();
             if (MenuSceneNavigation.CanLoadScene(sceneName) && MenuSceneNavigation.LoadSceneAsync(sceneName) != null)
                 Resume();
         }

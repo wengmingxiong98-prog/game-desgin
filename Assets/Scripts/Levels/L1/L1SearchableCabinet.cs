@@ -5,8 +5,13 @@ using UnityEngine.InputSystem;
 /// L1 first step: search the bedroom cabinet once to get a Hanger.
 /// Uses distance-based proximity and the new Input System; OnGUI is temporary.
 /// </summary>
-public sealed class L1SearchableCabinet : MonoBehaviour
+public sealed class L1SearchableCabinet : MonoBehaviour, IResumePart
 {
+    void IResumePart.Transfer(ResumeRecord d)
+    {
+        d.Field(nameof(searched), ref searched);
+    }
+
     [SerializeField] private PlayerBackpack inventory;
     [SerializeField, Min(0.1f)] private float interactRange = 2.0f;
     [SerializeField] private bool searched;

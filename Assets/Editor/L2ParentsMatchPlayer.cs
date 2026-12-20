@@ -4,7 +4,7 @@ using UnityEngine.Rendering;
 
 // Level 2: give Mom and Dad the same hierarchy as the player prefab.
 //   Player_*:  root [Rigidbody2D, Capsule (L2PlayerPhysics), SortingGroup, GroundYSort] -> visual, Shadow, GroundPoint
-//   L2_Mom/Dad: root [AI, Rigidbody2D (kinematic), Capsule = player's size, SortingGroup, GroundYSort] -> NPC_Mom/Dad (visual), Shadow, GroundPoint
+//   L2_Mom/Dad: root [AI, Rigidbody2D (kinematic), Capsule = player width on the player's feet line (L2ParentBody), SortingGroup, GroundYSort] -> NPC_Mom/Dad (visual), Shadow, GroundPoint
 // Safe to run again: it only adds what is missing and re-applies the sizes.
 public static class L2ParentsMatchPlayer
 {
@@ -75,15 +75,15 @@ public static class L2ParentsMatchPlayer
             Vector3 s = t.lossyScale;
             cap.isTrigger = false;
             cap.direction = CapsuleDirection2D.Vertical;
-            cap.size = new Vector2(L2PlayerPhysics.WorldSize.x / Mathf.Abs(s.x), L2PlayerPhysics.WorldSize.y / Mathf.Abs(s.y));
-            cap.offset = new Vector2(L2PlayerPhysics.WorldOffset.x / Mathf.Abs(s.x), L2PlayerPhysics.WorldOffset.y / Mathf.Abs(s.y));
+            cap.size = new Vector2(L2ParentBody.Size.x / Mathf.Abs(s.x), L2ParentBody.Size.y / Mathf.Abs(s.y));
+            cap.offset = new Vector2(L2ParentBody.Offset.x / Mathf.Abs(s.x), L2ParentBody.Offset.y / Mathf.Abs(s.y));
             var vCap = visual.GetComponent<CapsuleCollider2D>(); if (vCap != null) vCap.enabled = false;
 
             // 5. Child order: visual, Shadow, GroundPoint (the visual stays first: AI scripts take the first SpriteRenderer).
             visual.SetSiblingIndex(0); shadow.SetSiblingIndex(1); ground.SetSiblingIndex(2);
 
             PrefabUtility.SaveAsPrefabAsset(root, path);
-            return $"{path}: OK (visual={visual.name}, feet y={feet.y - t.position.y:0.00}, capsule {L2PlayerPhysics.WorldSize})";
+            return $"{path}: OK (visual={visual.name}, feet y={feet.y - t.position.y:0.00}, capsule {L2ParentBody.Size})";
         }
         finally { PrefabUtility.UnloadPrefabContents(root); }
     }

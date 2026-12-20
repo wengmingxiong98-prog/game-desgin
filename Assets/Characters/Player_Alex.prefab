@@ -292,6 +292,7 @@ GameObject:
   - component: {fileID: 6398584371778378369}
   - component: {fileID: 8915929571793769453}
   - component: {fileID: 1385284653785389959}
+  - component: {fileID: 628932592336390747}
   m_Layer: 0
   m_Name: Player_Alex
   m_TagString: Untagged
@@ -356,6 +357,7 @@ MonoBehaviour:
   sneakSpeed: 1.4
   testTarget: {fileID: 0}
   interactRange: 1.5
+  hidePoseScale: {x: 0.66, y: 0.62}
   blockCheckSize: {x: 0.8, y: 0.45}
   blockCheckOffset: {x: 0, y: 0}
 --- !u!114 &4381230959261905786
@@ -410,6 +412,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 48b7149ff95aa1e4ba9bcd50332bf01d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerBackpack
-  hangerCount: 0
-  lockpickCount: 0
+  slots: 00000000000000000000000000000000
+  baseSlotCount: 4
+  expandedSlotCount: 6
   messageSeconds: 3
+--- !u!114 &628932592336390747
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7016096578179322233}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cb4b12734977fca42bd3b44af026cb27, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AlexStartingLockpick
+  startingItem: 2

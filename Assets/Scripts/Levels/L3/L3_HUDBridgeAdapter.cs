@@ -83,6 +83,10 @@ namespace HouseArrest.L3
             var hud = _hudBridge.Hud;
             if (hud != null)
             {
+                if (_coreBridge != null && _coreBridge.RemainingPartySeconds <= 0f && hud.countdown != null)
+                {
+                    hud.countdown.text = "Miss the Party";
+                }
                 if (_coreBridge != null)
                 {
                     L3_CharacterId activeChar = _coreBridge.ActiveCharacter;
@@ -133,7 +137,13 @@ namespace HouseArrest.L3
                     {
                         _lastPrompt = prompt;
                         if (string.IsNullOrWhiteSpace(prompt)) hud.HideInteractionPrompt();
-                        else hud.ShowInteractionPrompt(prompt);
+                        else
+                        {
+                            bool usesF = prompt.StartsWith("[F] ");
+                            var key = hud.interactionPrompt?.transform.Find("Key_Text")?.GetComponent<UnityEngine.UI.Text>();
+                            if (key != null) key.text = usesF ? "F" : "E";
+                            hud.ShowInteractionPrompt(usesF || prompt.StartsWith("[E] ") ? prompt.Substring(4) : prompt);
+                        }
                     }
                 }
             }

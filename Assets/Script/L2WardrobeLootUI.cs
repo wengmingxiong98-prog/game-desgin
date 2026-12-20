@@ -113,12 +113,12 @@ public sealed class L2WardrobeLootUI : MonoBehaviour
         DrawPanel(containerPanelRect,
             container.ContainerName, container.UsedSlots, container.Capacity, false, true);
 
-        var hintStyle = new GUIStyle(GUI.skin.label)
+        var hintStyle = GameUIFont.KeepTextColor(new GUIStyle(GUI.skin.label)
         {
             fontSize = 18,
             alignment = TextAnchor.MiddleCenter,
             normal = { textColor = Color.white }
-        };
+        });
         GUI.Label(new Rect(0f, Screen.height - 62f, Screen.width, 28f),
             "拖动标题栏移动面板     左键点击物品：在背包 / 容器之间移动     Esc 或右上角关闭", hintStyle);
 
@@ -248,12 +248,12 @@ public sealed class L2WardrobeLootUI : MonoBehaviour
 
             if (item == L2BedroomItem.None)
             {
-                var emptyStyle = new GUIStyle(GUI.skin.label)
+                var emptyStyle = GameUIFont.KeepTextColor(new GUIStyle(GUI.skin.label)
                 {
                     fontSize = 16,
                     alignment = TextAnchor.MiddleCenter,
                     normal = { textColor = new Color(0.35f, 0.35f, 0.35f) }
-                };
+                });
                 GUI.Label(rect, "空", emptyStyle);
             }
             else
@@ -264,12 +264,12 @@ public sealed class L2WardrobeLootUI : MonoBehaviour
                     GUI.DrawTexture(iconRect, icon.texture, ScaleMode.ScaleToFit, true);
                 }
 
-                var itemStyle = new GUIStyle(GUI.skin.label)
+                var itemStyle = GameUIFont.KeepTextColor(new GUIStyle(GUI.skin.label)
                 {
                     fontSize = 13,
                     alignment = TextAnchor.MiddleCenter,
                     normal = { textColor = Color.black }
-                };
+                });
                 GUI.Label(new Rect(rect.x + 2f, rect.y + 56f, rect.width - 4f, 22f),
                     text, itemStyle);
             }

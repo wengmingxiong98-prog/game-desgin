@@ -275,12 +275,12 @@ public sealed class CraftingUI : MonoBehaviour
         DrawPanel(panelRect);
         DrawCloseButton();
 
-        var hintStyle = new GUIStyle(GUI.skin.label)
+        var hintStyle = GameUIFont.KeepTextColor(new GUIStyle(GUI.skin.label)
         {
             fontSize = Mathf.Max(1, Mathf.RoundToInt(hintFontSize * s)),
             alignment = TextAnchor.MiddleCenter,
             normal = { textColor = new Color(1f, 1f, 1f, 0.92f) }
-        };
+        });
         GUI.Label(new Rect(0f, Screen.height - hintOffsetFromBottom * s, Screen.width, hintHeight * s),
             "拖动标题栏移动面板     左键点击右侧成品进行制作     Esc 或右上角关闭", hintStyle);
 
@@ -293,12 +293,12 @@ public sealed class CraftingUI : MonoBehaviour
             GUI.DrawTexture(boxRect, Texture2D.whiteTexture);
             GUI.color = oldColor;
 
-            var statusStyle = new GUIStyle(GUI.skin.label)
+            var statusStyle = GameUIFont.KeepTextColor(new GUIStyle(GUI.skin.label)
             {
                 fontSize = Mathf.Max(1, Mathf.RoundToInt(statusFontSize * s)),
                 alignment = TextAnchor.MiddleCenter,
                 normal = { textColor = CreamText }
-            };
+            });
             GUI.Label(boxRect, status, statusStyle);
         }
     }
@@ -367,14 +367,14 @@ public sealed class CraftingUI : MonoBehaviour
 
         DrawIcon(craftingIcon, Rel(panel, headerIconOffset, headerIconSize));
 
-        var titleStyle = new GUIStyle(GUI.skin.label)
+        var titleStyle = GameUIFont.KeepTextColor(new GUIStyle(GUI.skin.label)
         {
             fontSize = Mathf.Max(1, Mathf.RoundToInt(titleFontSize * s)),
             fontStyle = FontStyle.Bold,
             alignment = TextAnchor.MiddleLeft,
             clipping = TextClipping.Clip,
             normal = { textColor = titleColor }
-        };
+        });
         GUI.Label(Rel(panel, titleOffset, titleSize), titleText, titleStyle);
 
         for (int i = 0; i < recipes.Count; i++)
@@ -482,24 +482,24 @@ public sealed class CraftingUI : MonoBehaviour
             GUI.color = old;
         }
 
-        var itemStyle = new GUIStyle(GUI.skin.label)
+        var itemStyle = GameUIFont.KeepTextColor(new GUIStyle(GUI.skin.label)
         {
             fontSize = Mathf.Max(1, Mathf.RoundToInt(itemLabelFontSize * s)),
             alignment = TextAnchor.MiddleCenter,
             clipping = TextClipping.Clip,
             normal = { textColor = new Color(DarkBrownText.r, DarkBrownText.g, DarkBrownText.b, alpha) }
-        };
+        });
         GUI.Label(Rel(rect, itemLabelPosition, itemLabelSize), text, itemStyle);
 
         if (quantity > 1)
         {
-            var qtyStyle = new GUIStyle(GUI.skin.label)
+            var qtyStyle = GameUIFont.KeepTextColor(new GUIStyle(GUI.skin.label)
             {
                 fontSize = Mathf.Max(1, Mathf.RoundToInt(quantityFontSize * s)),
                 fontStyle = FontStyle.Bold,
                 alignment = TextAnchor.MiddleRight,
                 normal = { textColor = new Color(DarkBrownText.r, DarkBrownText.g, DarkBrownText.b, alpha) }
-            };
+            });
             GUI.Label(Rel(rect, quantityOffset, quantitySize), "×" + quantity, qtyStyle);
         }
     }
@@ -517,13 +517,13 @@ public sealed class CraftingUI : MonoBehaviour
             return;
         }
 
-        var style = new GUIStyle(GUI.skin.label)
+        var style = GameUIFont.KeepTextColor(new GUIStyle(GUI.skin.label)
         {
             fontSize = Mathf.Max(1, Mathf.RoundToInt(26f * uiScale)),
             fontStyle = FontStyle.Bold,
             alignment = TextAnchor.MiddleCenter,
             normal = { textColor = new Color(ArrowFallbackText.r, ArrowFallbackText.g, ArrowFallbackText.b, alpha) }
-        };
+        });
         GUI.Label(rect, "→", style);
         GUI.color = old;
     }
@@ -566,13 +566,13 @@ public sealed class CraftingUI : MonoBehaviour
 
         DrawIcon(closeIcon, Rel(rect, closeIconOffset, closeIconSize));
 
-        var style = new GUIStyle(GUI.skin.label)
+        var style = GameUIFont.KeepTextColor(new GUIStyle(GUI.skin.label)
         {
             fontSize = Mathf.Max(1, Mathf.RoundToInt(closeLabelFontSize * s)),
             fontStyle = FontStyle.Bold,
             alignment = TextAnchor.MiddleCenter,
             normal = { textColor = CreamText }
-        };
+        });
         GUI.Label(Rel(rect, closeLabelOffset, closeLabelSize), "关闭", style);
 
         if (GUI.Button(rect, GUIContent.none, GUIStyle.none))

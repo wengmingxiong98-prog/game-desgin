@@ -14,11 +14,17 @@ public sealed class ParentMotor2D
     readonly string floor;
     readonly ContactFilter2D filter = new ContactFilter2D { useTriggers = false };
     readonly List<RaycastHit2D> hits = new List<RaycastHit2D>(16);
+    // Furniture the body already stands in (sofa seat, kitchen counter). It may walk OUT of these;
+    // everything else still blocks. Normal steps never create an overlap, because every step is swept first.
+    readonly HashSet<Collider2D> stuckIn = new HashSet<Collider2D>();
+    readonly List<Collider2D> overlaps = new List<Collider2D>(8);
     readonly List<Vector2> path = new List<Vector2>();
     readonly Dictionary<Vector2Int, Vector2Int> previous = new Dictionary<Vector2Int, Vector2Int>();
     readonly Dictionary<Vector2Int, int> cost = new Dictionary<Vector2Int, int>();
     readonly SortedSet<(int score, int h, int x, int y)> open = new SortedSet<(int,int,int,int)>();
     float speed, retryAt, nextPlan, arrival;
+    int searchBudget = 1800;
+    public int SearchBudget { get => searchBudget; set => searchBudget = Mathf.Max(200, value); }
     Vector2 goal, plannedGoal;
     public Vector2 Direction { get; private set; }
     public bool Blocked { get; private set; }
@@ -50,13 +56,15 @@ public sealed class ParentMotor2D
         shape.enabled = true;
     }
 
-    public void Reset(Vector2 position)
+    // resolveOverlap = false keeps the body on an authored seat (sofa, stove) even if it overlaps the furniture;
+    // the parent can still walk out of it afterwards.
+    public void Reset(Vector2 position, bool resolveOverlap = true)
     {
         body.position = position;
         // Authored sofa and cooking anchors can sit inside the furniture footprint.
         // Resolve the initial overlap at spawn/reset only, never warp on a chase step.
         Physics2D.SyncTransforms();
-        for (int pass = 0; pass < 5 && shape.enabled; pass++)
+        for (int pass = 0; pass < 5 && shape.enabled && resolveOverlap; pass++)
         {
             bool corrected = false;
             foreach (var c in Physics2D.OverlapCapsuleAll(body.position + Offset, Size, CapsuleDirection2D.Vertical, 0))
@@ -90,6 +98,7 @@ public sealed class ParentMotor2D
     {
         if ((goal - target).sqrMagnitude > .25f)
         {
+            path.Clear();
             retryAt = 0;
             Blocked = false;
         }
@@ -100,7 +109,23 @@ public sealed class ParentMotor2D
         return arrived;
     }
 
-    bool Ignore(Collider2D c) => c.attachedRigidbody == body ||
+    void RefreshStuck()
+    {
+        stuckIn.Clear();
+        if (!shape.enabled) return;
+        overlaps.Clear();
+        shape.Overlap(filter, overlaps);
+        foreach (var c in overlaps)
+        {
+            if (c == null || c.isTrigger) continue;
+            // Only the authored cooking/sofa poses may intersect furniture. A grazing
+            // contact with a composite wall must never exempt the entire floor.
+            if (c.name == "Solid Footprint" || c.name == "Sofa Floor Footprint")
+                stuckIn.Add(c);
+        }
+    }
+
+    bool Ignore(Collider2D c) => c.attachedRigidbody == body || stuckIn.Contains(c) ||
         (!string.IsNullOrEmpty(floor) && !L2Floors.CountsOn(c, floor));
 
     static bool CanOpen(DoorController door, Collider2D c) =>
@@ -146,7 +171,8 @@ public sealed class ParentMotor2D
         open.Add((Estimate(start), Estimate(start), 0, 0));
         Vector2Int best = default;
         float closest = (goal - start).sqrMagnitude;
-        int budget = 1800;
+        // Big enough to route across a whole floor and through doors (a noise in the hall, the player in another room).
+        int budget = searchBudget;
         while (open.Count > 0 && budget-- > 0)
         {
             var top = open.Min;
@@ -184,6 +210,7 @@ public sealed class ParentMotor2D
     {
         Direction = Vector2.zero;
         if (speed <= 0 || !shape.enabled || !body.simulated || Time.fixedTime < retryAt) return;
+        RefreshStuck();
         Vector2 here = body.position;
         if ((here - goal).sqrMagnitude <= arrival * arrival) return;
         Blocked = false;
@@ -208,6 +235,9 @@ public sealed class ParentMotor2D
         {
             Collider2D c = hit.collider;
             if (Ignore(c) || (hit.distance == 0 && Separating(c, dir))) continue;
+            // Shape casts can report the upstairs player even with pairwise collision disabled.
+            if (!string.IsNullOrEmpty(floor) && c.GetComponentInParent<L2FrontDoorRoute>() is L2FrontDoorRoute player &&
+                !string.IsNullOrEmpty(player.CurrentFloor) && player.CurrentFloor != floor) continue;
             var door = c.GetComponentInParent<DoorController>();
             if (CanOpen(door, c))
             {

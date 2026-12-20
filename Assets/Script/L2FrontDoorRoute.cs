@@ -8,8 +8,19 @@ using UnityEngine.SceneManagement;
 // backyard (snack -> Doge -> Yard Key -> back door -> fence).
 [DefaultExecutionOrder(100)] // Apply door steering after AlexMovement sets this tick's normal velocity.
 [RequireComponent(typeof(AlexMovement), typeof(Rigidbody2D), typeof(Collider2D))]
-public sealed class L2FrontDoorRoute : MonoBehaviour
+public sealed class L2FrontDoorRoute : MonoBehaviour, IResumePart
 {
+    void IResumePart.Transfer(ResumeRecord d)
+    {
+        d.Position(this);
+        d.Field(nameof(frontUnlocked), ref frontUnlocked);
+        d.Field(nameof(grilleRemoved), ref grilleRemoved);
+        d.Field(nameof(dogeBribed), ref dogeBribed);
+        d.Field(nameof(backUnlocked), ref backUnlocked);
+        d.Field(nameof(wardrobeHangers), ref wardrobeHangers);
+        if (d.reading) CurrentFloor = L2Floors.Current;
+    }
+
     [SerializeField] private Transform spawnPoint;
     [SerializeField] private float grilleNoiseRadius = 14f;
     [SerializeField] private float doorAssistSpeed = 5f;
@@ -20,6 +31,10 @@ public sealed class L2FrontDoorRoute : MonoBehaviour
     private L2RoutePoint[] points;
     private DoorController[] doors;
     private L2RoutePoint nearby;
+    private SearchContainer[] containers;
+    private L2BedroomWardrobeInput[] wardrobes;
+    internal string HudAction { get; private set; }
+    internal string HudKey { get; private set; }
     private int wardrobeHangers;
     private PlayerBackpack inventory;
     private PlayerBackpack Inventory => inventory != null ? inventory : inventory = GetComponent<PlayerBackpack>();
@@ -87,6 +102,8 @@ public sealed class L2FrontDoorRoute : MonoBehaviour
         // Include inactive points: the Yard Key only appears after Doge is bribed.
         points = FindObjectsByType<L2RoutePoint>(FindObjectsInactive.Include, FindObjectsSortMode.None);
         doors = FindObjectsByType<DoorController>(FindObjectsSortMode.None);
+        containers = FindObjectsByType<SearchContainer>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        wardrobes = FindObjectsByType<L2BedroomWardrobeInput>(FindObjectsInactive.Include, FindObjectsSortMode.None);
         // One E handler for the whole level: route points first, then the nearest door.
         foreach (var door in doors) door.interactionHandledExternally = true;
         spawnFloor = spawnPoint != null ? spawnPoint.root.name : "1F";
@@ -112,7 +129,20 @@ public sealed class L2FrontDoorRoute : MonoBehaviour
 
     private void Update()
     {
-        if (SearchContainerUI.IsOpen || CraftingUI.IsOpen) return;
+        HudAction = null;
+        HudKey = "E";
+        if (SearchUIState.HasOpenModal || SearchUIState.InteractionBlocked || L2LevelCompletePanel.Completed) return;
+        if (movement.IsHiding)
+        {
+            foreach (var input in wardrobes)
+                if (input != null && input.isActiveAndEnabled && input.GetComponent<Wardrobe>().IsOccupied)
+                {
+                    HudKey = "F";
+                    HudAction = "离开衣柜";
+                    break;
+                }
+            return;
+        }
         var keyboard = Keyboard.current;
         if (escaped)
         {
@@ -121,7 +151,7 @@ public sealed class L2FrontDoorRoute : MonoBehaviour
                 SceneManager.LoadScene(gameObject.scene.name);
             return;
         }
-        if (Time.time < frozenUntil || movement.IsHiding || movement.MovementLocked || SearchUIState.InteractionBlocked) return;
+        if (Time.time < frozenUntil || movement.MovementLocked) return;
         if (!movement.enabled) movement.enabled = true;
         UpdateFloor();
 
@@ -146,19 +176,61 @@ public sealed class L2FrontDoorRoute : MonoBehaviour
             nearby = point;
         }
 
+        // SearchContainer handles E before this route runs. Mirror its range and floor filter.
+        var door = nearby == null ? NearestDoor() : null;
+        HudAction = NearbySearch();
+        if (HudAction == null && nearby != null) HudAction = RouteAction(nearby.Kind);
+        if (HudAction == null && door != null)
+            HudAction = door.UnavailableInLevel2 ? "本关未开放" :
+                !GameTestMode.AllConditionsTrue && door.isLocked ? "门已上锁" :
+                !GameTestMode.AllConditionsTrue && door.needsLockpick ? "撬锁" : door.isOpen ? "关门" : "开门";
         if (!SearchUIState.InteractPressed || SearchUIState.IsInteractionUsedThisFrame) return;
         SearchUIState.MarkInteractionUsed();
         if (nearby != null) Interact(nearby);
-        else ToggleNearestDoor();
+        else ToggleNearestDoor(door);
     }
 
-    private void ToggleNearestDoor()
+    private string NearbySearch()
+    {
+        SearchContainer best = null;
+        float nearest = float.PositiveInfinity;
+        foreach (var box in containers)
+        {
+            if (box == null || !box.isActiveAndEnabled || !SearchUIState.Allows(box) || !L2Floors.CountsOn(box, CurrentFloor)) continue;
+            float distance = ((Vector2)transform.position - box.InteractionPoint).sqrMagnitude;
+            if (distance > box.InteractionRange * box.InteractionRange || distance >= nearest) continue;
+            nearest = distance;
+            best = box;
+        }
+        if (best == null) return null;
+        if (best.TryGetComponent<L2BedroomWardrobeInput>(out var input) && input.isActiveAndEnabled && input.CanUseWardrobe())
+            return best.GetComponent<Wardrobe>().IsOpen ? "搜索 / F 躲藏" : "搜索 / F 开柜";
+        return "搜索" + best.ContainerName;
+    }
+
+    private string RouteAction(L2RoutePoint.Action action) => action switch
+    {
+        L2RoutePoint.Action.Hanger => "拾取衣架",
+        L2RoutePoint.Action.Screwdriver => "拾取螺丝刀",
+        L2RoutePoint.Action.Bedsheet => "拿取床单",
+        L2RoutePoint.Action.Snack => "拿取零食",
+        L2RoutePoint.Action.YardKey => "拾取后院钥匙",
+        L2RoutePoint.Action.Craft => "合成",
+        L2RoutePoint.Action.Stairs => "使用楼梯",
+        L2RoutePoint.Action.FrontDoor => frontUnlocked ? null : "解锁前门",
+        L2RoutePoint.Action.StudyWindow => grilleRemoved ? "用绳索逃离" : "拆除护栏",
+        L2RoutePoint.Action.BackDoor => backUnlocked ? null : yardKey ? "解锁后门" : dogeBribed ? "查看钥匙" : "喂狗",
+        L2RoutePoint.Action.YardExit => "打开院门",
+        _ => null
+    };
+
+    private DoorController NearestDoor()
     {
         DoorController best = null;
         float bestDistance = float.PositiveInfinity;
         foreach (var door in doors)
         {
-            if (door == null || !L2Floors.CountsOn(door, CurrentFloor)) continue;
+            if (door == null || !door.isActiveAndEnabled || !L2Floors.CountsOn(door, CurrentFloor)) continue;
             bool inRange = false;
             foreach (var trigger in door.GetComponents<Collider2D>())
                 if (trigger.isTrigger && trigger.enabled && trigger.Distance(playerCollider).isOverlapped) inRange = true;
@@ -166,6 +238,11 @@ public sealed class L2FrontDoorRoute : MonoBehaviour
             float distance = ((Vector2)door.transform.position - body.position).sqrMagnitude;
             if (distance < bestDistance) { bestDistance = distance; best = door; }
         }
+        return best;
+    }
+
+    private void ToggleNearestDoor(DoorController best)
+    {
         if (best == null) return;
         if (best.UnavailableInLevel2) { Notify("本关未开放。"); return; }
         if (!GameTestMode.AllConditionsTrue)
@@ -360,14 +437,14 @@ public sealed class L2FrontDoorRoute : MonoBehaviour
         snack = false;
         dogeBribed = true;
         Notify("You slide a snack under the back door. Doge runs off...");
-        void Deliver()
-        {
-            var key = System.Array.Find(points, p => p != null && p.Kind == L2RoutePoint.Action.YardKey);
-            if (key != null) key.gameObject.SetActive(true); else yardKey = true;
-            Notify("Doge pushed the Yard Key under the back door!");
-        }
-        // The key is only handed over after a successful bribe. Without a Doge character yet, it arrives at once.
-        if (DogeBribed != null) DogeBribed(Deliver); else Deliver();
+        if (DogeBribed != null) DogeBribed(DeliverKey); else DeliverKey();
+    }
+
+    internal void DeliverKey()
+    {
+        var key = System.Array.Find(points, p => p != null && p.Kind == L2RoutePoint.Action.YardKey);
+        if (key != null) key.gameObject.SetActive(true); else yardKey = true;
+        Notify("Doge pushed the Yard Key under the back door!");
     }
 
     private static void OpenDoor(DoorController door)

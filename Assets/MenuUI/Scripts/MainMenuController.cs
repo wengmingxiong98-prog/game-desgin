@@ -28,6 +28,7 @@ namespace HouseArrest.MenuUI
         private float lastCanvasScale = -1;
         private ExitConfirmation exitDialog;
         [SerializeField] private LoadingScreenController loadingScreen;
+        [SerializeField] private CharacterData[] resumeCharacters;
         private bool isStartingGame;
         public bool IsLoading => isStartingGame || (loadingScreen != null && loadingScreen.IsLoading);
         public void ConfigureLoading(LoadingScreenController screen) => loadingScreen = screen;
@@ -65,6 +66,11 @@ namespace HouseArrest.MenuUI
         private void Start()
         {
             EnsureExitDialog();
+            if (entries.Length > 1 && !ExitSave.Available)
+            {
+                entries[1].button.interactable = false;
+                entries[1].label.color = Color.gray;
+            }
             if (EventSystem.current != null)
                 EventSystem.current.SetSelectedGameObject(null);
         }
@@ -112,7 +118,7 @@ namespace HouseArrest.MenuUI
                 bool selected = i == index;
                 entries[i].background.texture = selected ? selectedTexture : normalTexture;
                 entries[i].background.uvRect = selected ? SelectedUV : NormalUV;
-                entries[i].label.color = Cream;
+                entries[i].label.color = entries[i].button.interactable ? Cream : Color.gray;
             }
 
             accent.gameObject.SetActive(index >= 0);
@@ -142,6 +148,11 @@ namespace HouseArrest.MenuUI
                 isStartingGame = true;
                 StartCoroutine(OpenCharacterSelectionAfterClick(clickDuration));
             }
+            else if (index == 1 && Application.isPlaying)
+            {
+                if (ExitSave.Continue(resumeCharacters)) isStartingGame = true;
+                else entries[1].button.interactable = false;
+            }
             else if (index == 2 && Application.isPlaying) MenuSceneNavigation.OpenSettings();
             else if (index == 3 && Application.isPlaying && MenuSceneNavigation.CanLoadScene("Credits"))
             {
@@ -161,6 +172,7 @@ namespace HouseArrest.MenuUI
         private System.Collections.IEnumerator OpenCharacterSelectionAfterClick(float duration)
         {
             yield return new WaitForSecondsRealtime(duration);
+            ExitSave.Clear();
             LevelProgress.ResetForNewGame();
             MenuSceneNavigation.OpenCharacterSelection("LevelSelection");
         }

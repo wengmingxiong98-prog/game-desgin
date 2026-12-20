@@ -8,9 +8,30 @@ using UnityEngine;
 public sealed class L2HUD : MonoBehaviour
 {
     private LevelHUDBridge bridge;
+    private L2FrontDoorRoute route;
+    private string lastAction, lastKey;
+
+    private void Start() => route = FindFirstObjectByType<L2FrontDoorRoute>();
+
+    private void LateUpdate()
+    {
+        var hud = bridge.Hud;
+        if (hud == null || hud.interactionPrompt == null) return;
+        string action = route != null && route.isActiveAndEnabled && !bridge.IsGameOver &&
+            !L2LevelCompletePanel.Completed && !SearchUIState.HasOpenModal ? route.HudAction : null;
+        string key = action == null ? null : route.HudKey;
+        if (lastAction == action && lastKey == key) return;
+        lastAction = action;
+        lastKey = key;
+        if (string.IsNullOrEmpty(action)) { hud.HideInteractionPrompt(); return; }
+        var label = hud.interactionPrompt?.transform.Find("Key_Text")?.GetComponent<UnityEngine.UI.Text>();
+        if (label != null) label.text = key;
+        hud.ShowInteractionPrompt(action);
+    }
 
     // Escape timer. It keeps running when the level reloads after a catch and restarts on a fresh entry or 重玩.
     private static float runStart;
+    internal static void RestoreTime(float elapsed) => runStart = Time.time - elapsed;
     private static bool keepTimer;
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetTimer() { keepTimer = false; }

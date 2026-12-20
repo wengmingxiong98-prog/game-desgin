@@ -84,7 +84,7 @@ namespace HouseArrest.L3
                 if (_bridge.ConsumeItem(L3_ItemId.Hanger) && _bridge.ConsumeItem(L3_ItemId.Screwdriver))
                 {
                     _bridge.TryAddItem(L3_ItemId.ReinforcedLockpickKit);
-                    _bridge.Notify("制作成功：强化撬锁套装（可开加固后院门）！");
+                    _bridge.Notify("制作成功：强化撬锁套装（可开强化锁）！");
                 }
             }
 

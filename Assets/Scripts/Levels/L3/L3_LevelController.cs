@@ -9,8 +9,15 @@ using UnityEngine.SceneManagement;
 
 namespace HouseArrest.L3
 {
-    public class L3_LevelController : MonoBehaviour
+    public class L3_LevelController : MonoBehaviour, IResumePart
     {
+        void IResumePart.Transfer(ResumeRecord d)
+        {
+            d.Field(nameof(currentObjective), ref currentObjective);
+            d.Field(nameof(_elapsedLevelSeconds), ref _elapsedLevelSeconds);
+            if (d.reading) onObjectiveUpdated?.Invoke(currentObjective);
+        }
+
         [Header("References")]
         [SerializeField] private L3_CoreBridge coreBridge;
         [SerializeField] private Transform playerTransform;
@@ -61,6 +68,7 @@ namespace HouseArrest.L3
             {
                 coreBridge.OnPlayerCaught += HandlePlayerCaught;
                 coreBridge.OnLevelCleared += HandleLevelCleared;
+                coreBridge.OnAlertTriggered += HandleAlertTriggered;
             }
         }
 
@@ -70,11 +78,13 @@ namespace HouseArrest.L3
             {
                 coreBridge.OnPlayerCaught -= HandlePlayerCaught;
                 coreBridge.OnLevelCleared -= HandleLevelCleared;
+                coreBridge.OnAlertTriggered -= HandleAlertTriggered;
             }
         }
 
         private void Start()
         {
+            CollectibleTracker.ResetAll();
             _elapsedLevelSeconds = 0f;
             onObjectiveUpdated?.Invoke(currentObjective);
             coreBridge?.Notify($"L3 道高一尺 开始！目标：{currentObjective}");
@@ -105,6 +115,30 @@ namespace HouseArrest.L3
             agent?.ForceExitHide();
         }
 
+        private void HandleAlertTriggered(string source, Vector2 alertWorldPos)
+        {
+            // When an upstairs alert fires (2F Camera #1 or Alice shouting), dispatch Mom upstairs to patrol a loop!
+            if (L3_FloorController.Instance == null || L3_FloorController.CurrentFloor != L3_FloorId.Upstairs)
+                return;
+
+            GameObject upstairsRoot = GameObject.Find("1F");
+            if (upstairsRoot == null || upstairsRoot.transform.Find("PlayerRoom") == null)
+                upstairsRoot = GameObject.Find("GF");
+            if (upstairsRoot == null) return;
+
+            Transform upstairsGameplay = upstairsRoot.transform.Find("L3_UpstairsGameplay") ?? upstairsRoot.transform;
+            Vector2 stairTop = (Vector2)upstairsRoot.transform.position + new Vector2(-4.0f, -4.5f);
+
+            foreach (var parent in FindObjectsByType<L3_PickpocketWindowScheduler>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                if (parent != null && parent.name.Contains("Mom"))
+                {
+                    parent.DispatchUpstairsPatrol(upstairsGameplay, stairTop, alertWorldPos, durationSec: 14f);
+                    break;
+                }
+            }
+        }
+
         private void HandlePlayerCaught(string reason, bool isFinalCapture)
         {
             CloseAllActiveModalsAndHide();
@@ -128,7 +162,11 @@ namespace HouseArrest.L3
                 {
                     if (pickup != null) pickup.RespawnIfConfiscated(coreBridge);
                 }
-                foreach (var cab in FindObjectsByType<L3_KitchenCabinet>(FindObjectsSortMode.None))
+                CollectibleTracker.ResetAll();
+            foreach (var col in FindObjectsByType<L3_CollectibleInteractable>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                col?.ResetForNewRun();
+
+            foreach (var cab in FindObjectsByType<L3_KitchenCabinet>(FindObjectsSortMode.None))
                     cab?.RespawnRewardIfConfiscated(coreBridge);
                 foreach (var safe in FindObjectsByType<L3_SafeCodePuzzle>(FindObjectsSortMode.None))
                     safe?.RespawnRewardIfConfiscated(coreBridge);
@@ -182,6 +220,10 @@ namespace HouseArrest.L3
                     pickup.ResetForNewRun();
                 }
             }
+
+            CollectibleTracker.ResetAll();
+            foreach (var col in FindObjectsByType<L3_CollectibleInteractable>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                col?.ResetForNewRun();
 
             foreach (var cab in FindObjectsByType<L3_KitchenCabinet>(FindObjectsSortMode.None))
                 cab?.ResetForNewRun();
@@ -255,6 +297,9 @@ namespace HouseArrest.L3
                 ? "结局：Party（成功赶上派对！）"
                 : "结局：Miss the Party（超时错过派对）";
             onObjectiveUpdated?.Invoke(currentObjective);
+            int books = CollectibleTracker.Count(SearchItemType.Textbook);
+            int stars = coreBridge.GetCompletionStars(ending);
+            coreBridge?.Notify($"通关评价：{stars} 星（收集品 {books}/3 · {(ending == L3_EndingType.Party ? "赶上派对" : "错过派对")}）");
             onLevelCleared?.Invoke(exitId, ending);
 
             bool automatedRun = L3_AutoPlaytest.Instance != null && L3_AutoPlaytest.Instance.IsRunning;

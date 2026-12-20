@@ -7,8 +7,14 @@ using UnityEngine;
 namespace HouseArrest.L3
 {
     [RequireComponent(typeof(Collider2D))]
-    public class L3_ItemPickup : MonoBehaviour, IL3_Interactable
+    public class L3_ItemPickup : MonoBehaviour, IL3_Interactable, IResumePart
     {
+        void IResumePart.Transfer(ResumeRecord d)
+        {
+            d.Field(nameof(_collected), ref _collected);
+            d.Active(gameObject);
+        }
+
         [SerializeField] private L3_ItemId itemId = L3_ItemId.Key1;
         [SerializeField] private int amount = 1;
         [SerializeField] private string locationHint = "";

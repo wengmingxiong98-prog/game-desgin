@@ -37,7 +37,7 @@ public static class L2KitchenDecor
         new P("KS_Plant","Plant_Corner",69.4f,25.35f,0.75f,0.5f,0.3f,M.Stand,0f,0),
         new P("KS_AppleBasket","AppleBasket",75.8f,31.15f,0.8f,0f,0f,M.Stand,0f,0),
         new P("KS_FlourSack","FlourSack",71.8f,32.25f,0.85f,0f,0f,M.Stand,0f,0),
-        new P("KS_PlantLeafy","Plant_Door",68.8f,32.45f,5.35f,0.5f,0.3f,M.Stand,0f,0),
+        new P("KS_PlantLeafy","Plant_Door",68.8f,31.95f,6.25f,0.5f,0.3f,M.Stand,0f,0),
     };
 
     static L2KitchenDecor() { EditorApplication.update += Poll; }

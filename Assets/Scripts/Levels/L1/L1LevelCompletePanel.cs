@@ -20,6 +20,9 @@ public sealed class L1LevelCompletePanel : MonoBehaviour
     [SerializeField] private Texture2D filledStarTexture;     // 13_Filled_Star
     [SerializeField] private Texture2D emptyStarTexture;      // 14_Empty_Star
 
+    [Header("Social-Death Cutscene (shown before rating)")]
+    [SerializeField] private Texture2D cutsceneTexture;       // L1_Mom_Milk
+
     [Header("Texts (placeholders)")]
     [SerializeField] private string titleText = "L1 通关 · 评分面板（占位）";
     [Tooltip("标题文字颜色。")]
@@ -64,6 +67,7 @@ public sealed class L1LevelCompletePanel : MonoBehaviour
     {
         Completed = false;
         SearchUIState.InteractionBlocked = false;
+        LevelCompleteCutscene.Reset();
     }
 
     private void Awake()
@@ -95,6 +99,8 @@ public sealed class L1LevelCompletePanel : MonoBehaviour
         // Placeholder rating: at least 1 star on completion; unlocks L2 in Level Selection.
         GameSession.RecordLevelTime(1, L1LevelStats.ElapsedSeconds);
         LevelProgress.CompleteLevel(1, L1LevelStats.Stars);
+        var panel = Object.FindFirstObjectByType<L1LevelCompletePanel>();
+        LevelCompleteCutscene.Show(panel != null ? panel.cutsceneTexture : null);
     }
 
     private static PlayerBackpack FindActiveBackpack()
@@ -115,6 +121,13 @@ public sealed class L1LevelCompletePanel : MonoBehaviour
         GUI.depth = -100;
         GameUIFont.Apply(); if (!Completed) return;
 
+        // Social-death cutscene first; the star-rating panel appears after it is dismissed.
+        if (LevelCompleteCutscene.IsShowing)
+        {
+            LevelCompleteCutscene.Draw();
+            return;
+        }
+
         float s = Mathf.Clamp(Screen.height / Mathf.Max(1f, referenceScreenHeight), minScale, maxScale);
 
         Color oldColor = GUI.color;
@@ -134,14 +147,14 @@ public sealed class L1LevelCompletePanel : MonoBehaviour
             GUI.Box(panel, GUIContent.none);
 
         // Title
-        var titleStyle = new GUIStyle(GUI.skin.label)
+        var titleStyle = GameUIFont.KeepTextColor(new GUIStyle(GUI.skin.label)
         {
             fontSize = Mathf.Max(1, Mathf.RoundToInt(titleFontSize * s)),
             fontStyle = FontStyle.Bold,
             alignment = TextAnchor.MiddleCenter,
             clipping = TextClipping.Clip,
             normal = { textColor = titleColor }
-        };
+        });
         GUI.Label(new Rect(panel.x + 30f * s, panel.y + titleTop * s, panel.width - 60f * s, 46f * s),
             titleText, titleStyle);
 
@@ -161,13 +174,13 @@ public sealed class L1LevelCompletePanel : MonoBehaviour
         }
 
         // Stats row: elapsed time + collectibles
-        var statsStyle = new GUIStyle(GUI.skin.label)
+        var statsStyle = GameUIFont.KeepTextColor(new GUIStyle(GUI.skin.label)
         {
             fontSize = Mathf.Max(1, Mathf.RoundToInt(statsFontSize * s)),
             fontStyle = FontStyle.Bold,
             alignment = TextAnchor.MiddleCenter,
             normal = { textColor = DarkBrownText }
-        };
+        });
         float statsY = panel.y + statsRowTop * s;
         float statsH = 32f * s;
         GUI.Label(new Rect(panel.x + 62f * s, statsY, 220f * s, statsH),
@@ -176,13 +189,13 @@ public sealed class L1LevelCompletePanel : MonoBehaviour
             "收集物  " + L1LevelStats.Collectibles + "/" + L1LevelStats.CollectibleGoal, statsStyle);
 
         // Placeholder scoring note
-        var noteStyle = new GUIStyle(GUI.skin.label)
+        var noteStyle = GameUIFont.KeepTextColor(new GUIStyle(GUI.skin.label)
         {
             fontSize = Mathf.Max(1, Mathf.RoundToInt(noteFontSize * s)),
             alignment = TextAnchor.MiddleCenter,
             clipping = TextClipping.Clip,
             normal = { textColor = new Color(0.36f, 0.28f, 0.21f, 0.95f) }
-        };
+        });
         GUI.Label(new Rect(panel.x + 30f * s, panel.y + noteTop * s, panel.width - 60f * s, 24f * s),
             "评分规则占位：通关★ / 用时≤" + L1LevelStats.FormattedTimeTarget() + "★ / 收集物 " +
             L1LevelStats.CollectibleGoal + "/" + L1LevelStats.CollectibleGoal + "★", noteStyle);
@@ -213,14 +226,14 @@ public sealed class L1LevelCompletePanel : MonoBehaviour
             GUI.Box(rect, GUIContent.none);
         GUI.color = oldColor;
 
-        var style = new GUIStyle(GUI.skin.label)
+        var style = GameUIFont.KeepTextColor(new GUIStyle(GUI.skin.label)
         {
             fontSize = Mathf.Max(1, Mathf.RoundToInt(buttonFontSize * s)),
             fontStyle = FontStyle.Bold,
             alignment = TextAnchor.MiddleCenter,
             clipping = TextClipping.Clip,
             normal = { textColor = CreamText }
-        };
+        });
         GUI.Label(new Rect(rect.x, rect.y, rect.width, rect.height), label, style);
 
         if (!navigating && GUI.Button(rect, GUIContent.none, GUIStyle.none))

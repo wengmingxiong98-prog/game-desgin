@@ -19,7 +19,7 @@ MonoBehaviour:
   baseSafeBoxSlots: 2
   ninaSafeBoxSlots: 3
   sneakSpeedMultiplier: 0.5
-  partyTimeLimitSeconds: 1200
+  partyTimeLimitSeconds: 720
   cameraAlertSeconds: 2
   sockBlindDurationSeconds: 30
   sockReusable: 0
@@ -27,7 +27,7 @@ MonoBehaviour:
   momPatrolDurationSeconds: 12
   momCookingWindowSeconds: 10
   dadPatrolDurationSeconds: 12
-  dadDozingWindowSeconds: 10
+  dadDozingWindowSeconds: 14
   pickpocketRange: 1.8
   pickpocketBehindAngle: 110
   pickpocketFailTriggersImmediateCapture: 0
