@@ -127,7 +127,10 @@ namespace HouseArrest.L3
             if (upstairsRoot == null) return;
 
             Transform upstairsGameplay = upstairsRoot.transform.Find("L3_UpstairsGameplay") ?? upstairsRoot.transform;
-            Vector2 stairTop = (Vector2)upstairsRoot.transform.position + new Vector2(-4.0f, -4.5f);
+            var stairs = FindObjectsByType<L3_FloorTrigger>(FindObjectsSortMode.None);
+            var entrance = System.Array.Find(stairs, trigger => trigger.IsUpstairsEntrance);
+            if (entrance == null) return;
+            Vector2 stairTop = entrance.Center;
 
             foreach (var parent in FindObjectsByType<L3_PickpocketWindowScheduler>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {

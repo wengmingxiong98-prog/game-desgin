@@ -101,18 +101,19 @@ public class DoorController : MonoBehaviour
 
     public void ApplyDoorState()
     {
+        ApplyDoorVisual(isOpen);
+        if (solidCollider != null) solidCollider.enabled = !isOpen;
+    }
+
+    internal void ApplyDoorVisual(bool open)
+    {
         if (sr != null)
         {
-            sr.sprite = isOpen ? openSprite : closedSprite;
+            sr.sprite = open ? openSprite : closedSprite;
             if (fittedClosedVisual != null || compactOpenVisual != null)
-                sr.enabled = isOpen ? compactOpenVisual == null : fittedClosedVisual == null;
-            if (compactOpenVisual != null) compactOpenVisual.enabled = isOpen;
-            if (fittedClosedVisual != null) fittedClosedVisual.enabled = !isOpen;
-        }
-
-        if (solidCollider != null)
-        {
-            solidCollider.enabled = !isOpen;
+                sr.enabled = open ? compactOpenVisual == null : fittedClosedVisual == null;
+            if (compactOpenVisual != null) compactOpenVisual.enabled = open;
+            if (fittedClosedVisual != null) fittedClosedVisual.enabled = !open;
         }
     }
 
