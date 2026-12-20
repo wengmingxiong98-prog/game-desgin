@@ -70,6 +70,8 @@ namespace HouseArrest.L3
         public IReadOnlyDictionary<L3_ItemId, int> ConfiscatedSnapshot => _confiscatedSafe;
 
         // Events (mirror GameEvents; subscribe in OnEnable, unsubscribe in OnDisable)
+        internal L3_PickpocketWindowScheduler CapturingParent { get; set; }
+
         public event Action<string> OnToastMessage;
         public event Action<string, Vector2> OnAlertTriggered;
         public event Action<string, bool> OnPlayerCaught; // (reason, isFinalCapture)

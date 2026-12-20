@@ -1,7 +1,7 @@
 // SWE 305 House Arrest - Level 3
-// Alice (1F wandering neutral tattletale).
+// Alice patrols the upstairs hall and her bedroom.
 // Sees player -> runs to tell parents (unless bribed or player is Mia).
-// Bribe with Cake (#15) -> sets Alice_Bribed flag & grants GarageClue (#16).
+// Bribe with Cake (#15) -> sets Alice_Bribed flag & grants the garage remote.
 
 using UnityEngine;
 
@@ -13,6 +13,7 @@ namespace HouseArrest.L3
         void IResumePart.Transfer(ResumeRecord d)
         {
             d.Field(nameof(_waypointIndex), ref _waypointIndex);
+            d.Field(nameof(_roomVisit), ref _roomVisit);
             d.Field(nameof(_facing), ref _facing);
             d.Field(nameof(_snitchCooldownTimer), ref _snitchCooldownTimer);
             d.Field(nameof(_runningToReport), ref _runningToReport);
@@ -21,6 +22,7 @@ namespace HouseArrest.L3
 
         [Header("Patrol & Bounds")]
         [SerializeField] private Transform[] wanderWaypoints;
+        [SerializeField] private Transform bedroomDoor;
         [SerializeField] private float moveSpeed = 1.7f;
         [SerializeField] private float reportRunSpeed = 3.4f;
         [SerializeField] private float snitchCooldown = 5f;
@@ -50,11 +52,21 @@ namespace HouseArrest.L3
         private Vector2 _facing = Vector2.down;
         private float _snitchCooldownTimer;
         private bool _runningToReport;
+        private enum RoomVisit { None, Approach, Enter, Leave }
+        private RoomVisit _roomVisit;
+        private DoorController _roomDoor;
+        private Vector2 _doorCenter;
+        private Vector2 _hallAtDoor;
+        private Vector2 _insideBedroom;
+        private bool _showingDoorOpen;
+
 
         public void ConfigureWaypoints(Transform[] waypoints)
         {
             wanderWaypoints = waypoints;
         }
+
+        public void ConfigureBedroomDoor(Transform door) => bedroomDoor = door;
 
         public void ConfigureBounds(Vector2 min, Vector2 max)
         {
@@ -72,6 +84,7 @@ namespace HouseArrest.L3
 
         private void OnDisable()
         {
+            RestoreDoorVisual();
             if (_sfxSource != null && _sfxSource.isPlaying) _sfxSource.Stop();
         }
 
@@ -93,6 +106,15 @@ namespace HouseArrest.L3
             if (bodyRenderer != null) _initialColor = bodyRenderer.color;
             _initialPosition = transform.position;
             _wallFilter = new ContactFilter2D { useTriggers = false };
+            if (bedroomDoor != null && bedroomDoor.TryGetComponent(out _roomDoor) &&
+                _roomDoor.solidCollider != null && wanderWaypoints != null && wanderWaypoints.Length > 0)
+            {
+                var solidDoor = _roomDoor.solidCollider;
+                _doorCenter = solidDoor.transform.TransformPoint(solidDoor.offset);
+                _hallAtDoor = new Vector2(wanderWaypoints[0].position.x, _doorCenter.y);
+                _insideBedroom = _doorCenter + Vector2.right * 1.6f;
+                boundsMax.x = Mathf.Max(boundsMax.x, _insideBedroom.x);
+            }
 
             var emoteGo = new GameObject("L3_AliceEmote");
             emoteGo.transform.SetParent(transform, false);
@@ -109,6 +131,8 @@ namespace HouseArrest.L3
         {
             transform.position = _initialPosition;
             _waypointIndex = 0;
+            _roomVisit = RoomVisit.None;
+            RestoreDoorVisual();
             _snitchCooldownTimer = 0f;
             _runningToReport = false;
             _facing = Vector2.down;
@@ -172,23 +196,33 @@ namespace HouseArrest.L3
             if (wanderWaypoints == null || wanderWaypoints.Length == 0) return;
             Transform wp = wanderWaypoints[_waypointIndex];
             if (wp == null) return;
-
+            bool visiting = _roomVisit != RoomVisit.None;
+            Vector2 target = visiting
+                ? (_roomVisit == RoomVisit.Enter ? _insideBedroom : _hallAtDoor)
+                : (Vector2)wp.position;
             Vector2 pos = transform.position;
-            Vector2 target = wp.position;
             Vector2 delta = target - pos;
-            if (delta.magnitude < 0.2f)
+            if (delta.sqrMagnitude < 0.04f)
             {
-                _waypointIndex = (_waypointIndex + 1) % wanderWaypoints.Length;
+                if (visiting)
+                    _roomVisit = _roomVisit == RoomVisit.Leave ? RoomVisit.None : _roomVisit + 1;
+                else
+                {
+                    if (_waypointIndex == 0 && _roomDoor != null)
+                        _roomVisit = RoomVisit.Approach;
+                    _waypointIndex = (_waypointIndex + 1) % wanderWaypoints.Length;
+                }
                 return;
             }
 
             Vector2 dir = delta.normalized;
             float step = Mathf.Min(delta.magnitude, moveSpeed * Time.deltaTime);
-
-            // Block movement if a solid wall is directly ahead
-            if (IsBlockedByWall(pos, dir, step + 0.45f))
+            if (IsBlockedByWall(pos, dir, step + 0.45f, visiting))
             {
-                _waypointIndex = (_waypointIndex + 1) % wanderWaypoints.Length;
+                if (visiting)
+                    _roomVisit = _roomVisit == RoomVisit.Enter ? RoomVisit.Leave : RoomVisit.None;
+                else
+                    _waypointIndex = (_waypointIndex + 1) % wanderWaypoints.Length;
                 return;
             }
 
@@ -204,9 +238,11 @@ namespace HouseArrest.L3
             }
             Transform reportPoint = wanderWaypoints != null && wanderWaypoints.Length > 0
                 ? wanderWaypoints[wanderWaypoints.Length - 1] : null;
-            Vector2 delta = reportPoint != null ? reportPoint.position - transform.position : Vector3.zero;
+            bool exitBedroom = _roomDoor != null && transform.position.x > _hallAtDoor.x + 0.35f;
+            Vector2 delta = exitBedroom ? _hallAtDoor - (Vector2)transform.position
+                : reportPoint != null ? reportPoint.position - transform.position : Vector3.zero;
             float step = Mathf.Min(delta.magnitude, reportRunSpeed * Time.deltaTime);
-            if (delta.sqrMagnitude > 0.09f && !IsBlockedByWall(transform.position, delta.normalized, step + 0.3f))
+            if (delta.sqrMagnitude > 0.09f && !IsBlockedByWall(transform.position, delta.normalized, step + 0.3f, exitBedroom))
             {
                 Move(delta.normalized, step);
                 return;
@@ -235,6 +271,13 @@ namespace HouseArrest.L3
                 bodyRenderer.flipX = _facing.x > 0f;
             }
             transform.position = new Vector3(next.x, next.y, transform.position.z);
+            if (_roomDoor != null && Mathf.Abs(next.x - _doorCenter.x) < 0.85f &&
+                Mathf.Abs(next.y - _doorCenter.y) < 0.45f)
+            {
+                _roomDoor.ApplyDoorVisual(true);
+                _showingDoorOpen = true;
+            }
+            else RestoreDoorVisual();
 
             if (_sfxSource != null && footstepClip != null && Time.time >= _nextStepSoundTime
                 && (L3_FloorController.Instance == null || L3_FloorController.CurrentFloor == L3_FloorId.Upstairs))
@@ -249,13 +292,21 @@ namespace HouseArrest.L3
             }
         }
 
-        private bool IsBlockedByWall(Vector2 origin, Vector2 dir, float distance)
+        private void RestoreDoorVisual()
+        {
+            if (!_showingDoorOpen) return;
+            _showingDoorOpen = false;
+            if (_roomDoor != null) _roomDoor.ApplyDoorVisual(_roomDoor.isOpen);
+        }
+
+        private bool IsBlockedByWall(Vector2 origin, Vector2 dir, float distance, bool crossingBedroomDoor)
         {
             int count = Physics2D.CircleCast(origin, 0.3f, dir, _wallFilter, _hits, distance);
             for (int i = 0; i < count; i++)
             {
                 var col = _hits[i].collider;
                 if (col == null || col.gameObject == gameObject || col.CompareTag(L3_Constants.PlayerTag)) continue;
+                if (crossingBedroomDoor && _roomDoor != null && col == _roomDoor.solidCollider) continue;
                 return true;
             }
             return false;
@@ -297,6 +348,7 @@ namespace HouseArrest.L3
                 }
 
                 _runningToReport = true;
+                _roomVisit = RoomVisit.None;
                 if (_animator != null && _animator.runtimeAnimatorController != null)
                 {
                     _animator.SetTrigger("Spot");
@@ -340,6 +392,8 @@ namespace HouseArrest.L3
             }
 
             bridge.ConsumeItem(L3_ItemId.Cake);
+            if (_runningToReport && _roomDoor != null && transform.position.x > _hallAtDoor.x + 0.35f)
+                _roomVisit = RoomVisit.Leave;
             _runningToReport = false;
             bridge.SetFlag(L3_Constants.FlagAliceBribed, true);
             bridge.TryAddItem(L3_ItemId.GarageRemote);

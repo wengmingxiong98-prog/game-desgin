@@ -204,22 +204,10 @@ namespace HouseArrest.L3
             Vector2 target = playerTf.position;
             Vector2 toPlayer = target - origin;
             float dist = toPlayer.magnitude;
-            if (dist > visionRange || dist < 0.01f) return false;
+            if (dist < 0.01f ||
+                !SecurityCamera.IsWithinSector(toPlayer, AngleToDir(_currentAngle), visionRange, coneHalfAngle)) return false;
 
-            Vector2 forward = AngleToDir(_currentAngle);
-            float angle = Vector2.Angle(forward, toPlayer.normalized);
-            if (angle > coneHalfAngle) return false;
-
-            // Check solid wall occlusion (ignores triggers & self)
-            int hitCount = Physics2D.Raycast(origin, toPlayer.normalized, _wallFilter, _rayHits, dist);
-            for (int i = 0; i < hitCount; i++)
-            {
-                var col = _rayHits[i].collider;
-                if (col == null || col.gameObject == gameObject || col.CompareTag(L3_Constants.PlayerTag)) continue;
-                return false;
-            }
-
-            return true;
+            return RaycastWallDistance(origin, toPlayer / dist, dist) >= dist;
         }
 
         private float RaycastWallDistance(Vector2 origin, Vector2 dir, float maxDistance)

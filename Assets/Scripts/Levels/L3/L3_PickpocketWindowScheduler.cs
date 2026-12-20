@@ -37,7 +37,9 @@ namespace HouseArrest.L3
             d.Field(nameof(_upstairsDispatchTimer), ref _upstairsDispatchTimer);
             d.Field(nameof(_homeReturnPos), ref _homeReturnPos);
             d.Field(nameof(_upstairsStairTop), ref _upstairsStairTop);
-            if (!d.reading || !_isDispatchedUpstairs) return;
+            if (!d.reading) return;
+            if (_phase == ParentPhase.Catch) PlayCaptureAnimation();
+            if (!_isDispatchedUpstairs) return;
 
             _homeParent = transform.parent;
             var upstairs = GameObject.Find("1F");
@@ -223,6 +225,7 @@ namespace HouseArrest.L3
 
         private void OnDisable()
         {
+            ReleaseCapture();
             motor?.Stop();
             if (_bridge != null)
             {
@@ -303,6 +306,7 @@ namespace HouseArrest.L3
 
         public void ResetForNewRun()
         {
+            ReleaseCapture();
             ReturnToHomeFloorIfDispatched();
             motor.Reset(_initialPosition);
             _facingDirection = Vector2.down;
@@ -347,14 +351,14 @@ namespace HouseArrest.L3
         /// </summary>
         public void DispatchUpstairsPatrol(Transform upstairsParent, Vector2 stairTopPos, Vector2 alertWorldPos, float durationSec = 14f)
         {
-            if (_bridge != null && _bridge.IsLevelCleared) return;
-            if (!_isDispatchedUpstairs)
+            if ((_bridge != null && _bridge.IsLevelCleared) || _phase == ParentPhase.Catch) return;
+            bool arriving = !_isDispatchedUpstairs;
+            if (arriving)
             {
                 _homeParent = transform.parent;
                 _homeReturnPos = transform.position;
                 _upstairsStairTop = stairTopPos;
                 if (upstairsParent != null) transform.SetParent(upstairsParent, true);
-                transform.position = new Vector3(stairTopPos.x, stairTopPos.y, transform.position.z);
                 _isDispatchedUpstairs = true;
             }
 
@@ -363,7 +367,10 @@ namespace HouseArrest.L3
             enabled = true;
             foreach (var r in GetComponentsInChildren<Renderer>(true)) r.enabled = true;
             foreach (var c in GetComponentsInChildren<Collider2D>(true)) c.enabled = true;
+            if (arriving) motor.Reset(stairTopPos);
 
+            _returningViaDoorway = false;
+            _hasReachedWindowDoorway = false;
             _phase = ParentPhase.Investigating;
             _inPickpocketWindow = false;
             _investigateTarget = alertWorldPos;
@@ -377,6 +384,7 @@ namespace HouseArrest.L3
         public void ReturnToHomeFloorIfDispatched()
         {
             if (!_isDispatchedUpstairs) return;
+            ReleaseCapture();
             _isDispatchedUpstairs = false;
             _upstairsDispatchTimer = 0f;
             if (_homeParent != null) transform.SetParent(_homeParent, true);
@@ -399,6 +407,7 @@ namespace HouseArrest.L3
             // F1 test mode: NPC aggro off — drop any active alert/chase and keep patrolling.
             if (GameTestMode.NpcAggroDisabled && (_phase == ParentPhase.Alert || _phase == ParentPhase.Chase || _phase == ParentPhase.Catch))
             {
+                ReleaseCapture();
                 _phase = ParentPhase.Patrol;
                 _inPickpocketWindow = false;
                 _stateTimer = GetPatrolDuration();
@@ -428,7 +437,11 @@ namespace HouseArrest.L3
             {
                 case ParentPhase.Patrol:
                     _stateTimer -= Time.deltaTime;
-                    if (_stateTimer <= 0f && windowSpot != null)
+                    if (_isDispatchedUpstairs)
+                    {
+                        MoveStepToward(_upstairsStairTop, moveSpeed);
+                    }
+                    else if (_stateTimer <= 0f && windowSpot != null)
                     {
                         _phase = ParentPhase.MovingToWindow;
                         _inPickpocketWindow = false;
@@ -535,18 +548,16 @@ namespace HouseArrest.L3
                 case ParentPhase.Chase:
                     bool visible = CanSeePlayer(out Vector2 chaseSeenPos);
                     if (visible) pursuit.Observe(chaseSeenPos, Time.time);
-                    var decision = pursuit.Decide(visible, Vector2.Distance(transform.position, pursuit.Target),
-                        catchDistance, Time.time, loseSightDuration);
+                    float gap = Vector2.Distance(transform.position, pursuit.Target);
+                    Transform player = GetActivePlayerTransform(out _);
+                    if (visible && player != null && motor.Touching(player.GetComponent<Collider2D>(), .2f)) gap = 0f;
+                    var decision = pursuit.Decide(visible, gap, catchDistance, Time.time, loseSightDuration);
                     if (decision == ParentPursuit.Action.Catch)
                     {
+                        if (_bridge.CapturingParent != null) break;
                         _phase = ParentPhase.Catch;
-                        _stateTimer = 0.85f;
-                        SetBoolIfExists("IsChasing", false);
-                        TriggerIfExists("Catch");
-                        // Hold player in place while full Catch animation plays
-                        Transform pTf = GetActivePlayerTransform(out _);
-                        var pRb = pTf != null ? pTf.GetComponent<Rigidbody2D>() : null;
-                        if (pRb != null) pRb.linearVelocity = Vector2.zero;
+                        _stateTimer = .85f;
+                        PlayCaptureAnimation();
                         UpdateColor();
                         break;
                     }
@@ -571,6 +582,7 @@ namespace HouseArrest.L3
                         _phase = ParentPhase.Patrol;
                         _stateTimer = GetPatrolDuration();
                         SetBoolIfExists("IsChasing", false);
+                        ReleaseCapture();
                         _bridge.TriggerCaught($"{parentRole} 追捕抓到你");
                         UpdateColor();
                     }
@@ -580,6 +592,30 @@ namespace HouseArrest.L3
             UpdateAnimatorAndFacing();
             UpdateVisionConeVisual();
             UpdateEmoteAndAudioFeedback();
+        }
+
+        private void PlayCaptureAnimation()
+        {
+            if (_bridge != null) _bridge.CapturingParent = this;
+            SetBoolIfExists("IsChasing", false);
+            if (_animator != null && _animator.runtimeAnimatorController != null)
+            {
+                string state = parentRole == L3_ParentRole.Mom ? "anim_mom_catch_left" : "Catch";
+                int hash = Animator.StringToHash(_animator.GetLayerName(0) + "." + state);
+                if (_animator.HasState(0, hash))
+                    _animator.Play(hash, 0, 0f);
+                else
+                    TriggerIfExists("Catch");
+            }
+            Transform player = GetActivePlayerTransform(out _);
+            if (player != null && player.TryGetComponent<Rigidbody2D>(out var body))
+                body.linearVelocity = Vector2.zero;
+        }
+
+        private void ReleaseCapture()
+        {
+            if (_bridge != null && _bridge.CapturingParent == this)
+                _bridge.CapturingParent = null;
         }
 
         private void EnterAlert(Vector2 seenPos)

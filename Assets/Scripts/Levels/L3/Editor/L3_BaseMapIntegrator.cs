@@ -153,6 +153,8 @@ namespace HouseArrest.L3.Editor
                 DestroyIfExists("L2 Wardrobe Search UI");
                 DestroyIfExists("L2Floors");
                 DestroyIfExists("StairCorridor");
+                PreserveRoomZones(upstairsRoot);
+                PreserveRoomZones(downstairsRoot);
                 DestroyChildIfExists(upstairsRoot, "L2_Content");
                 DestroyChildIfExists(upstairsRoot, "Dad Public Patrol");
                 DestroyChildIfExists(downstairsRoot, "L2_Content");
@@ -381,6 +383,10 @@ namespace HouseArrest.L3.Editor
             var aliceObj = CreateArtInteractable("NPC_Alice", upstairsGameplay.transform, us + new Vector2(-3.0f, 14.0f), AlicePrefabPath, new Vector2(1.2f, 1.2f), new Color(0.95f, 0.45f, 0.78f, 0.9f), markerSprite, "Alice", scaleOverride: 0.48f);
             var aliceComp = aliceObj.AddComponent<L3_AliceBribeInteractable>();
             aliceComp.ConfigureWaypoints(aliceWPs);
+            var aliceDoor = upstairsRoot == null ? null : System.Array.Find(
+                upstairsRoot.GetComponentsInChildren<DoorController>(true),
+                door => door.name.StartsWith("Door_AliceRoom"));
+            aliceComp.ConfigureBedroomDoor(aliceDoor != null ? aliceDoor.transform : null);
             aliceComp.ConfigureBounds(us + new Vector2(-5.0f, -4.0f), us + new Vector2(-1.0f, 15.8f));
             aliceComp.ConfigureFeedback(emoteAlert, emoteHeart, stepClip);
 
@@ -638,7 +644,8 @@ namespace HouseArrest.L3.Editor
                     {
                         childMb.enabled = false;
                     }
-                    else if (cn == "SearchContainer" && !isBedroomWardrobe)
+                    else if (cn == "SearchContainer" && !isBedroomWardrobe &&
+                        !go.name.Contains("AliceRoom"))
                     {
                         // Keep Bedroom Wardrobe's SearchContainer (4 Hangers!) enabled to fund L2's 6 lockpick doors!
                         childMb.enabled = false;
@@ -723,6 +730,12 @@ namespace HouseArrest.L3.Editor
             if (collisionRenderer != null) collisionRenderer.enabled = false;
         }
 
+        private static void PreserveRoomZones(GameObject floor)
+        {
+            var zones = floor?.transform.Find("L2_Content/Rooms");
+            if (zones != null) zones.SetParent(floor.transform, true);
+        }
+
         private static bool ConfigureRoomWallAndSortingManagers(GameObject downstairsRoot)
         {
             var wallMgr = Object.FindFirstObjectByType<RoomWallVisibilityManager>(FindObjectsInactive.Include);
@@ -731,6 +744,22 @@ namespace HouseArrest.L3.Editor
                 var so = new SerializedObject(wallMgr);
                 var prop = so.FindProperty("restrictToPlayerFloor");
                 if (prop != null) prop.boolValue = false;
+                var garageZone = downstairsRoot?.transform.Find("Rooms/Room_Garage")?.GetComponent<Collider2D>();
+                var garageWall = downstairsRoot?.transform.Find("Garage/Non-Collision /Wall")?.GetComponent<Tilemap>();
+                if (garageZone != null && garageWall != null)
+                {
+                    var mappings = so.FindProperty("mappings");
+                    int index = mappings.arraySize++;
+                    var garage = mappings.GetArrayElementAtIndex(index);
+                    garage.FindPropertyRelative("enteredRoomName").stringValue = "Garage";
+                    var zones = garage.FindPropertyRelative("roomZones");
+                    zones.arraySize = 1;
+                    zones.GetArrayElementAtIndex(0).objectReferenceValue = garageZone;
+                    var walls = garage.FindPropertyRelative("wallTilemapsToHide");
+                    walls.arraySize = 1;
+                    walls.GetArrayElementAtIndex(0).objectReferenceValue = garageWall;
+                    garage.FindPropertyRelative("decorationTilemapsToHide").arraySize = 0;
+                }
                 so.ApplyModifiedPropertiesWithoutUndo();
             }
 
