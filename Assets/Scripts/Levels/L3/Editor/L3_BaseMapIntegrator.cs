@@ -46,7 +46,6 @@ namespace HouseArrest.L3.Editor
         private const string DogePrefabPath = "Assets/Characters/NPCs/Doge/NPC_Doge.prefab";
         private const string CameraPrefabPath = "Assets/Characters/NPCs/SecurityCamera/Interactable_Camera.prefab";
         private const string WardrobePrefabPath = "Assets/Prefabs/Interactables/HidingSpot_Wardrobe.prefab";
-        private const string KitchenToolboxPrefabPath = "Assets/Prefabs/Interactables/Interactable_KitchenToolbox.prefab";
         private const string CakePrefabPath = "Assets/Prefabs/Interactables/Pickups/Pickup_Cake.prefab";
         private const string SharedSearchSystemUIPath = "Assets/Prefabs/Shared/SearchSystem_UI.prefab";
         private const string PixelSparklePrefabPath = "Assets/Prefabs/Shared/InteractablePromptEffect_Pixel.prefab";
@@ -442,7 +441,26 @@ namespace HouseArrest.L3.Editor
             fridgeCol.size = new Vector2(1.4f, 1.8f);
             ConfigureSearchContainer(fridgeObj, "厨房冰箱", SearchItemType.Cake, slotCount: 4);
 
-            var kitchenCab = CreateArtInteractable("Kitchen_LockedCabinet_Basic", downstairsGameplay.transform, ds + new Vector2(30.8f, 6.2f), KitchenToolboxPrefabPath, new Vector2(1.8f, 1.3f), new Color(0.82f, 0.6f, 0.3f, 0.9f), markerSprite, "厨房上锁储物柜\n(基础锁·高级香肠)");
+            var coffeeCounter = System.Array.Find(downstairsRoot.GetComponentsInChildren<Transform>(true),
+                child => child.name == "CoffeeCounter");
+            Vector2 cupboardFront = coffeeCounter != null
+                ? (Vector2)coffeeCounter.position + Vector2.down * 0.3f
+                : ds + new Vector2(31.07f, 6.7f);
+            var kitchenCab = new GameObject("Kitchen_LockedCabinet_Basic");
+            kitchenCab.transform.SetParent(downstairsGameplay.transform);
+            kitchenCab.transform.position = cupboardFront;
+            var cabinetTrigger = kitchenCab.AddComponent<BoxCollider2D>();
+            cabinetTrigger.isTrigger = true;
+            cabinetTrigger.size = new Vector2(1.6f, 0.42f);
+            AttachPixelSparkleEffect(kitchenCab.transform, detectRange: 2.2f);
+            var cabinetPrompt = kitchenCab.GetComponentInChildren<InteractablePromptEffect>();
+            if (cabinetPrompt != null)
+            {
+                var promptSettings = new SerializedObject(cabinetPrompt);
+                promptSettings.FindProperty("glowOffset").vector3Value = Vector3.up * 0.5f;
+                promptSettings.FindProperty("screenOffset").vector2Value = Vector2.zero;
+                promptSettings.ApplyModifiedPropertiesWithoutUndo();
+            }
             kitchenCab.AddComponent<L3_KitchenCabinet>().Configure("厨房上锁储物柜", L3_ItemId.PremiumSausage, L3_Constants.FlagKitchenCabinetOpen, L3_Constants.FlagDogeBribed);
 
             // Garage: Screwdriver on Tool_Bench (Crowbar removed), Garage Door uses Basic Lock, Garage Exit uses Reinforced Lock or Alice's Remote
