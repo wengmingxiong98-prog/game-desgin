@@ -105643,6 +105643,7 @@ GameObject:
   - component: {fileID: 1900963829}
   - component: {fileID: 1900963826}
   - component: {fileID: 1900963825}
+  - component: {fileID: 1900963834}
   m_Layer: 0
   m_Name: HidingSpot_Wardrobe
   m_TagString: Untagged
@@ -105829,7 +105830,7 @@ BoxCollider2D:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1900963823}
-  m_Enabled: 0
+  m_Enabled: 1
   serializedVersion: 3
   m_Density: 1
   m_Material: {fileID: 0}
@@ -105868,6 +105869,19 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 1.4, y: 1.25}
   m_EdgeRadius: 0
+--- !u!114 &1900963834
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1900963823}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1f5670866c598426883e2bdb1735a272, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::HouseArrest.L3.L3_HidingSpot
+  spotName: "\u5367\u5BA4\u8863\u67DC"
 --- !u!1 &1901461713
 GameObject:
   m_ObjectHideFlags: 0
@@ -114805,6 +114819,22 @@ PrefabInstance:
     - target: {fileID: 7698396418645206020, guid: 78402d86cd4bbb649a7b8985e1dd47f0, type: 3}
       propertyPath: m_SortingOrder
       value: -1046
+      objectReference: {fileID: 0}
+    - target: {fileID: 8017370219568564621, guid: 78402d86cd4bbb649a7b8985e1dd47f0, type: 3}
+      propertyPath: m_Offset.x
+      value: -0.07
+      objectReference: {fileID: 0}
+    - target: {fileID: 8017370219568564621, guid: 78402d86cd4bbb649a7b8985e1dd47f0, type: 3}
+      propertyPath: m_Offset.y
+      value: 1.73
+      objectReference: {fileID: 0}
+    - target: {fileID: 8017370219568564621, guid: 78402d86cd4bbb649a7b8985e1dd47f0, type: 3}
+      propertyPath: m_Size.x
+      value: 4.85
+      objectReference: {fileID: 0}
+    - target: {fileID: 8017370219568564621, guid: 78402d86cd4bbb649a7b8985e1dd47f0, type: 3}
+      propertyPath: m_Size.y
+      value: 2.12
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

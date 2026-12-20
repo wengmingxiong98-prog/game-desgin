@@ -208,6 +208,13 @@ namespace HouseArrest.L3.Editor
             // (zero dependency on L2Floors, zero modifications to shared scripts!)
             _useRoomSlotSorting = ConfigureRoomWallAndSortingManagers(downstairsRoot);
             if (usingL2Map) ConfigureYardFenceLayers(downstairsRoot);
+            var carFootprint = downstairsRoot?.transform
+                .Find("Garage/Screenshot Garage Dressing/BlackCar_On_Lift/Solid Car Body")?.GetComponent<BoxCollider2D>();
+            if (carFootprint != null)
+            {
+                carFootprint.offset = new Vector2(-0.07f, 1.73f);
+                carFootprint.size = new Vector2(4.85f, 2.12f);
+            }
 
             // Only normalize furniture sorting orders when running on legacy maps without RoomSlotSortingManager
             if (usingL2Map && !_useRoomSlotSorting)
@@ -678,11 +685,8 @@ namespace HouseArrest.L3.Editor
                         if (sr != null) { sr.sortingLayerName = "Default"; sr.sortingOrder = 1500; }
                 }
 
-                // Bedroom wardrobe stays a SearchContainer (4 Hangers) just like L2; other wardrobes act as L3 hiding spots
-                if (isBedroomWardrobe) continue;
-
-                var rootCol = go.GetComponent<Collider2D>();
-                if (rootCol == null)
+                // The starting wardrobe keeps both its searchable inventory and the L3 hide interaction.
+                if (System.Array.Find(go.GetComponents<Collider2D>(), collider => collider.isTrigger) == null)
                 {
                     var box = go.AddComponent<BoxCollider2D>();
                     box.isTrigger = true;

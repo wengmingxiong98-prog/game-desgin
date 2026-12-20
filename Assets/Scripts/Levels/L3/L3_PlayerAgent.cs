@@ -557,14 +557,14 @@ namespace HouseArrest.L3
             {
                 bool canHide = spot == _currentHidingSpot;
                 bool canSearch = HasSearchPrompt(effect);
-                if (canHide) return canSearch ? "E / F" : "F";
-                return canSearch ? "E" : null;
+                if (canHide) return canSearch ? "E Search/ F Hide" : "F Hide";
+                return canSearch ? "E Search" : null;
             }
             if (target is MonoBehaviour behaviour)
                 return behaviour.isActiveAndEnabled && ReferenceEquals(target, _currentTarget) &&
                     target.CanInteract(coreBridge) ? "E" : null;
 
-            return HasSearchPrompt(effect) ? "E" : null;
+            return HasSearchPrompt(effect) ? "E Search" : null;
         }
 
         private bool HasSearchPrompt(InteractablePromptEffect effect) =>
