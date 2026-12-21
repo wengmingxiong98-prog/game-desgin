@@ -72,7 +72,7 @@ namespace HouseArrest.L3
         [SerializeField] private Transform windowSpot;
         [SerializeField] private Vector2 windowFacingDirection = Vector2.up;
         [SerializeField] private float moveSpeed = 1.8f;
-        [SerializeField] private float chaseSpeed = 2.65f;
+        [SerializeField] private float chaseSpeed = 2.3f;
 
         [Header("Detection & Chase (Aligned with L2)")]
         [SerializeField] private float visionRange = 3.8f;
@@ -155,14 +155,14 @@ namespace HouseArrest.L3
                 visionHalfAngle = 25f;
                 momHearingRange = 7.0f;
                 moveSpeed = 1.7f;
-                chaseSpeed = 2.6f;
+                chaseSpeed = 2.3f;
             }
             else
             {
                 visionRange = 5.0f;
                 visionHalfAngle = 50f;
                 moveSpeed = 1.55f;
-                chaseSpeed = 2.5f;
+                chaseSpeed = 2.2f;
             }
         }
 

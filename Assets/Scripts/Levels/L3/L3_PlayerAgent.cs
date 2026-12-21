@@ -433,6 +433,8 @@ namespace HouseArrest.L3
 
         private void ApplyCharacterVisual(L3_CharacterId character)
         {
+            if (_alexMovement != null)
+                _alexMovement.ApplyCharacterSpeed(character == L3_CharacterId.Mia);
             if (_spriteLibrary == null) return;
             SpriteLibraryAsset target = character switch
             {

@@ -37,7 +37,7 @@ public sealed class L2MomAI : MonoBehaviour, IL2Parent, IResumePart
     public float waitAtWaypoint = 1f;
     [Header("Speed (player: 3 walking, 1.4 sneaking)")]
     public float walkSpeed = 1.5f;
-    public float chaseSpeed = 2.6f;
+    public float chaseSpeed = 2.3f;
     // Design (08-L2 §5.3/5.5): Mom is the HEARING patrol: narrow view, large hearing radius,
     // sensitive to running. Sneaking (Shift) only makes the player silent; it never changes her view.
     [Header("Senses")]

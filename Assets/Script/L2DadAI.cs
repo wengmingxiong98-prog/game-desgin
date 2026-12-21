@@ -24,6 +24,7 @@ public sealed class L2DadAI : MonoBehaviour, IL2Parent, IResumePart
         d.Field(nameof(returning), ref returning);
         pursuit.Transfer(d);
         if (!d.reading || animator == null) return;
+        if (state == State.WatchTV || state == State.Doze) TrySitOnSofa();
         Face(facing);
         animator.SetBool("IsChasing", state == State.Chase);
         animator.SetBool("IsWatchingTV", state == State.WatchTV || state == State.Doze);
@@ -44,14 +45,13 @@ public sealed class L2DadAI : MonoBehaviour, IL2Parent, IResumePart
     public float waitAtWaypoint = .8f;
     [Header("Speed (player: 3 walking, 1.4 sneaking)")]
     public float walkSpeed = 1.4f;
-    public float chaseSpeed = 2.5f;
+    public float chaseSpeed = 2.2f;
     [Header("Senses: wide view, weak hearing")]
     public float viewDistance = 5f;
     public float viewAngle = 100f;
     public float loudNoiseRadius = 10f;   // only noises at least this loud reach him (bars: 14)
     public float catchDistance = .8f;
     public float alertTime = .5f;
-    public float loseSightTime = 2f;
     public float investigateTime = 4f;
     public bool showViewCone = true;
     [Header("Feedback (optional)")]
@@ -198,7 +198,7 @@ public sealed class L2DadAI : MonoBehaviour, IL2Parent, IResumePart
                 {
                     if (returning) { EnterWatchTV(); break; }
                     waypoint++;
-                    if (waypoints == null || waypoint >= waypoints.Length) { returning = true; destination = sofaSpot.position; }
+                    if (waypoints == null || waypoint >= waypoints.Length) GoBackToSofa();
                     else { destination = waypoints[waypoint].position; stateUntil = Time.time + waitAtWaypoint; }
                 }
                 break;
@@ -227,30 +227,21 @@ public sealed class L2DadAI : MonoBehaviour, IL2Parent, IResumePart
                 }
                 break;
             case State.Alert:
+                if (!sees) { ResumeRoute(); break; }
                 SetSpeed(0);
                 Face((Vector2)playerCollider.bounds.center - (Vector2)transform.position);
-                if (Time.time >= stateUntil)
-                {
-                    if (pursuit.ConfirmAlert(Time.time)) EnterChase();
-                    else EnterInvestigate(pursuit.Target);
-                }
+                if (Time.time >= stateUntil) EnterChase();
                 break;
             case State.Chase:
-                Vector2 me = transform.position;
-                float gap = Vector2.Distance(me, pursuit.Target);
-                if (sees && motor.Touching(playerCollider, .2f)) gap = 0f;   // bodies touch = caught
-                var decision = pursuit.Decide(sees, gap, catchDistance, Time.time, loseSightTime);
-                if (decision == ParentPursuit.Action.Catch) { EnterCatch(); break; }
-                if (decision == ParentPursuit.Action.Investigate)
+                if (!sees) { ResumeRoute(); break; }
+                if (Vector2.Distance(transform.position, pursuit.Target) < catchDistance ||
+                    motor.Touching(playerCollider, .2f))
                 {
-                    animator.SetBool("IsChasing", false);
-                    EnterInvestigate(pursuit.Target);
+                    EnterCatch();
+                    break;
                 }
-                else
-                {
-                    destination = pursuit.Target;
-                    Follow(chaseSpeed);
-                }
+                destination = pursuit.Target;
+                Follow(chaseSpeed);
                 break;
             case State.Catch:
                 SetSpeed(0);
@@ -288,10 +279,25 @@ public sealed class L2DadAI : MonoBehaviour, IL2Parent, IResumePart
     }
 
     // ---- states ----
+    bool NearSofa => sofaSpot != null &&
+        ((Vector2)(transform.position - sofaSpot.position)).sqrMagnitude < 4f;
+
+    bool TrySitOnSofa()
+    {
+        // The seat is inside the furniture footprint. Only snap from beside it.
+        if (!NearSofa)
+        {
+            GoBackToSofa();
+            return false;
+        }
+        motor.Reset(sofaSpot.position, false);
+        destination = null;
+        return true;
+    }
+
     void EnterWatchTV()
     {
-        // Back from the patrol: the sofa seat is inside the sofa's footprint, so the walk ends next to it; sit down on it.
-        if (sofaSpot != null && Vector2.Distance(transform.position, sofaSpot.position) < 2f) motor.Reset(sofaSpot.position, false);
+        if (!TrySitOnSofa()) return;
         state = State.WatchTV;
         returning = false;
         waypoint = 0;
@@ -305,6 +311,7 @@ public sealed class L2DadAI : MonoBehaviour, IL2Parent, IResumePart
 
     void EnterDoze()
     {
+        if (!TrySitOnSofa()) return;
         state = State.Doze;
         stateUntil = Time.time + dozeTime;
         SetSpeed(0);
@@ -318,6 +325,32 @@ public sealed class L2DadAI : MonoBehaviour, IL2Parent, IResumePart
     {
         animator.SetBool("IsWatchingTV", false);
         animator.SetBool("IsDozing", false);
+    }
+
+    // Losing sight ends a pursuit immediately. Noise investigations are separate.
+    void ResumeRoute()
+    {
+        pursuit.Reset();
+        animator.ResetTrigger("Alert");
+        animator.SetBool("IsChasing", false);
+        if (!returning && waypoints != null)
+        {
+            waypoint = Mathf.Max(FirstWaypoint(), waypoint);
+            while (waypoint < waypoints.Length &&
+                   (waypoints[waypoint] == null ||
+                    Vector2.Distance(transform.position, waypoints[waypoint].position) < 1f))
+                waypoint++;
+            if (waypoint < waypoints.Length)
+            {
+                state = State.Patrol;
+                stateUntil = 0;
+                destination = waypoints[waypoint].position;
+                Follow(walkSpeed);
+                return;
+            }
+        }
+        GoBackToSofa();
+        Follow(walkSpeed);
     }
 
     void StartPatrol()
@@ -337,6 +370,7 @@ public sealed class L2DadAI : MonoBehaviour, IL2Parent, IResumePart
 
     void GoBackToSofa()
     {
+        Wake();
         animator.SetBool("IsChasing", false);
         state = State.Patrol;
         returning = true;
@@ -460,7 +494,10 @@ public sealed class L2DadAI : MonoBehaviour, IL2Parent, IResumePart
             }
         }
         bool reached = motor.Seek(target, speed, .1f);
-        if (!destination.HasValue || (!crossing && (reached || (motor.Blocked && state != State.Chase))))
+        // A blocked patrol point can be skipped, but a blocked return must keep retrying.
+        bool headingHome = state == State.Patrol && returning;
+        bool skipBlocked = motor.Blocked && state != State.Chase;
+        if ((!headingHome || NearSofa) && (!destination.HasValue || (!crossing && (reached || skipBlocked))))
         {
             motor.Stop();
             SetSpeed(0);
