@@ -13,7 +13,10 @@ namespace HouseArrest.L3
     {
         void IResumePart.Transfer(ResumeRecord d)
         {
+            if (!d.reading && UsesSearch) _rewardTaken = !HasStock();
             d.Field(nameof(_rewardTaken), ref _rewardTaken);
+            if (d.reading && UsesSearch && _rewardTaken)
+                RemoveStock();
             if (d.reading && _rewardTaken && visualRenderer != null) visualRenderer.color = openedColor;
         }
 
@@ -26,10 +29,18 @@ namespace HouseArrest.L3
         [SerializeField] private SpriteRenderer visualRenderer;
         [SerializeField] private Color openedColor = new Color(0.55f, 0.7f, 0.55f);
         [SerializeField] private bool useSearchContainerUI;
+        [SerializeField] private SpriteRenderer lockVisual;
 
         private SearchContainer _searchContainer;
         private bool _rewardTaken;
         private Color _initialColor;
+        private L3_CoreBridge _bridge;
+        private bool UsesSearch => useSearchContainerUI && _searchContainer != null;
+
+        internal bool IsLocked(L3_CoreBridge bridge) => !bridge.GetFlag(unlockedFlagName);
+
+        public void ConfigureLockVisual(SpriteRenderer renderer) => lockVisual = renderer;
+
 
         public L3_LockType LockType => lockType;
         public L3_ItemId RewardItem => rewardItem;
@@ -45,7 +56,7 @@ namespace HouseArrest.L3
 
         private void Awake()
         {
-            if (visualRenderer == null) visualRenderer = GetComponentInChildren<SpriteRenderer>();
+            if (visualRenderer == null && lockVisual == null) visualRenderer = GetComponentInChildren<SpriteRenderer>();
             if (visualRenderer != null) _initialColor = visualRenderer.color;
             _searchContainer = GetComponent<SearchContainer>();
             if (useSearchContainerUI && _searchContainer != null)
@@ -55,20 +66,48 @@ namespace HouseArrest.L3
             }
         }
 
+        private void Update()
+        {
+            if (lockVisual == null) return;
+            if (_bridge == null) _bridge = FindFirstObjectByType<L3_CoreBridge>();
+            if (_bridge != null) lockVisual.enabled = IsLocked(_bridge);
+        }
+
+        private bool HasStock()
+        {
+            for (int slot = 0; slot < _searchContainer.Capacity; slot++)
+                if (_searchContainer.GetSlot(slot) == SearchItemType.Sausage) return true;
+            return false;
+        }
+
+        private void RemoveStock()
+        {
+            for (int slot = 0; slot < _searchContainer.Capacity; slot++)
+                if (_searchContainer.GetSlot(slot) == SearchItemType.Sausage)
+                    _searchContainer.TryRemoveAt(slot, out _);
+        }
+
         public void ResetForNewRun()
         {
             _rewardTaken = false;
+            if (UsesSearch)
+            {
+                for (int slot = 0; slot < _searchContainer.Capacity; slot++)
+                    _searchContainer.TryRemoveAt(slot, out _);
+                _searchContainer.TryAddItem(SearchItemType.Sausage);
+            }
             if (visualRenderer != null) visualRenderer.color = _initialColor;
         }
 
         public void RespawnRewardIfConfiscated(L3_CoreBridge bridge)
         {
-            if (!_rewardTaken || bridge == null) return;
+            if (bridge == null || (UsesSearch ? HasStock() : !_rewardTaken)) return;
             if (!string.IsNullOrEmpty(bribedSkipFlag) && bridge.GetFlag(bribedSkipFlag)) return;
             bool inSafe = bridge.SafeBoxSnapshot.TryGetValue(rewardItem, out int cnt) && cnt > 0;
             if (!bridge.HasItem(rewardItem) && !inSafe)
             {
                 _rewardTaken = false;
+                if (UsesSearch) _searchContainer.TryAddItem(SearchItemType.Sausage);
             }
         }
 

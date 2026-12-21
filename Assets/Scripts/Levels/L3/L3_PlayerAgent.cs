@@ -301,6 +301,18 @@ namespace HouseArrest.L3
             if (_pauseMenu == null || !_pauseMenu.IsOpen)
                 SearchUIState.InteractionBlocked = lockForL3;
 
+            var wardrobe = FindOccupiedWardrobe();
+            if (wardrobe != null)
+            {
+                _isMoving = false;
+                _isSneaking = false;
+                bool canLeave = !wardrobe.IsBusy && !lockForL3 && !SearchUIState.HasOpenModal;
+                _currentPrompt = canLeave ? "[F] 离开衣柜" : "";
+                if (canLeave && L3_InputHelper.HidePressedThisFrame() && wardrobe.TryInteract(_alexMovement))
+                    SearchUIState.MarkInteractionUsed();
+                return;
+            }
+
             // Yield input completely while the shared SearchContainerUI, CraftingUI, or Wardrobe hiding is active
             if (SearchContainerUI.IsOpen || CraftingUI.IsOpen || (_alexMovement != null && _alexMovement.IsHiding))
             {
@@ -560,6 +572,9 @@ namespace HouseArrest.L3
                 if (canHide) return canSearch ? "E Search/ F Hide" : "F Hide";
                 return canSearch ? "E Search" : null;
             }
+            if (target is L3_KitchenCabinet cabinet && ReferenceEquals(cabinet, _currentTarget) && cabinet.CanInteract(coreBridge))
+                return cabinet.IsLocked(coreBridge) ? "E Unlock" : "E Search";
+
             if (target is MonoBehaviour behaviour)
                 return behaviour.isActiveAndEnabled && ReferenceEquals(target, _currentTarget) &&
                     target.CanInteract(coreBridge) ? "E" : null;
@@ -583,6 +598,8 @@ namespace HouseArrest.L3
             {
                 var spot = _hidingSpots[i];
                 if (spot == null || !spot.isActiveAndEnabled) continue;
+                var wardrobe = spot.AnimatedWardrobe;
+                if (wardrobe != null && (wardrobe.IsBusy || !wardrobe.IsPlayerInRange(_alexMovement))) continue;
                 if (!CanReachInteractableFrom(spot, transform.position)) continue;
                 float distSq = ((Vector2)spot.transform.position - origin).sqrMagnitude;
                 if (distSq < bestDistSq && distSq <= (InteractRadius + 1.0f) * (InteractRadius + 1.0f))
@@ -716,8 +733,20 @@ namespace HouseArrest.L3
             else if (_animator != null) _animator.SetTrigger("Interact");
         }
 
+        private Wardrobe FindOccupiedWardrobe()
+        {
+            if (_hidingSpots == null) return null;
+            foreach (var spot in _hidingSpots)
+            {
+                var wardrobe = spot != null ? spot.AnimatedWardrobe : null;
+                if (wardrobe != null && wardrobe.Contains(_alexMovement)) return wardrobe;
+            }
+            return null;
+        }
+
         public void ForceExitHide()
         {
+            FindOccupiedWardrobe()?.CancelHiding();
             if (_isHidden)
             {
                 RestorePositionAfterHide();

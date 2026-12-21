@@ -44,6 +44,10 @@ public sealed class Wardrobe : MonoBehaviour, IResumePart
     [SerializeField, Min(0.05f)] private float motionDuration = 0.55f;
     [SerializeField, Min(0.1f)] private float interactRadius = 1.6f;
 
+    internal bool UsesExternalInput { get; set; }
+    internal bool Contains(AlexMovement player) => player != null && occupant == player;
+    internal void CancelHiding() => OnDisable();
+
     public bool IsOpen { get; private set; }
     public bool IsOccupied => occupant != null;
     public bool IsBusy { get; private set; }
@@ -90,7 +94,7 @@ public sealed class Wardrobe : MonoBehaviour, IResumePart
 
     private void Update()
     {
-        if (SearchContainerUI.IsOpen || CraftingUI.IsOpen || SearchUIState.InteractionBlocked)
+        if (UsesExternalInput || SearchContainerUI.IsOpen || CraftingUI.IsOpen || SearchUIState.InteractionBlocked)
             return;
 
         if (IsBusy)

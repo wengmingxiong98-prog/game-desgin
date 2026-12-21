@@ -10,8 +10,16 @@ namespace HouseArrest.L3
     {
         [SerializeField] private string spotName = "躲藏点";
 
+        internal Wardrobe AnimatedWardrobe { get; private set; }
+
         private void Awake()
         {
+            AnimatedWardrobe = GetComponent<Wardrobe>();
+            if (AnimatedWardrobe != null)
+            {
+                AnimatedWardrobe.UsesExternalInput = true;
+                AnimatedWardrobe.enabled = true;
+            }
             foreach (var collider in GetComponents<Collider2D>())
             {
                 if (collider.isTrigger) collider.enabled = true;
@@ -30,6 +38,11 @@ namespace HouseArrest.L3
         public void Interact(GameObject interactor, L3_CoreBridge bridge)
         {
             if (interactor == null) return;
+            if (AnimatedWardrobe != null)
+            {
+                AnimatedWardrobe.TryInteract(interactor.GetComponent<AlexMovement>());
+                return;
+            }
             var agent = interactor.GetComponent<L3_PlayerAgent>();
             if (agent != null)
             {

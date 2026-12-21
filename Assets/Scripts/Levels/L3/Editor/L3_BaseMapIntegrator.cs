@@ -397,7 +397,7 @@ namespace HouseArrest.L3.Editor
             aliceComp.ConfigureFeedback(emoteAlert, emoteHeart, stepClip);
 
             // Camera #1 (Real Interactable_Camera prefab in upstairs hallway)
-            var cam1 = CreateArtInteractable("Camera_1_Upstairs", upstairsGameplay.transform, us + new Vector2(-2.5f, 16.0f), CameraPrefabPath, new Vector2(0.9f, 0.9f), new Color(1f, 0.95f, 0.25f, 0.9f), markerSprite, "摄像头#1");
+            var cam1 = CreateArtInteractable("Camera_1_Upstairs", upstairsGameplay.transform, us + new Vector2(-0.22f, 16.42f), CameraPrefabPath, new Vector2(0.9f, 0.9f), new Color(1f, 0.95f, 0.25f, 0.9f), markerSprite, "摄像头#1");
             cam1.AddComponent<L3_SecurityCamera>().Configure("二楼走廊摄像头", -90f, 35f, 0.9f, 8.0f, 22f);
 
             // Fallback interactive stairs ONLY when running on old Base.unity without L2's walkable ZStairs
@@ -468,7 +468,20 @@ namespace HouseArrest.L3.Editor
                 promptSettings.FindProperty("screenOffset").vector2Value = Vector2.zero;
                 promptSettings.ApplyModifiedPropertiesWithoutUndo();
             }
-            kitchenCab.AddComponent<L3_KitchenCabinet>().Configure("厨房上锁储物柜", L3_ItemId.PremiumSausage, L3_Constants.FlagKitchenCabinetOpen, L3_Constants.FlagDogeBribed);
+            ConfigureSearchContainer(kitchenCab, "咖啡机下方储藏柜", SearchItemType.Sausage);
+            kitchenCab.GetComponent<SearchContainer>().enabled = false;
+            var cabinet = kitchenCab.AddComponent<L3_KitchenCabinet>();
+            cabinet.Configure("厨房储藏柜", L3_ItemId.PremiumSausage,
+                L3_Constants.FlagKitchenCabinetOpen, L3_Constants.FlagDogeBribed, openSearchUI: true);
+            var lockObject = new GameObject("Cabinet Lock");
+            lockObject.transform.SetParent(kitchenCab.transform, false);
+            lockObject.transform.localPosition = Vector3.up * 0.43f;
+            lockObject.transform.localScale = new Vector3(0.35f, 0.35f, 1f);
+            var lockRenderer = lockObject.AddComponent<SpriteRenderer>();
+            lockRenderer.sprite = LoadFirstSprite("Assets/HUD UI/Art/padlock_icon.png");
+            lockRenderer.sortingLayerName = _useRoomSlotSorting ? "Characters" : "Default";
+            lockRenderer.sortingOrder = 1520;
+            cabinet.ConfigureLockVisual(lockRenderer);
 
             // Garage: Screwdriver on Tool_Bench (Crowbar removed), Garage Door uses Basic Lock, Garage Exit uses Reinforced Lock or Alice's Remote
             CreateArtPickup("Pickup_Screwdriver_Garage", downstairsGameplay.transform, ds + new Vector2(33.0f, -13.8f), L3_ItemId.Screwdriver, "车库工具台", ScrewdriverSpritePath, markerSprite);
