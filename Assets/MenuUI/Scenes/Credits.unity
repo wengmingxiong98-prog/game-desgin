@@ -1290,8 +1290,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -212.5}
-  m_SizeDelta: {x: 1000, y: 55}
+  m_AnchoredPosition: {x: -1.7668, y: -213.3834}
+  m_SizeDelta: {x: 996.4663, y: 56.7667}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &900469747
 MonoBehaviour:
@@ -1326,8 +1326,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 1
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "Kenney      \xB7      itch.io      \xB7      Freesound      \xB7     
-    Incompetech"
+  m_Text: "Kenney  \xB7  itch.io   \xB7   Freesound    \xB7   Incompetech"
 --- !u!222 &900469748
 CanvasRenderer:
   m_ObjectHideFlags: 0
