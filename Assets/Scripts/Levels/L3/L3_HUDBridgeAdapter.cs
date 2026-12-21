@@ -16,10 +16,8 @@ namespace HouseArrest.L3
         private L3_CoreBridge _coreBridge;
         private L3_LevelController _levelController;
         private L3_PlayerAgent _playerAgent;
-        private L3_PickpocketWindowScheduler[] _cachedParents;
         private string _lastPrompt = "";
         private string _lastObjective = "";
-        private bool _wasChasing;
         private L3_CharacterId? _lastSyncedChar;
         private int _lastSyncedRemaining = -1;
         private int _lastSyncedMax = -1;
@@ -31,7 +29,6 @@ namespace HouseArrest.L3
             _coreBridge = FindFirstObjectByType<L3_CoreBridge>();
             _levelController = FindFirstObjectByType<L3_LevelController>();
             _playerAgent = FindFirstObjectByType<L3_PlayerAgent>();
-            _cachedParents = FindObjectsByType<L3_PickpocketWindowScheduler>(FindObjectsSortMode.None);
 
             if (_hudBridge != null)
             {
@@ -82,25 +79,6 @@ namespace HouseArrest.L3
             }
 
             // Chase detection flash (use cached parent array to avoid per-frame scene scans)
-            bool chasingNow = false;
-            if (_cachedParents != null)
-            {
-                for (int i = 0; i < _cachedParents.Length; i++)
-                {
-                    var p = _cachedParents[i];
-                    if (p != null && p.enabled && p.IsChasingOrAlert)
-                    {
-                        chasingNow = true;
-                        break;
-                    }
-                }
-            }
-            if (chasingNow && !_wasChasing)
-            {
-                _hudBridge.PlayDetected();
-            }
-            _wasChasing = chasingNow;
-
             // Hiding, character portrait/chances/trait & interaction prompt sync onto shared HUDController
             var hud = _hudBridge.Hud;
             if (hud != null)
@@ -187,7 +165,6 @@ namespace HouseArrest.L3
             if (hud == null || _coreBridge == null) return;
             int remaining = _coreBridge.RemainingChances;
             hud.UpdateStrikeDisplay(remaining, _coreBridge.MaxChances);
-            hud.PlayDetectionEffect();
             hud.PlayStrikeLostEffect(remaining);
             var runner = L3_AutoPlaytest.Instance;
             if (isFinal && (runner == null || !runner.IsRunning || runner.IsFailurePreview))

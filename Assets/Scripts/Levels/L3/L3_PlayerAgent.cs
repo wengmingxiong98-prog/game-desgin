@@ -289,7 +289,8 @@ namespace HouseArrest.L3
             // by SearchContainerUI itself; marking InteractionBlocked here would make it close immediately.
             bool l3ModalOpen = IsAnyPanelOpen() && !sharedUiOpen;
             bool inputPaused = Time.timeScale == 0f || coreBridge.RemainingChances <= 0;
-            bool lockForL3 = l3ModalOpen || inputPaused || _isHidden || coreBridge.IsLevelCleared;
+            bool parentCapture = coreBridge.CapturingParent != null;
+            bool lockForL3 = l3ModalOpen || inputPaused || _isHidden || parentCapture || coreBridge.IsLevelCleared;
 
             // Only toggle AlexMovement.SetMovementLocked when our own L3 state changes,
             // so we never overwrite SearchContainerUI's movement lock!
@@ -309,7 +310,7 @@ namespace HouseArrest.L3
                 return;
             }
 
-            if (l3ModalOpen || inputPaused || coreBridge.IsLevelCleared)
+            if (l3ModalOpen || inputPaused || parentCapture || coreBridge.IsLevelCleared)
             {
                 _isMoving = false;
                 _isSneaking = false;
@@ -556,14 +557,14 @@ namespace HouseArrest.L3
             {
                 bool canHide = spot == _currentHidingSpot;
                 bool canSearch = HasSearchPrompt(effect);
-                if (canHide) return canSearch ? "E / F" : "F";
-                return canSearch ? "E" : null;
+                if (canHide) return canSearch ? "E Search/ F Hide" : "F Hide";
+                return canSearch ? "E Search" : null;
             }
             if (target is MonoBehaviour behaviour)
                 return behaviour.isActiveAndEnabled && ReferenceEquals(target, _currentTarget) &&
                     target.CanInteract(coreBridge) ? "E" : null;
 
-            return HasSearchPrompt(effect) ? "E" : null;
+            return HasSearchPrompt(effect) ? "E Search" : null;
         }
 
         private bool HasSearchPrompt(InteractablePromptEffect effect) =>

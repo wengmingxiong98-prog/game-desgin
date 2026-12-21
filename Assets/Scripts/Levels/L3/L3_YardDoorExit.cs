@@ -34,6 +34,7 @@ namespace HouseArrest.L3
         {
             if (bridge == null || bridge.IsLevelCleared) return;
 
+            DoorOpeningAudio.Play(transform.position);
             if (visualRenderer != null) visualRenderer.color = clearedColor;
             bridge.Notify("推开外围院门，顺利逃出！");
             var agent = FindFirstObjectByType<L3_PlayerAgent>();

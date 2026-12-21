@@ -115,11 +115,8 @@ namespace HouseArrest.L3
 
         private void OpenFrontDoorAndExit(L3_CoreBridge bridge)
         {
-            if (_sceneDoor != null)
-            {
-                _sceneDoor.isOpen = true;
-                _sceneDoor.ApplyDoorState();
-            }
+            if (_sceneDoor != null) _sceneDoor.SetOpen(true);
+            else DoorOpeningAudio.Play(transform.position);
             var agent = FindFirstObjectByType<L3_PlayerAgent>();
             if (agent != null)
             {

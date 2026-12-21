@@ -62,6 +62,7 @@ public sealed class L2FrontDoorRoute : MonoBehaviour, IResumePart
     public static event Action<Action> DogeBribed;                   // call the Action when the key is handed over
 
     public bool IsEscaped => escaped;
+    internal bool CanShowParentWarning => movement != null && movement.isActiveAndEnabled;
     public bool FrontDoorUnlocked => frontUnlocked;
     public bool BackDoorUnlocked => backUnlocked;
     public void SetRouteDoorsForTest(bool front, bool back) { frontUnlocked = front; backUnlocked = back; }
@@ -393,6 +394,7 @@ public sealed class L2FrontDoorRoute : MonoBehaviour, IResumePart
         {
             if (!screwdriver) { Notify("The window has metal bars. A screwdriver could loosen them."); return; }
             grilleRemoved = true;
+            PlayWindowBreak(point);
             if (point.StateVisual != null) point.StateVisual.SetActive(false);
             NoiseMade?.Invoke(point.transform.position, CurrentFloor, grilleNoiseRadius);
             Notify("CLANG! The bars are off, but someone may have heard that.");
@@ -401,6 +403,22 @@ public sealed class L2FrontDoorRoute : MonoBehaviour, IResumePart
         if (!rope) { Notify("Too high to jump. Craft a Bedsheet Rope at your desk."); return; }
         rope = false;
         Escape("Climbed down the bedsheet rope from the study window.");
+    }
+
+    private static void PlayWindowBreak(L2RoutePoint point)
+    {
+        float volume = HouseArrest.MenuUI.SettingsScreen.SfxVolume;
+        if (volume <= 0) return;
+        var clip = Resources.Load<AudioClip>("GameplaySfx/window_break");
+        if (clip == null) return;
+
+        var source = point.gameObject.AddComponent<AudioSource>();
+        source.playOnAwake = false;
+        source.spatialBlend = 0;
+        source.clip = clip;
+        source.volume = volume;
+        source.Play();
+        Destroy(source, clip.length);
     }
 
     private void BackDoor(L2RoutePoint point)
@@ -433,8 +451,7 @@ public sealed class L2FrontDoorRoute : MonoBehaviour, IResumePart
     {
         if (door == null) return;
         door.isLocked = false;
-        door.isOpen = true;
-        door.ApplyDoorState();
+        door.SetOpen(true);
     }
 
     private System.Collections.IEnumerator LeaveThroughGate(L2WoodenGate gate)

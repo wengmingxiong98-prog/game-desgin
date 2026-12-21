@@ -165,7 +165,7 @@ public sealed class PlayerBackpack : MonoBehaviour
         return slots[index];
     }
 
-    public bool TryAddItem(SearchItemType type)
+    public bool TryAddItem(SearchItemType type, bool playPickupSound = true)
     {
         if (type == SearchItemType.None) return false;
         EnsureSlots();
@@ -174,6 +174,7 @@ public sealed class PlayerBackpack : MonoBehaviour
             if (slots[i] == SearchItemType.None)
             {
                 slots[i] = type;
+                if (playPickupSound) ItemPickupAudio.Play();
                 return true;
             }
         }
@@ -187,6 +188,7 @@ public sealed class PlayerBackpack : MonoBehaviour
         if (index < 0 || index >= slots.Length || slots[index] != SearchItemType.None)
             return false;
         slots[index] = type;
+        ItemPickupAudio.Play();
         return true;
     }
 

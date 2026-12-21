@@ -122,8 +122,10 @@ public sealed class L1LockedDoor : MonoBehaviour, IResumePart
 
     private void OpenDoor(string message)
     {
+        bool opening = !isOpen;
         isOpen = true;
         ApplyState();
+        if (opening) DoorOpeningAudio.Play(transform.position);
         inventory?.ShowMessage(message);
     }
 

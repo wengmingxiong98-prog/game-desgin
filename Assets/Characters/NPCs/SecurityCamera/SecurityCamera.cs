@@ -89,11 +89,16 @@ public sealed class SecurityCamera : MonoBehaviour
         Vector2 origin = Pivot.position;
         Vector2 offset = (Vector2)target.position - origin;
         float distance = offset.magnitude;
-        if (distance > viewDistance || Vector2.Angle(Pivot.right, offset) > fieldOfView * 0.5f)
+        if (!IsWithinSector(offset, Pivot.right, viewDistance, fieldOfView * 0.5f))
             return false;
 
         return distance <= Mathf.Epsilon ||
             Physics2D.Raycast(origin, offset / distance, distance, obstacleLayers).collider == null;
+    }
+
+    internal static bool IsWithinSector(Vector2 offset, Vector2 forward, float range, float halfAngle)
+    {
+        return offset.sqrMagnitude <= range * range && Vector2.Angle(forward, offset) <= halfAngle;
     }
 
     private void SetVisibility(bool visible)

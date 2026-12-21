@@ -132,7 +132,6 @@ namespace HouseArrest.L3
 
         private void HandlePlayerCaught(string reason, bool isFinalCapture)
         {
-            _alertFlashRemaining = AlertFlashDuration;
             if (isFinalCapture)
             {
                 _hasFailed = true;
@@ -159,16 +158,6 @@ namespace HouseArrest.L3
             if (_alertFlashRemaining > 0f)
             {
                 _alertFlashRemaining = Mathf.Max(0f, _alertFlashRemaining - Time.unscaledDeltaTime);
-            }
-
-            // Pulse red warning border while Mom or Dad is alerted / actively chasing (matches L2 chase feel)
-            foreach (var p in FindObjectsByType<L3_PickpocketWindowScheduler>(FindObjectsSortMode.None))
-            {
-                if (p != null && p.enabled && p.IsChasingOrAlert)
-                {
-                    _alertFlashRemaining = Mathf.Max(_alertFlashRemaining, 0.35f);
-                    break;
-                }
             }
 
             if (coreBridge == null || _hasEnding || _hasFailed) return;

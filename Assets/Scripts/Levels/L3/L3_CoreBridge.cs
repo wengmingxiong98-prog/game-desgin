@@ -70,6 +70,8 @@ namespace HouseArrest.L3
         public IReadOnlyDictionary<L3_ItemId, int> ConfiscatedSnapshot => _confiscatedSafe;
 
         // Events (mirror GameEvents; subscribe in OnEnable, unsubscribe in OnDisable)
+        internal L3_PickpocketWindowScheduler CapturingParent { get; set; }
+
         public event Action<string> OnToastMessage;
         public event Action<string, Vector2> OnAlertTriggered;
         public event Action<string, bool> OnPlayerCaught; // (reason, isFinalCapture)
@@ -313,6 +315,7 @@ namespace HouseArrest.L3
             }
 
             _inventory[item] = current + amount;
+            ItemPickupAudio.Play();
             Notify($"获得道具：{L3_Constants.GetItemDisplayName(item)}");
             OnInventoryChanged?.Invoke();
             return true;
@@ -579,6 +582,7 @@ namespace HouseArrest.L3
         {
             if (_levelCleared) return;
             _levelCleared = true;
+            LevelSuccessAudio.Play();
             SearchUIState.InteractionBlocked = true;
 
             L3_EndingType ending = _remainingPartySeconds > 0f

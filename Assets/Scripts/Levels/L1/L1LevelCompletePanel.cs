@@ -85,6 +85,7 @@ public sealed class L1LevelCompletePanel : MonoBehaviour
         L1LevelStats.Stop(backpack);
 
         Completed = true;
+        LevelSuccessAudio.Play();
         SearchUIState.InteractionBlocked = true;
 
         if (SearchContainerUI.Instance != null)

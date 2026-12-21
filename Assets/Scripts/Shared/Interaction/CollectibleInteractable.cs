@@ -99,6 +99,7 @@ public sealed class CollectibleInteractable : MonoBehaviour
 
         // Collectibles such as textbooks are tracked separately and never enter the backpack.
         CollectibleTracker.Add(itemType, amount);
+        ItemPickupAudio.Play();
         Collected = true;
         foreach (var effect in GetComponents<InteractablePromptEffect>())
             if (effect != null) effect.enabled = false;

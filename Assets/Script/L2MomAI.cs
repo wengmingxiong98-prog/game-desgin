@@ -153,12 +153,14 @@ public sealed class L2MomAI : MonoBehaviour, IL2Parent, IResumePart
         motor.Stop();
         if (player == null || player.IsEscaped || DisabledForTests || waypoints == null || waypoints.Length == 0)
         {
+            ParentDetectionWarning.Report(this, false);
             SetSpeed(0);
             if (cone != null) cone.enabled = false;
             return;
         }
         bool aggroOff = GameTestMode.NpcAggroDisabled;
         bool sees = !aggroOff && CanSeePlayer();
+        ParentDetectionWarning.Report(this, sees && player.CanShowParentWarning);
         if (sees) pursuit.Observe(playerCollider.bounds.center, Time.time);
 
         switch (state)

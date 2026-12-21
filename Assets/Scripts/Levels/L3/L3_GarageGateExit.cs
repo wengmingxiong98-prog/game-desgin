@@ -84,6 +84,7 @@ namespace HouseArrest.L3
             if (rb != null) rb.linearVelocity = Vector2.zero;
 
             bridge.SetFlag(L3_Constants.FlagGarageUnlocked, true);
+            DoorOpeningAudio.Play(transform.position);
             if (visualRenderer != null) visualRenderer.color = unlockedColor;
             bridge.Notify(message);
             bridge.CompleteExit(L3_ExitId.L3_GarageGate);
