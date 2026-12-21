@@ -198,15 +198,18 @@ public sealed class L2Autoplay : MonoBehaviour
             return;
         }
         var target = Target();
-        var closet = HangerContainer();
+        var closet = RouteContainer();
         var anchor = closet != null ? SearchAnchor(closet) : target != null ? target.transform : null;
         pathFloor = route.CurrentFloor;
         path = anchor == null ? new List<Vector2>() : FindPath(player.bounds.center, Aim(anchor.position, anchor));
-        Log($"STEP {step}: target {(target ? target.name + " " + (Vector2)target.transform.position : "NONE")}, path {path.Count} nodes, floor {route.CurrentFloor}");
+        Log($"STEP {step}: target {(anchor ? anchor.name + " " + (Vector2)anchor.position : "NONE")}, path {path.Count} nodes, floor {route.CurrentFloor}");
         if (anchor == null) Fail("no target");
     }
 
-    SearchContainer HangerContainer() => step == "Hanger"
+    SearchContainer RouteContainer() => step == "Snack"
+        ? FindObjectsByType<SearchContainer>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+            .FirstOrDefault(c => c.name == "Kitchen_Fridge_Snack")
+        : step == "Hanger"
         ? FindObjectsByType<SearchContainer>(FindObjectsSortMode.None)
             .FirstOrDefault(c => Enumerable.Range(0, c.Capacity).Any(i => c.GetSlot(i) == SearchItemType.Hanger))
         : null;
@@ -328,7 +331,7 @@ public sealed class L2Autoplay : MonoBehaviour
         }
         if (Time.time - stepStarted > 100) { Fail("timeout"); return; }
         var target = Target();
-        var closet = HangerContainer();
+        var closet = RouteContainer();
         var container = closet != null ? closet : target != null ? target.GetComponent<SearchContainer>() : null;
         var anchor = closet != null ? SearchAnchor(closet) : target != null ? target.transform : null;
         Vector2 me = player.bounds.center;
@@ -355,7 +358,7 @@ public sealed class L2Autoplay : MonoBehaviour
                 {
                     var ui = SearchContainerUI.Instance;
                     if (!SearchContainerUI.IsOpen) { Fail($"E did not open {container.name} at {anchor.position}; range={Vector2.Distance(transform.position,anchor.position)}, canUse={SearchUIState.Allows(container)}, enabled={container.enabled}, blocked={SearchUIState.InteractionBlocked}, E={keyboard.eKey.isPressed}"); return; }
-                    SearchItemType wanted = interaction == "Hanger" ? SearchItemType.Hanger : interaction == "Screwdriver" ? SearchItemType.Screwdriver : SearchItemType.Bedsheet;
+                    SearchItemType wanted = interaction == "Snack" ? SearchItemType.Snack : interaction == "Hanger" ? SearchItemType.Hanger : interaction == "Screwdriver" ? SearchItemType.Screwdriver : SearchItemType.Bedsheet;
                     int slot = Enumerable.Range(0, container.Capacity).Where(i => container.GetSlot(i) == wanted).DefaultIfEmpty(-1).First();
                     if (slot < 0) { Fail("container missing " + wanted); return; }
                     InvokeUI(ui, "MoveFromContainer", 0, slot);

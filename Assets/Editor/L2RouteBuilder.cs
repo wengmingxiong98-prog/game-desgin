@@ -88,7 +88,10 @@ public static class L2RouteBuilder
 
         // Backyard route.
         foreach (var snack in marks.Where(t => t.name.StartsWith("Item_Snack_")).OrderBy(t => t.name))
+        {
+            if (snack.name.StartsWith("Item_Snack_01") && f1.Find("Kitchen/Kitchen_Fridge_Snack") != null) continue;
             Place(snackP, root, f1, snack.position, "Snack" + snack.name.Substring(10, 3));
+        }
         var backDoor = Door("Door_Backyard");
         var doorBox = (BoxCollider2D)backDoor.solidCollider;
         Vector2 doorCentre = doorBox.transform.TransformPoint(doorBox.offset);
