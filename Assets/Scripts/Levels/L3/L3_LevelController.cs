@@ -23,6 +23,8 @@ namespace HouseArrest.L3
         [SerializeField] private Transform playerTransform;
         [SerializeField] private Transform bedroomSpawnPoint;
         [SerializeField] private Camera mainCamera;
+        [SerializeField] private Transform momStairArrival;
+        [SerializeField] private Transform momStairDoorway;
 
         [Header("Objective")]
         [SerializeField] private string currentObjective = "逃出家门，冲向派对";
@@ -46,6 +48,12 @@ namespace HouseArrest.L3
             playerTransform = player;
             bedroomSpawnPoint = spawnPoint;
             mainCamera = cam;
+        }
+
+        public void ConfigureMomStairs(Transform arrival, Transform doorway)
+        {
+            momStairArrival = arrival;
+            momStairDoorway = doorway;
         }
 
         public void RegisterPickup(L3_ItemPickup pickup)
@@ -127,16 +135,14 @@ namespace HouseArrest.L3
             if (upstairsRoot == null) return;
 
             Transform upstairsGameplay = upstairsRoot.transform.Find("L3_UpstairsGameplay") ?? upstairsRoot.transform;
-            var stairs = FindObjectsByType<L3_FloorTrigger>(FindObjectsSortMode.None);
-            var entrance = System.Array.Find(stairs, trigger => trigger.IsUpstairsEntrance);
-            if (entrance == null) return;
-            Vector2 stairTop = entrance.Center;
+            if (momStairArrival == null || momStairDoorway == null) return;
 
             foreach (var parent in FindObjectsByType<L3_PickpocketWindowScheduler>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
-                if (parent != null && parent.name.Contains("Mom"))
+                if (parent != null && parent.Role == L3_ParentRole.Mom)
                 {
-                    parent.DispatchUpstairsPatrol(upstairsGameplay, stairTop, alertWorldPos, durationSec: 14f);
+                    parent.DispatchUpstairsPatrol(upstairsGameplay, momStairArrival.position,
+                        momStairDoorway.position, alertWorldPos, durationSec: 14f);
                     break;
                 }
             }
@@ -145,6 +151,9 @@ namespace HouseArrest.L3
         private void HandlePlayerCaught(string reason, bool isFinalCapture)
         {
             CloseAllActiveModalsAndHide();
+            foreach (var parent in FindObjectsByType<L3_PickpocketWindowScheduler>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                parent.ResetAfterCapture();
+            FindFirstObjectByType<L3_AliceBribeInteractable>(FindObjectsInactive.Include)?.CancelReportAfterCapture();
 
             if (isFinalCapture)
             {

@@ -593,6 +593,13 @@ namespace HouseArrest.L3.Editor
 
             // 5. Wire LevelController & HUD
             levelController.ConfigureReferences(bridge, playerInstance.transform, spawnPoint, mainCam);
+            if (zStairs != null)
+            {
+                var stairs = zStairs.transform;
+                var arrival = CreatePoint("Mom_StairArrival", stairs, stairs.TransformPoint(new Vector3(-6.15f, -8.5f)));
+                var doorway = CreatePoint("Mom_StairDoorway", stairs, stairs.TransformPoint(new Vector3(-4.5f, -8.5f)));
+                levelController.ConfigureMomStairs(arrival, doorway);
+            }
             hud.ConfigureForAgent(bridge, levelController, agent);
 
             EditorSceneManager.SaveScene(scene, TargetScenePath);

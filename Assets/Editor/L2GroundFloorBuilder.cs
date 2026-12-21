@@ -327,7 +327,6 @@ public static class L2GroundFloorBuilder
         new Obj("HidingSpots", "HidingSpot_Curtain", "P:curtains", "1F", 30, 5, 2, 1, 0, "block", true, 22),
         new Obj("Decor", "Rug_Living", "P:rug_green", "1F", 25, 8, 3, 2, 0, "none", true, 1),
         new Obj("Furniture", "CoffeeTable", "P:side_table2", "1F", 26, 8, 1, 1, 0, "block", true, 28),
-        new Obj("Items", "Item_Snack_03 (茶几 · 待定)", "P:snack_jar", "1F", 26, 8, 1, 1, 12, "trigger", false, 29),
         new Obj("Furniture", "Sofa_Dad (面向电视)", "A:sofa_back", "1F", 25, 11, 3, 1, 0, "block", true, 34),
         new Obj("HidingSpots", "HidingSpot_BehindSofa", "", "1F", 25, 12, 3, 1, 0, "trigger", true, 36),
         new Obj("Furniture", "FloorLamp", "P:floor_lamp", "1F", 29, 11, 1, 1, 0, "block", true, 34),

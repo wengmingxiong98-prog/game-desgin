@@ -5,7 +5,9 @@ using UnityEngine.U2D.Animation;
 [RequireComponent(typeof(Animator))]
 public class AlexMovement : MonoBehaviour
 {
-    [SerializeField] private float speed = 3f;
+    private const float StandardSpeed = 3.3f, AgileSpeed = 3.7f;
+    [SerializeField] private float speed = StandardSpeed;
+    public void ApplyCharacterSpeed(bool isMia) => speed = isMia ? AgileSpeed : StandardSpeed;
     [SerializeField] private SpriteRenderer visualRenderer;
     [SerializeField] private float sneakSpeed = 1.4f;
     [SerializeField] private SpriteRenderer testTarget;

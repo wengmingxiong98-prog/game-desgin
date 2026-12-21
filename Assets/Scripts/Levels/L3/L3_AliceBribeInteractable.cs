@@ -141,6 +141,16 @@ namespace HouseArrest.L3
             if (bodyRenderer != null) bodyRenderer.color = _initialColor;
         }
 
+        internal void CancelReportAfterCapture()
+        {
+            if (!_runningToReport) return;
+            _runningToReport = false;
+            _snitchCooldownTimer = snitchCooldown;
+            if (_roomDoor != null && transform.position.x > _hallAtDoor.x + 0.35f)
+                _roomVisit = RoomVisit.Leave;
+            if (_emoteRenderer != null) _emoteRenderer.enabled = false;
+        }
+
         private void ShowEmote(Sprite sp, float seconds)
         {
             if (_emoteRenderer == null || sp == null) return;

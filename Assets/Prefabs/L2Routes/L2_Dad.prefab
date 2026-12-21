@@ -153,13 +153,12 @@ MonoBehaviour:
   dozeTime: 8
   waitAtWaypoint: 0.8
   walkSpeed: 1.4
-  chaseSpeed: 2.5
+  chaseSpeed: 2.2
   viewDistance: 5
   viewAngle: 100
   loudNoiseRadius: 10
   catchDistance: 0.8
   alertTime: 0.5
-  loseSightTime: 2
   investigateTime: 4
   showViewCone: 1
   snoreClip: {fileID: 0}

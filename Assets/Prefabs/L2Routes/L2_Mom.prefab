@@ -181,7 +181,7 @@ MonoBehaviour:
   cookTime: 6
   waitAtWaypoint: 1
   walkSpeed: 1.5
-  chaseSpeed: 2.6
+  chaseSpeed: 2.3
   viewDistance: 4
   viewAngle: 50
   hearRunningRadius: 7
