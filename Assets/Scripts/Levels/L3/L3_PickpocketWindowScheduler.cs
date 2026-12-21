@@ -59,7 +59,8 @@ namespace HouseArrest.L3
             Investigating,
             Alert,
             Chase,
-            Catch
+            Catch,
+            ArrivingUpstairs
         }
 
         [Header("Role & Loot")]
@@ -134,6 +135,7 @@ namespace HouseArrest.L3
         private AudioSource _sfxSource;
         private AudioSource _loopSource;
 
+        internal L3_ParentRole Role => parentRole;
         public bool IsPickpocketWindowActive => _phase == ParentPhase.AtWindowSpot && !_alreadyPickpocketed;
         public bool IsChasingOrAlert => _phase == ParentPhase.Alert || _phase == ParentPhase.Chase || _phase == ParentPhase.Catch;
         public Vector2 FacingDirection => _facingDirection;
@@ -282,7 +284,8 @@ namespace HouseArrest.L3
         private void HandleAlertTriggered(string source, Vector2 alertWorldPos)
         {
             if (!enabled || _bridge == null || _bridge.IsLevelCleared) return;
-            if (_phase == ParentPhase.Alert || _phase == ParentPhase.Chase || _phase == ParentPhase.Catch) return;
+            if (_phase == ParentPhase.Alert || _phase == ParentPhase.Chase || _phase == ParentPhase.Catch ||
+                _phase == ParentPhase.ArrivingUpstairs) return;
 
             // Respond to alerts by aborting current window/patrol and investigating the alert position
             bool wasInKitchen = (_phase == ParentPhase.AtWindowSpot || _phase == ParentPhase.MovingToWindow) && _hasReachedWindowDoorway;
@@ -306,16 +309,21 @@ namespace HouseArrest.L3
 
         public void ResetForNewRun()
         {
+            _alreadyPickpocketed = false;
+            ResetAfterCapture();
+        }
+
+        internal void ResetAfterCapture()
+        {
             ReleaseCapture();
             ReturnToHomeFloorIfDispatched();
-            motor.Reset(_initialPosition);
+            ResetMotorAt(_initialPosition, resolveOverlap: true);
             _facingDirection = Vector2.down;
             _waypointIndex = 0;
             _phase = ParentPhase.Patrol;
             _inPickpocketWindow = false;
             _hasReachedWindowDoorway = false;
             _returningViaDoorway = false;
-            _alreadyPickpocketed = false;
             _stateTimer = GetPatrolDuration();
             _movingToWindowElapsed = 0f;
             _hearingCooldownTimer = 0f;
@@ -349,29 +357,33 @@ namespace HouseArrest.L3
         /// Dispatches this parent upstairs (2F) to patrol after a 2F camera or Alice alert,
         /// then returns them cleanly to their downstairs home floor.
         /// </summary>
-        public void DispatchUpstairsPatrol(Transform upstairsParent, Vector2 stairTopPos, Vector2 alertWorldPos, float durationSec = 14f)
+        public void DispatchUpstairsPatrol(Transform upstairsParent, Vector2 stairArrival, Vector2 stairDoorway,
+            Vector2 alertWorldPos, float durationSec = 14f)
         {
             if ((_bridge != null && _bridge.IsLevelCleared) || _phase == ParentPhase.Catch) return;
             bool arriving = !_isDispatchedUpstairs;
+            _upstairsDispatchTimer = Mathf.Max(_upstairsDispatchTimer, durationSec);
+            _investigateTarget = alertWorldPos;
+            if (!arriving && (_phase == ParentPhase.ArrivingUpstairs || _phase == ParentPhase.Alert ||
+                _phase == ParentPhase.Chase)) return;
             if (arriving)
             {
                 _homeParent = transform.parent;
                 _homeReturnPos = transform.position;
-                _upstairsStairTop = stairTopPos;
+                _upstairsStairTop = stairDoorway;
                 if (upstairsParent != null) transform.SetParent(upstairsParent, true);
                 _isDispatchedUpstairs = true;
             }
 
-            _upstairsDispatchTimer = Mathf.Max(_upstairsDispatchTimer, durationSec);
             gameObject.SetActive(true);
             enabled = true;
             foreach (var r in GetComponentsInChildren<Renderer>(true)) r.enabled = true;
             foreach (var c in GetComponentsInChildren<Collider2D>(true)) c.enabled = true;
-            if (arriving) motor.Reset(stairTopPos);
+            if (arriving) ResetMotorAt(stairArrival, resolveOverlap: false);
 
             _returningViaDoorway = false;
             _hasReachedWindowDoorway = false;
-            _phase = ParentPhase.Investigating;
+            _phase = arriving ? ParentPhase.ArrivingUpstairs : ParentPhase.Investigating;
             _inPickpocketWindow = false;
             _investigateTarget = alertWorldPos;
             _stateTimer = durationSec;
@@ -388,12 +400,19 @@ namespace HouseArrest.L3
             _isDispatchedUpstairs = false;
             _upstairsDispatchTimer = 0f;
             if (_homeParent != null) transform.SetParent(_homeParent, true);
-            motor.Reset(_homeReturnPos, resolveOverlap: false);
+            ResetMotorAt(_homeReturnPos, resolveOverlap: false);
             _phase = ParentPhase.Patrol;
             _stateTimer = GetPatrolDuration();
             SetBoolIfExists("IsChasing", false);
             UpdateColor();
             L3_FloorController.ForceRefresh();
+        }
+
+        private void ResetMotorAt(Vector2 position, bool resolveOverlap)
+        {
+            // Keep the visible transform and the physics body on the same side of the stairs.
+            transform.position = new Vector3(position.x, position.y, transform.position.z);
+            motor.Reset(position, resolveOverlap);
         }
 
         private void FixedUpdate() => motor.Tick();
@@ -440,6 +459,14 @@ namespace HouseArrest.L3
 
             switch (_phase)
             {
+                case ParentPhase.ArrivingUpstairs:
+                    if (MoveStepToward(_upstairsStairTop, moveSpeed))
+                    {
+                        _phase = ParentPhase.Investigating;
+                        _stateTimer = _upstairsDispatchTimer;
+                    }
+                    break;
+
                 case ParentPhase.Patrol:
                     _stateTimer -= Time.deltaTime;
                     if (_isDispatchedUpstairs)
