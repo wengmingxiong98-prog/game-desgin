@@ -574,9 +574,23 @@ namespace HouseArrest.L3
             OnPlayerCaught?.Invoke(reason, isFinal);
         }
 
-        public int GetCompletionStars(L3_EndingType ending) =>
-            1 + (ending == L3_EndingType.Party ? 1 : 0) +
-            (CollectibleTracker.Count(SearchItemType.Textbook) >= 3 ? 1 : 0);
+        /// <summary>
+        /// Full L3 rating breakdown using LevelRatingRules: collectibles (3), capture record from
+        /// Chances lost, and time against the L3 12:00 set time. Missing the party (time out)
+        /// gives 0 time points. Total 0–9 is converted to the 3-star rating.
+        /// </summary>
+        public LevelRatingRules.Result GetCompletionRating(L3_EndingType ending)
+        {
+            var cfg = GetConfig();
+            float limit = Mathf.Max(0.01f, cfg.partyTimeLimitSeconds);
+            float elapsed = Mathf.Clamp(limit - _remainingPartySeconds, 0f, limit);
+            bool timedOut = ending == L3_EndingType.MissTheParty;
+            int collectibles = CollectibleTracker.Count(SearchItemType.Textbook);
+            int captures = Mathf.Max(0, MaxChances - _remainingChances);
+            return LevelRatingRules.Evaluate(3, collectibles, captures, elapsed, limit, timedOut);
+        }
+
+        public int GetCompletionStars(L3_EndingType ending) => GetCompletionRating(ending).Stars;
 
         public void CompleteExit(L3_ExitId exitId)
         {
@@ -589,8 +603,9 @@ namespace HouseArrest.L3
                 ? L3_EndingType.Party
                 : L3_EndingType.MissTheParty;
 
-            // Report L3 completion to shared MenuUI progression (1-3 stars)
-            int stars = GetCompletionStars(ending);
+            // Report L3 completion to shared MenuUI progression (0-3 stars per rating rules)
+            var rating = GetCompletionRating(ending);
+            int stars = rating.Stars;
             if (L3_AutoPlaytest.Instance == null || !L3_AutoPlaytest.Instance.IsRunning)
                 LevelProgress.CompleteLevel(3, stars);
 

@@ -1,4 +1,6 @@
+using System.Collections;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 /// <summary>
 /// Level 2 data for the shared HUD: each time Mom or Dad catches the player one chance is lost (Game Over when none
@@ -10,6 +12,7 @@ public sealed class L2HUD : MonoBehaviour
     private LevelHUDBridge bridge;
     private L2FrontDoorRoute route;
     private string lastAction, lastKey;
+    private bool timeoutRestarting;
 
     private void Start() => route = FindFirstObjectByType<L2FrontDoorRoute>();
 
@@ -42,11 +45,50 @@ public sealed class L2HUD : MonoBehaviour
     private void Awake()
     {
         bridge = GetComponent<LevelHUDBridge>();
-        if (!keepTimer) runStart = Time.time;
+        if (!keepTimer)
+        {
+            runStart = Time.time;
+            CollectibleTracker.ResetAll();
+        }
         keepTimer = false;
-        // Same "Party Countdown" as Level 1: time left for the time star; at 00:00 the star is lost, the run goes on.
+        // Same "Party Countdown" as Level 1: time left before the set time; beyond it the level restarts (see 2.12.2).
         bridge.Countdown = () => Mathf.Max(0f, L2LevelCompletePanel.TimeTargetSeconds -
             (L2LevelCompletePanel.Completed ? L2LevelCompletePanel.EscapeSeconds : ElapsedSeconds));
+    }
+
+    private void Update()
+    {
+        CheckTimeout();
+    }
+
+    private void CheckTimeout()
+    {
+        if (timeoutRestarting || L2LevelCompletePanel.Completed || bridge == null || bridge.IsGameOver) return;
+        if (SearchUIState.InteractionBlocked) return; // capture/game-over/modal transition in progress
+        float limit = L2LevelCompletePanel.TimeTargetSeconds > 0f
+            ? L2LevelCompletePanel.TimeTargetSeconds
+            : LevelRatingRules.L2SetTimeSeconds;
+        if (ElapsedSeconds <= limit + 0.0001f) return;
+        StartCoroutine(RestartAfterTimeout());
+    }
+
+    private IEnumerator RestartAfterTimeout()
+    {
+        timeoutRestarting = true;
+        SearchUIState.InteractionBlocked = true;
+        if (SearchContainerUI.Instance != null) SearchContainerUI.Instance.Close();
+        if (CraftingUI.Instance != null) CraftingUI.Instance.Close();
+        bridge?.Notify("时间到！重新开始 L2…", 1.2f);
+
+        var players = FindObjectsByType<AlexMovement>(FindObjectsSortMode.None);
+        for (int i = 0; i < players.Length; i++)
+            if (players[i] != null && players[i].isActiveAndEnabled)
+                players[i].SetMovementLocked(true);
+
+        yield return new WaitForSecondsRealtime(1.2f);
+        SearchUIState.InteractionBlocked = false;
+        Time.timeScale = 1f;
+        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
     private void OnEnable() { L2FrontDoorRoute.PlayerWasCaught += OnCaught; }
     private void OnDisable() { L2FrontDoorRoute.PlayerWasCaught -= OnCaught; }

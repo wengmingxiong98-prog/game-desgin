@@ -3,9 +3,11 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 /// <summary>
-/// Placeholder L1 completion / rating panel. Shown after interacting with the already-unlocked door.
-/// Continue -> Level Selection (L2 unlocked through LevelProgress); Replay -> reload Level1;
-/// Exit -> Main Menu.
+/// L1 completion / star-rating panel. Shown after interacting with the already-unlocked door
+/// (and after the social-death cutscene). Continue -> Level Selection (L2 unlocked through
+/// LevelProgress); Replay -> reload Level1; Exit -> Main Menu.
+/// Rating follows LevelRatingRules: collectibles / capture record / time (0–3 each) are summed
+/// (0–9) and converted to the displayed 3-star rating.
 /// Uses the imported MenuUI artwork (popup_panel, normal/selected button, star icons) and
 /// exposes all layout values in the Inspector in 1280x720 reference coordinates.
 /// </summary>
@@ -23,13 +25,13 @@ public sealed class L1LevelCompletePanel : MonoBehaviour
     [Header("Social-Death Cutscene (shown before rating)")]
     [SerializeField] private Texture2D cutsceneTexture;       // L1_Mom_Milk
 
-    [Header("Texts (placeholders)")]
-    [SerializeField] private string titleText = "L1 通关 · 评分面板（占位）";
+    [Header("Texts")]
+    [SerializeField] private string titleText = "L1 Complete";
     [Tooltip("标题文字颜色。")]
     [SerializeField] private Color titleColor = new Color32(31, 78, 121, 255);
-    [SerializeField] private string continueLabel = "继续";
-    [SerializeField] private string replayLabel = "重玩";
-    [SerializeField] private string exitLabel = "退出";
+    [SerializeField] private string continueLabel = "Continue";
+    [SerializeField] private string replayLabel = "Replay";
+    [SerializeField] private string exitLabel = "Exit";
 
     [Header("Layout — Completion Rating Panel (reference 1280x720 px)")]
     [SerializeField] private float referenceScreenHeight = 720f;
@@ -96,7 +98,7 @@ public sealed class L1LevelCompletePanel : MonoBehaviour
             if (players[i] != null && players[i].isActiveAndEnabled)
                 players[i].SetMovementLocked(true);
 
-        // Placeholder rating: at least 1 star on completion; unlocks L2 in Level Selection.
+        // Rating: collectibles / capture record / time → 0–9 points → 3-star rating; unlocks L2.
         GameSession.RecordLevelTime(1, L1LevelStats.ElapsedSeconds);
         LevelProgress.CompleteLevel(1, L1LevelStats.Stars);
         var panel = Object.FindFirstObjectByType<L1LevelCompletePanel>();
@@ -158,8 +160,9 @@ public sealed class L1LevelCompletePanel : MonoBehaviour
         GUI.Label(new Rect(panel.x + 30f * s, panel.y + titleTop * s, panel.width - 60f * s, 46f * s),
             titleText, titleStyle);
 
-        // Placeholder stars
-        int stars = L1LevelStats.Stars;
+        // Converted 3-star rating (collectibles + capture record + time)
+        var rating = L1LevelStats.Rating;
+        int stars = rating.Stars;
         float starPx = starSize * s;
         float gapPx = starGap * s;
         float starsWidth = 3f * starPx + 2f * gapPx;
@@ -184,11 +187,11 @@ public sealed class L1LevelCompletePanel : MonoBehaviour
         float statsY = panel.y + statsRowTop * s;
         float statsH = 32f * s;
         GUI.Label(new Rect(panel.x + 62f * s, statsY, 220f * s, statsH),
-            "用时  " + L1LevelStats.FormattedTime(), statsStyle);
+            "Time  " + L1LevelStats.FormattedTime(), statsStyle);
         GUI.Label(new Rect(panel.x + 338f * s, statsY, 220f * s, statsH),
-            "收集物  " + L1LevelStats.Collectibles + "/" + L1LevelStats.CollectibleGoal, statsStyle);
+            "Collectibles  " + L1LevelStats.Collectibles + "/" + L1LevelStats.CollectibleGoal, statsStyle);
 
-        // Placeholder scoring note
+        // Rating breakdown: collectibles / capture record / time → total / 9 → stars
         var noteStyle = GameUIFont.KeepTextColor(new GUIStyle(GUI.skin.label)
         {
             fontSize = Mathf.Max(1, Mathf.RoundToInt(noteFontSize * s)),
@@ -196,9 +199,8 @@ public sealed class L1LevelCompletePanel : MonoBehaviour
             clipping = TextClipping.Clip,
             normal = { textColor = new Color(0.36f, 0.28f, 0.21f, 0.95f) }
         });
-        GUI.Label(new Rect(panel.x + 30f * s, panel.y + noteTop * s, panel.width - 60f * s, 24f * s),
-            "评分规则占位：通关★ / 用时≤" + L1LevelStats.FormattedTimeTarget() + "★ / 收集物 " +
-            L1LevelStats.CollectibleGoal + "/" + L1LevelStats.CollectibleGoal + "★", noteStyle);
+        GUI.Label(new Rect(panel.x + 20f * s, panel.y + noteTop * s, panel.width - 40f * s, 24f * s),
+            LevelRatingRules.FormatBreakdown(rating), noteStyle);
 
         // Buttons: Continue / Replay / Exit
         float btnW = buttonWidth * s;

@@ -142,11 +142,11 @@ MonoBehaviour:
   filledStarTexture: {fileID: 2800000, guid: 4e4dbde99ca3a6943989e16b0060276f, type: 3}
   emptyStarTexture: {fileID: 2800000, guid: 657c34196a03b7c49a301ed4fcb66ae6, type: 3}
   cutsceneTexture: {fileID: 2800000, guid: ceb57de208ad4c7419060d5df17b34ea, type: 3}
-  titleText: "L1 \u901A\u5173 \xB7 \u8BC4\u5206\u9762\u677F\uFF08\u5360\u4F4D\uFF09"
+  titleText: "L1 Complete"
   titleColor: {r: 0.12156863, g: 0.30588236, b: 0.4745098, a: 1}
-  continueLabel: "\u7EE7\u7EED"
-  replayLabel: "\u91CD\u73A9"
-  exitLabel: "\u9000\u51FA"
+  continueLabel: "Continue"
+  replayLabel: "Replay"
+  exitLabel: "Exit"
   referenceScreenHeight: 720
   minScale: 0.8
   maxScale: 3

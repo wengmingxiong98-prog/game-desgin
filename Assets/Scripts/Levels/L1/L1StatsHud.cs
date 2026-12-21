@@ -1,8 +1,8 @@
 using UnityEngine;
 
 /// <summary>
-/// Top-left HUD placeholder stats panel for L1: objective, elapsed time, chances,
-/// collectibles and a placeholder star rating related to the grading criteria.
+/// Top-left HUD stats panel for L1 (fallback when the shared HUD is absent): objective, elapsed
+/// time, chances, collectibles and the star rating derived from LevelRatingRules.
 /// Layout fields are in 1280x720 reference coordinates and exposed in the Inspector.
 /// </summary>
 public sealed class L1StatsHud : MonoBehaviour
@@ -125,7 +125,7 @@ public sealed class L1StatsHud : MonoBehaviour
         }
         y += bodyH + rowGap * s;
 
-        // Row 2: collectibles + placeholder star rating.
+        // Row 2: collectibles + current star rating.
         GUI.Label(new Rect(x, y, 160f * s, bodyH),
             "收集物 " + L1LevelStats.Collectibles + "/" + L1LevelStats.CollectibleGoal, bodyStyle);
         GUI.Label(new Rect(x + 160f * s, y, 58f * s, bodyH), "评分", bodyStyle);
@@ -147,9 +147,10 @@ public sealed class L1StatsHud : MonoBehaviour
             normal = { textColor = MutedText }
         });
         float smallH = smallFontSize * 1.35f * s;
+        var rating = L1LevelStats.Rating;
         GUI.Label(new Rect(x, y, contentWidth, smallH),
-            "评分占位：通关★ / " + L1LevelStats.FormattedTimeTarget() + " 内★ / 收集 " +
-            L1LevelStats.CollectibleGoal + "/" + L1LevelStats.CollectibleGoal + "★", smallStyle);
+            "收集 " + rating.CollectiblePoints + "/3 · 潜行 " + rating.CapturePoints + "/3 · 时间 " +
+            rating.TimePoints + "/3 → " + rating.TotalPoints + "/9 = " + rating.Stars + " 星", smallStyle);
     }
 
     private void DrawIcon(Texture2D tex, Rect rect)
