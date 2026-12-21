@@ -142,8 +142,8 @@ namespace HouseArrest.L3
             if (coreBridge == null) coreBridge = FindFirstObjectByType<L3_CoreBridge>();
             if (keypadOverlay == null) keypadOverlay = FindFirstObjectByType<L3_KeypadOverlay>();
 
-            // Configure continuous Rigidbody2D movement + consistent world-unit foot capsule (aligned with L2 feel)
-            EnsurePhysicsBodyAndFootCollider();
+            // Configure continuous Rigidbody2D movement + a full-height player capsule
+            EnsurePhysicsBodyAndCollider();
             if (_solidCollider != null)
                 _interactionOffset = _solidCollider.bounds.center - transform.position;
             _sceneDoors = FindObjectsByType<DoorController>(FindObjectsInactive.Include, FindObjectsSortMode.None);
@@ -152,7 +152,7 @@ namespace HouseArrest.L3
             _lastFramePosition = transform.position;
         }
 
-        private void EnsurePhysicsBodyAndFootCollider()
+        private void EnsurePhysicsBodyAndCollider()
         {
             _body = GetComponent<Rigidbody2D>();
             if (_body == null) _body = gameObject.AddComponent<Rigidbody2D>();
@@ -165,14 +165,9 @@ namespace HouseArrest.L3
             var capsule = GetComponent<CapsuleCollider2D>();
             if (capsule != null)
             {
-                // Full-body world-unit capsule (~0.78 x 1.55 centered at y=-0.12):
-                // blocks the character's head/torso from clipping into north walls while gliding cleanly through 2-tile doorways & ZStairs
-                float sx = Mathf.Max(1e-4f, Mathf.Abs(transform.lossyScale.x));
-                float sy = Mathf.Max(1e-4f, Mathf.Abs(transform.lossyScale.y));
                 capsule.isTrigger = false;
                 capsule.direction = CapsuleDirection2D.Vertical;
-                capsule.size = new Vector2(0.78f / sx, 1.55f / sy);
-                capsule.offset = new Vector2(-0.007f / sx, -0.12f / sy);
+                FitStandingCapsule(capsule, L3_CharacterId.Alex);
                 _solidCollider = capsule;
             }
             else
@@ -196,6 +191,30 @@ namespace HouseArrest.L3
                 var p = FindFirstObjectByType<L3_PickpocketWindowScheduler>();
                 if (p != null) footstepClip = p.FootstepClip;
             }
+        }
+
+        // Door art can be offset from the actual tile opening. Steer between the jambs.
+        private readonly RaycastHit2D[] jambHits = new RaycastHit2D[16];
+
+        private float WallDistance(Vector2 center, Vector2 direction)
+        {
+            int count = Physics2D.Raycast(center, direction, ContactFilter2D.noFilter, jambHits, 3f);
+            for (int i = 0; i < count; i++)
+            {
+                var hit = jambHits[i];
+                if (!hit.collider.isTrigger && hit.distance > 0f &&
+                    (hit.collider is CompositeCollider2D || hit.collider is UnityEngine.Tilemaps.TilemapCollider2D))
+                    return hit.distance;
+            }
+            return 0f;
+        }
+
+        private float OpeningCenterY(Vector2 center)
+        {
+            float up = WallDistance(center, Vector2.up);
+            float down = WallDistance(center, Vector2.down);
+            if (up <= 0f || down <= 0f || up + down < _solidCollider.bounds.size.y) return center.y;
+            return center.y + (up - down) * .5f;
         }
 
         private void FixedUpdate()
@@ -230,7 +249,7 @@ namespace HouseArrest.L3
 
                 if (verticalDoor && horizOnly && Mathf.Abs(centre.x - doorCentre.x) < 1.5f && Mathf.Abs(centre.y - doorCentre.y) < 1.15f)
                 {
-                    float correction = Mathf.Clamp((doorCentre.y - centre.y) / Time.fixedDeltaTime, -cap, cap);
+                    float correction = Mathf.Clamp((OpeningCenterY(doorCentre) - centre.y) / Time.fixedDeltaTime, -cap, cap);
                     _body.linearVelocity = new Vector2(velocity.x, correction).normalized * speed;
                     break;
                 }
@@ -433,6 +452,27 @@ namespace HouseArrest.L3
             }
         }
 
+        // Opaque standing rows in the 362px frames (top inclusive, bottom exclusive).
+        // Ignore transparent padding and keep the capsule stable across walk frames.
+        private void FitStandingCapsule(CapsuleCollider2D capsule, L3_CharacterId character)
+        {
+            (int top, int bottom) = character switch
+            {
+                L3_CharacterId.Leo => (8, 355),
+                L3_CharacterId.Mia => (8, 350),
+                L3_CharacterId.Nina => (8, 353),
+                _ => (6, 351)
+            };
+            Transform visual = transform.Find("visual");
+            float units = character == L3_CharacterId.Alex ? 25f : 100f;
+            float pixel = visual != null ? Mathf.Abs(visual.localScale.y) / units : 1f / 25f;
+            float center = (visual != null ? visual.localPosition.y : 0f) + (181f - (top + bottom) * .5f) * pixel;
+            float sx = Mathf.Max(.0001f, Mathf.Abs(transform.lossyScale.x));
+            capsule.size = new Vector2(.78f / sx, (bottom - top) * pixel);
+            capsule.offset = new Vector2(-.007f / sx, center);
+            _interactionOffset = transform.TransformVector(capsule.offset);
+        }
+
         private void ApplyCharacterVisual(L3_CharacterId character)
         {
             if (_alexMovement != null)
@@ -495,6 +535,7 @@ namespace HouseArrest.L3
 
             var resolver = visual.GetComponent<SpriteResolver>();
             if (resolver != null) resolver.ResolveSpriteToSpriteRenderer();
+            if (_solidCollider is CapsuleCollider2D capsule) FitStandingCapsule(capsule, character);
         }
 
         private bool IsAnyPanelOpen()

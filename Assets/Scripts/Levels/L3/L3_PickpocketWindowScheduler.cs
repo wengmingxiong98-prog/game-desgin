@@ -190,7 +190,20 @@ namespace HouseArrest.L3
             _animator = GetComponentInChildren<Animator>();
             if (bodyRenderer == null) bodyRenderer = GetComponentInChildren<SpriteRenderer>();
             _initialPosition = transform.position;
-            motor = new ParentMotor2D(gameObject, null);
+            // Mom's 512 px patrol frames span rows 43..493 at 100 PPU.
+            // Use one stable body for movement and casts, independent of the pickpocket trigger.
+            if (parentRole == L3_ParentRole.Mom)
+            {
+                Vector3 scale = transform.lossyScale;
+                var size = new Vector2(1.8f * Mathf.Abs(scale.x), 4.5f * Mathf.Abs(scale.y));
+                var offset = new Vector2(0f, -.125f * scale.y);
+                motor = new ParentMotor2D(gameObject, null, size, offset, null);
+            }
+            else
+            {
+                var scale = transform.lossyScale;
+                motor = new ParentMotor2D(gameObject, null, DadStandingSize(scale), DadStandingOffset(scale), null);
+            }
             _sightFilter = new ContactFilter2D { useTriggers = false };
             SetupVisionConeRenderer();
             SetupEmoteAndAudio();
@@ -424,6 +437,30 @@ namespace HouseArrest.L3
             // Keep the visible transform and the physics body on the same side of the stairs.
             transform.position = new Vector3(position.x, position.y, transform.position.z);
             motor.Reset(position, resolveOverlap);
+        }
+
+        // Patrol frames: 512 px, opaque rows 11..477 at 100 PPU. Keep strides stable.
+        private static Vector2 DadStandingSize(Vector3 s) =>
+            new Vector2(2f * Mathf.Abs(s.x), 4.67f * Mathf.Abs(s.y));
+        private static Vector2 DadStandingOffset(Vector3 s) => new Vector2(0, .115f * s.y);
+
+        private void LateUpdate()
+        {
+            if (parentRole != L3_ParentRole.Dad || motor == null) return;
+            var scale = transform.lossyScale;
+            // During transitions the animator can still show the seated frame after patrol starts.
+            var sprite = bodyRenderer != null ? bodyRenderer.sprite : null;
+            bool seated = sprite != null ? sprite.rect.size == new Vector2(1145, 1374) : _phase == ParentPhase.AtWindowSpot;
+            if (!seated)
+            {
+                motor.SetFootprint(DadStandingSize(scale), DadStandingOffset(scale));
+                return;
+            }
+
+            // TV and doze use the same 1145x1374 canvas at 225 PPU, slightly off centre.
+            float side = bodyRenderer != null && bodyRenderer.flipX ? 1f : -1f;
+            motor.SetFootprint(new Vector2(2.2f * Mathf.Abs(scale.x), 4.14f * Mathf.Abs(scale.y)),
+                new Vector2(side * .0933f * scale.x, .02f * scale.y));
         }
 
         private void FixedUpdate() => motor.Tick();

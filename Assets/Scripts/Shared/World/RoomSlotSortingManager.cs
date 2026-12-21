@@ -219,16 +219,17 @@ public sealed class RoomSlotSortingManager : MonoBehaviour
                 // Use the character's root (player root / NPC root), not a child SortingGroup offset,
                 // so NPCs switch room bands at the same boundaries as the player.
                 Transform anchor = entry.characterAnchor != null ? entry.characterAnchor : entry.group.transform;
-                var room = FindRoomFor(anchor, CharacterFootPoint(anchor));
+                Vector2 feet = CharacterFootPoint(anchor);
+                var room = FindRoomFor(anchor, feet);
                 if (room == null) continue; // outside room zones: let GroundYSort handle the fallback order
                 entry.group.sortingLayerName = "Characters";
                 // The cooking anchor overlaps the high kitchen furniture.
                 entry.group.sortingOrder = entry.isLevel2Mom && room.roomName == "Kitchen"
                     ? SlotOrder(room, RoomSortSlot.DecorationsHigh) + 1
                     : yardDepthProps != null && IsYardBand(room)
-                        ? YardDepthOrder(anchor.position.y)
+                        ? YardDepthOrder(feet.y)
                         : garageDepthProps != null && room.roomName == "Garage"
-                            ? GarageDepthOrder(room, anchor.position.y)
+                            ? GarageDepthOrder(room, feet.y)
                             : SlotOrder(room, RoomSortSlot.Player);
             }
             else
@@ -409,12 +410,19 @@ public sealed class RoomSlotSortingManager : MonoBehaviour
         return L2Floors.Current;
     }
 
-    private static Vector2 CharacterFootPoint(Transform anchor)
+    internal static Vector2 CharacterFootPoint(Transform anchor)
     {
-        var collider = anchor != null ? anchor.GetComponentInChildren<Collider2D>() : null;
-        return collider != null
-            ? new Vector2(collider.bounds.center.x, collider.bounds.min.y + .04f)
-            : (Vector2)anchor.position;
+        // Use the movement body, never a hearing, pickup or interaction trigger.
+        var body = anchor.GetComponent<CapsuleCollider2D>();
+        if (body != null && body.isActiveAndEnabled && !body.isTrigger &&
+            (body.attachedRigidbody == null || body.attachedRigidbody.simulated))
+        {
+            var bounds = body.bounds;
+            return new Vector2(bounds.center.x, bounds.min.y + .04f);
+        }
+        var ground = anchor.Find("GroundPoint");
+        if (ground == null) ground = anchor.Find("visual/GroundPoint");
+        return ground != null ? (Vector2)ground.position : (Vector2)anchor.position;
     }
 
     private static Transform FindCharacterAnchor(Transform t)

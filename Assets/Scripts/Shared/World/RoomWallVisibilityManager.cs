@@ -155,7 +155,7 @@ public sealed class RoomWallVisibilityManager : MonoBehaviour
             return;
         }
 
-        Vector2 point = CharacterFootPoint(activePlayer);
+        Vector2 point = RoomSlotSortingManager.CharacterFootPoint(activePlayer.transform);
         string currentFloor = restrictToPlayerFloor ? L2Floors.Current : "";
         wallsToHide.Clear();
 
@@ -252,13 +252,6 @@ public sealed class RoomWallVisibilityManager : MonoBehaviour
             state.renderer.enabled = visible && state.initiallyEnabled;
     }
 
-    private static Vector2 CharacterFootPoint(AlexMovement player)
-    {
-        var collider = player != null ? player.GetComponent<Collider2D>() : null;
-        return collider != null
-            ? new Vector2(collider.bounds.center.x, collider.bounds.min.y + .04f)
-            : (Vector2)player.transform.position;
-    }
 
     private void RestoreAllWalls()
     {
@@ -278,7 +271,7 @@ public sealed class RoomWallVisibilityManager : MonoBehaviour
         {
             AlexMovement activePlayer = ResolvePlayer();
             if (activePlayer == null || mappings == null) return "";
-            Vector2 point = CharacterFootPoint(activePlayer);
+            Vector2 point = RoomSlotSortingManager.CharacterFootPoint(activePlayer.transform);
             string currentFloor = restrictToPlayerFloor ? L2Floors.Current : "";
             for (int i = 0; i < mappings.Length; i++)
             {

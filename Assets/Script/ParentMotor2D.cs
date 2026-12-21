@@ -5,9 +5,9 @@ using UnityEngine;
 public sealed class ParentMotor2D
 {
     const float Cell = .4f, Skin = .015f;
-    // Default footprint (Level 3 keeps it). Level 2 passes the player's capsule so parents collide exactly like the player.
+    // Fallback for callers without an authored body.
     public static readonly Vector2 DefaultSize = new Vector2(.44f, .72f);
-    readonly Vector2 Size, Offset;
+    Vector2 Size, Offset;
     static readonly Vector2Int[] Steps = { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right };
     readonly Rigidbody2D body;
     readonly CapsuleCollider2D shape;
@@ -37,8 +37,6 @@ public sealed class ParentMotor2D
     public ParentMotor2D(GameObject owner, string floorName, Vector2 worldSize, Vector2 worldOffset, CapsuleCollider2D existing)
     {
         floor = floorName;
-        Size = worldSize;
-        Offset = worldOffset;
         body = owner.GetComponent<Rigidbody2D>();
         if (body == null) body = owner.AddComponent<Rigidbody2D>();
         body.bodyType = RigidbodyType2D.Kinematic;
@@ -47,13 +45,25 @@ public sealed class ParentMotor2D
         body.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
         // Keep the original L3 pickpocket trigger separate from the movement collider.
         shape = existing != null ? existing : owner.AddComponent<CapsuleCollider2D>();
-        var scale = owner.transform.lossyScale;
-        float sx = Mathf.Max(1e-4f, Mathf.Abs(scale.x)), sy = Mathf.Max(1e-4f, Mathf.Abs(scale.y));
-        shape.size = new Vector2(Size.x / sx, Size.y / sy);
-        shape.offset = new Vector2(Offset.x / sx, Offset.y / sy);
         shape.direction = CapsuleDirection2D.Vertical;
         shape.isTrigger = false;
         shape.enabled = true;
+        SetFootprint(worldSize, worldOffset);
+    }
+
+    // Keep the physical capsule and the pathfinder's sweeps in sync on pose changes.
+    public void SetFootprint(Vector2 worldSize, Vector2 worldOffset)
+    {
+        if (Size == worldSize && Offset == worldOffset) return;
+        Size = worldSize;
+        Offset = worldOffset;
+        path.Clear();
+        retryAt = nextPlan = 0;
+        Blocked = false;
+        var scale = shape.transform.lossyScale;
+        float sx = Mathf.Max(1e-4f, Mathf.Abs(scale.x)), sy = Mathf.Max(1e-4f, Mathf.Abs(scale.y));
+        shape.size = new Vector2(Size.x / sx, Size.y / sy);
+        shape.offset = new Vector2(Offset.x / sx, Offset.y / sy);
     }
 
     // resolveOverlap = false keeps the body on an authored seat (sofa, stove) even if it overlaps the furniture;
