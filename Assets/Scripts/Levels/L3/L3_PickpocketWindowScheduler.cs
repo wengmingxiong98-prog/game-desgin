@@ -129,6 +129,10 @@ namespace HouseArrest.L3
         private Transform _homeParent;
         private Vector3 _homeReturnPos;
         private Vector2 _upstairsStairTop;
+        private Vector2 _upstairsStairArrival;
+        private bool _returningDownstairs;
+        private bool _reachedStairTopForReturn;
+        private float _returnDownstairsTimeout;
         private float ViewRange => ParentPursuit.Range(visionRange, _phase == ParentPhase.Chase);
         private Vector2 _facingDirection = Vector2.down;
         private SpriteRenderer _emoteRenderer;
@@ -371,9 +375,13 @@ namespace HouseArrest.L3
                 _homeParent = transform.parent;
                 _homeReturnPos = transform.position;
                 _upstairsStairTop = stairDoorway;
+                _upstairsStairArrival = stairArrival;
                 if (upstairsParent != null) transform.SetParent(upstairsParent, true);
                 _isDispatchedUpstairs = true;
             }
+            _returningDownstairs = false;
+            _reachedStairTopForReturn = false;
+            _returnDownstairsTimeout = 0f;
 
             gameObject.SetActive(true);
             enabled = true;
@@ -399,6 +407,9 @@ namespace HouseArrest.L3
             ReleaseCapture();
             _isDispatchedUpstairs = false;
             _upstairsDispatchTimer = 0f;
+            _returningDownstairs = false;
+            _reachedStairTopForReturn = false;
+            _returnDownstairsTimeout = 0f;
             if (_homeParent != null) transform.SetParent(_homeParent, true);
             ResetMotorAt(_homeReturnPos, resolveOverlap: false);
             _phase = ParentPhase.Patrol;
@@ -440,11 +451,50 @@ namespace HouseArrest.L3
 
             if (_isDispatchedUpstairs)
             {
-                _upstairsDispatchTimer -= Time.deltaTime;
-                if ((L3_FloorController.Instance != null && L3_FloorController.CurrentFloor != L3_FloorId.Upstairs)
-                    || (_upstairsDispatchTimer <= 0f && _phase != ParentPhase.Chase && _phase != ParentPhase.Catch))
+                if (L3_FloorController.Instance != null && L3_FloorController.CurrentFloor != L3_FloorId.Upstairs)
                 {
                     ReturnToHomeFloorIfDispatched();
+                    return;
+                }
+
+                if (!_returningDownstairs)
+                {
+                    _upstairsDispatchTimer -= Time.deltaTime;
+                    if (_upstairsDispatchTimer <= 0f && _phase != ParentPhase.Alert && _phase != ParentPhase.Chase && _phase != ParentPhase.Catch)
+                    {
+                        _returningDownstairs = true;
+                        _reachedStairTopForReturn = false;
+                        _returnDownstairsTimeout = 12f;
+                        _phase = ParentPhase.Investigating;
+                        SetBoolIfExists("IsChasing", false);
+                        UpdateColor();
+                    }
+                }
+                else if (_phase != ParentPhase.Alert && _phase != ParentPhase.Chase && _phase != ParentPhase.Catch)
+                {
+                    _returnDownstairsTimeout -= Time.deltaTime;
+                    Vector2 dest = _reachedStairTopForReturn ? _upstairsStairArrival : _upstairsStairTop;
+                    if (MoveStepToward(dest, moveSpeed))
+                    {
+                        if (!_reachedStairTopForReturn)
+                        {
+                            _reachedStairTopForReturn = true;
+                        }
+                        else
+                        {
+                            ReturnToHomeFloorIfDispatched();
+                            return;
+                        }
+                    }
+                    if (_returnDownstairsTimeout <= 0f)
+                    {
+                        ReturnToHomeFloorIfDispatched();
+                        return;
+                    }
+                    CheckActiveDetection();
+                    UpdateAnimatorAndFacing();
+                    UpdateEmoteAndAudioFeedback();
+                    UpdateVisionConeVisual();
                     return;
                 }
             }
@@ -546,8 +596,18 @@ namespace HouseArrest.L3
                     seesPlayer = CheckActiveDetection();
                     if (_stateTimer <= 0f)
                     {
-                        _phase = ParentPhase.Patrol;
-                        _stateTimer = GetPatrolDuration();
+                        if (_isDispatchedUpstairs)
+                        {
+                            // Never switch to 1F Patrol waypoints while upstairs; walk back to stairs instead
+                            _returningDownstairs = true;
+                            _reachedStairTopForReturn = false;
+                            _returnDownstairsTimeout = 12f;
+                        }
+                        else
+                        {
+                            _phase = ParentPhase.Patrol;
+                            _stateTimer = GetPatrolDuration();
+                        }
                         SetBoolIfExists("IsChasing", false);
                         UpdateColor();
                     }
