@@ -452,17 +452,4 @@ public sealed class L2MomAI : MonoBehaviour, IL2Parent, IResumePart
             : state == State.Investigate || state == State.Alert ? new Color(1, .6f, .1f, .85f) : new Color(1, .9f, .3f, .6f);
         cone.startColor = cone.endColor = color;
     }
-
-    void OnGUI()
-    {
-        GameUIFont.Apply(); GUI.depth = 10;
-        if (SearchContainerUI.IsOpen || CraftingUI.IsOpen || SearchUIState.InteractionBlocked) return;
-        if (player == null || player.CurrentFloor != floor || DisabledForTests) return;
-        var camera = Camera.main;
-        if (camera == null) return;
-        var pixel = camera.WorldToScreenPoint(transform.position + Vector3.up * 1.2f);
-        if (pixel.z <= 0) return;
-        string mark = state == State.Chase || state == State.Catch ? "Mom !" : state == State.Investigate || state == State.Alert ? "Mom ?" : "Mom";
-        GUI.Label(new Rect(pixel.x - 30, Screen.height - pixel.y - 10, 60, 20), mark);
-    }
 }

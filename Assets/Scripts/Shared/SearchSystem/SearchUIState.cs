@@ -17,7 +17,7 @@ public static class SearchUIState
     public static System.Func<InteractablePromptEffect, string> LevelPromptKey { get; set; }
     public static System.Func<bool> LevelModalOpen { get; set; }
     public static bool HasOpenModal => SearchContainerUI.IsOpen || CraftingUI.IsOpen ||
-        L2WardrobeLootUI.IsOpen || LevelModalOpen?.Invoke() == true;
+        LevelModalOpen?.Invoke() == true;
 
     public static bool InteractPressed
     {

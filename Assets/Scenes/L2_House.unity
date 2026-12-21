@@ -36610,7 +36610,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 056684d1f787bc2468209207d2fb6c26, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::L2BedroomWardrobeInput
-  showCustomPrompt: 0
 --- !u!114 &439380275
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -58257,7 +58256,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 056684d1f787bc2468209207d2fb6c26, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::L2BedroomWardrobeInput
-  showCustomPrompt: 0
 --- !u!114 &841383362
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -97964,7 +97962,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 056684d1f787bc2468209207d2fb6c26, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::L2BedroomWardrobeInput
-  showCustomPrompt: 0
 --- !u!114 &1488185968
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -116558,7 +116555,6 @@ GameObject:
   - component: {fileID: 1900963830}
   - component: {fileID: 1900963829}
   - component: {fileID: 1900963828}
-  - component: {fileID: 1900963827}
   - component: {fileID: 1900963826}
   - component: {fileID: 1900963825}
   m_Layer: 0
@@ -116637,19 +116633,6 @@ MonoBehaviour:
   interactPoint: {fileID: 767549910}
   interactRange: 2.2
   sections: []
---- !u!114 &1900963827
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1900963823}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7427c16b1e4f8054c8283b9e6557c0d0, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::L2WardrobeSearchContainer
-  slots: 01000000010000000100000001000000
 --- !u!114 &1900963828
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -116662,7 +116645,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 056684d1f787bc2468209207d2fb6c26, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::L2BedroomWardrobeInput
-  showCustomPrompt: 0
 --- !u!61 &1900963829
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -124346,7 +124328,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 056684d1f787bc2468209207d2fb6c26, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::L2BedroomWardrobeInput
-  showCustomPrompt: 0
 --- !u!114 &2045036866
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -128235,67 +128216,6 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
---- !u!1001 &3667060077705361278
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: 2785321296323047003, guid: 1d67335c65abdf24683b56320d107906, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2785321296323047003, guid: 1d67335c65abdf24683b56320d107906, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2785321296323047003, guid: 1d67335c65abdf24683b56320d107906, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2785321296323047003, guid: 1d67335c65abdf24683b56320d107906, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 2785321296323047003, guid: 1d67335c65abdf24683b56320d107906, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2785321296323047003, guid: 1d67335c65abdf24683b56320d107906, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2785321296323047003, guid: 1d67335c65abdf24683b56320d107906, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2785321296323047003, guid: 1d67335c65abdf24683b56320d107906, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2785321296323047003, guid: 1d67335c65abdf24683b56320d107906, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2785321296323047003, guid: 1d67335c65abdf24683b56320d107906, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5664842483822767722, guid: 1d67335c65abdf24683b56320d107906, type: 3}
-      propertyPath: m_Name
-      value: L2 Wardrobe Search UI
-      objectReference: {fileID: 0}
-    - target: {fileID: 5664842483822767722, guid: 1d67335c65abdf24683b56320d107906, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 1d67335c65abdf24683b56320d107906, type: 3}
 --- !u!1001 &6127143106777587526
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -128376,7 +128296,6 @@ SceneRoots:
   - {fileID: 1192054198}
   - {fileID: 696379201}
   - {fileID: 1882903323}
-  - {fileID: 3667060077705361278}
   - {fileID: 105526710}
   - {fileID: 676621913}
   - {fileID: 1965466023}

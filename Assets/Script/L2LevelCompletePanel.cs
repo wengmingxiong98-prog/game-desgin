@@ -114,10 +114,17 @@ public sealed class L2LevelCompletePanel : MonoBehaviour
         if (navigating) return;
         navigating = true;
         MenuClickAudio.Play();
-        Completed = false;
-        SearchUIState.InteractionBlocked = false;
+        // Keep the rating visible and input blocked until the old scene is unloaded.
         Time.timeScale = 1f;
         open();
+    }
+
+    void OnDestroy()
+    {
+        if (instance != this) return;
+        instance = null;
+        Completed = false;
+        SearchUIState.InteractionBlocked = false;
     }
 
     void Button(Rect r, string label, float s, System.Action click)

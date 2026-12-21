@@ -18,7 +18,6 @@ public static class L2SharedSystemSetup {
  var player=UnityEngine.Object.FindFirstObjectByType<L2FrontDoorRoute>();if(player==null)throw new Exception("L2 player missing");
  if(!player.GetComponent<PlayerBackpack>())Undo.AddComponent<PlayerBackpack>(player.gameObject);
  if(!player.GetComponent<L2SharedSearchScope>())Undo.AddComponent<L2SharedSearchScope>(player.gameObject);
- foreach(var old in UnityEngine.Object.FindObjectsByType<L2WardrobeLootUI>(FindObjectsInactive.Include,FindObjectsSortMode.None)) {Undo.RecordObject(old.gameObject,"Disable legacy UI");old.gameObject.SetActive(false);}
  var ui=UnityEngine.Object.FindFirstObjectByType<SearchContainerUI>();
  if(ui==null){var go=(GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Shared/SearchSystem_UI.prefab"));Undo.RegisterCreatedObjectUndo(go,"Shared L2 UI");ui=go.GetComponent<SearchContainerUI>();go.name="L2 Shared Search and Crafting UI";}
  var crafting=ui.GetComponent<CraftingUI>();var recipeSO=new SerializedObject(crafting);var recipes=recipeSO.FindProperty("recipes");
@@ -27,9 +26,6 @@ public static class L2SharedSystemSetup {
  var ingredients=r.FindPropertyRelative("ingredients");for(int j=0;j<ingredients.arraySize;j++){var ing=ingredients.GetArrayElementAtIndex(j);ing.FindPropertyRelative("retainAfterCraft").boolValue=ing.FindPropertyRelative("type").enumValueIndex==(int)SearchItemType.Screwdriver;}}
  recipeSO.ApplyModifiedProperties();
  int count=0;
- foreach(var old in UnityEngine.Object.FindObjectsByType<L2WardrobeSearchContainer>(FindObjectsInactive.Include,FindObjectsSortMode.None)){
- var container=old.GetComponent<SearchContainer>();if(container==null){container=Undo.AddComponent<SearchContainer>(old.gameObject);var so=new SerializedObject(container);so.FindProperty("containerName").stringValue="衣柜";so.FindProperty("initializeWithHangers").boolValue=false;so.FindProperty("interactPoint").objectReferenceValue=old.transform.Find("InteractPoint");var slots=so.FindProperty("slots");slots.arraySize=old.Capacity;for(int i=0;i<old.Capacity;i++)slots.GetArrayElementAtIndex(i).enumValueIndex=(int)L2SharedItems.ToShared(old.GetSlot(i));so.ApplyModifiedProperties();}
- Undo.RecordObject(old,"Disable legacy search");old.enabled=false;Prompt(old,old.transform.Find("InteractPoint"),2.2f);count++;}
  foreach(var wardrobe in UnityEngine.Object.FindObjectsByType<Wardrobe>(FindObjectsInactive.Include,FindObjectsSortMode.None)) {
  if(wardrobe.GetComponent<SearchContainer>()==null){var c=Undo.AddComponent<SearchContainer>(wardrobe.gameObject);var so=new SerializedObject(c);so.FindProperty("containerName").stringValue="衣柜";so.FindProperty("initializeWithHangers").boolValue=false;so.FindProperty("interactPoint").objectReferenceValue=wardrobe.transform.Find("InteractPoint");so.ApplyModifiedProperties();}
  if(!wardrobe.GetComponent<L2BedroomWardrobeInput>())Undo.AddComponent<L2BedroomWardrobeInput>(wardrobe.gameObject);

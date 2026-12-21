@@ -41,13 +41,6 @@ public static class L2HangerBudget
             log.AppendLine($"search {(Live(c) && c.enabled ? "LIVE" : "off")} {P(c.transform)} hangers={n} fill={fill} sections={secs.arraySize}");
             if (Live(c) && c.enabled) total += n;
         }
-        foreach (var w in Object.FindObjectsByType<L2WardrobeSearchContainer>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-        {
-            int n = 0; for (int i = 0; i < 4; i++) if (w.GetSlot(i) == L2BedroomItem.Hanger) n++;
-            bool hasShared = w.GetComponent<SearchContainer>() != null;
-            log.AppendLine($"l2wardrobe {(Live(w) && w.enabled ? "LIVE" : "off")} {P(w.transform)} hangers={n} sharedContainerToo={hasShared}");
-            if (Live(w) && w.enabled && !hasShared) total += n;
-        }
         foreach (var t in Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             if (t.name.StartsWith("Item_Hanger")) log.AppendLine($"object {(t.gameObject.activeInHierarchy ? "LIVE" : "off")} {P(t)} comps={string.Join(",", t.GetComponents<Component>().Select(c => c.GetType().Name))}");
         log.AppendLine("TOTAL live hangers (approx) = " + total);

@@ -250,17 +250,4 @@ public sealed class L2DogeAI : MonoBehaviour, IResumePart
             keyInMouth.transform.localPosition = p;
         }
     }
-
-    void OnGUI()
-    {
-        GameUIFont.Apply(); GUI.depth = 10;
-        if (SearchContainerUI.IsOpen || CraftingUI.IsOpen || SearchUIState.InteractionBlocked) return;
-        if (player == null || player.CurrentFloor != floor || DisabledForTests) return;
-        var camera = Camera.main;
-        if (camera == null) return;
-        var pixel = camera.WorldToScreenPoint(transform.position + Vector3.up * .9f);
-        if (pixel.z <= 0) return;
-        string mark = state == State.Bark ? "Doge: Woof!" : state == State.Spot ? "Doge !" : state == State.Fetch || state == State.Bring ? "Doge (fetching)" : "Doge";
-        GUI.Label(new Rect(pixel.x - 50, Screen.height - pixel.y - 10, 100, 20), mark);
-    }
 }

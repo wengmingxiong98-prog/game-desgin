@@ -154,7 +154,6 @@ namespace HouseArrest.HUDUI
             SearchUIState.InteractionBlocked = true;
             if (SearchContainerUI.Instance != null) SearchContainerUI.Instance.Close();
             if (CraftingUI.Instance != null) CraftingUI.Instance.Close();
-            if (L2WardrobeLootUI.IsOpen) L2WardrobeLootUI.Instance.Close();
             ownsPause = true;
             Time.timeScale = 0;
             previousSelection = EventSystem.current != null ? EventSystem.current.currentSelectedGameObject : null;

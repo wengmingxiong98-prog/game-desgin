@@ -23,7 +23,7 @@ public sealed class L2WardrobeHideAnywhere : MonoBehaviour
 
     void Update()
     {
-        if (L2WardrobeLootUI.IsOpen || SearchContainerUI.IsOpen || CraftingUI.IsOpen || SearchUIState.InteractionBlocked ||
+        if (SearchContainerUI.IsOpen || CraftingUI.IsOpen || SearchUIState.InteractionBlocked ||
             Keyboard.current == null || !Keyboard.current.fKey.wasPressedThisFrame) return;
         var player = FindFirstObjectByType<AlexMovement>();
         if (player == null) return;

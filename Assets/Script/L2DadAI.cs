@@ -581,18 +581,4 @@ public sealed class L2DadAI : MonoBehaviour, IL2Parent, IResumePart
             : state == State.Investigate || state == State.Alert ? new Color(1, .6f, .1f, .85f) : new Color(.4f, .75f, 1f, .6f);
         cone.startColor = cone.endColor = color;
     }
-
-    void OnGUI()
-    {
-        GameUIFont.Apply(); GUI.depth = 10;
-        if (SearchContainerUI.IsOpen || CraftingUI.IsOpen || SearchUIState.InteractionBlocked) return;
-        if (player == null || player.CurrentFloor != floor || DisabledForTests) return;
-        var camera = Camera.main;
-        if (camera == null) return;
-        var pixel = camera.WorldToScreenPoint(transform.position + Vector3.up * 1.2f);
-        if (pixel.z <= 0) return;
-        string mark = state == State.Chase || state == State.Catch ? "Dad !" : state == State.Investigate || state == State.Alert ? "Dad ?"
-            : state == State.Doze ? "Dad Zzz" : state == State.WatchTV ? "Dad (TV)" : "Dad";
-        GUI.Label(new Rect(pixel.x - 40, Screen.height - pixel.y - 10, 80, 20), mark);
-    }
 }
