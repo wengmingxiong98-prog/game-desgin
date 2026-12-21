@@ -290,20 +290,6 @@ public sealed class PlayerBackpack : MonoBehaviour
 
     private void OnGUI()
     {
-        GUI.depth = 10;
-        GameUIFont.Apply(); if (LevelHUDBridge.IsActive || SearchContainerUI.IsOpen || CraftingUI.IsOpen || SearchUIState.InteractionBlocked)
-            return;
-
-        if (!string.IsNullOrEmpty(message) && Time.unscaledTime < messageUntil)
-        {
-            var messageStyle = new GUIStyle(GUI.skin.box)
-            {
-                fontSize = 22,
-                alignment = TextAnchor.MiddleCenter,
-                padding = new RectOffset(18, 18, 10, 10)
-            };
-            GUI.Box(new Rect((Screen.width - 560f) * 0.5f, Screen.height - 200f, 560f, 44f),
-                message, messageStyle);
-        }
+        // Legacy IMGUI removed: the shared HUD/UI is the only UI.
     }
 }

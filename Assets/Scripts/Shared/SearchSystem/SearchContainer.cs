@@ -322,19 +322,6 @@ public sealed class SearchContainer : MonoBehaviour
 
     private void OnGUI()
     {
-        GUI.depth = 10;
-        GameUIFont.Apply(); if (GetComponent<InteractablePromptEffect>() != null)
-            return;
-        if (SearchContainerUI.IsOpen || CraftingUI.IsOpen || SearchUIState.InteractionBlocked) return;
-        if (nearbyPlayer == null) return;
-
-        var style = new GUIStyle(GUI.skin.box)
-        {
-            fontSize = 20,
-            alignment = TextAnchor.MiddleCenter,
-            padding = new RectOffset(16, 16, 8, 8)
-        };
-        GUI.Box(new Rect((Screen.width - 300f) * 0.5f, Screen.height - 96f, 300f, 38f),
-            "E  搜索" + ContainerName, style);
+        // Legacy IMGUI removed: the shared HUD/UI is the only UI.
     }
 }

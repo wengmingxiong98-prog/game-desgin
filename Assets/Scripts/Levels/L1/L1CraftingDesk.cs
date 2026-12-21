@@ -133,21 +133,6 @@ public sealed class L1CraftingDesk : MonoBehaviour
 
     private void OnGUI()
     {
-        GUI.depth = 10;
-        GameUIFont.Apply(); if (GetComponent<InteractablePromptEffect>() != null)
-            return;
-        if (SearchContainerUI.IsOpen || CraftingUI.IsOpen || SearchUIState.InteractionBlocked) return;
-        if (nearbyPlayer == null || inventory == null) return;
-
-        string text = IsStudyUnlocked()
-            ? studyPromptText + "    E  合成"
-            : (inventory.HasHanger ? "E  合成" : "E  合成（需要材料）");
-        var style = new GUIStyle(GUI.skin.box)
-        {
-            fontSize = 20,
-            alignment = TextAnchor.MiddleCenter,
-            padding = new RectOffset(16, 16, 8, 8)
-        };
-        GUI.Box(new Rect((Screen.width - 320f) * 0.5f, Screen.height - 96f, 320f, 38f), text, style);
+        // Legacy IMGUI removed: the shared HUD/UI is the only UI.
     }
 }
