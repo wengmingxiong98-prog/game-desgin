@@ -4,6 +4,12 @@ using UnityEngine;using UnityEngine.InputSystem;
  public L2BedroomItem GetSlot(int i)=>i>=0&&i<slots.Length?slots[i]:L2BedroomItem.None;
  public bool TryAddItem(L2BedroomItem t){if(t==L2BedroomItem.None)return false;for(int i=0;i<slots.Length;i++)if(slots[i]==L2BedroomItem.None){slots[i]=t;return true;}return false;}
  public bool TryRemoveAt(int i,out L2BedroomItem t){t=GetSlot(i);if(t==L2BedroomItem.None)return false;slots[i]=L2BedroomItem.None;return true;}
- void Update(){if(L2WardrobeLootUI.IsOpen||SearchContainerUI.IsOpen||CraftingUI.IsOpen||SearchUIState.InteractionBlocked||Keyboard.current==null||!Keyboard.current.eKey.wasPressedThisFrame)return;if(!L2Floors.CountsOn(this,L2Floors.Current))return;var player=FindFirstObjectByType<AlexMovement>();if(player==null||player.IsHiding)return;var point=transform.Find("InteractPoint");if(Vector2.Distance(player.transform.position,point!=null?point.position:transform.position)>2.2f)return;L2WardrobeLootUI.Instance.Open(player,player.GetComponent<L2BedroomInventory>(),this);}
- void OnGUI(){GameUIFont.Apply(); GUI.depth = 10; if(L2WardrobeLootUI.IsOpen || SearchContainerUI.IsOpen || CraftingUI.IsOpen || SearchUIState.InteractionBlocked)return;if(!L2Floors.CountsOn(this,L2Floors.Current))return;var player=FindFirstObjectByType<AlexMovement>();if(player==null||Vector2.Distance(player.transform.position,transform.position)>3)return;var cam=Camera.main;if(cam==null)return;var p=cam.WorldToScreenPoint(transform.position);if(p.z>0)GUI.Box(new Rect(p.x-100,Screen.height-p.y+20,200,26),"E 搜索衣柜  /  F 躲藏");}
+ void Update()
+ {
+     // Legacy IMGUI removed: the shared HUD/UI is the only UI.
+ }
+ void OnGUI()
+ {
+     // Legacy IMGUI removed: the shared HUD/UI is the only UI.
+ }
 }

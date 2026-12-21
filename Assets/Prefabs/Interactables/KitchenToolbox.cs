@@ -183,16 +183,6 @@ public sealed class KitchenToolbox : MonoBehaviour
 
     private void OnGUI()
     {
-        GUI.depth = 10;
-        GameUIFont.Apply();
-        if (SearchContainerUI.IsOpen || CraftingUI.IsOpen || SearchUIState.InteractionBlocked) return;
-        string text = Prompt;
-        if (string.IsNullOrEmpty(text))
-            return;
-
-        const float width = 260f;
-        const float height = 30f;
-        var rect = new Rect((Screen.width - width) * 0.5f, Screen.height - 132f, width, height);
-        GUI.Box(rect, text);
+        // Legacy IMGUI removed: the shared HUD/UI is the only UI.
     }
 }

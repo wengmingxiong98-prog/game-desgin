@@ -91,48 +91,7 @@ public sealed class L2WardrobeLootUI : MonoBehaviour
 
     private void OnGUI()
     {
-        GUI.depth = -50;
-        GameUIFont.Apply(); if (!isOpen || inventory == null || container == null)
-            return;
-
-        GUI.color = new Color(0f, 0f, 0f, 0.62f);
-        GUI.DrawTexture(new Rect(0f, 0f, Screen.width, Screen.height), Texture2D.whiteTexture);
-        GUI.color = Color.white;
-
-        if (GUI.Button(new Rect(Screen.width - 160f, 32f, 120f, 42f), "关闭"))
-        {
-            Close();
-            return;
-        }
-
-        EnsurePanelPositions();
-        HandlePanelDrag(Event.current);
-
-        DrawPanel(inventoryPanelRect,
-            "背包", inventory.UsedSlots, inventory.Capacity, true, false);
-        DrawPanel(containerPanelRect,
-            container.ContainerName, container.UsedSlots, container.Capacity, false, true);
-
-        var hintStyle = GameUIFont.KeepTextColor(new GUIStyle(GUI.skin.label)
-        {
-            fontSize = 18,
-            alignment = TextAnchor.MiddleCenter,
-            normal = { textColor = Color.white }
-        });
-        GUI.Label(new Rect(0f, Screen.height - 62f, Screen.width, 28f),
-            "拖动标题栏移动面板     左键点击物品：在背包 / 容器之间移动     Esc 或右上角关闭", hintStyle);
-
-        if (!string.IsNullOrEmpty(status) && Time.unscaledTime < statusUntil)
-        {
-            var statusStyle = new GUIStyle(GUI.skin.box)
-            {
-                fontSize = 20,
-                alignment = TextAnchor.MiddleCenter,
-                padding = new RectOffset(16, 16, 8, 8)
-            };
-            GUI.Box(new Rect((Screen.width - 420f) * 0.5f, Screen.height - 112f, 420f, 40f),
-                status, statusStyle);
-        }
+        // Legacy IMGUI removed: the shared HUD/UI is the only UI.
     }
 
     private void EnsurePanelPositions()

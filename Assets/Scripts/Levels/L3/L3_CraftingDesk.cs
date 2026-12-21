@@ -26,19 +26,18 @@ namespace HouseArrest.L3
         {
             _bridge = bridge;
 
-            // Prefer the shared pixel-art CraftingUI bundled in SearchSystem_UI.prefab
-            if (CraftingUI.Instance != null && PlayerBackpack.Instance != null && interactor != null)
-            {
-                var movement = interactor.GetComponent<AlexMovement>();
-                if (movement != null)
-                {
-                    CraftingUI.Instance.Open(movement, PlayerBackpack.Instance);
-                    return;
-                }
-            }
+            // Only the shared pixel-art CraftingUI is supported (legacy whitebox panel removed).
+            CraftingUI ui = CraftingUI.Instance != null ? CraftingUI.Instance : FindFirstObjectByType<CraftingUI>();
+            PlayerBackpack backpack = PlayerBackpack.Instance != null ? PlayerBackpack.Instance : FindFirstObjectByType<PlayerBackpack>();
+            AlexMovement movement = interactor != null ? interactor.GetComponent<AlexMovement>() : null;
+            if (movement == null) movement = FindFirstObjectByType<AlexMovement>();
 
-            // Fallback IMGUI crafting panel for standalone whitebox testing
-            _panelOpen = !_panelOpen;
+            if (ui == null || backpack == null || movement == null)
+            {
+                bridge?.Notify("制作台界面暂不可用。");
+                return;
+            }
+            ui.Open(movement, backpack);
         }
 
         private void Update()
@@ -52,61 +51,7 @@ namespace HouseArrest.L3
 
         private void OnGUI()
         {
-            GUI.depth = -50;
-            GameUIFont.Apply(); if (!_panelOpen || _bridge == null) return;
-
-            float w = 430f;
-            float h = 270f;
-            Rect box = new Rect((Screen.width - w) * 0.5f, (Screen.height - h) * 0.5f, w, h);
-            GUI.Box(box, "");
-
-            GUILayout.BeginArea(new Rect(box.x + 14f, box.y + 12f, w - 28f, h - 24f));
-            GUILayout.Label("<b>书桌制作台（Crafting Desk）</b>");
-            GUILayout.Space(8f);
-
-            // Recipe 1: Hanger -> BasicLockpick
-            bool canBasic = _bridge.HasItem(L3_ItemId.Hanger);
-            GUI.enabled = canBasic;
-            if (GUILayout.Button("合成【简易撬锁器】  （需要：衣架 ×1）", GUILayout.Height(36f)))
-            {
-                if (_bridge.ConsumeItem(L3_ItemId.Hanger))
-                {
-                    _bridge.TryAddItem(L3_ItemId.BasicLockpick);
-                    _bridge.Notify("制作成功：简易撬锁器（可开厨房基础锁储物柜）！");
-                }
-            }
-
-            // Recipe 2: Hanger + Screwdriver -> ReinforcedLockpickKit
-            bool canReinforced = _bridge.HasItem(L3_ItemId.Hanger) && _bridge.HasItem(L3_ItemId.Screwdriver);
-            GUI.enabled = canReinforced;
-            if (GUILayout.Button("合成【强化撬锁套装】（需要：衣架 ×1 + 螺丝刀 ×1）", GUILayout.Height(36f)))
-            {
-                if (_bridge.ConsumeItem(L3_ItemId.Hanger) && _bridge.ConsumeItem(L3_ItemId.Screwdriver))
-                {
-                    _bridge.TryAddItem(L3_ItemId.ReinforcedLockpickKit);
-                    _bridge.Notify("制作成功：强化撬锁套装（可开强化锁）！");
-                }
-            }
-
-            // Recipe 3: Bedsheet -> BedsheetRope
-            bool canRope = _bridge.HasItem(L3_ItemId.Bedsheet);
-            GUI.enabled = canRope;
-            if (GUILayout.Button("合成【床单绳】      （需要：床单 ×1）", GUILayout.Height(36f)))
-            {
-                if (_bridge.ConsumeItem(L3_ItemId.Bedsheet))
-                {
-                    _bridge.TryAddItem(L3_ItemId.BedsheetRope);
-                    _bridge.Notify("制作成功：床单绳！");
-                }
-            }
-
-            GUI.enabled = true;
-            GUILayout.FlexibleSpace();
-            if (GUILayout.Button("关闭 (ESC)", GUILayout.Height(28f)))
-            {
-                _panelOpen = false;
-            }
-            GUILayout.EndArea();
+            // Legacy IMGUI removed: the shared HUD/UI is the only UI.
         }
     }
 }

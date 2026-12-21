@@ -546,34 +546,6 @@ public sealed class L2FrontDoorRoute : MonoBehaviour, IResumePart
 
     private void OnGUI()
     {
-        GameUIFont.Apply(); if (SearchContainerUI.IsOpen || CraftingUI.IsOpen) return;
-        if (!escaped && SearchUIState.InteractionBlocked) return;
-        GUI.depth = escaped ? -100 : 10;
-        if (escaped)
-        {
-            if (L2LevelCompletePanel.Completed && FindFirstObjectByType<L2LevelCompletePanel>() != null) return;
-            GUI.Box(new Rect(Screen.width / 2f - 170, Screen.height / 2f - 48, 340, 96),
-                "LEVEL 2 COMPLETE\n" + escapeRoute + "\n\nR  Restart Level 2");
-            return;
-        }
-        string front = frontUnlocked ? "walk out the front door" : kit ? "unlock the front door" : "hanger + screwdriver > Lockpick Kit";
-        string window = grilleRemoved ? (rope ? "climb out the study window" : "craft a Bedsheet Rope") : "loosen the study window bars";
-        string yard = backUnlocked ? "open the southeast garden gate" : yardKey ? "unlock the back door" : dogeBribed ? "pick up the Yard Key" : snack ? "bribe Doge at the back door" : "find a snack for Doge";
-        bool levelHud = LevelHUDBridge.IsActive;   // shared HUD: objective, items and messages are shown there
-        if (!levelHud) GUI.Box(new Rect(12, 12, 440, 112), "LEVEL 2  /  ESCAPE THE HOUSE\nFront: " + front + "\nWindow: " + window +
-            "\nYard: " + yard + "\nItems: " + Items() + "\nWASD Move   Shift Sneak   E Interact / open doors");
-        var camera = Camera.main;
-        foreach (var point in points)
-        {
-            if (camera == null || point == null || !point.isActiveAndEnabled || !L2Floors.CountsOn(point, CurrentFloor)) continue;
-            if (point.Kind == L2RoutePoint.Action.Exit || point.GetComponent<InteractablePromptEffect>() != null) continue;
-            if ((point.transform.position - transform.position).sqrMagnitude > 49) continue;
-            var pixel = camera.WorldToScreenPoint(point.transform.position + Vector3.up * .7f);
-            if (pixel.z <= 0) continue;
-            string caption = point == nearby ? Prompt(point.Kind) : Caption(point.Kind);
-            GUI.Box(new Rect(pixel.x - 90, Screen.height - pixel.y - 12, 180, 24), caption);
-        }
-        if (!levelHud && Time.unscaledTime < feedbackUntil)
-            GUI.Box(new Rect(Screen.width / 2f - 230, Screen.height - 65, 460, 30), feedback);
+        // Legacy IMGUI removed: the shared HUD/UI is the only UI.
     }
 }

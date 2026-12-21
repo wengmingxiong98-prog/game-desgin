@@ -455,14 +455,6 @@ public sealed class L2MomAI : MonoBehaviour, IL2Parent, IResumePart
 
     void OnGUI()
     {
-        GameUIFont.Apply(); GUI.depth = 10;
-        if (SearchContainerUI.IsOpen || CraftingUI.IsOpen || SearchUIState.InteractionBlocked) return;
-        if (player == null || player.CurrentFloor != floor || DisabledForTests) return;
-        var camera = Camera.main;
-        if (camera == null) return;
-        var pixel = camera.WorldToScreenPoint(transform.position + Vector3.up * 1.2f);
-        if (pixel.z <= 0) return;
-        string mark = state == State.Chase || state == State.Catch ? "Mom !" : state == State.Investigate || state == State.Alert ? "Mom ?" : "Mom";
-        GUI.Label(new Rect(pixel.x - 30, Screen.height - pixel.y - 10, 60, 20), mark);
+        // Legacy IMGUI removed: the shared HUD/UI is the only UI.
     }
 }

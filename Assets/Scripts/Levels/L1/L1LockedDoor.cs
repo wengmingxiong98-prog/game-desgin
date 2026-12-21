@@ -180,28 +180,6 @@ public sealed class L1LockedDoor : MonoBehaviour, IResumePart
 
     private void OnGUI()
     {
-        GUI.depth = 10;
-        GameUIFont.Apply(); if (GetComponent<InteractablePromptEffect>() != null)
-            return;
-        if (SearchContainerUI.IsOpen || CraftingUI.IsOpen || SearchUIState.InteractionBlocked) return;
-        if (nearbyPlayer == null) return;
-
-        string text;
-        if (isOpen)
-            text = completeLevelWhenOpen ? "E  离开卧室" : "E  门已经打开了";
-        else if (inventory != null && inventory.HasLockpick)
-            text = "E  撬锁";
-        else if (CharacterRules.HasPranksterTrait && !alexFreeLockUsed && alexFreeBasicLocks > 0)
-            text = "E  淘气：免道具开锁（1/1）";
-        else
-            text = "E  撬锁";
-
-        var style = new GUIStyle(GUI.skin.box)
-        {
-            fontSize = 20,
-            alignment = TextAnchor.MiddleCenter,
-            padding = new RectOffset(16, 16, 8, 8)
-        };
-        GUI.Box(new Rect((Screen.width - 340f) * 0.5f, Screen.height - 96f, 340f, 38f), text, style);
+        // Legacy IMGUI removed: the shared HUD/UI is the only UI.
     }
 }

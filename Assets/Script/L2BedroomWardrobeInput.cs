@@ -43,27 +43,6 @@ public sealed class L2BedroomWardrobeInput : MonoBehaviour
 
     private void OnGUI()
     {
-        if (!showCustomPrompt) return;
-        GUI.depth = 10;
-        GameUIFont.Apply(); if (Blocked || !CanUseWardrobe()) return;
-        if (worldCamera == null) worldCamera = Camera.main;
-        if (worldCamera == null) return;
-
-        Vector3 screen = worldCamera.WorldToScreenPoint(wardrobe.transform.position + Vector3.up * 1.55f);
-        if (screen.z < 0f || screen.x < 0f || screen.x > Screen.width ||
-            screen.y < 0f || screen.y > Screen.height) return;
-
-        string hideAction = wardrobe.IsOpen ? "F 躲藏" : "F 打开柜门";
-        string text = wardrobe.IsOccupied ? "F 离开衣柜" :
-            container != null && container.isActiveAndEnabled ? "E 搜索   /   " + hideAction : hideAction;
-        float scale = Mathf.Clamp(Screen.height / 720f, .8f, 3f);
-        promptStyle ??= new GUIStyle(GUI.skin.box) { alignment = TextAnchor.MiddleCenter };
-        promptStyle.fontSize = Mathf.RoundToInt(17f * scale);
-        var label = new GUIContent(text);
-        float width = Mathf.Min(Screen.width, Mathf.Max(120f * scale, promptStyle.CalcSize(label).x + 20f * scale));
-        float height = 30f * scale;
-        float x = Mathf.Clamp(screen.x - width / 2f, 0f, Screen.width - width);
-        float y = Mathf.Clamp(Screen.height - screen.y - height - 6f * scale, 0f, Screen.height - height);
-        GUI.Box(new Rect(x, y, width, height), label, promptStyle);
+        // Legacy IMGUI removed: the shared HUD/UI is the only UI.
     }
 }
