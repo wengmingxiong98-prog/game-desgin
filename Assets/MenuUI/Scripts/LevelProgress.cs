@@ -19,7 +19,7 @@ namespace HouseArrest.MenuUI
         {
             if (level < 1 || level > 3) return;
             if (!IsUnlocked(level)) { ExitSave.SaveCompletion(level); return; }
-            PlayerPrefs.SetInt(Prefix + level + ".Stars", Mathf.Max(Stars(level), Mathf.Clamp(stars, 1, 3)));
+            PlayerPrefs.SetInt(Prefix + level + ".Stars", Mathf.Max(Stars(level), Mathf.Clamp(stars, 0, 3)));
             PlayerPrefs.Save();
             ExitSave.SaveCompletion(level);
         }

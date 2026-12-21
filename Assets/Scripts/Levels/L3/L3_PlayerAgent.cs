@@ -74,6 +74,7 @@ namespace HouseArrest.L3
         private SearchContainer[] _searchContainers;
         private SearchContainer _currentSearchTarget;
         private L3_HidingSpot _currentHidingSpot;
+        private CollectibleInteractable[] _collectibles;
         private string _currentPrompt = "";
         private SpriteRenderer _bodyVisualRenderer;
 
@@ -248,6 +249,7 @@ namespace HouseArrest.L3
             _craftingDesks = FindObjectsByType<L3_CraftingDesk>(FindObjectsInactive.Include, FindObjectsSortMode.None);
             _hidingSpots = FindObjectsByType<L3_HidingSpot>(FindObjectsInactive.Include, FindObjectsSortMode.None);
             _searchContainers = FindObjectsByType<SearchContainer>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            _collectibles = FindObjectsByType<CollectibleInteractable>(FindObjectsInactive.Include, FindObjectsSortMode.None);
             SearchUIState.LevelModalOpen = IsAnyPanelOpen;
             if (coreBridge != null)
             {
@@ -557,14 +559,58 @@ namespace HouseArrest.L3
 
             _currentTarget = best;
             _currentHidingSpot = FindNearbyHidingSpot();
-            _currentPrompt = _currentSearchTarget != null
+            string prompt = _currentSearchTarget != null
                 ? $"[E] 搜索{_currentSearchTarget.ContainerName}"
                 : best?.GetPromptText(coreBridge) ?? _currentHidingSpot?.GetPromptText(coreBridge) ?? "";
+
+            // L1-style shared CollectibleInteractable (Tilemap textbooks + InteractablePromptEffect):
+            // include it in the same nearest-target selection as L1HUD so the spark and shared blue prompt work in L3.
+            var sharedCollectible = FindNearestSharedCollectible(origin, ref bestDistSq);
+            if (sharedCollectible != null)
+            {
+                _currentTarget = null;
+                _currentSearchTarget = null;
+                _currentHidingSpot = null;
+                string itemName = SearchItemDatabase.Instance != null
+                    ? SearchItemDatabase.Instance.GetDisplayName(sharedCollectible.ItemType)
+                    : SearchItemNames.DisplayName(sharedCollectible.ItemType);
+                prompt = "[E] 拾取" + itemName;
+            }
+            _currentPrompt = prompt;
+        }
+
+        private CollectibleInteractable FindNearestSharedCollectible(Vector2 origin, ref float bestDistSq)
+        {
+            if (_collectibles == null || _collectibles.Length == 0)
+                _collectibles = FindObjectsByType<CollectibleInteractable>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+
+            CollectibleInteractable nearest = null;
+            for (int i = 0; i < _collectibles.Length; i++)
+            {
+                var col = _collectibles[i];
+                if (col == null || !col.isActiveAndEnabled || col.Collected) continue;
+                float range = Mathf.Max(0.1f, col.InteractRange);
+                float distSq = ((Vector2)col.FocusPosition - origin).sqrMagnitude;
+                if (distSq > range * range || distSq >= bestDistSq) continue;
+                bestDistSq = distSq;
+                nearest = col;
+            }
+            return nearest;
         }
 
         private string GetWorldPromptKey(InteractablePromptEffect effect)
         {
             if (coreBridge == null || coreBridge.IsLevelCleared || IsHidden || _botDriving) return null;
+
+            // L1-style Tilemap collectibles: same range/key rule as L1HUD.GetWorldPromptKey.
+            var sharedCollectible = effect.GetComponentInParent<CollectibleInteractable>();
+            if (sharedCollectible != null)
+            {
+                if (!sharedCollectible.isActiveAndEnabled || sharedCollectible.Collected) return null;
+                Vector2 collectibleDelta = (Vector2)transform.position - (Vector2)effect.WorldRangePosition;
+                if (collectibleDelta.sqrMagnitude > effect.DetectRange * effect.DetectRange) return null;
+                return "E";
+            }
 
             var target = effect.GetComponentInParent<IL3_Interactable>();
             if (target is L3_HidingSpot spot)
