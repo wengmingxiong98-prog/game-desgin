@@ -300,9 +300,9 @@ namespace HouseArrest.L3
                 ? "结局：Party（成功赶上派对！）"
                 : "结局：Miss the Party（超时错过派对）";
             onObjectiveUpdated?.Invoke(currentObjective);
-            int books = CollectibleTracker.Count(SearchItemType.Textbook);
-            int stars = coreBridge.GetCompletionStars(ending);
-            coreBridge?.Notify($"通关评价：{stars} 星（收集品 {books}/3 · {(ending == L3_EndingType.Party ? "赶上派对" : "错过派对")}）");
+            var rating = coreBridge.GetCompletionRating(ending);
+            string breakdown = LevelRatingRules.FormatBreakdown(rating);
+            coreBridge?.Notify($"Result: {breakdown} · {(ending == L3_EndingType.Party ? "Party" : "Miss the Party")}");
             onLevelCleared?.Invoke(exitId, ending);
 
             bool automatedRun = L3_AutoPlaytest.Instance != null && L3_AutoPlaytest.Instance.IsRunning;

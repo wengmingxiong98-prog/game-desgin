@@ -1,4 +1,6 @@
+using System.Collections;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 /// <summary>
 /// Level 1 data for the shared HUD: objective with the textbook count, the 03:00 time-star target as the
@@ -18,6 +20,7 @@ public sealed class L1HUD : MonoBehaviour
     private InteractablePromptEffect[] promptEffects;
     private Wardrobe[] wardrobes;
     private AlexMovement player;
+    private bool timeoutRestarting;
 
     private void Awake()
     {
@@ -38,9 +41,40 @@ public sealed class L1HUD : MonoBehaviour
     private void Update()
     {
         int n = L1LevelStats.Collectibles;
-        if (n == shownCollectibles) return;
-        shownCollectibles = n;
-        bridge.SetObjective("Escape the bedroom. Textbooks " + n + "/" + L1LevelStats.CollectibleGoal);
+        if (n != shownCollectibles)
+        {
+            shownCollectibles = n;
+            bridge.SetObjective("Escape the bedroom. Textbooks " + n + "/" + L1LevelStats.CollectibleGoal);
+        }
+        CheckTimeout();
+    }
+
+    private void CheckTimeout()
+    {
+        if (timeoutRestarting || L1LevelCompletePanel.Completed) return;
+        if (SearchUIState.InteractionBlocked) return; // Study, ending or transition in progress
+        L1LevelStats.Tick();
+        if (L1LevelStats.ElapsedSeconds <= L1LevelStats.TimeTargetSeconds + 0.0001f) return;
+        StartCoroutine(RestartAfterTimeout());
+    }
+
+    private IEnumerator RestartAfterTimeout()
+    {
+        timeoutRestarting = true;
+        SearchUIState.InteractionBlocked = true;
+        if (SearchContainerUI.Instance != null) SearchContainerUI.Instance.Close();
+        if (CraftingUI.Instance != null) CraftingUI.Instance.Close();
+        bridge?.Notify("时间到！重新开始 L1…", 1.2f);
+
+        var players = Object.FindObjectsByType<AlexMovement>(FindObjectsSortMode.None);
+        for (int i = 0; i < players.Length; i++)
+            if (players[i] != null && players[i].isActiveAndEnabled)
+                players[i].SetMovementLocked(true);
+
+        yield return new WaitForSecondsRealtime(1.2f);
+        SearchUIState.InteractionBlocked = false;
+        Time.timeScale = 1f;
+        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 
     private void LateUpdate()

@@ -1,14 +1,14 @@
 using UnityEngine;
 
 /// <summary>
-/// Placeholder level-scoring data for L1. Shared by the top-left stats HUD and the
-/// completion/rating panel. Textbooks are collectibles tracked by CollectibleTracker
-/// (they do not enter the backpack). Scoring rules remain placeholders until confirmed.
+/// Level-scoring data for L1. Shared by the top-left stats HUD and the completion/rating
+/// panel. Textbooks are collectibles tracked by CollectibleTracker (they do not enter the
+/// backpack). Star rating follows the shared LevelRatingRules (report 2.12.2).
 /// </summary>
 public static class L1LevelStats
 {
-    public const int CollectibleGoal = 3;          // placeholder: 3 textbooks
-    public const float TimeTargetSeconds = 180f;   // placeholder: complete within 03:00 for the time star
+    public const int CollectibleGoal = LevelRatingRules.CollectibleGoal;       // 3 textbooks
+    public const float TimeTargetSeconds = LevelRatingRules.L1SetTimeSeconds;  // L1 set time: 03:00
 
     public static float ElapsedSeconds { get; private set; }
     public static int Collectibles =>
@@ -51,17 +51,14 @@ public static class L1LevelStats
         IsTracking = false;
     }
 
-    /// <summary>Placeholder 3-star rule: completion = 1 star, time target = +1, all collectibles = +1.</summary>
-    public static int Stars
-    {
-        get
-        {
-            int stars = 1;
-            if (ElapsedSeconds <= TimeTargetSeconds) stars++;
-            if (Collectibles >= CollectibleGoal) stars++;
-            return Mathf.Clamp(stars, 1, 3);
-        }
-    }
+    /// <summary>L1 has no capture system, so the capture record is always "never caught".</summary>
+    public static int Captures => 0;
+
+    /// <summary>Full L1 rating breakdown: collectibles / capture record / time → total / 9 → 3-star rating.</summary>
+    public static LevelRatingRules.Result Rating =>
+        LevelRatingRules.Evaluate(1, Collectibles, Captures, ElapsedSeconds, TimeTargetSeconds);
+
+    public static int Stars => Rating.Stars;
 
     public static string FormattedTime()
     {
