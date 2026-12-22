@@ -41,7 +41,7 @@ public sealed class L1LockedDoor : MonoBehaviour, IResumePart
         // Match L2: the prompt shows the action ("撬锁"); missing-tool feedback is a HUD notification.
         if (bag != null && bag.HasLockpick) return "Pick lock";
         if (CharacterRules.HasPranksterTrait && !alexFreeLockUsed && alexFreeBasicLocks > 0)
-            return "Lock Trick: Open (1/1)";
+            return "Use Lock Trick";
         return "Pick lock";
     }
 
@@ -108,7 +108,7 @@ public sealed class L1LockedDoor : MonoBehaviour, IResumePart
             if (CharacterRules.HasPranksterTrait && !alexFreeLockUsed && alexFreeBasicLocks > 0)
             {
                 alexFreeLockUsed = true;
-                OpenDoor("Lock Trick: opened the basic lock for free.");
+                OpenDoor("Lock Trick used: basic lock opened for free! (0 left)");
                 return;
             }
 

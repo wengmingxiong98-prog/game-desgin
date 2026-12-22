@@ -23,7 +23,7 @@ public static class L2SharedSystemSetup {
  var crafting=ui.GetComponent<CraftingUI>();var recipeSO=new SerializedObject(crafting);var recipes=recipeSO.FindProperty("recipes");
  for(int i=0;i<recipes.arraySize;i++){var r=recipes.GetArrayElementAtIndex(i);if(r.FindPropertyRelative("result").enumValueIndex!=(int)SearchItemType.LockpickKit)continue;
  r.FindPropertyRelative("displayName").stringValue="Lockpick Kit";
- var ingredients=r.FindPropertyRelative("ingredients");for(int j=0;j<ingredients.arraySize;j++){var ing=ingredients.GetArrayElementAtIndex(j);ing.FindPropertyRelative("retainAfterCraft").boolValue=ing.FindPropertyRelative("type").enumValueIndex==(int)SearchItemType.Screwdriver;}}
+ var ingredients=r.FindPropertyRelative("ingredients");for(int j=0;j<ingredients.arraySize;j++){var ing=ingredients.GetArrayElementAtIndex(j);ing.FindPropertyRelative("retainAfterCraft").boolValue=false;}}
  recipeSO.ApplyModifiedProperties();
  int count=0;
  foreach(var wardrobe in UnityEngine.Object.FindObjectsByType<Wardrobe>(FindObjectsInactive.Include,FindObjectsSortMode.None)) {

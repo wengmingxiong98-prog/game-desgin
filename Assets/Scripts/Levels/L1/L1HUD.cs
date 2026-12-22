@@ -20,12 +20,18 @@ public sealed class L1HUD : MonoBehaviour
     private InteractablePromptEffect[] promptEffects;
     private Wardrobe[] wardrobes;
     private AlexMovement player;
+    private L1LockedDoor lockedDoor;
     private bool timeoutRestarting;
 
     private void Awake()
     {
         bridge = GetComponent<LevelHUDBridge>();
         bridge.Countdown = () => Mathf.Max(0f, L1LevelStats.TimeTargetSeconds - L1LevelStats.ElapsedSeconds);
+        bridge.IsTraitAvailable = () =>
+        {
+            if (lockedDoor == null) lockedDoor = Object.FindFirstObjectByType<L1LockedDoor>();
+            return lockedDoor == null || !lockedDoor.AlexFreeLockUsed;
+        };
     }
 
     private void OnEnable()

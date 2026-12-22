@@ -371,7 +371,7 @@ public sealed class L2Autoplay : MonoBehaviour
                     if (!CraftingUI.IsOpen) { Fail("E did not open the crafting UI"); return; }
                     var recipes = (List<CraftingRecipe>)ui.GetType().GetField("recipes", PrivateInstance).GetValue(ui);
                     if (interaction == "Craft:lockpick") InvokeUI(ui, "TryCraft", recipes.First(r => r.result == SearchItemType.Lockpick));
-                    else if (scenarioName != "window") InvokeUI(ui, "TryCraft", recipes.First(r => r.result == SearchItemType.LockpickKit));
+                    else if (scenarioName != "window" && scenarioName != "shared") InvokeUI(ui, "TryCraft", recipes.First(r => r.result == SearchItemType.LockpickKit));
                     if (interaction == "Craft" && scenarioName != "front") InvokeUI(ui, "TryCraft", recipes.First(r => r.result == SearchItemType.BedsheetRope));
                     ui.Close();
                 }

@@ -292,7 +292,6 @@ GameObject:
   - component: {fileID: 6398584371778378369}
   - component: {fileID: 8915929571793769453}
   - component: {fileID: 1385284653785389959}
-  - component: {fileID: 628932592336390747}
   m_Layer: 0
   m_Name: Player_Alex
   m_TagString: Untagged
@@ -416,16 +415,3 @@ MonoBehaviour:
   baseSlotCount: 4
   expandedSlotCount: 6
   messageSeconds: 3
---- !u!114 &628932592336390747
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7016096578179322233}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: cb4b12734977fca42bd3b44af026cb27, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::AlexStartingLockpick
-  startingItem: 2

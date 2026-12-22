@@ -51,6 +51,7 @@ public sealed class L2HUD : MonoBehaviour
             CollectibleTracker.ResetAll();
         }
         keepTimer = false;
+        bridge.IsTraitAvailable = () => route == null || !route.LockTrickUsed;
         // Same "Party Countdown" as Level 1: time left before the set time; beyond it the level restarts (see 2.12.2).
         bridge.Countdown = () => Mathf.Max(0f, L2LevelCompletePanel.TimeTargetSeconds -
             (L2LevelCompletePanel.Completed ? L2LevelCompletePanel.EscapeSeconds : ElapsedSeconds));

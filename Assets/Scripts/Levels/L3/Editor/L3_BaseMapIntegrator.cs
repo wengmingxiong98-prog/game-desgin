@@ -446,6 +446,7 @@ namespace HouseArrest.L3.Editor
             var fridgeCol = fridgeObj.AddComponent<BoxCollider2D>();
             fridgeCol.isTrigger = true;
             fridgeCol.size = new Vector2(1.4f, 1.8f);
+            AttachPixelSparkleEffect(fridgeObj.transform, detectRange: 2.2f);
             ConfigureSearchContainer(fridgeObj, "Fridge", SearchItemType.Cake, slotCount: 4);
 
             var coffeeCounter = System.Array.Find(downstairsRoot.GetComponentsInChildren<Transform>(true),
