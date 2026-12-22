@@ -3,6 +3,7 @@
 // Supports both mouse clicks and keyboard digits (New Input System compatible).
 
 using System;
+using System.Reflection;
 using UnityEngine;
 
 namespace HouseArrest.L3
@@ -102,11 +103,74 @@ namespace HouseArrest.L3
         private static readonly Color CreamColor = new Color32(255, 232, 185, 255);
 
         private bool _closeHeld;
+        private Texture2D _fallbackPanelTex;
+        private Texture2D _fallbackSlotTex;
+        private Texture2D _fallbackBtnTex;
+
+        private void Awake()
+        {
+            EnsureArtFromSharedUI();
+        }
+
+        private void EnsureArtFromSharedUI()
+        {
+            const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
+
+            // Pull exact shared pixel-art textures from CraftingUI / SearchContainerUI so Keypad matches L1/L2 UI 100%
+            var crafting = CraftingUI.Instance != null ? CraftingUI.Instance : FindFirstObjectByType<CraftingUI>();
+            if (crafting != null)
+            {
+                var t = typeof(CraftingUI);
+                if (panelTexture == null) panelTexture = t.GetField("panelTexture", flags)?.GetValue(crafting) as Texture2D;
+                if (slotFrameTexture == null) slotFrameTexture = t.GetField("slotFrameTexture", flags)?.GetValue(crafting) as Texture2D;
+                if (buttonNormalTexture == null) buttonNormalTexture = t.GetField("closeButtonNormalTexture", flags)?.GetValue(crafting) as Texture2D;
+                if (buttonPressedTexture == null) buttonPressedTexture = t.GetField("closeButtonPressedTexture", flags)?.GetValue(crafting) as Texture2D;
+                if (closeIcon == null) closeIcon = t.GetField("closeIcon", flags)?.GetValue(crafting) as Texture2D;
+            }
+
+            var search = SearchContainerUI.Instance != null ? SearchContainerUI.Instance : FindFirstObjectByType<SearchContainerUI>();
+            if (search != null)
+            {
+                var t = typeof(SearchContainerUI);
+                if (panelTexture == null) panelTexture = t.GetField("panelTexture", flags)?.GetValue(search) as Texture2D;
+                if (slotFrameTexture == null) slotFrameTexture = t.GetField("slotFrameTexture", flags)?.GetValue(search) as Texture2D;
+                if (buttonNormalTexture == null) buttonNormalTexture = t.GetField("closeButtonNormalTexture", flags)?.GetValue(search) as Texture2D;
+                if (buttonPressedTexture == null) buttonPressedTexture = t.GetField("closeButtonPressedTexture", flags)?.GetValue(search) as Texture2D;
+                if (closeIcon == null) closeIcon = t.GetField("closeIcon", flags)?.GetValue(search) as Texture2D;
+            }
+
+            // Guaranteed high-contrast parchment/wood fallbacks so text is never dark-on-dark even in isolated test scenes
+            if (panelTexture == null)
+            {
+                if (_fallbackPanelTex == null) _fallbackPanelTex = MakeSolidTex(new Color32(238, 221, 187, 255));
+                panelTexture = _fallbackPanelTex;
+            }
+            if (slotFrameTexture == null)
+            {
+                if (_fallbackSlotTex == null) _fallbackSlotTex = MakeSolidTex(new Color32(252, 240, 210, 255));
+                slotFrameTexture = _fallbackSlotTex;
+            }
+            if (buttonNormalTexture == null)
+            {
+                if (_fallbackBtnTex == null) _fallbackBtnTex = MakeSolidTex(new Color32(94, 62, 41, 255));
+                buttonNormalTexture = _fallbackBtnTex;
+            }
+            if (buttonPressedTexture == null) buttonPressedTexture = buttonNormalTexture;
+        }
+
+        private static Texture2D MakeSolidTex(Color32 c)
+        {
+            var tex = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+            tex.SetPixels32(new[] { c, c, c, c });
+            tex.Apply();
+            return tex;
+        }
 
         private void OnGUI()
         {
             GUI.depth = -50;
             GameUIFont.Apply(); if (!_isOpen) return;
+            if (panelTexture == null || slotFrameTexture == null || buttonNormalTexture == null) EnsureArtFromSharedUI();
 
             float s = Mathf.Clamp(Screen.height / 720f, 0.8f, 3f);
             float w = 360f * s;

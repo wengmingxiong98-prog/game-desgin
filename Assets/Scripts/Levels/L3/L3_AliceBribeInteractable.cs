@@ -295,8 +295,9 @@ namespace HouseArrest.L3
                 Transform pTf = _playerAgent != null ? _playerAgent.transform : (_player != null ? _player.transform : null);
                 if (pTf != null)
                 {
-                    float falloff = Mathf.Clamp01(1f - Vector2.Distance(transform.position, pTf.position) / 12f);
-                    if (falloff > 0.02f) _sfxSource.PlayOneShot(footstepClip, 0.45f * falloff);
+                    float sfxVol = Mathf.Clamp01(PlayerPrefs.GetFloat("HouseArrest.SfxVolume", 1f));
+                    float falloff = Mathf.Clamp01(1f - Vector2.Distance(transform.position, pTf.position) / 12f) * sfxVol;
+                    if (falloff > 0.01f) _sfxSource.PlayOneShot(footstepClip, 0.45f * falloff);
                 }
                 _nextStepSoundTime = Time.time + 0.45f;
             }

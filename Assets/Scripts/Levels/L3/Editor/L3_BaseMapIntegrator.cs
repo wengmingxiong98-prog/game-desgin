@@ -843,7 +843,7 @@ namespace HouseArrest.L3.Editor
             var prefabProp = so.FindProperty("hudPrefab");
             if (prefabProp != null && hudPrefab != null) prefabProp.objectReferenceValue = hudPrefab;
             var nameProp = so.FindProperty("levelName");
-            if (nameProp != null) nameProp.stringValue = "L3 — House Lockdown: Countermeasures";
+            if (nameProp != null) nameProp.stringValue = "L3 — One Step Ahead";
             var objProp = so.FindProperty("objective");
             if (objProp != null) objProp.stringValue = "Escape the house and get to the party";
             so.ApplyModifiedPropertiesWithoutUndo();

@@ -811,7 +811,8 @@ namespace HouseArrest.L3
             if (_sfxSource == null || footstepClip == null) return;
             if (_isMoving && !_isSneaking && !_isHidden && Time.time >= _nextStepSoundTime)
             {
-                _sfxSource.PlayOneShot(footstepClip, 0.38f);
+                float sfxVol = Mathf.Clamp01(PlayerPrefs.GetFloat("HouseArrest.SfxVolume", 1f));
+                if (sfxVol > 0.001f) _sfxSource.PlayOneShot(footstepClip, 0.38f * sfxVol);
                 _nextStepSoundTime = Time.time + 0.36f;
             }
         }

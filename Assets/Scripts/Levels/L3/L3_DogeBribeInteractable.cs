@@ -54,6 +54,7 @@ namespace HouseArrest.L3
         private Vector2 _restPosition;
         private float _fetchDeadline;
         private bool _bringingKey;
+        private bool _returningToRest;
         private Vector2 _fetchHomePos;
         private Vector2 _bringTargetPos;
         private L3_CoreBridge _pendingBridge;
@@ -106,7 +107,7 @@ namespace HouseArrest.L3
         public void ResetForNewRun()
         {
             reaction.Cancel();
-            _fetchingKey = _bringingKey = false;
+            _fetchingKey = _bringingKey = _returningToRest = false;
             _keyInMouth.enabled = false;
             _pendingBridge = null;
             _pendingItem = L3_ItemId.None;
@@ -143,19 +144,56 @@ namespace HouseArrest.L3
             bridge.ConsumeItem(L3_ItemId.PremiumSausage);
             _pendingBridge = bridge;
             _fetchMotor ??= new ParentMotor2D(gameObject, null);
+            IgnorePlayerCollisionWithDoge();
             _fetchDeadline = Time.time + 20f;
             _fetchHomePos = transform.position;
             _bringTargetPos = doorWorldPos + new Vector2(1.4f, 0f);
             _fetchingKey = true;
             _bringingKey = false;
+            _returningToRest = false;
             ShowEmote(emoteHeartSprite, 4.0f);
             bridge.Notify("Doge smells the Premium Sausage and runs to fetch the Yard Key...");
+        }
+
+        private void IgnorePlayerCollisionWithDoge()
+        {
+            if (_playerAgent == null) _playerAgent = FindFirstObjectByType<L3_PlayerAgent>();
+            GameObject playerGo = _playerAgent != null ? _playerAgent.gameObject : GameObject.FindWithTag(L3_Constants.PlayerTag);
+            if (playerGo == null) return;
+            var dogeCols = GetComponentsInChildren<Collider2D>(true);
+            var playerCols = playerGo.GetComponentsInChildren<Collider2D>(true);
+            for (int i = 0; i < dogeCols.Length; i++)
+            {
+                if (dogeCols[i] == null) continue;
+                for (int j = 0; j < playerCols.Length; j++)
+                {
+                    if (playerCols[j] != null) Physics2D.IgnoreCollision(dogeCols[i], playerCols[j], true);
+                }
+            }
         }
 
         private void FixedUpdate() => _fetchMotor?.Tick();
 
         private void Update()
         {
+            IgnorePlayerCollisionWithDoge();
+            if (_returningToRest && !_fetchingKey && !_bringingKey && !HasPendingItem)
+            {
+                Vector2 deltaRest = _restPosition - (Vector2)transform.position;
+                if (_fetchMotor == null || _fetchMotor.Seek(_restPosition, 2.2f, 0.35f) || Time.time >= _fetchDeadline)
+                {
+                    _returningToRest = false;
+                    _fetchMotor?.Stop();
+                    if (_animator != null && _animator.runtimeAnimatorController != null) _animator.SetFloat("Speed", 0f);
+                }
+                else
+                {
+                    if (Mathf.Abs(deltaRest.x) > 0.05f && bodyRenderer != null) bodyRenderer.flipX = deltaRest.x > 0f;
+                    if (_animator != null && _animator.runtimeAnimatorController != null) _animator.SetFloat("Speed", 2.2f);
+                }
+                return;
+            }
+
             if (_fetchingKey || _bringingKey)
             {
                 if (Time.time >= _fetchDeadline)
@@ -190,9 +228,18 @@ namespace HouseArrest.L3
                         _bringingKey = false;
                         DeliverYardKey(_pendingBridge);
                         _pendingBridge = null;
-                        if (bodyRenderer != null) bodyRenderer.color = happyColor;
+                        if (bodyRenderer != null) bodyRenderer.color = Color.white;
                         ShowEmote(emoteHeartSprite, 3.0f);
-                        if (_animator != null && _animator.runtimeAnimatorController != null) _animator.SetFloat("Speed", 0f);
+                        if (!HasPendingItem)
+                        {
+                            // Trot back to the yard resting spot so Doge never lingers in front of Door_Backyard!
+                            _returningToRest = true;
+                            _fetchDeadline = Time.time + 12f;
+                        }
+                        else if (_animator != null && _animator.runtimeAnimatorController != null)
+                        {
+                            _animator.SetFloat("Speed", 0f);
+                        }
                     }
                 }
                 else
@@ -264,8 +311,9 @@ namespace HouseArrest.L3
                 if (_sfxSource != null && barkClip != null
                     && (L3_FloorController.Instance == null || L3_FloorController.CurrentFloor == L3_FloorId.Downstairs))
                 {
-                    float falloff = Mathf.Clamp01(1f - dist / 12f);
-                    if (falloff > 0.02f) _sfxSource.PlayOneShot(barkClip, 1.0f * falloff);
+                    float sfxVol = Mathf.Clamp01(PlayerPrefs.GetFloat("HouseArrest.SfxVolume", 1f));
+                    float falloff = Mathf.Clamp01(1f - dist / 12f) * sfxVol;
+                    if (falloff > 0.01f) _sfxSource.PlayOneShot(barkClip, 1.0f * falloff);
                 }
                 _bridge.TriggerAlert("Doge heard you and is barking!", transform.position);
             }
@@ -291,6 +339,11 @@ namespace HouseArrest.L3
             if (!HasPendingItem || !bridge.TryAddItem(_pendingItem)) return false;
             _pendingItem = L3_ItemId.None;
             _keyInMouth.enabled = false;
+            if (_fetchMotor != null)
+            {
+                _returningToRest = true;
+                _fetchDeadline = Time.time + 12f;
+            }
             return true;
         }
 
@@ -334,7 +387,7 @@ namespace HouseArrest.L3
 
             bridge.ConsumeItem(L3_ItemId.PremiumSausage);
             DeliverYardKey(bridge);
-            if (bodyRenderer != null) bodyRenderer.color = happyColor;
+            if (bodyRenderer != null) bodyRenderer.color = Color.white;
             ShowEmote(emoteHeartSprite, 3.0f);
         }
     }

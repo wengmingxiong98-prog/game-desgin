@@ -852,9 +852,11 @@ namespace HouseArrest.L3
             // Match L2Sound: mute downstairs audio completely when player is upstairs (unless dispatched upstairs)
             if (!_isDispatchedUpstairs && L3_FloorController.Instance != null && L3_FloorController.CurrentFloor != L3_FloorId.Downstairs)
                 return 0f;
+            float sfxVol = Mathf.Clamp01(PlayerPrefs.GetFloat("HouseArrest.SfxVolume", 1f));
+            if (sfxVol <= 0.001f) return 0f;
             Transform p = GetActivePlayerTransform(out _);
             if (p == null) return 0f;
-            return Mathf.Clamp01(1f - Vector2.Distance(transform.position, p.position) / 12f);
+            return Mathf.Clamp01(1f - Vector2.Distance(transform.position, p.position) / 12f) * sfxVol;
         }
 
         private bool CheckActiveDetection()

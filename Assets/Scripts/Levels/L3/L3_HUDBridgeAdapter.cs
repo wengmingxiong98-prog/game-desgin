@@ -22,6 +22,8 @@ namespace HouseArrest.L3
         private int _lastSyncedRemaining = -1;
         private int _lastSyncedMax = -1;
         private bool? _lastSyncedTraitAvail;
+        private bool _syncedLevelTitle;
+        private UnityEngine.UI.Text _partyLabel;
 
         private void Awake()
         {
@@ -65,11 +67,11 @@ namespace HouseArrest.L3
             if (_levelController == null) _levelController = FindFirstObjectByType<L3_LevelController>();
             if (_playerAgent == null) _playerAgent = FindFirstObjectByType<L3_PlayerAgent>();
 
-            // Objective sync
+            // Objective sync (use UK floor convention [GF] / [1F] matching scene floor names)
             string obj = _levelController != null ? _levelController.CurrentObjective : "Escape the house and get to the party";
             if (L3_FloorController.Instance != null)
             {
-                string floorTag = L3_FloorController.CurrentFloor == L3_FloorId.Downstairs ? "[1F] " : "[2F] ";
+                string floorTag = L3_FloorController.CurrentFloor == L3_FloorId.Downstairs ? "[GF] " : "[1F] ";
                 obj = floorTag + obj;
             }
             if (obj != _lastObjective)
@@ -78,14 +80,25 @@ namespace HouseArrest.L3
                 _hudBridge.SetObjective(obj);
             }
 
-            // Chase detection flash (use cached parent array to avoid per-frame scene scans)
             // Hiding, character portrait/chances/trait & interaction prompt sync onto shared HUDController
             var hud = _hudBridge.Hud;
             if (hud != null)
             {
-                if (_coreBridge != null && _coreBridge.RemainingPartySeconds <= 0f && hud.countdown != null)
+                if (!_syncedLevelTitle || hud.CurrentLevelName != "L3 — One Step Ahead")
                 {
-                    hud.countdown.text = "Miss the Party";
+                    _syncedLevelTitle = true;
+                    hud.UpdateLevelName("L3 — One Step Ahead");
+                }
+
+                if (_partyLabel == null && hud.countdown != null && hud.countdown.transform.parent != null)
+                {
+                    var tf = hud.countdown.transform.parent.Find("Party_Label");
+                    if (tf != null) _partyLabel = tf.GetComponent<UnityEngine.UI.Text>();
+                }
+                if (_partyLabel != null && _coreBridge != null && _coreBridge.MaxChances > 0)
+                {
+                    string wantPartyText = _coreBridge.RemainingPartySeconds <= 0f ? "Miss the Party" : "Party Countdown";
+                    if (_partyLabel.text != wantPartyText) _partyLabel.text = wantPartyText;
                 }
                 if (_coreBridge != null)
                 {
