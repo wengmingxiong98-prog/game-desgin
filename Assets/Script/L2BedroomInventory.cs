@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 public enum L2BedroomItem {None,Hanger,Lockpick,Screwdriver,Bedsheet,Rope,Snack,YardKey}
-public static class L2BedroomItemNames {public static string DisplayName(L2BedroomItem t){switch(t){case L2BedroomItem.Hanger:return "衣架";case L2BedroomItem.Lockpick:return "撬锁套装";case L2BedroomItem.Screwdriver:return "螺丝刀";case L2BedroomItem.Bedsheet:return "床单";case L2BedroomItem.Rope:return "床单绳";case L2BedroomItem.Snack:return "零食";case L2BedroomItem.YardKey:return "后院钥匙";default:return "空";}}}
+public static class L2BedroomItemNames {public static string DisplayName(L2BedroomItem t){switch(t){case L2BedroomItem.Hanger:return "Hanger";case L2BedroomItem.Lockpick:return "Lockpick Kit";case L2BedroomItem.Screwdriver:return "Screwdriver";case L2BedroomItem.Bedsheet:return "Bedsheet";case L2BedroomItem.Rope:return "Bedsheet Rope";case L2BedroomItem.Snack:return "Snack";case L2BedroomItem.YardKey:return "Yard Key";default:return "Empty";}}}
 public sealed class L2BedroomInventory:MonoBehaviour {
  PlayerBackpack Inventory => GetComponent<PlayerBackpack>();
  public const int SlotCount=4; public int Capacity=>Inventory.Capacity; public int UsedSlots=>Inventory.UsedSlots;public bool IsFull=>Inventory.IsFull;

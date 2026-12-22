@@ -8,7 +8,7 @@ namespace HouseArrest.L3
     [RequireComponent(typeof(Collider2D))]
     public class L3_HidingSpot : MonoBehaviour, IL3_Interactable
     {
-        [SerializeField] private string spotName = "躲藏点";
+        [SerializeField] private string spotName = "Hiding Spot";
 
         internal Wardrobe AnimatedWardrobe { get; private set; }
 
@@ -31,7 +31,7 @@ namespace HouseArrest.L3
             spotName = displayName;
         }
 
-        public string GetPromptText(L3_CoreBridge bridge) => $"[F] 躲进{spotName}";
+        public string GetPromptText(L3_CoreBridge bridge) => $"[F] Hide: {spotName}";
 
         public bool CanInteract(L3_CoreBridge bridge) => true;
 

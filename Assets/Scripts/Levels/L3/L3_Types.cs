@@ -106,26 +106,26 @@ namespace HouseArrest.L3
         {
             return item switch
             {
-                L3_ItemId.Hanger => "衣架",
-                L3_ItemId.Bedsheet => "床单",
-                L3_ItemId.BasicLockpick => "简易撬锁器",
-                L3_ItemId.BedsheetRope => "床单绳",
-                L3_ItemId.Textbook => "教科书",
-                L3_ItemId.Screwdriver => "螺丝刀",
-                L3_ItemId.Crowbar => "撬棍",
-                L3_ItemId.ReinforcedLockpickKit => "强化撬锁套装",
-                L3_ItemId.Snack => "零食",
-                L3_ItemId.YardKey => "后院钥匙",
-                L3_ItemId.Key1 => "大门钥匙 #1",
-                L3_ItemId.Key2 => "大门钥匙 #2",
-                L3_ItemId.MomBackupKey => "妈妈备用钥匙",
-                L3_ItemId.SafeClue => "保险柜密码线索",
-                L3_ItemId.Cake => "蛋糕",
-                L3_ItemId.GarageClue => "车库密码线索",
-                L3_ItemId.GarageRemote => "车库遥控器",
-                L3_ItemId.PremiumSausage => "高级香肠",
-                L3_ItemId.Sock => "袜子",
-                _ => "无"
+                L3_ItemId.Hanger => "Hanger",
+                L3_ItemId.Bedsheet => "Bedsheet",
+                L3_ItemId.BasicLockpick => "Lockpick",
+                L3_ItemId.BedsheetRope => "Bedsheet Rope",
+                L3_ItemId.Textbook => "Textbook",
+                L3_ItemId.Screwdriver => "Screwdriver",
+                L3_ItemId.Crowbar => "Crowbar",
+                L3_ItemId.ReinforcedLockpickKit => "Lockpick Kit",
+                L3_ItemId.Snack => "Snack",
+                L3_ItemId.YardKey => "Yard Key",
+                L3_ItemId.Key1 => "Front Door Key #1",
+                L3_ItemId.Key2 => "Front Door Key #2",
+                L3_ItemId.MomBackupKey => "Mom's Spare Key",
+                L3_ItemId.SafeClue => "Safe Code Clue",
+                L3_ItemId.Cake => "Cake",
+                L3_ItemId.GarageClue => "Garage Code Clue",
+                L3_ItemId.GarageRemote => "Garage Remote",
+                L3_ItemId.PremiumSausage => "Premium Sausage",
+                L3_ItemId.Sock => "Sock",
+                _ => "None"
             };
         }
 

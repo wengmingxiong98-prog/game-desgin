@@ -21,7 +21,7 @@ namespace HouseArrest.L3
         }
 
         [Header("Cabinet Settings")]
-        [SerializeField] private string containerLabel = "厨房上锁储物柜";
+        [SerializeField] private string containerLabel = "Kitchen Cabinet";
         [SerializeField] private L3_LockType lockType = L3_LockType.Basic;
         [SerializeField] private L3_ItemId rewardItem = L3_ItemId.PremiumSausage;
         [SerializeField] private string unlockedFlagName = L3_Constants.FlagKitchenCabinetOpen;
@@ -116,23 +116,23 @@ namespace HouseArrest.L3
             if (useSearchContainerUI && _searchContainer != null)
             {
                 if (bridge.GetFlag(unlockedFlagName))
-                    return $"[E] 搜索{containerLabel}";
+                    return $"[E] Search {containerLabel}";
             }
             else if (_rewardTaken)
             {
-                return $"{containerLabel}（已空）";
+                return $"{containerLabel} (empty)";
             }
 
             if (bridge.GetFlag(unlockedFlagName))
-                return $"[E] 拿取【{L3_Constants.GetItemDisplayName(rewardItem)}】";
+                return $"[E] Take {L3_Constants.GetItemDisplayName(rewardItem)}";
 
             if (bridge.HasItem(L3_ItemId.BasicLockpick))
-                return $"[E] 用【简易撬锁器】打开{containerLabel}（基础锁）";
+                return $"[E] Unlock with Lockpick";
 
             if (bridge.CanUseFreeBasicLockTrait())
-                return $"[E] 发动【小捣蛋】特性免道具打开{containerLabel}（基础锁）";
+                return $"[E] Use Lock Trick";
 
-            return $"[E] {containerLabel}（基础锁：需要简易撬锁器，或由 Alex 免道具开启）";
+            return $"[E] Locked (needs Lockpick)";
         }
 
         public bool CanInteract(L3_CoreBridge bridge) => bridge != null && (useSearchContainerUI || !_rewardTaken);
@@ -149,7 +149,7 @@ namespace HouseArrest.L3
                 {
                     bridge.ConsumeItem(L3_ItemId.BasicLockpick);
                     bridge.SetFlag(unlockedFlagName, true);
-                    bridge.Notify($"使用【简易撬锁器】打开了{containerLabel}！");
+                    bridge.Notify($"{containerLabel} unlocked with the Lockpick!");
                 }
                 else if (bridge.ConsumeFreeBasicLockTrait())
                 {
@@ -157,7 +157,7 @@ namespace HouseArrest.L3
                 }
                 else
                 {
-                    bridge.Notify($"{containerLabel}上了基础锁！需要【简易撬锁器】（或切换 Alex 免道具开锁）。");
+                    bridge.Notify($"{containerLabel} is locked! You need a Lockpick, or play as Alex.");
                     return;
                 }
 

@@ -26,7 +26,7 @@ namespace HouseArrest.L3
             if (visualRenderer != null) visualRenderer.color = _initialColor;
         }
 
-        public string GetPromptText(L3_CoreBridge bridge) => "[E] 推开外围院门逃出！";
+        public string GetPromptText(L3_CoreBridge bridge) => "[E] Escape!";
 
         public bool CanInteract(L3_CoreBridge bridge) => bridge != null && !bridge.IsLevelCleared;
 
@@ -36,7 +36,7 @@ namespace HouseArrest.L3
 
             DoorOpeningAudio.Play(transform.position);
             if (visualRenderer != null) visualRenderer.color = clearedColor;
-            bridge.Notify("推开外围院门，顺利逃出！");
+            bridge.Notify("You escaped through the garden gate!");
             var agent = FindFirstObjectByType<L3_PlayerAgent>();
             if (agent != null)
             {

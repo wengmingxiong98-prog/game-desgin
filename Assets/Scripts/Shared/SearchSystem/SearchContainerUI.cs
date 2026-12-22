@@ -238,7 +238,7 @@ public sealed class SearchContainerUI : MonoBehaviour
         HandlePanelDrag(Event.current);
 
         DrawPanel(inventoryPanelRect,
-            "背包", inventory.UsedSlots, inventory.Capacity,
+            "Backpack", inventory.UsedSlots, inventory.Capacity,
             true, false, backpackIcon);
         if (hasContainer)
         {
@@ -263,11 +263,11 @@ public sealed class SearchContainerUI : MonoBehaviour
         });
         string hintText;
         if (!hasContainer)
-            hintText = "拖动标题栏移动面板     Tab / B 或 Esc 关闭背包";
+            hintText = "Drag title bar to move panel     Tab / B or Esc to close";
         else if (container.SectionCount > 1)
-            hintText = "拖动标题栏移动面板     点击右侧标题切换放入目标（" + SectionNamesText() + "）     左键点击物品移动     Esc 或右上角关闭";
+            hintText = "Drag title bar to move     Click a title on the right to choose where items go (" + SectionNamesText() + ")     Click item to move it     Esc to close";
         else
-            hintText = "拖动标题栏移动面板     左键点击物品：在背包 / 容器之间移动     Esc 或右上角关闭";
+            hintText = "Drag title bar to move panel     Click an item to move it between panels     Esc or top-right button to close";
         GUI.Label(new Rect(0f, Screen.height - hintOffsetFromBottom * s, Screen.width, hintHeight * s),
             hintText, hintStyle);
 
@@ -597,7 +597,7 @@ public sealed class SearchContainerUI : MonoBehaviour
                 alignment = TextAnchor.MiddleCenter,
                 normal = { textColor = new Color(0.36f, 0.26f, 0.20f, 0.65f) }
             });
-            GUI.Label(Rel(rect, emptyLabelPosition, emptyLabelSize), "空", emptyStyle);
+            GUI.Label(Rel(rect, emptyLabelPosition, emptyLabelSize), "Empty", emptyStyle);
             return;
         }
 
@@ -641,7 +641,7 @@ public sealed class SearchContainerUI : MonoBehaviour
             alignment = TextAnchor.MiddleCenter,
             normal = { textColor = CreamText }
         });
-        GUI.Label(Rel(rect, closeLabelOffset, closeLabelSize), "关闭", style);
+        GUI.Label(Rel(rect, closeLabelOffset, closeLabelSize), "Close", style);
 
         if (GUI.Button(rect, GUIContent.none, GUIStyle.none))
             Close();
@@ -762,21 +762,21 @@ public sealed class SearchContainerUI : MonoBehaviour
         if (container.IsSectionFull(sectionIndex))
         {
             string fullText = container.SectionCount > 1
-                ? sectionName + "已满（" + capacity + "/" + capacity + "）。"
-                : "搜索容器已满（" + capacity + "/" + capacity + "）。";
+                ? sectionName + " is full (" + capacity + "/" + capacity + ")."
+                : "Container is full (" + capacity + "/" + capacity + ").";
             SetStatus(fullText);
             return;
         }
 
         if (!container.TryAddItem(sectionIndex, item))
         {
-            SetStatus(sectionName + "已满（" + capacity + "/" + capacity + "）。");
+            SetStatus(sectionName + " is full (" + capacity + "/" + capacity + ").");
             return;
         }
 
         inventory.TryRemoveAt(index, out _);
         ItemPickupAudio.PlayTransfer();
-        SetStatus(ItemName(item) + " 已放入" + sectionName + "。");
+        SetStatus(ItemName(item) + " moved to " + sectionName + ".");
     }
 
     private void MoveFromContainer(int sectionIndex, int index)
@@ -786,19 +786,19 @@ public sealed class SearchContainerUI : MonoBehaviour
 
         if (inventory.IsFull)
         {
-            SetStatus("背包已满（" + inventory.Capacity + "/" + inventory.Capacity + "）。");
+            SetStatus("Backpack is full (" + inventory.Capacity + "/" + inventory.Capacity + ").");
             return;
         }
 
         if (!inventory.TryAddItem(item, playPickupSound: false))
         {
-            SetStatus("背包已满（" + inventory.Capacity + "/" + inventory.Capacity + "）。");
+            SetStatus("Backpack is full (" + inventory.Capacity + "/" + inventory.Capacity + ").");
             return;
         }
 
         container.TryRemoveAt(sectionIndex, index, out _);
         ItemPickupAudio.PlayTransfer();
-        SetStatus(ItemName(item) + " 已放入背包。");
+        SetStatus(ItemName(item) + " moved to Backpack.");
     }
 
     private void SetStatus(string text)

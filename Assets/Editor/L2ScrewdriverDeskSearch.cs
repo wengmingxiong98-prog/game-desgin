@@ -3,7 +3,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 
-// The screwdriver on the study desk opens the shared search panel ("书桌"), like the wardrobe and the bed,
+// The screwdriver on the study desk opens the shared search panel ("Desk"), like the wardrobe and the bed,
 // instead of being picked up straight away. Its picture disappears once the screwdriver is taken out.
 [InitializeOnLoad]
 public static class L2ScrewdriverDeskSearch
@@ -27,7 +27,7 @@ public static class L2ScrewdriverDeskSearch
             if (p.Kind != L2RoutePoint.Action.Screwdriver) continue;
             var c = p.GetComponent<SearchContainer>() ?? Undo.AddComponent<SearchContainer>(p.gameObject);
             var so = new SerializedObject(c);
-            so.FindProperty("containerName").stringValue = "书桌";
+            so.FindProperty("containerName").stringValue = "Desk";
             so.FindProperty("initializeWithHangers").boolValue = false;
             var slots = so.FindProperty("slots");
             for (int i = 0; i < slots.arraySize; i++) slots.GetArrayElementAtIndex(i).enumValueIndex = i == 0 ? (int)SearchItemType.Screwdriver : 0;

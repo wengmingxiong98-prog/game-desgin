@@ -15,14 +15,14 @@ public sealed class SearchContainer : MonoBehaviour
     [Serializable]
     public sealed class Section
     {
-        public string name = "容器";
+        public string name = "Container";
         public SearchItemType[] slots = new SearchItemType[SlotCount];
         public bool initializeWithHangers;
         [Tooltip("Safe Box trait: gets +1 slot when Nina is selected.")]
         public bool expandForNina;
     }
 
-    [SerializeField] private string containerName = "衣柜";
+    [SerializeField] private string containerName = "Wardrobe";
     [SerializeField] private SearchItemType[] slots = new SearchItemType[SlotCount];
     [SerializeField] private bool initializeWithHangers = true;
     [SerializeField] private Transform interactPoint;
@@ -48,7 +48,7 @@ public sealed class SearchContainer : MonoBehaviour
         get
         {
             if (!string.IsNullOrEmpty(containerName)) return containerName;
-            return UsesSections && sections[0] != null ? sections[0].name : "容器";
+            return UsesSections && sections[0] != null ? sections[0].name : "Container";
         }
     }
 
@@ -206,7 +206,7 @@ public sealed class SearchContainer : MonoBehaviour
         {
             int idx = Mathf.Clamp(sectionIndex, 0, sections.Length - 1);
             var sec = sections[idx];
-            return sec != null && !string.IsNullOrEmpty(sec.name) ? sec.name : "容器";
+            return sec != null && !string.IsNullOrEmpty(sec.name) ? sec.name : "Container";
         }
         return ContainerName;
     }

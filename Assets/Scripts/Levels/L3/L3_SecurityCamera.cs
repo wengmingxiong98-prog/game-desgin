@@ -20,7 +20,7 @@ namespace HouseArrest.L3
         }
 
         [Header("Camera Sweep Settings")]
-        [SerializeField] private string cameraLabel = "摄像头";
+        [SerializeField] private string cameraLabel = "Camera";
         [SerializeField] private float baseAngleDegrees = -90f;
         [SerializeField] private float sweepHalfAngle = 45f;
         [SerializeField] private float sweepSpeed = 1.0f;
@@ -148,11 +148,11 @@ namespace HouseArrest.L3
                     _alertSentThisSpotting = true;
                     if (_bridge.GetConfig().cameraFullTriggersImmediateCapture)
                     {
-                        _bridge.TriggerCaught($"{cameraLabel}拍个正着");
+                        _bridge.TriggerCaught($"{cameraLabel} caught you");
                     }
                     else
                     {
-                        _bridge.TriggerAlert($"{cameraLabel}发现主角，正在呼叫父母", transform.position);
+                        _bridge.TriggerAlert($"{cameraLabel} spotted you and is calling your parents!", transform.position);
                     }
                     _suspicionSeconds = 0f;
                 }
@@ -236,11 +236,11 @@ namespace HouseArrest.L3
         public string GetPromptText(L3_CoreBridge bridge)
         {
             if (IsBlinded)
-                return $"{cameraLabel}已被袜子蒙住（剩余 {BlindRemainingSeconds:F0}s）";
+                return $"Camera covered ({BlindRemainingSeconds:F0}s left)";
 
             return bridge.HasItem(L3_ItemId.Sock)
-                ? $"[E] 用【袜子】蒙住{cameraLabel}（{bridge.GetConfig().sockBlindDurationSeconds:F0} 秒）"
-                : $"{cameraLabel}（需要【袜子】才能蒙住）";
+                ? $"[E] Cover camera with Sock ({bridge.GetConfig().sockBlindDurationSeconds:F0}s)"
+                : $"{cameraLabel} (needs Sock)";
         }
 
         public bool CanInteract(L3_CoreBridge bridge) => bridge != null && !IsBlinded;
@@ -251,7 +251,7 @@ namespace HouseArrest.L3
 
             if (!bridge.HasItem(L3_ItemId.Sock))
             {
-                bridge.Notify($"需要【袜子】才能蒙住{cameraLabel}！");
+                bridge.Notify($"You need a Sock to cover the {cameraLabel}!");
                 return;
             }
 
@@ -264,7 +264,7 @@ namespace HouseArrest.L3
             _blindUntilTime = Time.time + cfg.sockBlindDurationSeconds;
             _suspicionSeconds = 0f;
             _alertSentThisSpotting = false;
-            bridge.Notify($"已用【袜子】蒙住{cameraLabel}，持续 {cfg.sockBlindDurationSeconds:F0} 秒！");
+            bridge.Notify($"{cameraLabel} covered with a Sock for {cfg.sockBlindDurationSeconds:F0} seconds!");
         }
 
         #endregion

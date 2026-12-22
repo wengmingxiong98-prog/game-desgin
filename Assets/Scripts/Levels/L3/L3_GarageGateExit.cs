@@ -34,15 +34,15 @@ namespace HouseArrest.L3
         public string GetPromptText(L3_CoreBridge bridge)
         {
             if (bridge.GetFlag(L3_Constants.FlagGarageUnlocked))
-                return "[E] 从车库门逃出！";
+                return "[E] Escape!";
 
             if (bridge.HasItem(L3_ItemId.GarageRemote))
-                return "[E] 按下【车库遥控器】直接打开车库出口！";
+                return "[E] Use Garage Remote";
 
             if (bridge.HasItem(L3_ItemId.ReinforcedLockpickKit))
-                return "[E] 用【强化撬锁套装】撬开强化锁车库出口！";
+                return "[E] Unlock with Lockpick Kit";
 
-            return "[E] 车库出口（强化锁：仅限【强化撬锁套装】开启，或收买 Alice 拿【车库遥控器】）";
+            return "[E] Locked (Lockpick Kit or Garage Remote)";
         }
 
         public bool CanInteract(L3_CoreBridge bridge) => bridge != null && !bridge.IsLevelCleared;
@@ -61,7 +61,7 @@ namespace HouseArrest.L3
             if (bridge.HasItem(L3_ItemId.GarageRemote))
             {
                 bridge.ConsumeItem(L3_ItemId.GarageRemote);
-                UnlockAndExit(interactor, bridge, "使用【车库遥控器】一键升起了车库卷帘门，成功逃出！");
+                UnlockAndExit(interactor, bridge, "Garage door opened with the Garage Remote. You escaped!");
                 return;
             }
 
@@ -69,11 +69,11 @@ namespace HouseArrest.L3
             if (bridge.HasItem(L3_ItemId.ReinforcedLockpickKit))
             {
                 bridge.ConsumeItem(L3_ItemId.ReinforcedLockpickKit);
-                UnlockAndExit(interactor, bridge, "用【强化撬锁套装】撬开了车库出口强化锁，成功逃出！");
+                UnlockAndExit(interactor, bridge, "Garage lock opened with the Lockpick Kit. You escaped!");
                 return;
             }
 
-            bridge.Notify("车库出口装有强化锁！只能用【强化撬锁套装】（书桌用衣架+螺丝刀合成）开启，或用蛋糕收买 Alice 获取【车库遥控器】。");
+            bridge.Notify("Reinforced lock! Use a Lockpick Kit, or give Alice a Cake for the Remote.");
         }
 
         private void UnlockAndExit(GameObject interactor, L3_CoreBridge bridge, string message)

@@ -8,7 +8,7 @@ namespace HouseArrest.L3
     [RequireComponent(typeof(Collider2D))]
     public class L3_StairTransition : MonoBehaviour, IL3_Interactable
     {
-        [SerializeField] private string promptLabel = "[E] 走楼梯前往一楼 (GF)";
+        [SerializeField] private string promptLabel = "[E] Go downstairs";
         [SerializeField] private Transform destinationPoint;
         [SerializeField] private Camera followCamera;
 
@@ -38,7 +38,7 @@ namespace HouseArrest.L3
                 cam.transform.position = new Vector3(destinationPoint.position.x, destinationPoint.position.y, c.z);
             }
 
-            bridge?.Notify($"已切换楼层：{promptLabel.Replace("[E] ", "")}");
+            bridge?.Notify($"Changed floors.");
         }
 
         /// <summary>

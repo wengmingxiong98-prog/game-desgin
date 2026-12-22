@@ -228,7 +228,7 @@ public sealed class L2Autoplay : MonoBehaviour
     string seenFeedback = "";
     void Update()
     {
-        if (route != null && (route.LastFeedback ?? "") != seenFeedback) { seenFeedback = route.LastFeedback ?? ""; if (seenFeedback.Contains("开锁器") || seenFeedback.Contains("门")) Log($"  feedback: {seenFeedback} | items {route.ItemsText}"); }
+        if (route != null && (route.LastFeedback ?? "") != seenFeedback) { seenFeedback = route.LastFeedback ?? ""; if (seenFeedback.Contains("Lockpick") || seenFeedback.Contains("oor")) Log($"  feedback: {seenFeedback} | items {route.ItemsText}"); }
         if (steps == null || step == null) return;
         if (step == "waiting") { if (Application.isBatchMode) InputSystem.Update(); else Send(Vector2.zero); return; }
         var momAI = FindFirstObjectByType<L2MomAI>();
@@ -371,7 +371,7 @@ public sealed class L2Autoplay : MonoBehaviour
                     if (!CraftingUI.IsOpen) { Fail("E did not open the crafting UI"); return; }
                     var recipes = (List<CraftingRecipe>)ui.GetType().GetField("recipes", PrivateInstance).GetValue(ui);
                     if (interaction == "Craft:lockpick") InvokeUI(ui, "TryCraft", recipes.First(r => r.result == SearchItemType.Lockpick));
-                    else if (scenarioName != "window") InvokeUI(ui, "TryCraft", recipes.First(r => r.result == SearchItemType.LockpickKit));
+                    else if (scenarioName != "window" && scenarioName != "shared") InvokeUI(ui, "TryCraft", recipes.First(r => r.result == SearchItemType.LockpickKit));
                     if (interaction == "Craft" && scenarioName != "front") InvokeUI(ui, "TryCraft", recipes.First(r => r.result == SearchItemType.BedsheetRope));
                     ui.Close();
                 }

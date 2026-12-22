@@ -34,6 +34,9 @@ public sealed class LevelHUDBridge : MonoBehaviour, IResumePart
     /// <summary>Seconds left on the level's countdown, or null for no countdown ("--:--").</summary>
     public Func<double?> Countdown;
     public Func<bool> IsPlayerHidden;
+    /// <summary>False once Alex's Lock Trick has been used this level (HUD shows x0). Null: the level updates it itself.</summary>
+    public Func<bool> IsTraitAvailable;
+    private bool? shownTrait;
 
     // Chances carried over when a level reloads itself after the player is caught (Level 2 does this).
     private static string carriedScene;
@@ -89,6 +92,12 @@ public sealed class LevelHUDBridge : MonoBehaviour, IResumePart
     {
         var left = Countdown != null ? Countdown() : null;
         if (left.HasValue) hud.UpdatePartyCountdown(left.Value); else hud.UpdatePartyCountdownUnavailable();
+
+        if (IsTraitAvailable != null)
+        {
+            bool available = !CharacterRules.HasPranksterTrait || IsTraitAvailable();
+            if (shownTrait != available) { shownTrait = available; hud.UpdateTraitState(available); }
+        }
 
         var backpack = PlayerBackpack.Instance;
         if (backpack != null)

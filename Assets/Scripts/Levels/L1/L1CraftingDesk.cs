@@ -13,7 +13,7 @@ public sealed class L1CraftingDesk : MonoBehaviour
     [SerializeField, Min(0.1f)] private float interactRange = 2.0f;
     [Header("Study Unlock (Q prompt)")]
     [Tooltip("集齐 3 本教科书后，交互提示显示的 Q 提示文字。")]
-    [SerializeField] private string studyPromptText = "Q 学习";
+    [SerializeField] private string studyPromptText = "Q Study";
 
     private AlexMovement nearbyPlayer;
     private InteractablePromptEffect promptEffect;
@@ -73,12 +73,12 @@ public sealed class L1CraftingDesk : MonoBehaviour
         // Fallback for older scenes whose UI prefab has no CraftingUI component yet.
         if (!inventory.ConsumeHanger())
         {
-            inventory.ShowMessage("制作失败：需要 1 个衣架。");
+            inventory.ShowMessage("Crafting failed: needs 1 Hanger.");
             return;
         }
 
         inventory.AddLockpick();
-        inventory.ShowMessage("制作成功：简易开锁器 ×1。");
+        inventory.ShowMessage("Crafted: Lockpick ×1.");
     }
 
     /// <summary>True when all 3 collectible textbooks have been collected in L1.</summary>

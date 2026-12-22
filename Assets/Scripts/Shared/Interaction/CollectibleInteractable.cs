@@ -70,7 +70,7 @@ public sealed class CollectibleInteractable : MonoBehaviour
         {
             if (backpack.UsedSlots + amount > backpack.Capacity)
             {
-                backpack.ShowMessage("背包已满，无法收集" + itemName + "。");
+                backpack.ShowMessage("Backpack full. Cannot collect " + itemName + ".");
                 return;
             }
 
@@ -83,7 +83,7 @@ public sealed class CollectibleInteractable : MonoBehaviour
 
             if (added <= 0)
             {
-                backpack.ShowMessage("背包已满，无法收集" + itemName + "。");
+                backpack.ShowMessage("Backpack full. Cannot collect " + itemName + ".");
                 return;
             }
 
@@ -92,7 +92,7 @@ public sealed class CollectibleInteractable : MonoBehaviour
             foreach (var effect in GetComponents<InteractablePromptEffect>())
                 if (effect != null) effect.enabled = false;
 
-            backpack.ShowMessage("获得 " + itemName + " ×" + added);
+            backpack.ShowMessage("Got " + itemName + " ×" + added);
             gameObject.SetActive(false);
             return;
         }
@@ -105,7 +105,7 @@ public sealed class CollectibleInteractable : MonoBehaviour
             if (effect != null) effect.enabled = false;
 
         if (backpack != null)
-            backpack.ShowMessage("获得 " + itemName + " ×" + amount);
+            backpack.ShowMessage("Got " + itemName + " ×" + amount);
         gameObject.SetActive(false);
     }
 

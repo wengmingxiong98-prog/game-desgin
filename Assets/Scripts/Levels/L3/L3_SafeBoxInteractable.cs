@@ -38,7 +38,7 @@ namespace HouseArrest.L3
         }
 
         public string GetPromptText(L3_CoreBridge bridge)
-            => $"[E] 打开床底安全箱（已存 {bridge.UsedSafeBoxSlots}/{bridge.MaxSafeBoxSlots}，被抓不没收）";
+            => $"[E] Open Safe Box ({bridge.UsedSafeBoxSlots}/{bridge.MaxSafeBoxSlots})";
 
         public bool CanInteract(L3_CoreBridge bridge) => bridge != null;
 
@@ -56,7 +56,7 @@ namespace HouseArrest.L3
 
             if (ui == null || sharedContainer == null || backpack == null || movement == null)
             {
-                bridge?.Notify("安全箱界面暂不可用。");
+                bridge?.Notify("The Safe Box is not available right now.");
                 return;
             }
             if (SearchContainerUI.IsOpen || CraftingUI.IsOpen || SearchUIState.InteractionBlocked) return;

@@ -49,13 +49,13 @@ public sealed class L1SearchableCabinet : MonoBehaviour, IResumePart
     {
         if (searched)
         {
-            inventory.ShowMessage("柜子里已经搜过了，没有别的东西。");
+            inventory.ShowMessage("Already searched. Nothing else in here.");
             return;
         }
 
         searched = true;
         inventory.AddHanger();
-        inventory.ShowMessage("在柜子里找到了衣架，已放进背包。");
+        inventory.ShowMessage("Found a Hanger! Added to your backpack.");
     }
 
     private PlayerBackpack ResolveInventory(AlexMovement player)

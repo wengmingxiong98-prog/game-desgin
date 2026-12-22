@@ -591,8 +591,8 @@ namespace HouseArrest.L3
                         if (!_alreadyPickpocketed)
                         {
                             string hint = parentRole == L3_ParentRole.Mom
-                                ? "【扒窃窗口】Mom 正在厨房背身做饭！静步(Shift)绕后按 E 可偷【大门钥匙 #2】。"
-                                : "【扒窃窗口】Dad 正在客厅看电视打瞌睡！静步(Shift)绕后按 E 可偷【大门钥匙 #2】。";
+                                ? "Mom is busy cooking! Sneak (Shift) behind her and press E to steal Key #2."
+                                : "Dad is dozing at the TV! Sneak (Shift) behind him and press E to steal Key #2.";
                             _bridge.Notify(hint);
                         }
                     }
@@ -715,7 +715,7 @@ namespace HouseArrest.L3
                         _stateTimer = GetPatrolDuration();
                         SetBoolIfExists("IsChasing", false);
                         ReleaseCapture();
-                        _bridge.TriggerCaught($"{parentRole} 追捕抓到你");
+                        _bridge.TriggerCaught($"{parentRole} caught you");
                         UpdateColor();
                     }
                     break;
@@ -768,7 +768,7 @@ namespace HouseArrest.L3
             if (Time.time - _lastAlertNotifyTime >= 3.0f)
             {
                 _lastAlertNotifyTime = Time.time;
-                _bridge?.Notify($"【警觉】{parentRole} 发现你了！快跑或找柜子躲起来！");
+                _bridge?.Notify($"{parentRole} spotted you! Run or hide!");
             }
             UpdateColor();
         }
@@ -987,7 +987,7 @@ namespace HouseArrest.L3
             {
                 _hearingCooldownTimer = hearingAlertCooldown;
                 TriggerIfExists("Alert");
-                _bridge.TriggerAlert("Mom 听到了你的脚步声（请按住 Shift 静步）！", playerTf.position);
+                _bridge.TriggerAlert("Mom heard your footsteps! Hold Shift to sneak.", playerTf.position);
             }
         }
 
@@ -1132,12 +1132,12 @@ namespace HouseArrest.L3
         public string GetPromptText(L3_CoreBridge bridge)
         {
             if (_alreadyPickpocketed)
-                return $"{parentRole}（道具已偷取）";
+                return $"{parentRole} (already robbed)";
 
             if (_phase != ParentPhase.AtWindowSpot)
-                return $"{parentRole} 正在巡逻（等待扒窃窗口）";
+                return $"{parentRole} (patrolling, wait)";
 
-            return $"[E] 按住 Shift 并绕到背后，扒窃 {parentRole} 的【{L3_Constants.GetItemDisplayName(pickpocketReward)}】";
+            return $"[E] Steal from behind (hold Shift)";
         }
 
         public bool CanInteract(L3_CoreBridge bridge) => bridge != null && !_alreadyPickpocketed;
@@ -1149,20 +1149,20 @@ namespace HouseArrest.L3
 
             if (_phase != ParentPhase.AtWindowSpot)
             {
-                HandlePickpocketFailure(bridge, interactor.transform.position, $"{parentRole} 正在巡逻，现在不能扒窃！");
+                HandlePickpocketFailure(bridge, interactor.transform.position, $"{parentRole} is patrolling. You cannot steal now!");
                 return;
             }
 
             if (Vector2.Distance(interactor.transform.position, transform.position) > cfg.pickpocketRange ||
                 !HasClearSightLine(interactor.transform.position))
             {
-                bridge.Notify($"距离太远！请再靠近 {parentRole} 背后一些再按 E。");
+                bridge.Notify($"Too far! Get closer behind {parentRole} and press E.");
                 return;
             }
 
             if (!IsPlayerSneaking(interactor) || !IsBehindInReach(interactor.transform.position, cfg))
             {
-                HandlePickpocketFailure(bridge, interactor.transform.position, $"扒窃失败！必须按住 Shift 静步并绕到 {parentRole} 背后！");
+                HandlePickpocketFailure(bridge, interactor.transform.position, $"Failed! Hold Shift and sneak behind {parentRole} first.");
                 return;
             }
 
@@ -1170,7 +1170,7 @@ namespace HouseArrest.L3
             {
                 _alreadyPickpocketed = true;
                 UpdateColor();
-                bridge.Notify($"扒窃成功！从 {parentRole} 身上偷到了【{L3_Constants.GetItemDisplayName(pickpocketReward)}】！");
+                bridge.Notify($"Success! Stole {L3_Constants.GetItemDisplayName(pickpocketReward)} from {parentRole}.");
             }
         }
 
@@ -1178,7 +1178,7 @@ namespace HouseArrest.L3
         {
             if (GameTestMode.NpcAggroDisabled)
             {
-                bridge.Notify("测试模式：NPC 索敌已关闭，忽略扒窃失败警报。");
+                bridge.Notify("Test mode: NPC detection is off. Alert ignored.");
                 return;
             }
             if (bridge.GetConfig().pickpocketFailTriggersImmediateCapture)

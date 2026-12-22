@@ -51,6 +51,7 @@ public sealed class L2HUD : MonoBehaviour
             CollectibleTracker.ResetAll();
         }
         keepTimer = false;
+        bridge.IsTraitAvailable = () => route == null || !route.LockTrickUsed;
         // Same "Party Countdown" as Level 1: time left before the set time; beyond it the level restarts (see 2.12.2).
         bridge.Countdown = () => Mathf.Max(0f, L2LevelCompletePanel.TimeTargetSeconds -
             (L2LevelCompletePanel.Completed ? L2LevelCompletePanel.EscapeSeconds : ElapsedSeconds));
@@ -78,7 +79,7 @@ public sealed class L2HUD : MonoBehaviour
         SearchUIState.InteractionBlocked = true;
         if (SearchContainerUI.Instance != null) SearchContainerUI.Instance.Close();
         if (CraftingUI.Instance != null) CraftingUI.Instance.Close();
-        bridge?.Notify("时间到！重新开始 L2…", 1.2f);
+        bridge?.Notify("Time's up! Restarting L2...", 1.2f);
 
         var players = FindObjectsByType<AlexMovement>(FindObjectsSortMode.None);
         for (int i = 0; i < players.Length; i++)

@@ -13,8 +13,8 @@ public sealed class L1StatsHud : MonoBehaviour
     [SerializeField] private Texture2D heartTexture;       // 16_Heart_Icon
 
     [Header("Text")]
-    [SerializeField] private string levelTitle = "L1 卧室突围";
-    [SerializeField] private string objectiveText = "目标：逃出卧室";
+    [SerializeField] private string levelTitle = "L1 The Bedroom Breakout";
+    [SerializeField] private string objectiveText = "Goal: Escape the bedroom";
     [Tooltip("顶部标题文字颜色（关卡名 + 目标）。")]
     [SerializeField] private Color titleColor = new Color32(255, 232, 185, 255);
 

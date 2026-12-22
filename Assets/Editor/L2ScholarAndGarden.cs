@@ -27,7 +27,7 @@ public static class L2ScholarAndGarden
         new P(SC+"SC_Scroll_B","Scroll_RightOfWindow",115f,12.3f,7.55f,0,0,M.Wall),
         new P(SC+"SC_BrushHolder","Desk_BrushHolder",170f,9.9f,1.46f,0,0,M.OnRef),
         new P(SC+"SC_Inkstone","Desk_Inkstone",200f,11.22f,1.46f,0,0,M.OnRef),
-        new P(SC+"SC_ScrollBasket","ScrollBasket_ByDesk",190f,12.55f,0.6f,0.4f,0.25f,M.Stand),
+        new P(SC+"SC_ScrollBasket","ScrollBasket_ByDesk",190f,9.14f,0.6f,0.4f,0.25f,M.Stand),
     };
     static readonly P[] Bedroom =
     {

@@ -14,50 +14,50 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SearchItemDatabase
   entries:
   - type: 1
-    displayName: "\u8863\u67B6"
+    displayName: Hanger
     icon: {fileID: 21300000, guid: 834aaf4d634683847a007bd14aaf68e4, type: 3}
   - type: 2
-    displayName: "\u7B80\u6613\u5F00\u9501\u5668"
+    displayName: Lockpick
     icon: {fileID: 21300000, guid: 8bd65bbe13486214f8f5acf17b145695, type: 3}
   - type: 3
-    displayName: "\u87BA\u4E1D\u5200"
+    displayName: Screwdriver
     icon: {fileID: 21300000, guid: a59151052b291c248bde4e8dadd8e984, type: 3}
   - type: 4
-    displayName: "\u64AC\u68CD"
+    displayName: Crowbar
     icon: {fileID: 21300000, guid: 8bab9adc41643cd4380cd0a95793df35, type: 3}
   - type: 5
-    displayName: "\u84DD\u8272\u94A5\u5319"
+    displayName: Blue Key
     icon: {fileID: 21300000, guid: f32037db1d415de47b89ccdc830d4a6a, type: 3}
   - type: 6
-    displayName: "\u7EA2\u8272\u94A5\u5319"
+    displayName: Red Key
     icon: {fileID: 21300000, guid: fc62d47e3ade4ea489f88cd7311ef377, type: 3}
   - type: 7
-    displayName: "\u9EC4\u8272\u94A5\u5319"
+    displayName: Yellow Key
     icon: {fileID: 21300000, guid: 7261710b1c3de5144a948d46f7146ad1, type: 3}
   - type: 14
-    displayName: "\u5E8A\u5355"
+    displayName: Bedsheet
     icon: {fileID: 21300000, guid: 66cfb15bb42f48345b0b88a2a7872478, type: 3}
   - type: 15
-    displayName: "\u5E8A\u5355\u7EF3\u7D22"
+    displayName: Bedsheet Rope
     icon: {fileID: 21300000, guid: 1e7f3ddc94c900541ae93d28853893a2, type: 3}
   - type: 16
-    displayName: "\u5F3A\u5316\u64AC\u9501\u5957\u88C5"
+    displayName: Lockpick Kit
     icon: {fileID: 21300000, guid: 8bd65bbe13486214f8f5acf17b145695, type: 3}
   - type: 8
-    displayName: "\u96F6\u98DF"
+    displayName: Snack
     icon: {fileID: 21300000, guid: 186d9899ef734929beee66363d8cd8fb, type: 3}
   - type: 17
-    displayName: "\u540E\u9662\u94A5\u5319"
+    displayName: Yard Key
     icon: {fileID: 21300000, guid: fcbb7562d19b40c18a2e16d0a3fb352c, type: 3}
   - type: 9
-    displayName: "\u86CB\u7CD5"
+    displayName: Cake
     icon: {fileID: 21300000, guid: 6101fcb593577cf478d49a2cf5ef001e, type: 3}
   - type: 10
-    displayName: "\u9AD8\u7EA7\u9999\u80A0"
+    displayName: Premium Sausage
     icon: {fileID: 21300000, guid: 9c388ed31d6abb542b3307bd1529dac5, type: 3}
   - type: 11
-    displayName: "\u889C\u5B50"
+    displayName: Sock
     icon: {fileID: 21300000, guid: 8c68496eb5e0e234abf11aa914355133, type: 3}
   - type: 18
-    displayName: 车库遥控器
+    displayName: Garage Remote
     icon: {fileID: 21300000, guid: d880960eb1394a84a8763aebec13b3ee, type: 3}

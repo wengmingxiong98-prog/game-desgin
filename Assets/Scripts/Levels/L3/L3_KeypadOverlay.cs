@@ -17,7 +17,7 @@ namespace HouseArrest.L3
         [SerializeField] private Texture2D closeIcon;
 
         private bool _isOpen;
-        private string _title = "输入密码";
+        private string _title = "Enter Code";
         private string _hint = "";
         private string _expectedCode = "";
         private string _entered = "";
@@ -92,7 +92,7 @@ namespace HouseArrest.L3
             }
             else
             {
-                _feedback = "密码错误，请重试";
+                _feedback = "Wrong code. Try again.";
                 _entered = "";
             }
         }
@@ -129,10 +129,10 @@ namespace HouseArrest.L3
                 clipping = TextClipping.Clip,
                 normal = { textColor = TitleColor }
             });
-            GUI.Label(new Rect(panel.x + 28f * s, panel.y + 26f * s, panel.width - 150f * s, 46f * s), _title ?? "输入密码", titleStyle);
+            GUI.Label(new Rect(panel.x + 28f * s, panel.y + 26f * s, panel.width - 150f * s, 46f * s), _title ?? "Enter Code", titleStyle);
 
             Rect closeRect = new Rect(panel.xMax - 132f * s, panel.y + 22f * s, 108f * s, 40f * s);
-            DrawTextButton(closeRect, "关闭", s, true, () => Cancel());
+            DrawTextButton(closeRect, "Close", s, true, () => Cancel());
 
             // Hint
             if (!string.IsNullOrEmpty(_hint))
@@ -143,7 +143,7 @@ namespace HouseArrest.L3
                     wordWrap = true,
                     normal = { textColor = InkColor }
                 });
-                GUI.Label(new Rect(panel.x + 30f * s, panel.y + 84f * s, panel.width - 60f * s, 44f * s), "线索：" + _hint, hintStyle);
+                GUI.Label(new Rect(panel.x + 30f * s, panel.y + 84f * s, panel.width - 60f * s, 44f * s), "Clue: " + _hint, hintStyle);
             }
 
             // Display box
@@ -194,9 +194,9 @@ namespace HouseArrest.L3
             Rect clearRect = new Rect(gridX, gridY + 3 * (keyH + gap), keyW, keyH);
             Rect zeroRect = new Rect(gridX + (keyW + gap), gridY + 3 * (keyH + gap), keyW, keyH);
             Rect okRect = new Rect(gridX + 2 * (keyW + gap), gridY + 3 * (keyH + gap), keyW, keyH);
-            if (DrawKeyButton(clearRect, "清除", s)) _entered = "";
+            if (DrawKeyButton(clearRect, "Clear", s)) _entered = "";
             if (DrawKeyButton(zeroRect, "0", s) && _entered.Length < 8) _entered += "0";
-            if (DrawKeyButton(okRect, "确认", s)) Submit();
+            if (DrawKeyButton(okRect, "OK", s)) Submit();
         }
 
         private bool DrawKeyButton(Rect rect, string label, float s)

@@ -328,7 +328,7 @@ namespace HouseArrest.L3
                 _isMoving = false;
                 _isSneaking = false;
                 bool canLeave = !wardrobe.IsBusy && !lockForL3 && !SearchUIState.HasOpenModal;
-                _currentPrompt = canLeave ? "[F] 离开衣柜" : "";
+                _currentPrompt = canLeave ? "[F] Leave wardrobe" : "";
                 if (canLeave && L3_InputHelper.HidePressedThisFrame() && wardrobe.TryInteract(_alexMovement))
                     SearchUIState.MarkInteractionUsed();
                 return;
@@ -355,7 +355,7 @@ namespace HouseArrest.L3
             {
                 _isMoving = false;
                 _isSneaking = false;
-                _currentPrompt = "[F] 离开躲藏点";
+                _currentPrompt = "[F] Leave hiding spot";
                 if (L3_InputHelper.HidePressedThisFrame())
                 {
                     SearchUIState.MarkInteractionUsed();
@@ -601,7 +601,7 @@ namespace HouseArrest.L3
             _currentTarget = best;
             _currentHidingSpot = FindNearbyHidingSpot();
             string prompt = _currentSearchTarget != null
-                ? $"[E] 搜索{_currentSearchTarget.ContainerName}"
+                ? $"[E] Search {_currentSearchTarget.ContainerName}"
                 : best?.GetPromptText(coreBridge) ?? _currentHidingSpot?.GetPromptText(coreBridge) ?? "";
 
             // L1-style shared CollectibleInteractable (Tilemap textbooks + InteractablePromptEffect):
@@ -615,7 +615,7 @@ namespace HouseArrest.L3
                 string itemName = SearchItemDatabase.Instance != null
                     ? SearchItemDatabase.Instance.GetDisplayName(sharedCollectible.ItemType)
                     : SearchItemNames.DisplayName(sharedCollectible.ItemType);
-                prompt = "[E] 拾取" + itemName;
+                prompt = "[E] Pick up " + itemName;
             }
             _currentPrompt = prompt;
         }
@@ -776,7 +776,7 @@ namespace HouseArrest.L3
             _isHidden = true;
             SyncL3MovementLock(true);
             SetVisualAlpha(0.35f);
-            bridge?.Notify($"已躲进 {spotName}（监控和父母暂时看不到你）。");
+            bridge?.Notify($"Hiding ({spotName}). Cameras and parents cannot see you.");
         }
 
         /// <summary>
@@ -849,7 +849,7 @@ namespace HouseArrest.L3
         private void ExitHide(L3_CoreBridge bridge)
         {
             RestorePositionAfterHide();
-            bridge?.Notify("已离开躲藏点。");
+            bridge?.Notify("You left the hiding spot.");
         }
 
         private void RestorePositionAfterHide()

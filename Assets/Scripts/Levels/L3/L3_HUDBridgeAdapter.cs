@@ -66,7 +66,7 @@ namespace HouseArrest.L3
             if (_playerAgent == null) _playerAgent = FindFirstObjectByType<L3_PlayerAgent>();
 
             // Objective sync
-            string obj = _levelController != null ? _levelController.CurrentObjective : "逃出家门，冲向派对";
+            string obj = _levelController != null ? _levelController.CurrentObjective : "Escape the house and get to the party";
             if (L3_FloorController.Instance != null)
             {
                 string floorTag = L3_FloorController.CurrentFloor == L3_FloorId.Downstairs ? "[1F] " : "[2F] ";

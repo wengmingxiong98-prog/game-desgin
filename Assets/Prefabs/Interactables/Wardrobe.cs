@@ -60,8 +60,8 @@ public sealed class Wardrobe : MonoBehaviour, IResumePart
         get
         {
             if (IsBusy) return null;
-            if (IsOccupied) return "F  离开衣柜";
-            if (NearbyPlayer != null) return "F  躲进衣柜";
+            if (IsOccupied) return "F  Leave wardrobe";
+            if (NearbyPlayer != null) return "F  Hide in wardrobe";
             return null;
         }
     }

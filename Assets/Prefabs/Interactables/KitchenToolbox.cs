@@ -29,8 +29,8 @@ public sealed class KitchenToolbox : MonoBehaviour
         get
         {
             if (NearbyPlayer == null) return null;
-            if (IsLocked) return "F  解锁（测试）";
-            return IsOpen ? "E  关闭工具箱" : "E  打开工具箱";
+            if (IsLocked) return "F  Unlock (test)";
+            return IsOpen ? "E  Close toolbox" : "E  Open toolbox";
         }
     }
 

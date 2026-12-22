@@ -18,8 +18,19 @@ public sealed class L2FrontDoorRoute : MonoBehaviour, IResumePart
         d.Field(nameof(dogeBribed), ref dogeBribed);
         d.Field(nameof(backUnlocked), ref backUnlocked);
         d.Field(nameof(wardrobeHangers), ref wardrobeHangers);
+        d.Field(nameof(lockTrickUsed), ref lockTrickUsed);
         if (d.reading) CurrentFloor = L2Floors.Current;
     }
+
+    // Alex's passive Lock Trick: one basic lock per level opens without a Lockpick (same rule as Level 3).
+    // A catch reloads the scene, so a used trick is carried into that reload; a fresh start gets it back.
+    private bool lockTrickUsed;
+    private static bool carryLockTrickUsed;
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetCarriedLockTrick() { carryLockTrickUsed = false; }
+    public bool LockTrickUsed => lockTrickUsed;
+    private bool CanUseLockTrick => CharacterRules.HasPranksterTrait && !lockTrickUsed;
+    private bool HasBasicLockpick => Inventory != null && Inventory.HasLockpick;
 
     [SerializeField] private Transform spawnPoint;
     [SerializeField] private float grilleNoiseRadius = 14f;
@@ -93,6 +104,8 @@ public sealed class L2FrontDoorRoute : MonoBehaviour, IResumePart
     private void Awake()
     {
         movement = GetComponent<AlexMovement>();
+        lockTrickUsed = carryLockTrickUsed;
+        carryLockTrickUsed = false;
         inventory = GetComponent<PlayerBackpack>();
         if(inventory == null) inventory = gameObject.AddComponent<PlayerBackpack>();
         SearchUIState.InteractionBlocked = false;
@@ -137,7 +150,7 @@ public sealed class L2FrontDoorRoute : MonoBehaviour, IResumePart
                 if (input != null && input.isActiveAndEnabled && input.GetComponent<Wardrobe>().IsOccupied)
                 {
                     HudKey = "F";
-                    HudAction = "离开衣柜";
+                    HudAction = "Leave wardrobe";
                     break;
                 }
             return;
@@ -173,9 +186,9 @@ public sealed class L2FrontDoorRoute : MonoBehaviour, IResumePart
         HudAction = NearbySearch();
         if (HudAction == null && nearby != null) HudAction = RouteAction(nearby.Kind);
         if (HudAction == null && door != null)
-            HudAction = door.UnavailableInLevel2 ? "本关未开放" :
-                !GameTestMode.AllConditionsTrue && door.isLocked ? "门已上锁" :
-                !GameTestMode.AllConditionsTrue && door.needsLockpick ? "撬锁" : door.isOpen ? "关门" : "开门";
+            HudAction = door.UnavailableInLevel2 ? "Not open in this level" :
+                !GameTestMode.AllConditionsTrue && door.isLocked ? "Door locked" :
+                !GameTestMode.AllConditionsTrue && door.needsLockpick ? (!HasBasicLockpick && CanUseLockTrick ? "Use Lock Trick" : "Pick lock") : door.isOpen ? "Close door" : "Open door";
         if (!SearchUIState.InteractPressed || SearchUIState.IsInteractionUsedThisFrame) return;
         SearchUIState.MarkInteractionUsed();
         if (nearby != null) Interact(nearby);
@@ -196,23 +209,23 @@ public sealed class L2FrontDoorRoute : MonoBehaviour, IResumePart
         }
         if (best == null) return null;
         if (best.TryGetComponent<L2BedroomWardrobeInput>(out var input) && input.isActiveAndEnabled && input.CanUseWardrobe())
-            return best.GetComponent<Wardrobe>().IsOpen ? "搜索 / F 躲藏" : "搜索 / F 开柜";
-        return "搜索" + best.ContainerName;
+            return best.GetComponent<Wardrobe>().IsOpen ? "Search / F Hide" : "Search / F Open";
+        return "Search " + best.ContainerName;
     }
 
     private string RouteAction(L2RoutePoint.Action action) => action switch
     {
-        L2RoutePoint.Action.Hanger => "拾取衣架",
-        L2RoutePoint.Action.Screwdriver => "拾取螺丝刀",
-        L2RoutePoint.Action.Bedsheet => "拿取床单",
-        L2RoutePoint.Action.Snack => "拿取零食",
-        L2RoutePoint.Action.YardKey => "拾取后院钥匙",
-        L2RoutePoint.Action.Craft => "合成",
-        L2RoutePoint.Action.Stairs => "使用楼梯",
-        L2RoutePoint.Action.FrontDoor => frontUnlocked ? null : "解锁前门",
-        L2RoutePoint.Action.StudyWindow => grilleRemoved ? "用绳索逃离" : "拆除护栏",
-        L2RoutePoint.Action.BackDoor => backUnlocked ? null : yardKey ? "解锁后门" : dogeBribed ? "查看钥匙" : "喂狗",
-        L2RoutePoint.Action.YardExit => "打开院门",
+        L2RoutePoint.Action.Hanger => "Pick up Hanger",
+        L2RoutePoint.Action.Screwdriver => "Pick up Screwdriver",
+        L2RoutePoint.Action.Bedsheet => "Take Bedsheet",
+        L2RoutePoint.Action.Snack => "Take Snack",
+        L2RoutePoint.Action.YardKey => "Pick up Yard Key",
+        L2RoutePoint.Action.Craft => "Craft",
+        L2RoutePoint.Action.Stairs => "Use stairs",
+        L2RoutePoint.Action.FrontDoor => frontUnlocked ? null : "Unlock front door",
+        L2RoutePoint.Action.StudyWindow => grilleRemoved ? "Escape with rope" : "Remove window bars",
+        L2RoutePoint.Action.BackDoor => backUnlocked ? null : yardKey ? "Unlock back door" : dogeBribed ? "Check the key" : "Feed Doge",
+        L2RoutePoint.Action.YardExit => "Open garden gate",
         _ => null
     };
 
@@ -236,17 +249,26 @@ public sealed class L2FrontDoorRoute : MonoBehaviour, IResumePart
     private void ToggleNearestDoor(DoorController best)
     {
         if (best == null) return;
-        if (best.UnavailableInLevel2) { Notify("本关未开放。"); return; }
+        if (best.UnavailableInLevel2) { Notify("Not open in this level."); return; }
         if (!GameTestMode.AllConditionsTrue)
         {
             if (best.isLocked) { Notify("This door is locked."); return; }
             if (best.needsLockpick)
             {
                 // Player-only lock: one Simple Lockpick (hanger, crafted) opens it for good and is used up.
-                if (Inventory == null || !Inventory.HasLockpick) { Notify("门锁着，需要简易开锁器（用衣架合成）。"); return; }
-                Inventory.ConsumeLockpick();
+                // Without one, Alex's Lock Trick opens a single basic lock for free.
+                if (HasBasicLockpick)
+                {
+                    Inventory.ConsumeLockpick();
+                    Notify("Door unlocked! The Lockpick was used up. This door stays unlocked.");
+                }
+                else if (CanUseLockTrick)
+                {
+                    lockTrickUsed = true;
+                    Notify("Lock Trick used: basic lock opened for free! (0 left)");
+                }
+                else { Notify("Door locked. Craft a Lockpick from a Hanger."); return; }
                 best.needsLockpick = false;
-                Notify("用简易开锁器打开了门，开锁器用掉了。以后这扇门可以随意开关。");
             }
         }
         if (best.isOpen && best.solidCollider is BoxCollider2D box)
@@ -313,7 +335,7 @@ public sealed class L2FrontDoorRoute : MonoBehaviour, IResumePart
     private void Interact(L2RoutePoint point)
     {
         bool pickup=point.Kind==L2RoutePoint.Action.Hanger||point.Kind==L2RoutePoint.Action.Screwdriver||point.Kind==L2RoutePoint.Action.Bedsheet||point.Kind==L2RoutePoint.Action.Snack||point.Kind==L2RoutePoint.Action.YardKey;
-        if(pickup && !GameTestMode.AllConditionsTrue && Inventory.IsFull){Notify("背包已满，请先把物品存入柜子。");return;}
+        if(pickup && !GameTestMode.AllConditionsTrue && Inventory.IsFull){Notify("Backpack full. Store something first.");return;}
 
         switch (point.Kind)
         {
@@ -475,6 +497,7 @@ public sealed class L2FrontDoorRoute : MonoBehaviour, IResumePart
     private System.Collections.IEnumerator RestartAfterCatch()
     {
         yield return new WaitForSecondsRealtime(1.5f);
+        carryLockTrickUsed = lockTrickUsed;
         SceneManager.LoadScene(gameObject.scene.name);
     }
 

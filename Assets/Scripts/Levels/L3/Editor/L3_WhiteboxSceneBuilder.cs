@@ -54,10 +54,10 @@ namespace HouseArrest.L3.Editor
 
             // Wire Stair Transitions between 1F and GF
             var toGF = stair1FObj.AddComponent<L3_StairTransition>();
-            toGF.Configure("[E] 下楼梯前往一楼 (GF)", stairGFPos, mainCam);
+            toGF.Configure("[E] Go downstairs", stairGFPos, mainCam);
 
             var to1F = stairGFObj.AddComponent<L3_StairTransition>();
-            to1F.Configure("[E] 上楼梯返回二楼 (1F)", stair1FPos, mainCam);
+            to1F.Configure("[E] Go upstairs", stair1FPos, mainCam);
 
             // Build Whitebox Player at Spawn S (Player Bedroom)
             GameObject playerObj = CreateRect(
@@ -144,11 +144,11 @@ namespace HouseArrest.L3.Editor
             GameObject safeBox = CreateInteractableBox("SafeBox_Bedroom", parent, new Vector2(20f, 1.5f), new Vector2(1.1f, 0.9f), new Color(0.25f, 0.55f, 0.9f), sprite, "安全箱\nSafeBox");
             safeBox.AddComponent<L3_SafeBoxInteractable>();
 
-            CreatePickup("Pickup_Sock_Bedroom", parent, new Vector2(19.5f, 3.8f), L3_ItemId.Sock, "洗衣篮", new Color(0.85f, 0.85f, 0.95f), sprite);
-            CreatePickup("Pickup_BasicLockpick_Desk", parent, new Vector2(14f, 1.4f), L3_ItemId.BasicLockpick, "主角书桌", new Color(0.8f, 0.75f, 0.45f), sprite);
+            CreatePickup("Pickup_Sock_Bedroom", parent, new Vector2(19.5f, 3.8f), L3_ItemId.Sock, "Laundry Basket", new Color(0.85f, 0.85f, 0.95f), sprite);
+            CreatePickup("Pickup_BasicLockpick_Desk", parent, new Vector2(14f, 1.4f), L3_ItemId.BasicLockpick, "Desk", new Color(0.8f, 0.75f, 0.45f), sprite);
 
             // Parents' Bedroom: Key #1, Safe (Key #2), Confiscated Safe, Bed HidingSpot
-            CreatePickup("Pickup_Key1_ParentsLocker", parent, new Vector2(7.5f, 18.5f), L3_ItemId.Key1, "主卧床头柜", new Color(1f, 0.85f, 0.2f), sprite);
+            CreatePickup("Pickup_Key1_ParentsLocker", parent, new Vector2(7.5f, 18.5f), L3_ItemId.Key1, "Parents' Nightstand", new Color(1f, 0.85f, 0.2f), sprite);
 
             GameObject mainSafe = CreateInteractableBox("Safe_ParentsBedroom_Key2", parent, new Vector2(1.5f, 14.5f), new Vector2(1.1f, 1.1f), new Color(0.45f, 0.45f, 0.55f), sprite, "保险柜\n(钥匙#2)");
             mainSafe.AddComponent<L3_SafeCodePuzzle>();
@@ -157,15 +157,15 @@ namespace HouseArrest.L3.Editor
             var confComp = confSafe.AddComponent<L3_SafeCodePuzzle>();
             confComp.ConfigureAsConfiscatedSafe(true);
 
-            CreateHidingSpot("Hide_ParentsBed", parent, new Vector2(4.5f, 17.2f), "父母大床", sprite);
+            CreateHidingSpot("Hide_ParentsBed", parent, new Vector2(4.5f, 17.2f), "Parents' Bed", sprite);
 
             // Study Room: Safe Clue (#14), Screwdriver (#6), HidingSpot
-            CreatePickup("Pickup_SafeClue_StudyDesk", parent, new Vector2(16.5f, 9.2f), L3_ItemId.SafeClue, "书房书桌", new Color(0.95f, 0.9f, 0.6f), sprite);
-            CreatePickup("Pickup_Screwdriver_Study", parent, new Vector2(19.5f, 9.8f), L3_ItemId.Screwdriver, "书房抽屉", new Color(0.75f, 0.8f, 0.85f), sprite);
-            CreateHidingSpot("Hide_StudyWardrobe", parent, new Vector2(20.2f, 6.6f), "书房衣柜", sprite);
+            CreatePickup("Pickup_SafeClue_StudyDesk", parent, new Vector2(16.5f, 9.2f), L3_ItemId.SafeClue, "Study Desk", new Color(0.95f, 0.9f, 0.6f), sprite);
+            CreatePickup("Pickup_Screwdriver_Study", parent, new Vector2(19.5f, 9.8f), L3_ItemId.Screwdriver, "Study Drawer", new Color(0.75f, 0.8f, 0.85f), sprite);
+            CreateHidingSpot("Hide_StudyWardrobe", parent, new Vector2(20.2f, 6.6f), "Study Wardrobe", sprite);
 
             // Alice's Bedroom + Alice NPC wandering 1F
-            CreateHidingSpot("Hide_AliceBed", parent, new Vector2(19.5f, 15.2f), "妹妹床下", sprite);
+            CreateHidingSpot("Hide_AliceBed", parent, new Vector2(19.5f, 15.2f), "Alice's Bed", sprite);
             Transform[] aliceWaypoints =
             {
                 CreateWaypoint("WP_Alice_1", parent, new Vector2(15.5f, 16f)),
@@ -179,7 +179,7 @@ namespace HouseArrest.L3.Editor
 
             // Security Camera #1 (1F Hallway)
             GameObject cam1 = CreateInteractableBox("Camera_1_1F_Hallway", parent, new Vector2(10.8f, 18.8f), new Vector2(0.65f, 0.65f), new Color(0.95f, 0.95f, 0.3f), sprite, "摄像头#1");
-            cam1.AddComponent<L3_SecurityCamera>().Configure("二楼走廊摄像头", -90f, 35f, 0.9f, 6.0f, 20f);
+            cam1.AddComponent<L3_SecurityCamera>().Configure("Hallway Camera", -90f, 35f, 0.9f, 6.0f, 20f);
 
             // Stairs To GF
             stairTrigger = CreateInteractableBox("Stairs_1F_To_GF", parent, new Vector2(7.5f, 3.2f), new Vector2(2.2f, 1.5f), new Color(0.55f, 0.42f, 0.25f), sprite, "楼梯\nTo GF");
@@ -235,16 +235,16 @@ namespace HouseArrest.L3.Editor
             win2.AddComponent<L3_NailedWindowFeedback>();
 
             // Kitchen: Fridge (Cake #15) + Locked Cabinet (Basic Lock -> Premium Sausage #18)
-            CreatePickup("Pickup_Cake_Fridge", parent, new Vector2(ox + 2.2f, 9.2f), L3_ItemId.Cake, "厨房冰箱", new Color(1f, 0.7f, 0.8f), sprite);
+            CreatePickup("Pickup_Cake_Fridge", parent, new Vector2(ox + 2.2f, 9.2f), L3_ItemId.Cake, "Fridge", new Color(1f, 0.7f, 0.8f), sprite);
 
             GameObject kitchenCabinet = CreateInteractableBox("Kitchen_LockedCabinet_Basic", parent, new Vector2(ox + 5.2f, 8.8f), new Vector2(1.4f, 1.0f), new Color(0.75f, 0.55f, 0.3f), sprite, "厨房上锁储物柜\n(基础锁:高级香肠)");
             kitchenCabinet.AddComponent<L3_KitchenCabinet>();
 
             // Garage: Crowbar (#7) + HidingSpot
-            CreatePickup("Pickup_Crowbar_Garage", parent, new Vector2(ox + 9.2f, 4.5f), L3_ItemId.Crowbar, "车库工具架", new Color(0.7f, 0.75f, 0.85f), sprite);
-            CreateHidingSpot("Hide_GarageShelf", parent, new Vector2(ox + 10.6f, 1.8f), "车库货架", sprite);
-            CreateHidingSpot("Hide_LivingRoomShelf", parent, new Vector2(ox + 13.8f, 17.5f), "客厅柜子", sprite);
-            CreateHidingSpot("Hide_KitchenShelf", parent, new Vector2(ox + 3.8f, 14.5f), "厨房货架", sprite);
+            CreatePickup("Pickup_Crowbar_Garage", parent, new Vector2(ox + 9.2f, 4.5f), L3_ItemId.Crowbar, "Tool Rack", new Color(0.7f, 0.75f, 0.85f), sprite);
+            CreateHidingSpot("Hide_GarageShelf", parent, new Vector2(ox + 10.6f, 1.8f), "Garage Shelf", sprite);
+            CreateHidingSpot("Hide_LivingRoomShelf", parent, new Vector2(ox + 13.8f, 17.5f), "Living Room Cabinet", sprite);
+            CreateHidingSpot("Hide_KitchenShelf", parent, new Vector2(ox + 3.8f, 14.5f), "Kitchen Shelf", sprite);
 
             // Mom (Patrols Entrance/Dining <-> Kitchen Stove Cooking Window -> MomBackupKey #13)
             Transform momCookSpot = CreateWaypoint("Spot_Mom_Cooking", parent, new Vector2(ox + 2.2f, 12.2f));
@@ -275,10 +275,10 @@ namespace HouseArrest.L3.Editor
 
             // Security Cameras #2 (GF Entrance) & #3 (GF Yard)
             GameObject cam2 = CreateInteractableBox("Camera_2_GF_Entrance", parent, new Vector2(ox + 11.5f, 21.0f), new Vector2(0.65f, 0.65f), new Color(0.95f, 0.95f, 0.3f), sprite, "摄像头#2");
-            cam2.AddComponent<L3_SecurityCamera>().Configure("玄关摄像头", -120f, 40f, 0.85f, 6.2f, 22f);
+            cam2.AddComponent<L3_SecurityCamera>().Configure("Entrance Camera", -120f, 40f, 0.85f, 6.2f, 22f);
 
             GameObject cam3 = CreateInteractableBox("Camera_3_GF_Yard", parent, new Vector2(ox + 22.8f, 5.2f), new Vector2(0.65f, 0.65f), new Color(0.95f, 0.95f, 0.3f), sprite, "摄像头#3");
-            cam3.AddComponent<L3_SecurityCamera>().Configure("后院摄像头", 145f, 35f, 1.05f, 6.0f, 20f);
+            cam3.AddComponent<L3_SecurityCamera>().Configure("Yard Camera", 145f, 35f, 1.05f, 6.0f, 20f);
 
             // Stairs From 1F
             stairTrigger = CreateInteractableBox("Stairs_GF_To_1F", parent, new Vector2(ox + 9.5f, 9.2f), new Vector2(2.2f, 1.5f), new Color(0.55f, 0.42f, 0.25f), sprite, "楼梯\nFrom 1F");

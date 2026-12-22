@@ -211,8 +211,8 @@ MonoBehaviour:
   filledStarTexture: {fileID: 2800000, guid: 4e4dbde99ca3a6943989e16b0060276f, type: 3}
   emptyStarTexture: {fileID: 2800000, guid: 657c34196a03b7c49a301ed4fcb66ae6, type: 3}
   heartTexture: {fileID: 2800000, guid: 124930e51dfd3cd45a6c9ddbc0d201b7, type: 3}
-  levelTitle: "L1 \u5367\u5BA4\u7A81\u56F4"
-  objectiveText: "\u76EE\u6807\uFF1A\u9003\u51FA\u5367\u5BA4"
+  levelTitle: L1 The Bedroom Breakout
+  objectiveText: "Goal: Escape the bedroom"
   titleColor: {r: 1, g: 0.9098039, b: 0.7254902, a: 1}
   referenceScreenHeight: 720
   minScale: 0.8
@@ -248,19 +248,19 @@ MonoBehaviour:
   closeButtonNormalTexture: {fileID: 2800000, guid: 5ec0d1c2bfa64769ab701eaeac80bbb6, type: 3}
   closeButtonPressedTexture: {fileID: 2800000, guid: aaa70ba8c6b246f087316a6dc74e2f20, type: 3}
   recipes:
-  - displayName: "\u7B80\u6613\u5F00\u9501\u5668"
+  - displayName: Lockpick
     ingredients:
     - type: 1
       amount: 1
     result: 2
     resultAmount: 1
-  - displayName: "\u5E8A\u5355\u7EF3\u7D22"
+  - displayName: Bedsheet Rope
     ingredients:
     - type: 14
       amount: 1
     result: 15
     resultAmount: 1
-  - displayName: "\u5F3A\u5316\u64AC\u9501\u5957\u88C5"
+  - displayName: Lockpick Kit
     ingredients:
     - type: 1
       amount: 1
@@ -282,7 +282,7 @@ MonoBehaviour:
   titleSize: {x: 240, y: 44}
   titleFontSize: 23
   titleColor: {r: 0.12156863, g: 0.30588236, b: 0.4745098, a: 1}
-  titleText: "\u5236\u4F5C\u53F0"
+  titleText: Crafting Desk
   recipeStartY: 106
   rowGap: 10
   slotSize: {x: 118, y: 118}
@@ -329,30 +329,3 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::L1GoodStudentEnding
   studyDurationSeconds: 4.5
-  panelTexture: {fileID: 2800000, guid: b25cede7de2bc134196ff61f3a4534c7, type: 3}
-  normalButtonTexture: {fileID: 2800000, guid: 20c0e2ca63bbef74c8904dbc8df42f2a, type: 3}
-  selectedButtonTexture: {fileID: 2800000, guid: 2efb1ef55f8243a4092a633c17016c45, type: 3}
-  endingTitle: "Good Student \xB7 \u597D\u5B66\u751F\u7ED3\u5C40\uFF08\u5360\u4F4D\uFF09"
-  endingDescription: "\u4F60\u6CA1\u6709\u7FFB\u7A97\uFF0C\u4E5F\u6CA1\u6709\u64AC\u9501\u3002\nMom
-    \u67E5\u623F\u65F6\u88AB\u611F\u52A8\uFF0C\u5F53\u573A\u89E3\u9664\u7981\u8DB3\u3002\n\uFF08\u5177\u4F53\u7ED3\u5C40\u753B\u9762\u4E0E\u6F14\u51FA\u7B49\u5F85\u7EC4\u5458\u5B9E\u73B0\uFF09"
-  mainMenuLabel: "\u8FD4\u56DE\u4E3B\u83DC\u5355"
-  exitLabel: "\u9000\u51FA\u6E38\u620F"
-  titleColor: {r: 0.12156863, g: 0.30588236, b: 0.4745098, a: 1}
-  bodyColor: {r: 0.22745098, g: 0.14509805, b: 0.09411765, a: 1}
-  buttonTextColor: {r: 1, g: 0.9098039, b: 0.7254902, a: 1}
-  overlayAlpha: 0.68
-  referenceScreenHeight: 720
-  minScale: 0.8
-  maxScale: 3
-  panelWidth: 620
-  panelHeight: 355
-  titleTop: 24
-  titleFontSize: 28
-  endingBodyTop: 96
-  endingBodyHeight: 120
-  endingBodyFontSize: 18
-  buttonWidth: 180
-  buttonHeight: 46
-  buttonGap: 24
-  buttonBottomMargin: 30
-  buttonFontSize: 20

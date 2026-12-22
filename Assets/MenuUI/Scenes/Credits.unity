@@ -153,8 +153,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -259.5, y: 125.999985}
-  m_SizeDelta: {x: 213, y: 48}
+  m_AnchoredPosition: {x: -285, y: 125.999985}
+  m_SizeDelta: {x: 264, y: 48}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &116358605
 MonoBehaviour:
@@ -189,7 +189,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 1
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "Member 1 \u2013"
+  m_Text: "Weng Mingxiong \u2013"
 --- !u!222 &116358606
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -376,8 +376,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -259.5, y: -21.000015}
-  m_SizeDelta: {x: 213, y: 48}
+  m_AnchoredPosition: {x: -285, y: -21.000015}
+  m_SizeDelta: {x: 264, y: 48}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &310825048
 MonoBehaviour:
@@ -412,7 +412,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 1
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "Member 4 \u2013"
+  m_Text: "Zhai Jiahao \u2013"
 --- !u!222 &310825049
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -606,8 +606,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -259.5, y: 76.999985}
-  m_SizeDelta: {x: 213, y: 48}
+  m_AnchoredPosition: {x: -285, y: 76.999985}
+  m_SizeDelta: {x: 264, y: 48}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &441108494
 MonoBehaviour:
@@ -642,7 +642,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 1
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "Member 2 \u2013"
+  m_Text: "Gong Zichao \u2013"
 --- !u!222 &441108495
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -685,7 +685,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -411, y: -21.000015}
+  m_AnchoredPosition: {x: -462, y: -21.000015}
   m_SizeDelta: {x: 33, y: 33}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &470361047
@@ -1211,8 +1211,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -259.5, y: -70.000015}
-  m_SizeDelta: {x: 213, y: 48}
+  m_AnchoredPosition: {x: -285, y: -70.000015}
+  m_SizeDelta: {x: 264, y: 48}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &757884167
 MonoBehaviour:
@@ -1247,7 +1247,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 1
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "Member 5 \u2013"
+  m_Text: "Zhou Ziheng \u2013"
 --- !u!222 &757884168
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -1369,7 +1369,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 180, y: 27.999985}
+  m_AnchoredPosition: {x: 186.5, y: 27.999985}
   m_SizeDelta: {x: 657, y: 48}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &966591293
@@ -1643,7 +1643,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 180, y: 76.999985}
+  m_AnchoredPosition: {x: 186.5, y: 76.999985}
   m_SizeDelta: {x: 657, y: 48}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1055570921
@@ -1722,7 +1722,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -411, y: 76.999985}
+  m_AnchoredPosition: {x: -462, y: 76.999985}
   m_SizeDelta: {x: 33, y: 33}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1089900012
@@ -1873,7 +1873,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -411, y: -70.000015}
+  m_AnchoredPosition: {x: -462, y: -70.000015}
   m_SizeDelta: {x: 33, y: 33}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1124963019
@@ -2017,7 +2017,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 180, y: 125.999985}
+  m_AnchoredPosition: {x: 186.5, y: 125.999985}
   m_SizeDelta: {x: 657, y: 48}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1268749479
@@ -2188,7 +2188,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 180, y: -21}
+  m_AnchoredPosition: {x: 186.5, y: -21}
   m_SizeDelta: {x: 657, y: 48}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1506940115
@@ -2342,7 +2342,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 180, y: -70.000015}
+  m_AnchoredPosition: {x: 186.5, y: -70.000015}
   m_SizeDelta: {x: 657, y: 48}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1606324686
@@ -2654,7 +2654,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -411, y: 125.999985}
+  m_AnchoredPosition: {x: -462, y: 125.999985}
   m_SizeDelta: {x: 33, y: 33}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1866650857
@@ -2823,8 +2823,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -259.5, y: 27.999985}
-  m_SizeDelta: {x: 213, y: 48}
+  m_AnchoredPosition: {x: -285, y: 27.999985}
+  m_SizeDelta: {x: 264, y: 48}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2002214210
 MonoBehaviour:
@@ -2859,7 +2859,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 1
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "Member 3 \u2013"
+  m_Text: "Ch'ng Xin Yuan \u2013"
 --- !u!222 &2002214211
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -2974,7 +2974,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -411, y: 27.999985}
+  m_AnchoredPosition: {x: -462, y: 27.999985}
   m_SizeDelta: {x: 33, y: 33}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2129016979

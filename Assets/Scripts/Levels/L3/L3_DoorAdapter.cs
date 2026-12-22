@@ -70,12 +70,12 @@ namespace HouseArrest.L3
 
         public string GetPromptText(L3_CoreBridge bridge)
         {
-            if (doorController == null) return "[E] 门";
+            if (doorController == null) return "[E] Door";
             if (doorController.isLocked)
             {
                 return string.IsNullOrEmpty(doorController.requiredItem)
-                    ? "[E] 门已上锁"
-                    : $"[E] 门已上锁（需要：{doorController.requiredItem}）";
+                    ? "[E] Door locked"
+                    : $"[E] Locked (needs {doorController.requiredItem})";
             }
             if (requiresReinforcedLock)
             {
@@ -83,24 +83,24 @@ namespace HouseArrest.L3
                 if (doge != null && doge.HasPendingItem && bridge != null && !bridge.HasItem(L3_ItemId.ReinforcedLockpickKit))
                     return doge.PendingItemPrompt;
                 if (acceptsYardKey && bridge != null && bridge.HasItem(L3_ItemId.PremiumSausage) && !bridge.GetFlag(L3_Constants.FlagDogeBribed))
-                    return "[E] 在门边递出【高级香肠】，让 Doge 叼来【后院钥匙】";
+                    return "[E] Trade Sausage for Yard Key";
                 if (acceptsYardKey && bridge != null && bridge.HasItem(L3_ItemId.YardKey))
-                    return "[E] 用 Doge 叼来的【后院钥匙】打开后院门";
+                    return "[E] Unlock with Yard Key";
                 if (bridge != null && bridge.HasItem(L3_ItemId.ReinforcedLockpickKit))
-                    return "[E] 用【强化撬锁套装】撬开强化门锁";
+                    return "[E] Unlock with Lockpick Kit";
                 return acceptsYardKey
-                    ? "[E] 后院门已上强化锁（需【强化撬锁套装】，或在门边喂 Doge【高级香肠】换取【后院钥匙】）"
-                    : "[E] 门已上强化锁（仅限【强化撬锁套装】开启，螺丝刀需先在书桌与衣架合成）";
+                    ? "[E] Locked (Lockpick Kit or Yard Key)"
+                    : "[E] Locked (needs Lockpick Kit)";
             }
             if (doorController.needsLockpick)
             {
                 if (bridge != null && bridge.HasItem(L3_ItemId.BasicLockpick))
-                    return "[E] 用【简易撬锁器】开锁并开门（消耗1个）";
+                    return "[E] Unlock with Lockpick";
                 if (bridge != null && bridge.CanUseFreeBasicLockTrait())
-                    return "[E] 发动【小捣蛋】特性免道具开锁并开门";
-                return "[E] 门已上锁（需【简易撬锁器】，用衣架在书桌制作台合成）";
+                    return "[E] Use Lock Trick";
+                return "[E] Locked (needs Lockpick)";
             }
-            return doorController.isOpen ? "[E] 关门" : "[E] 开门";
+            return doorController.isOpen ? "[E] Close door" : "[E] Open door";
         }
 
         public bool CanInteract(L3_CoreBridge bridge) => doorController != null && !_fixedOpenPassage;
@@ -111,8 +111,8 @@ namespace HouseArrest.L3
             if (doorController.isLocked)
             {
                 bridge?.Notify(string.IsNullOrEmpty(doorController.requiredItem)
-                    ? "这扇门已上锁。"
-                    : $"这扇门已上锁，需要道具：{doorController.requiredItem}");
+                    ? "This door is locked."
+                    : $"This door is locked. Requires: {doorController.requiredItem}");
                 return;
             }
 
@@ -134,20 +134,20 @@ namespace HouseArrest.L3
                     bridge.ConsumeItem(L3_ItemId.YardKey);
                     requiresReinforcedLock = false;
                     bridge.SetFlag(L3_Constants.FlagYardDoorPried, true);
-                    bridge.Notify("用 Doge 叼来的【后院钥匙】打开了后院门！");
+                    bridge.Notify("Back door unlocked with the Yard Key!");
                 }
                 else if (bridge != null && bridge.HasItem(L3_ItemId.ReinforcedLockpickKit))
                 {
                     bridge.ConsumeItem(L3_ItemId.ReinforcedLockpickKit);
                     requiresReinforcedLock = false;
                     if (acceptsYardKey) bridge.SetFlag(L3_Constants.FlagYardDoorPried, true);
-                    bridge.Notify("用【强化撬锁套装】撬开了强化门锁！");
+                    bridge.Notify("Reinforced lock opened with the Lockpick Kit!");
                 }
                 else
                 {
                     bridge?.Notify(acceptsYardKey
-                        ? "后院门装有【强化锁】！需要【强化撬锁套装】（衣架+螺丝刀合成），或在门边用【高级香肠】让 Doge 叼来【后院钥匙】。"
-                        : "这扇门装有【强化锁】！只能用【强化撬锁套装】（书桌用衣架+螺丝刀合成）开启。");
+                        ? "Reinforced lock! Use a Lockpick Kit, or give Doge a Premium Sausage."
+                        : "Reinforced lock! Craft a Lockpick Kit: Hanger + Screwdriver.");
                     return;
                 }
             }
@@ -158,7 +158,7 @@ namespace HouseArrest.L3
                 {
                     bridge.ConsumeItem(L3_ItemId.BasicLockpick);
                     doorController.needsLockpick = false;
-                    bridge.Notify("用【简易撬锁器】打开了门锁！以后这扇门可自由开关。");
+                    bridge.Notify("Door unlocked with the Lockpick! It stays unlocked.");
                 }
                 else if (bridge != null && bridge.ConsumeFreeBasicLockTrait())
                 {
@@ -166,7 +166,7 @@ namespace HouseArrest.L3
                 }
                 else
                 {
-                    bridge?.Notify("这扇门已上锁！需要【简易撬锁器】（在卧室衣柜拿衣架，到书桌制作台合成）。");
+                    bridge?.Notify("Locked! Get a Hanger from a wardrobe and craft a Lockpick at the desk.");
                     return;
                 }
             }
@@ -188,7 +188,7 @@ namespace HouseArrest.L3
                     playerBounds.extents = new Vector3(playerBounds.extents.x, playerBounds.extents.y, 1f);
                     if (doorway.Intersects(playerBounds))
                     {
-                        bridge?.Notify("请先走出门框再关门。");
+                        bridge?.Notify("Step out of the doorway first.");
                         return;
                     }
                 }

@@ -9,7 +9,7 @@ namespace HouseArrest.L3
     [RequireComponent(typeof(Collider2D))]
     public class L3_CollectibleInteractable : MonoBehaviour, IL3_Interactable, IResumePart
     {
-        [SerializeField] private string displayName = "课本收集品";
+        [SerializeField] private string displayName = "Textbook";
         [SerializeField] private SearchItemType collectibleType = SearchItemType.Textbook;
 
         private bool _collected;
@@ -40,7 +40,7 @@ namespace HouseArrest.L3
         public string GetPromptText(L3_CoreBridge bridge)
         {
             int cur = CollectibleTracker.Count(collectibleType);
-            return $"[E] 收集【{displayName}】（不占背包 · 当前 {cur}/3）";
+            return $"[E] Collect {displayName} ({cur}/3)";
         }
 
         public bool CanInteract(L3_CoreBridge bridge) => !_collected && bridge != null && !bridge.IsLevelCleared;
@@ -51,7 +51,7 @@ namespace HouseArrest.L3
             _collected = true;
             CollectibleTracker.Add(collectibleType, 1);
             int cur = CollectibleTracker.Count(collectibleType);
-            bridge.Notify($"收集了【{displayName}】（{cur}/3，不占背包，计入通关星级）！");
+            bridge.Notify($"Collected {displayName} ({cur}/3)! Counts toward your stars.");
             gameObject.SetActive(false);
         }
     }

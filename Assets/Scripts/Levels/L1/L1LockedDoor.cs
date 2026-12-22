@@ -35,14 +35,14 @@ public sealed class L1LockedDoor : MonoBehaviour, IResumePart
     /// <summary>HUD interaction-prompt action text, mirroring TryOpen() conditions.</summary>
     public string GetHudAction()
     {
-        if (isOpen) return completeLevelWhenOpen ? "离开卧室" : "门已经打开了";
-        if (GameTestMode.AllConditionsTrue) return "开门";
+        if (isOpen) return completeLevelWhenOpen ? "Leave bedroom" : "Door is open";
+        if (GameTestMode.AllConditionsTrue) return "Open door";
         var bag = inventory != null ? inventory : PlayerBackpack.Instance;
         // Match L2: the prompt shows the action ("撬锁"); missing-tool feedback is a HUD notification.
-        if (bag != null && bag.HasLockpick) return "撬锁";
+        if (bag != null && bag.HasLockpick) return "Pick lock";
         if (CharacterRules.HasPranksterTrait && !alexFreeLockUsed && alexFreeBasicLocks > 0)
-            return "淘气：免道具开门（1/1）";
-        return "撬锁";
+            return "Use Lock Trick";
+        return "Pick lock";
     }
 
     private void Awake()
@@ -93,13 +93,13 @@ public sealed class L1LockedDoor : MonoBehaviour, IResumePart
                 return;
             }
 
-            inventory?.ShowMessage("门已经打开了。");
+            inventory?.ShowMessage("The door is already open.");
             return;
         }
 
         if (GameTestMode.AllConditionsTrue)
         {
-            OpenDoor("测试模式：无视条件打开了门。");
+            OpenDoor("Test mode: door opened.");
             return;
         }
 
@@ -108,16 +108,16 @@ public sealed class L1LockedDoor : MonoBehaviour, IResumePart
             if (CharacterRules.HasPranksterTrait && !alexFreeLockUsed && alexFreeBasicLocks > 0)
             {
                 alexFreeLockUsed = true;
-                OpenDoor("淘气：免道具打开了基础锁。");
+                OpenDoor("Lock Trick used: basic lock opened for free! (0 left)");
                 return;
             }
 
-            inventory?.ShowMessage("门锁着，需要简易开锁器（用衣架合成）。");
+            inventory?.ShowMessage("Door locked. Craft a Lockpick from a Hanger.");
             return;
         }
 
         inventory.ConsumeLockpick();
-        OpenDoor("用简易开锁器打开了门，开锁器用掉了。");
+        OpenDoor("Door unlocked! The Lockpick was used up.");
     }
 
     private void OpenDoor(string message)

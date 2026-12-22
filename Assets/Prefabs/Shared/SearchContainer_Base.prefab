@@ -44,7 +44,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ac4aa1f375de914418e03a2a21de60c8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SearchContainer
-  containerName: "\u5BB9\u5668"
+  containerName: Container
   slots: 00000000000000000000000000000000
   initializeWithHangers: 0
   interactPoint: {fileID: 0}

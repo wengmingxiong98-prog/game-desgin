@@ -135,7 +135,7 @@ namespace HouseArrest.L3
             if (isFinalCapture)
             {
                 _hasFailed = true;
-                _failReason = string.IsNullOrEmpty(reason) ? "被父母抓到了" : reason;
+                _failReason = string.IsNullOrEmpty(reason) ? "Caught by your parents" : reason;
                 _isPaused = false;
                 Time.timeScale = 0f;
                 SearchUIState.InteractionBlocked = true;

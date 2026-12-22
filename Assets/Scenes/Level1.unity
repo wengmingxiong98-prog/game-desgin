@@ -5651,7 +5651,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ac4aa1f375de914418e03a2a21de60c8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SearchContainer
-  containerName: "\u8863\u67DC"
+  containerName: Wardrobe
   slots: 01000000010000000100000001000000
   initializeWithHangers: 1
   interactPoint: {fileID: 0}
@@ -6943,18 +6943,6 @@ PrefabInstance:
     - target: {fileID: 3257919625765081630, guid: 2466765932a1a744880aed0baa390516, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3412350733888494723, guid: 2466765932a1a744880aed0baa390516, type: 3}
-      propertyPath: titleColor.b
-      value: 0.18431373
-      objectReference: {fileID: 0}
-    - target: {fileID: 3412350733888494723, guid: 2466765932a1a744880aed0baa390516, type: 3}
-      propertyPath: titleColor.g
-      value: 0.32156864
-      objectReference: {fileID: 0}
-    - target: {fileID: 3412350733888494723, guid: 2466765932a1a744880aed0baa390516, type: 3}
-      propertyPath: titleColor.r
-      value: 0.5411765
       objectReference: {fileID: 0}
     - target: {fileID: 4225774418452173465, guid: 2466765932a1a744880aed0baa390516, type: 3}
       propertyPath: titleColor.b

@@ -39,6 +39,8 @@ namespace HouseArrest.HUDUI
 
         private void Update()
         {
+            // Editor only: players must not get the layout tuner in an exported build.
+            if (!Application.isEditor) return;
             var keyboard = Keyboard.current;
             if (keyboard == null) return;
 
@@ -266,12 +268,12 @@ namespace HouseArrest.HUDUI
             string position = element != null ? element.position.ToString("0.###") : "-";
             string scale = element != null ? element.scale.ToString("0.###") : "-";
             GUI.Label(new Rect(rect.x + 12f * s, rect.y + 8f * s, rect.width - 24f * s, 26f * s),
-                $"HUD 调整模式  [{selectedIndex + 1}/{elements.Length}]  {label}", overlayStyle);
+                $"HUD Layout Mode  [{selectedIndex + 1}/{elements.Length}]  {label}", overlayStyle);
             GUI.Label(new Rect(rect.x + 12f * s, rect.y + 36f * s, rect.width - 24f * s, 22f * s),
                 $"Position {position}    Scale {scale}    Placeholder {(placeholderActive ? "ON" : "OFF")}", smallStyle);
             GUI.Label(new Rect(rect.x + 12f * s, rect.y + 60f * s, rect.width - 24f * s, 62f * s),
-                "Tab/Shift+Tab 切换元素 | 方向键移动 1px（Shift 10px）| - / = 缩放 0.05（Shift 0.25）\n" +
-                "P 切换 xxxxxxxx 占位文字 | S 保存到 HUD.prefab | F2 退出调整", smallStyle);
+                "Tab/Shift+Tab: element | Arrows: move 1px (Shift 10px) | - / =: scale 0.05 (Shift 0.25)\n" +
+                "P: placeholder text | S: save to HUD.prefab | F2: exit", smallStyle);
         }
 
         private void DrawSelectionOutline(HUDLayout.Element element)
