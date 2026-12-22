@@ -11,7 +11,7 @@ using UnityEngine.SceneManagement;
 public sealed class L2LevelCompletePanel : MonoBehaviour
 {
     public static bool Completed { get; private set; }
-    /// <summary>Set time for L2 (05:00); the HUD countdown counts down from it and timeout restarts L2.</summary>
+    /// <summary>Set time for L2 (05:00); the HUD countdown counts down from it and timeout opens Miss the Party.</summary>
     public static float TimeTargetSeconds { get; private set; } = LevelRatingRules.L2SetTimeSeconds;
     public static float EscapeSeconds => seconds;
     static string route; static float seconds; static int collectibles; static int captures;
