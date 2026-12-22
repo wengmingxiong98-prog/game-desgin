@@ -95,6 +95,32 @@ public sealed class ExitSave : MonoBehaviour
     bool ready;
     static string FileName => Path.Combine(Application.isBatchMode ? Application.dataPath + "/../Temp" : Application.persistentDataPath,
         Application.isBatchMode ? "resume-test.json" : "resume.json");
+    // Browsers can lose files written just before a page reload. PlayerPrefs.Save is what already keeps
+    // the volume settings across reloads, so the Web build stores the resume data there as well.
+    const string WebKey = "HouseArrest.Resume";
+
+    static string LoadText()
+    {
+#if UNITY_WEBGL && !UNITY_EDITOR
+        return PlayerPrefs.GetString(WebKey, null);
+#else
+        return File.Exists(FileName) ? File.ReadAllText(FileName) : null;
+#endif
+    }
+
+    static void StoreText(string json)
+    {
+#if UNITY_WEBGL && !UNITY_EDITOR
+        PlayerPrefs.SetString(WebKey, json);
+        PlayerPrefs.Save();
+#else
+        string temp = FileName + ".tmp";
+        File.WriteAllText(temp, json);
+        if (File.Exists(FileName)) File.Replace(temp, FileName, null);
+        else File.Move(temp, FileName);
+#endif
+    }
+
     static bool IsLevel(string name) => name == "Level1" || name == "L2_House" || name == "L3_Countermeasures";
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -141,8 +167,9 @@ public sealed class ExitSave : MonoBehaviour
     {
         try
         {
-            if (!File.Exists(FileName)) return null;
-            var s = JsonUtility.FromJson<Snapshot>(File.ReadAllText(FileName));
+            string json = LoadText();
+            if (string.IsNullOrEmpty(json)) return null;
+            var s = JsonUtility.FromJson<Snapshot>(json);
             if (s == null || s.version != 1 || !IsLevel(s.scene) || s.parts == null || s.completedLevel < 0 || s.completedLevel > 3 || (s.completedLevel == 0 && s.parts.Count == 0)) return null;
             foreach (var r in s.parts)
                 if (r == null || string.IsNullOrEmpty(r.id) || r.names == null || r.values == null || r.names.Count != r.values.Count) return null;
@@ -155,7 +182,12 @@ public sealed class ExitSave : MonoBehaviour
     public static void Clear()
     {
         pending = null;
+#if UNITY_WEBGL && !UNITY_EDITOR
+        PlayerPrefs.DeleteKey(WebKey);
+        PlayerPrefs.Save();
+#else
         if (File.Exists(FileName)) File.Delete(FileName);
+#endif
     }
 
     public static bool Continue(CharacterData[] characters)
@@ -307,10 +339,7 @@ public sealed class ExitSave : MonoBehaviour
 
     static void Persist(Snapshot s)
     {
-        string temp = FileName + ".tmp";
-        File.WriteAllText(temp, JsonUtility.ToJson(s));
-        if (File.Exists(FileName)) File.Replace(temp, FileName, null);
-        else File.Move(temp, FileName);
+        StoreText(JsonUtility.ToJson(s));
         Debug.Log("[Continue] Saved " + s.scene + " completed=" + s.completedLevel);
     }
 

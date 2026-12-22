@@ -6,13 +6,14 @@ using UnityEngine.UI;
 
 namespace HouseArrest.MenuUI
 {
-    /// <summary>Menu-owned confirmation dialog. Only explicit EXIT terminates the game.</summary>
+    /// <summary>Menu-owned confirmation dialog. Only explicit EXIT terminates the game.
+    /// A web page cannot close its own tab, so the Web build shows a goodbye screen instead.</summary>
     public sealed class ExitConfirmation : MonoBehaviour
     {
-        private GameObject overlay;
+        private GameObject overlay, question, goodbye;
         private CanvasGroup menuGroup;
         private GameObject returnFocus;
-        private Button exitButton, cancelButton;
+        private Button exitButton, cancelButton, backButton;
         private RawImage exitArt, cancelArt;
         private Texture normal, selected;
         private MainMenuController menu;
@@ -52,13 +53,8 @@ namespace HouseArrest.MenuUI
             dimRect.anchorMin = Vector2.zero; dimRect.anchorMax = Vector2.one;
             dimRect.offsetMin = dimRect.offsetMax = Vector2.zero;
             dim.GetComponent<Image>().color = new Color(0, 0, 0, .72f);
-            var panel = Rect("Dialog Layout", dim.transform, 0, 0, 836, 470.5f);
-            panel.anchorMin = panel.anchorMax = panel.pivot = new Vector2(.5f,.5f);
-            panel.anchoredPosition = Vector2.zero;
-            panel.localScale = new Vector3(design.localScale.x * .8f, design.localScale.y * .8f, 1);
-            Art("Cream Frame", panel, Resources.Load<Texture2D>("MenuUIExit/popup_panel"), 108, 112, 620, 315);
-            var banner = Art("Exit Banner", panel, Resources.Load<Texture2D>("MenuUIExit/banner_frame"), 183, 72, 470, 105);
-            banner.uvRect = new Rect(45f/2172, 124f/724, 2080f/2172, 490f/724);
+            var panel = Panel("Dialog Layout", dim.transform, design.localScale);
+            question = panel.gameObject;
             Label("Title", panel, font, "EXIT GAME", 300, 92, 300, 60, 32, Cream);
             // Reuse the menu's supplied exit icon without introducing a second icon style.
             var source = returnFocus.transform.Find("Icon").GetComponent<RawImage>();
@@ -71,21 +67,52 @@ namespace HouseArrest.MenuUI
             cancelButton.onClick.AddListener(() => { MenuClickAudio.Play(); Close(); });
             exitButton.navigation = new Navigation { mode=Navigation.Mode.Explicit, selectOnRight=cancelButton, selectOnLeft=cancelButton };
             cancelButton.navigation = new Navigation { mode=Navigation.Mode.Explicit, selectOnRight=exitButton, selectOnLeft=exitButton };
+            BuildGoodbye(dim.transform, design.localScale, font);
             overlay.SetActive(false);
             IsInitialized = true;
+        }
+
+        private void BuildGoodbye(Transform parent, Vector3 scale, Font font)
+        {
+            var ink = new Color32(55, 26, 12, 255);
+            var panel = Panel("Goodbye Layout", parent, scale);
+            goodbye = panel.gameObject;
+            Label("Title", panel, font, "GOODBYE", 268, 92, 300, 60, 32, Cream);
+            Label("Thanks", panel, font, "Thanks for playing!", 150, 188, 536, 44, 28, ink);
+            Label("Hint", panel, font, "You can close this tab now.", 150, 232, 536, 36, 20, ink);
+            var art = Art("BACK TO MENU", panel, selected, 278, 288, 280, 73);
+            art.uvRect = SelectedUV; art.raycastTarget = true;
+            Label("Label", art.transform, font, "BACK TO MENU", 0, 0, 280, 73, 24, Cream);
+            backButton = art.gameObject.AddComponent<Button>();
+            backButton.targetGraphic = art; backButton.transition = Selectable.Transition.None;
+            backButton.navigation = new Navigation { mode = Navigation.Mode.None };
+            backButton.onClick.AddListener(() => { MenuClickAudio.Play(); Close(); });
+            goodbye.SetActive(false);
+        }
+
+        private void ShowGoodbye()
+        {
+            isExiting = false;
+            question.SetActive(false); goodbye.SetActive(true);
+#if !UNITY_EDITOR
+            Screen.fullScreen = false;   // makes the browser tab reachable again
+#endif
+            EventSystem.current.SetSelectedGameObject(backButton.gameObject);
         }
 
         private void Update()
         {
             if (menu != null && menu.IsLoading) return;
             if (Keyboard.current == null || !Keyboard.current.escapeKey.wasPressedThisFrame) return;
-            if (IsOpen) ConfirmExit(); else Open();
+            if (goodbye != null && goodbye.activeInHierarchy) { MenuClickAudio.Play(); Close(); }
+            else if (IsOpen) ConfirmExit(); else Open();
         }
 
         public void Open()
         {
             if (overlay == null || IsOpen) return;
             menuGroup.interactable = false; menuGroup.blocksRaycasts = false;
+            question.SetActive(true); goodbye.SetActive(false);
             overlay.SetActive(true); overlay.transform.SetAsLastSibling();
             EventSystem.current.SetSelectedGameObject(null);
             exitArt.texture = cancelArt.texture = normal;
@@ -115,7 +142,7 @@ namespace HouseArrest.MenuUI
 
         private void ConfirmExit()
         {
-            if (!IsOpen || isExiting) return;
+            if (!IsOpen || isExiting || goodbye.activeSelf) return;
             isExiting = true;
             StartCoroutine(QuitAfterClick(MenuClickAudio.Play()));
         }
@@ -123,9 +150,12 @@ namespace HouseArrest.MenuUI
         private IEnumerator QuitAfterClick(float duration)
         {
             yield return new WaitForSecondsRealtime(duration);
-            Application.Quit();
-#if UNITY_EDITOR
+#if UNITY_WEBGL
+            ShowGoodbye();   // Application.Quit would only freeze the page
+#elif UNITY_EDITOR
             UnityEditor.EditorApplication.isPlaying = false;
+#else
+            Application.Quit();
 #endif
         }
 
@@ -138,6 +168,19 @@ namespace HouseArrest.MenuUI
             art.gameObject.AddComponent<ExitDialogChoice>().Initialize(this, exit);
             Label("Label", art.transform, font, name, 0, 0, 240, 73, 24, Cream);
             return button;
+        }
+
+        /// <summary>Centred cream panel with the title banner, shared by both dialogs.</summary>
+        private static RectTransform Panel(string name, Transform parent, Vector3 scale)
+        {
+            var panel = Rect(name, parent, 0, 0, 836, 470.5f);
+            panel.anchorMin = panel.anchorMax = panel.pivot = new Vector2(.5f, .5f);
+            panel.anchoredPosition = Vector2.zero;
+            panel.localScale = new Vector3(scale.x * .8f, scale.y * .8f, 1);
+            Art("Cream Frame", panel, Resources.Load<Texture2D>("MenuUIExit/popup_panel"), 108, 112, 620, 315);
+            var banner = Art("Exit Banner", panel, Resources.Load<Texture2D>("MenuUIExit/banner_frame"), 183, 72, 470, 105);
+            banner.uvRect = new Rect(45f/2172, 124f/724, 2080f/2172, 490f/724);
+            return panel;
         }
 
         private static RectTransform Rect(string name, Transform parent, float x, float y, float w, float h)

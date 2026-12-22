@@ -21,6 +21,7 @@ public sealed class L1HUD : MonoBehaviour
     private AlexMovement player;
     private L1LockedDoor lockedDoor;
     private bool timedOut;
+    private InteractablePromptEffect promptTarget;
 
     private void Awake()
     {
@@ -36,12 +37,18 @@ public sealed class L1HUD : MonoBehaviour
     private void OnEnable()
     {
         SearchUIState.LevelPromptKey = GetWorldPromptKey;
+        SearchUIState.PickupAllowed = IsPromptTarget;
     }
 
     private void OnDisable()
     {
         if (SearchUIState.LevelPromptKey == GetWorldPromptKey) SearchUIState.LevelPromptKey = null;
+        if (SearchUIState.PickupAllowed == IsPromptTarget) SearchUIState.PickupAllowed = null;
     }
+
+    // E must act on what the centre prompt names, e.g. the door and not a textbook lying next to it.
+    private bool IsPromptTarget(Component pickup) =>
+        promptTarget == null || promptTarget.GetComponentInParent<CollectibleInteractable>() == pickup;
 
     private void Update()
     {
@@ -79,6 +86,7 @@ public sealed class L1HUD : MonoBehaviour
 
         string action = null;
         string key = "E";
+        promptTarget = null;
         if (!SearchUIState.HasOpenModal && !SearchUIState.InteractionBlocked && !L1LevelCompletePanel.Completed &&
             TryGetPlayer(out var movement))
         {
@@ -161,6 +169,7 @@ public sealed class L1HUD : MonoBehaviour
             float d = ((Vector2)fx.WorldRangePosition - p).sqrMagnitude;
             if (d < bestSq) { bestSq = d; best = fx; }
         }
+        promptTarget = best;
         if (best == null) return;
 
         var sc = best.GetComponentInParent<SearchContainer>();

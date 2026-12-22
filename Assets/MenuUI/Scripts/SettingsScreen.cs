@@ -239,6 +239,10 @@ namespace HouseArrest.MenuUI
 
         private void LateUpdate() => FitReferenceLayout();
 
+#if UNITY_WEBGL && !UNITY_EDITOR
+        private bool shownFullscreen;
+#endif
+
         private void FitReferenceLayout()
         {
             if (viewportLayout == null) return;
@@ -251,6 +255,9 @@ namespace HouseArrest.MenuUI
         private void Update()
         {
             if (!Application.IsPlaying(gameObject)) return;
+#if UNITY_WEBGL && !UNITY_EDITOR
+            if (Screen.fullScreen != shownFullscreen) RefreshDisplayChoice(shownFullscreen = Screen.fullScreen);
+#endif
 #if ENABLE_INPUT_SYSTEM
             if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) Return();
 #elif ENABLE_LEGACY_INPUT_MANAGER
@@ -394,7 +401,15 @@ namespace HouseArrest.MenuUI
             removeBindings.Add(() => { if (button != null) button.onClick.RemoveListener(Apply); });
             var trigger = image.gameObject.AddComponent<EventTrigger>();
             removeBindings.Add(() => { if (trigger != null) Destroy(trigger); });
-            AddPointerHandler(trigger, EventTriggerType.PointerDown, () => SetBlueState(image, true));
+            AddPointerHandler(trigger, EventTriggerType.PointerDown, () =>
+            {
+                SetBlueState(image, true);
+#if UNITY_WEBGL && !UNITY_EDITOR
+                // A browser only changes fullscreen inside an input event. Asking on press lets the
+                // release of the same click carry it out; asking on click would wait for the next one.
+                Screen.fullScreen = fullscreen;
+#endif
+            });
             AddPointerHandler(trigger, EventTriggerType.PointerUp, () => RefreshDisplayChoice(FullscreenPreference.Read()));
             AddPointerHandler(trigger, EventTriggerType.PointerExit, () => RefreshDisplayChoice(FullscreenPreference.Read()));
         }

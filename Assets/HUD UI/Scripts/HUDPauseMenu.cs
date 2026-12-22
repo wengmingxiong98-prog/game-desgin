@@ -139,11 +139,19 @@ namespace HouseArrest.HUDUI
 #endif
         }
 
+        /// <summary>A results or Game Over screen is showing, so Pause must not open behind it.</summary>
+        private bool LevelFinished => gameObject.scene.name switch
+        {
+            "Level1" => L1LevelCompletePanel.Completed,
+            "L2_House" => L2LevelCompletePanel.Completed,
+            _ => false
+        } || (LevelHUDBridge.Instance != null && LevelHUDBridge.Instance.IsGameOver);
+
         public void Toggle()
         {
             if (!Application.IsPlaying(gameObject) || settingsBusy || settingsScene.IsValid()) return;
             if (ownsPause) Resume();
-            else if (hud.CanOpenPause && !SearchUIState.HasOpenModal) Open();
+            else if (hud.CanOpenPause && !SearchUIState.HasOpenModal && !LevelFinished) Open();
         }
 
         private void Open()

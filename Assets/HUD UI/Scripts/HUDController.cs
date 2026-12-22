@@ -107,7 +107,32 @@ namespace HouseArrest.HUDUI
             if (levelBadge != null) levelBadge.text = match.Success ? match.Groups[1].Value.ToUpperInvariant() : "—";
             if (levelName != null) levelName.text = levelBadge != null && match.Success ? match.Groups[2].Value : CurrentLevelName;
         }
-        public void UpdateObjective(string text){if(objective!=null)objective.text=string.IsNullOrEmpty(text)?"":"Objective: "+text;}
+        public void UpdateObjective(string text)
+        {
+            if(objective==null)return;
+            objective.text=string.IsNullOrEmpty(text)?"":"Objective: "+text;
+            if(Application.isPlaying)FitObjectiveBacking();
+        }
+        private RectTransform objectiveBacking;
+        /// <summary>Dark strip behind the objective, so the pale text stays readable over pale walls.</summary>
+        private void FitObjectiveBacking()
+        {
+            var label=objective.rectTransform;
+            if(objectiveBacking==null)
+            {
+                var strip=new GameObject("Objective Backing",typeof(RectTransform),typeof(Image),typeof(LayoutElement));
+                objectiveBacking=(RectTransform)strip.transform;
+                objectiveBacking.SetParent(label.parent,false);
+                objectiveBacking.SetSiblingIndex(label.GetSiblingIndex());
+                objectiveBacking.pivot=new Vector2(0,.5f);
+                strip.GetComponent<LayoutElement>().ignoreLayout=true;
+                var image=strip.GetComponent<Image>();
+                image.color=new Color32(58,32,44,215);image.raycastTarget=false;
+            }
+            objectiveBacking.gameObject.SetActive(objective.text.Length>0);
+            objectiveBacking.localPosition=label.localPosition+new Vector3(label.rect.xMin-6,label.rect.center.y,0);
+            objectiveBacking.sizeDelta=new Vector2(Mathf.Min(objective.preferredWidth,label.rect.width)+14,30);
+        }
         public void ToggleObjectivePanel(){uiClickRequested.Invoke();SetObjectiveExpanded(!expanded);}
         public void SetObjectiveExpanded(bool value)
         {

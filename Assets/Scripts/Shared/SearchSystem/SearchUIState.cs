@@ -16,6 +16,8 @@ public static class SearchUIState
     // A level with its own target selection can supply the exact key for each world prompt.
     public static System.Func<InteractablePromptEffect, string> LevelPromptKey { get; set; }
     public static System.Func<bool> LevelModalOpen { get; set; }
+    // A level can hold back a pickup while its prompt is showing a different target.
+    public static System.Func<Component, bool> PickupAllowed { get; set; }
     public static bool HasOpenModal => SearchContainerUI.IsOpen || CraftingUI.IsOpen ||
         LevelModalOpen?.Invoke() == true;
 
@@ -52,6 +54,7 @@ public static class SearchUIState
         InteractionScope = null;
         LevelPromptKey = null;
         LevelModalOpen = null;
+        PickupAllowed = null;
         LastInteractionFrame = -1;
         LastModalEscapeFrame = -1;
     }

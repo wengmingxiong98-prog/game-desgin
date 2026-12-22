@@ -73,6 +73,7 @@ public sealed class CollectibleInteractable : MonoBehaviour, IResumePart
         Vector3 focus = FocusPosition;
         Vector2 delta = (Vector2)player.transform.position - (Vector2)focus;
         if (delta.sqrMagnitude > interactRange * interactRange) return;
+        if (SearchUIState.PickupAllowed?.Invoke(this) == false) return;
 
         var backpack = player.GetComponent<PlayerBackpack>();
         if (addToBackpack && backpack == null) return;
