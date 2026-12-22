@@ -182,9 +182,7 @@ namespace HouseArrest.L3
                 {
                     if (pickup != null) pickup.RespawnIfConfiscated(coreBridge);
                 }
-                CollectibleTracker.ResetAll();
-                foreach (var col in FindObjectsByType<L3_CollectibleInteractable>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-                    col?.ResetForNewRun();
+                // Textbooks are not confiscated: the count is kept and collected books stay collected.
 
                 foreach (var cab in FindObjectsByType<L3_KitchenCabinet>(FindObjectsInactive.Include, FindObjectsSortMode.None))
                     cab?.RespawnRewardIfConfiscated(coreBridge);

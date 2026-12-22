@@ -10,23 +10,28 @@ namespace HouseArrest.HUDUI
         private const string ScenePath = "Assets/HUD UI/Scenes/MissTheParty.unity";
         private bool navigating;
 
-        private static bool nextIsLevel2Timeout;
-        private bool level2Timeout;
+        // Scene to replay when Level 1 or Level 2 runs out of time; null for the normal Level 3 ending.
+        private static string nextTimeoutLevel;
+        private string timeoutLevel;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetContext() => nextIsLevel2Timeout = false;
+        private static void ResetContext() => nextTimeoutLevel = null;
 
-        public static void OpenLevel2Timeout()
+        public static void OpenLevel1Timeout() => OpenTimeout("Level1");
+
+        public static void OpenLevel2Timeout() => OpenTimeout("L2_House");
+
+        private static void OpenTimeout(string level)
         {
-            nextIsLevel2Timeout = true;
+            nextTimeoutLevel = level;
             OpenScene(ScenePath);
         }
 
         private void Awake()
         {
-            level2Timeout = nextIsLevel2Timeout && gameObject.scene.path == ScenePath;
-            nextIsLevel2Timeout = false;
-            if (!level2Timeout) return;
+            timeoutLevel = gameObject.scene.path == ScenePath ? nextTimeoutLevel : null;
+            nextTimeoutLevel = null;
+            if (timeoutLevel == null) return;
 
             // The shared ending normally assumes the player already escaped.
             foreach (var root in gameObject.scene.GetRootGameObjects())
@@ -88,8 +93,8 @@ namespace HouseArrest.HUDUI
         private IEnumerator StartNewGame(float clickDuration)
         {
             if (clickDuration > 0) yield return new WaitForSecondsRealtime(clickDuration);
-            if (level2Timeout)
-                MenuSceneNavigation.LoadSceneAsync("L2_House");
+            if (timeoutLevel != null)
+                MenuSceneNavigation.LoadSceneAsync(timeoutLevel);
             else
                 MenuSceneNavigation.OpenCharacterSelection("LevelSelection");
         }

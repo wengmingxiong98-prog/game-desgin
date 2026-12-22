@@ -10,8 +10,26 @@ using UnityEngine.Tilemaps;
 /// occupy a backpack slot. Pair it with InteractablePromptEffect for the in-range sparkle.
 /// </summary>
 [DefaultExecutionOrder(-100)]
-public sealed class CollectibleInteractable : MonoBehaviour
+public sealed class CollectibleInteractable : MonoBehaviour, IResumePart
 {
+    void IResumePart.Transfer(ResumeRecord record)
+    {
+        bool collected = Collected;
+        record.Field("collected", ref collected);
+        if (!record.reading || !collected || Collected) return;
+        CollectibleTracker.Add(itemType, amount);
+        MarkCollected();
+    }
+
+    /// <summary>Hides a collectible that was already counted (level reload after a catch, or a resumed save).</summary>
+    internal void MarkCollected()
+    {
+        Collected = true;
+        foreach (var effect in GetComponents<InteractablePromptEffect>())
+            if (effect != null) effect.enabled = false;
+        gameObject.SetActive(false);
+    }
+
     [SerializeField] private SearchItemType itemType = SearchItemType.Textbook;
     [SerializeField, Min(1)] private int amount = 1;
     [Tooltip("勾选后会把物品放进背包；教科书这类收集品保持关闭，只记录到 CollectibleTracker。")]

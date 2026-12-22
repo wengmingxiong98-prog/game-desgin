@@ -1,6 +1,5 @@
-using System.Collections;
+using HouseArrest.HUDUI;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 /// <summary>
 /// Level 1 data for the shared HUD: objective with the textbook count, the 03:00 time-star target as the
@@ -21,7 +20,7 @@ public sealed class L1HUD : MonoBehaviour
     private Wardrobe[] wardrobes;
     private AlexMovement player;
     private L1LockedDoor lockedDoor;
-    private bool timeoutRestarting;
+    private bool timedOut;
 
     private void Awake()
     {
@@ -57,30 +56,18 @@ public sealed class L1HUD : MonoBehaviour
 
     private void CheckTimeout()
     {
-        if (timeoutRestarting || L1LevelCompletePanel.Completed) return;
+        if (timedOut || L1LevelCompletePanel.Completed) return;
         if (SearchUIState.InteractionBlocked) return; // Study, ending or transition in progress
         L1LevelStats.Tick();
         if (L1LevelStats.ElapsedSeconds <= L1LevelStats.TimeTargetSeconds + 0.0001f) return;
-        StartCoroutine(RestartAfterTimeout());
-    }
-
-    private IEnumerator RestartAfterTimeout()
-    {
-        timeoutRestarting = true;
+        timedOut = true;
         SearchUIState.InteractionBlocked = true;
         if (SearchContainerUI.Instance != null) SearchContainerUI.Instance.Close();
         if (CraftingUI.Instance != null) CraftingUI.Instance.Close();
-        bridge?.Notify("Time's up! Restarting L1...", 1.2f);
+        foreach (var p in Object.FindObjectsByType<AlexMovement>(FindObjectsSortMode.None))
+            if (p.isActiveAndEnabled) p.SetMovementLocked(true);
 
-        var players = Object.FindObjectsByType<AlexMovement>(FindObjectsSortMode.None);
-        for (int i = 0; i < players.Length; i++)
-            if (players[i] != null && players[i].isActiveAndEnabled)
-                players[i].SetMovementLocked(true);
-
-        yield return new WaitForSecondsRealtime(1.2f);
-        SearchUIState.InteractionBlocked = false;
-        Time.timeScale = 1f;
-        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+        MissThePartyScreen.OpenLevel1Timeout();
     }
 
     private void LateUpdate()

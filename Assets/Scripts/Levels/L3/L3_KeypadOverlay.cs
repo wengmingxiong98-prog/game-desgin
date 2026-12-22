@@ -187,15 +187,15 @@ namespace HouseArrest.L3
             // Header: title + close button
             var titleStyle = GameUIFont.KeepTextColor(new GUIStyle(GUI.skin.label)
             {
-                fontSize = Mathf.Max(1, Mathf.RoundToInt(23f * s)),
+                fontSize = Mathf.Max(1, Mathf.RoundToInt(21f * s)),
                 fontStyle = FontStyle.Bold,
                 alignment = TextAnchor.MiddleLeft,
                 clipping = TextClipping.Clip,
                 normal = { textColor = TitleColor }
             });
-            GUI.Label(new Rect(panel.x + 28f * s, panel.y + 26f * s, panel.width - 150f * s, 46f * s), _title ?? "Enter Code", titleStyle);
+            GUI.Label(new Rect(panel.x + 44f * s, panel.y + 32f * s, panel.width - 188f * s, 40f * s), _title ?? "Enter Code", titleStyle);
 
-            Rect closeRect = new Rect(panel.xMax - 132f * s, panel.y + 22f * s, 108f * s, 40f * s);
+            Rect closeRect = new Rect(panel.xMax - 144f * s, panel.y + 32f * s, 100f * s, 38f * s);
             DrawTextButton(closeRect, "Close", s, true, () => Cancel());
 
             // Hint
@@ -207,12 +207,12 @@ namespace HouseArrest.L3
                     wordWrap = true,
                     normal = { textColor = InkColor }
                 });
-                GUI.Label(new Rect(panel.x + 30f * s, panel.y + 84f * s, panel.width - 60f * s, 44f * s), "Clue: " + _hint, hintStyle);
+                GUI.Label(new Rect(panel.x + 44f * s, panel.y + 82f * s, panel.width - 88f * s, 40f * s), "Clue: " + _hint, hintStyle);
             }
 
             // Display box
             float codeW = 220f * s * 0.8f;
-            Rect codeRect = new Rect(panel.x + (panel.width - codeW) * 0.5f, panel.y + 136f * s, codeW, 68f * s);
+            Rect codeRect = new Rect(panel.x + (panel.width - codeW) * 0.5f, panel.y + 124f * s, codeW, 62f * s);
             if (slotFrameTexture != null)
             {
                 GUI.color = Color.white;
@@ -226,7 +226,7 @@ namespace HouseArrest.L3
                 fontSize = Mathf.Max(1, Mathf.RoundToInt(28f * s)),
                 fontStyle = FontStyle.Bold,
                 alignment = TextAnchor.MiddleCenter,
-                normal = { textColor = new Color32(255, 255, 255, 255) }
+                normal = { textColor = InkColor }
             });
             GUI.Label(codeRect, string.IsNullOrEmpty(_entered) ? "- - - -" : _entered, codeStyle);
 
@@ -239,14 +239,14 @@ namespace HouseArrest.L3
                     alignment = TextAnchor.MiddleCenter,
                     normal = { textColor = new Color(0.8f, 0.16f, 0.12f, 1f) }
                 });
-                GUI.Label(new Rect(panel.x + 20f * s, panel.y + 208f * s, panel.width - 40f * s, 28f * s), _feedback, fbStyle);
+                GUI.Label(new Rect(panel.x + 20f * s, panel.y + 187f * s, panel.width - 40f * s, 28f * s), _feedback, fbStyle);
             }
 
             // 3x4 keypad
-            float keyW = 86f * s * 0.8f, keyH = 54f * s, gap = 10f * s;
+            float keyW = 86f * s * 0.8f, keyH = 50f * s, gap = 9f * s;
             float gridW = keyW * 3f + gap * 2f;
             float gridX = panel.x + (panel.width - gridW) * 0.5f;
-            float gridY = panel.y + 242f * s;
+            float gridY = panel.y + 218f * s;
             int[] keys = { 1, 2, 3, 4, 5, 6, 7, 8, 9 };
             for (int i = 0; i < keys.Length; i++)
             {

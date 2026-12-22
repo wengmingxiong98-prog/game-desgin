@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using HouseArrest.HUDUI;
 using UnityEngine;
 
@@ -13,7 +14,17 @@ public sealed class L2HUD : MonoBehaviour
     private string lastAction, lastKey;
     private bool timedOut;
 
-    private void Start() => route = FindFirstObjectByType<L2FrontDoorRoute>();
+    // Textbooks already collected in this run. The reload after a catch brings their objects back, so hide them again.
+    private static readonly HashSet<string> collectedBooks = new HashSet<string>();
+    private static string BookKey(CollectibleInteractable book) => book.transform.root.name + "/" + book.name;
+
+    private void Start()
+    {
+        route = FindFirstObjectByType<L2FrontDoorRoute>();
+        if (collectedBooks.Count == 0) return;
+        foreach (var book in FindObjectsByType<CollectibleInteractable>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            if (collectedBooks.Contains(BookKey(book))) book.MarkCollected();
+    }
 
     private void LateUpdate()
     {
@@ -36,7 +47,7 @@ public sealed class L2HUD : MonoBehaviour
     internal static void RestoreTime(float elapsed) => runStart = Time.time - elapsed;
     private static bool keepTimer;
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void ResetTimer() { keepTimer = false; }
+    private static void ResetTimer() { keepTimer = false; collectedBooks.Clear(); }
 
     /// <summary>Seconds spent on this Level 2 run (pauses while the game is paused).</summary>
     public static float ElapsedSeconds => Time.time - runStart;
@@ -48,6 +59,7 @@ public sealed class L2HUD : MonoBehaviour
         {
             runStart = Time.time;
             CollectibleTracker.ResetAll();
+            collectedBooks.Clear();
         }
         keepTimer = false;
         bridge.IsTraitAvailable = () => route == null || !route.LockTrickUsed;
@@ -84,6 +96,14 @@ public sealed class L2HUD : MonoBehaviour
     private void OnDisable() { L2FrontDoorRoute.PlayerWasCaught -= OnCaught; }
 
     // Level 2 reloads itself after a catch, so the remaining chances are carried into the reload.
-    private void OnCaught() { if (!bridge.LoseChance()) { bridge.KeepChancesForReload(); keepTimer = true; } }
+    private void OnCaught()
+    {
+        if (bridge.LoseChance()) return;
+        bridge.KeepChancesForReload();
+        keepTimer = true;
+        collectedBooks.Clear();
+        foreach (var book in FindObjectsByType<CollectibleInteractable>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            if (book.Collected) collectedBooks.Add(BookKey(book));
+    }
 
 }
