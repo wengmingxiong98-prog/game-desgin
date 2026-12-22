@@ -50250,7 +50250,7 @@ MonoBehaviour:
   emptyStarTexture: {fileID: 2800000, guid: 657c34196a03b7c49a301ed4fcb66ae6, type: 3}
   cutsceneTexture: {fileID: 2800000, guid: bb64ec662a471d442b0882dc32012ab6, type: 3}
   timeTargetSeconds: 300
-  titleText: "L2 Complete"
+  titleText: L2 Complete
   titleColor: {r: 0.12156863, g: 0.30588236, b: 0.4745098, a: 1}
 --- !u!1 &681521741
 GameObject:
@@ -123284,7 +123284,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7224275055482442839, guid: 16c6621cd9598a648b4334973e66f2cd, type: 3}
       propertyPath: m_Size.x
-      value: 0.27
+      value: 0.6009966
       objectReference: {fileID: 0}
     - target: {fileID: 7224275055482442839, guid: 16c6621cd9598a648b4334973e66f2cd, type: 3}
       propertyPath: m_Size.y
@@ -123296,7 +123296,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7224275055482442839, guid: 16c6621cd9598a648b4334973e66f2cd, type: 3}
       propertyPath: m_Offset.x
-      value: -0.81
+      value: -0.746347
       objectReference: {fileID: 0}
     - target: {fileID: 7224275055482442839, guid: 16c6621cd9598a648b4334973e66f2cd, type: 3}
       propertyPath: m_Offset.y
