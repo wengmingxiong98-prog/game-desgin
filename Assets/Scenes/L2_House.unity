@@ -55987,8 +55987,8 @@ Transform:
   m_Children:
   - {fileID: 700117253}
   - {fileID: 661040377}
+  - {fileID: 1165199082}
   - {fileID: 1488185963}
-  - {fileID: 2045036861}
   - {fileID: 388154146}
   m_Father: {fileID: 765396675}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -83097,6 +83097,198 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!1001 &1165199081
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 791501647}
+    m_Modifications:
+    - target: {fileID: 1863919527305153907, guid: 9d61ef152cac78b4186a358060cc86f1, type: 3}
+      propertyPath: m_SortingLayer
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1863919527305153907, guid: 9d61ef152cac78b4186a358060cc86f1, type: 3}
+      propertyPath: m_SortingOrder
+      value: -3846
+      objectReference: {fileID: 0}
+    - target: {fileID: 1863919527305153907, guid: 9d61ef152cac78b4186a358060cc86f1, type: 3}
+      propertyPath: m_SortingLayerID
+      value: -1451792905
+      objectReference: {fileID: 0}
+    - target: {fileID: 2180852192774856710, guid: 9d61ef152cac78b4186a358060cc86f1, type: 3}
+      propertyPath: m_SortingLayer
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2180852192774856710, guid: 9d61ef152cac78b4186a358060cc86f1, type: 3}
+      propertyPath: m_SortingOrder
+      value: -3846
+      objectReference: {fileID: 0}
+    - target: {fileID: 2180852192774856710, guid: 9d61ef152cac78b4186a358060cc86f1, type: 3}
+      propertyPath: m_SortingLayerID
+      value: -1451792905
+      objectReference: {fileID: 0}
+    - target: {fileID: 2747261031551925388, guid: 9d61ef152cac78b4186a358060cc86f1, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2747261031551925388, guid: 9d61ef152cac78b4186a358060cc86f1, type: 3}
+      propertyPath: m_Offset.y
+      value: -1.14
+      objectReference: {fileID: 0}
+    - target: {fileID: 5147313763823601927, guid: 9d61ef152cac78b4186a358060cc86f1, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 54.06
+      objectReference: {fileID: 0}
+    - target: {fileID: 5147313763823601927, guid: 9d61ef152cac78b4186a358060cc86f1, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 4.709999
+      objectReference: {fileID: 0}
+    - target: {fileID: 5147313763823601927, guid: 9d61ef152cac78b4186a358060cc86f1, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5147313763823601927, guid: 9d61ef152cac78b4186a358060cc86f1, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5147313763823601927, guid: 9d61ef152cac78b4186a358060cc86f1, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5147313763823601927, guid: 9d61ef152cac78b4186a358060cc86f1, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5147313763823601927, guid: 9d61ef152cac78b4186a358060cc86f1, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5147313763823601927, guid: 9d61ef152cac78b4186a358060cc86f1, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5147313763823601927, guid: 9d61ef152cac78b4186a358060cc86f1, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5147313763823601927, guid: 9d61ef152cac78b4186a358060cc86f1, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6539847216629045470, guid: 9d61ef152cac78b4186a358060cc86f1, type: 3}
+      propertyPath: m_Name
+      value: HidingSpot_Wardrobe_Hall
+      objectReference: {fileID: 0}
+    - target: {fileID: 8324107257727535988, guid: 9d61ef152cac78b4186a358060cc86f1, type: 3}
+      propertyPath: m_Size.y
+      value: 0.30844235
+      objectReference: {fileID: 0}
+    - target: {fileID: 8324107257727535988, guid: 9d61ef152cac78b4186a358060cc86f1, type: 3}
+      propertyPath: m_Enabled
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8324107257727535988, guid: 9d61ef152cac78b4186a358060cc86f1, type: 3}
+      propertyPath: m_Offset.y
+      value: 1.21
+      objectReference: {fileID: 0}
+    - target: {fileID: 8324107257727535988, guid: 9d61ef152cac78b4186a358060cc86f1, type: 3}
+      propertyPath: m_IsTrigger
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents:
+    - {fileID: 7009484244719212938, guid: 9d61ef152cac78b4186a358060cc86f1, type: 3}
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 6539847216629045470, guid: 9d61ef152cac78b4186a358060cc86f1, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1165199087}
+    - targetCorrespondingSourceObject: {fileID: 6539847216629045470, guid: 9d61ef152cac78b4186a358060cc86f1, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1165199086}
+    - targetCorrespondingSourceObject: {fileID: 6539847216629045470, guid: 9d61ef152cac78b4186a358060cc86f1, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1165199085}
+  m_SourcePrefab: {fileID: 100100000, guid: 9d61ef152cac78b4186a358060cc86f1, type: 3}
+--- !u!4 &1165199082 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 5147313763823601927, guid: 9d61ef152cac78b4186a358060cc86f1, type: 3}
+  m_PrefabInstance: {fileID: 1165199081}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &1165199083 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6939476744887135162, guid: 9d61ef152cac78b4186a358060cc86f1, type: 3}
+  m_PrefabInstance: {fileID: 1165199081}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1165199084 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6539847216629045470, guid: 9d61ef152cac78b4186a358060cc86f1, type: 3}
+  m_PrefabInstance: {fileID: 1165199081}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1165199085
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1165199084}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2e6579c13a732d34b924f9fdfb5788fa, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InteractablePromptEffect
+  anchor: {fileID: 1165199083}
+  useTilemapCenter: 0
+  useTriggerColliderCenter: 0
+  glowOffset: {x: -0.75, y: 2.36, z: 0}
+  rangeOffset: {x: 0, y: 0, z: 0}
+  detectRange: 2.2
+  sparkleTexture: {fileID: 0}
+  sparkleSheet: {fileID: 2800000, guid: 03fd7142bb729634dac79d32c16c8bfb, type: 3}
+  sheetFrameCount: 4
+  frameRate: 8
+  sparkleColor: {r: 1, g: 1, b: 1, a: 1}
+  sparkleSize: 54
+  pulseSpeed: 3.2
+  bobAmplitude: 2.5
+  screenOffset: {x: 0, y: -26}
+  showE: 1
+  promptText: E Search/ F Hide
+  promptFontSize: 15
+  promptLabelOffset: {x: 0, y: -64}
+  hideWhenUIBlocked: 1
+--- !u!114 &1165199086
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1165199084}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 056684d1f787bc2468209207d2fb6c26, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::L2BedroomWardrobeInput
+--- !u!114 &1165199087
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1165199084}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ac4aa1f375de914418e03a2a21de60c8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SearchContainer
+  containerName: Wardrobe
+  slots: 00000000000000000000000000000000
+  initializeWithHangers: 0
+  interactPoint: {fileID: 1165199083}
+  interactRange: 2.2
+  sections: []
 --- !u!1 &1166372228
 GameObject:
   m_ObjectHideFlags: 0
@@ -124194,178 +124386,6 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 0
   m_SpriteSortPoint: 0
---- !u!1001 &2045036860
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 791501647}
-    m_Modifications:
-    - target: {fileID: 1863919527305153907, guid: 9d61ef152cac78b4186a358060cc86f1, type: 3}
-      propertyPath: m_SortingLayer
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 1863919527305153907, guid: 9d61ef152cac78b4186a358060cc86f1, type: 3}
-      propertyPath: m_SortingOrder
-      value: -3846
-      objectReference: {fileID: 0}
-    - target: {fileID: 1863919527305153907, guid: 9d61ef152cac78b4186a358060cc86f1, type: 3}
-      propertyPath: m_SortingLayerID
-      value: -1451792905
-      objectReference: {fileID: 0}
-    - target: {fileID: 2180852192774856710, guid: 9d61ef152cac78b4186a358060cc86f1, type: 3}
-      propertyPath: m_SortingLayer
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 2180852192774856710, guid: 9d61ef152cac78b4186a358060cc86f1, type: 3}
-      propertyPath: m_SortingOrder
-      value: -3846
-      objectReference: {fileID: 0}
-    - target: {fileID: 2180852192774856710, guid: 9d61ef152cac78b4186a358060cc86f1, type: 3}
-      propertyPath: m_SortingLayerID
-      value: -1451792905
-      objectReference: {fileID: 0}
-    - target: {fileID: 5147313763823601927, guid: 9d61ef152cac78b4186a358060cc86f1, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 54.06
-      objectReference: {fileID: 0}
-    - target: {fileID: 5147313763823601927, guid: 9d61ef152cac78b4186a358060cc86f1, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 4.71
-      objectReference: {fileID: 0}
-    - target: {fileID: 5147313763823601927, guid: 9d61ef152cac78b4186a358060cc86f1, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5147313763823601927, guid: 9d61ef152cac78b4186a358060cc86f1, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 5147313763823601927, guid: 9d61ef152cac78b4186a358060cc86f1, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5147313763823601927, guid: 9d61ef152cac78b4186a358060cc86f1, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5147313763823601927, guid: 9d61ef152cac78b4186a358060cc86f1, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5147313763823601927, guid: 9d61ef152cac78b4186a358060cc86f1, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5147313763823601927, guid: 9d61ef152cac78b4186a358060cc86f1, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5147313763823601927, guid: 9d61ef152cac78b4186a358060cc86f1, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6539847216629045470, guid: 9d61ef152cac78b4186a358060cc86f1, type: 3}
-      propertyPath: m_Name
-      value: HidingSpot_Wardrobe_Hall
-      objectReference: {fileID: 0}
-    - target: {fileID: 8324107257727535988, guid: 9d61ef152cac78b4186a358060cc86f1, type: 3}
-      propertyPath: m_Enabled
-      value: 0
-      objectReference: {fileID: 0}
-    m_RemovedComponents:
-    - {fileID: 7009484244719212938, guid: 9d61ef152cac78b4186a358060cc86f1, type: 3}
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 6539847216629045470, guid: 9d61ef152cac78b4186a358060cc86f1, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 2045036866}
-    - targetCorrespondingSourceObject: {fileID: 6539847216629045470, guid: 9d61ef152cac78b4186a358060cc86f1, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 2045036865}
-    - targetCorrespondingSourceObject: {fileID: 6539847216629045470, guid: 9d61ef152cac78b4186a358060cc86f1, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 2045036864}
-  m_SourcePrefab: {fileID: 100100000, guid: 9d61ef152cac78b4186a358060cc86f1, type: 3}
---- !u!4 &2045036861 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 5147313763823601927, guid: 9d61ef152cac78b4186a358060cc86f1, type: 3}
-  m_PrefabInstance: {fileID: 2045036860}
-  m_PrefabAsset: {fileID: 0}
---- !u!4 &2045036862 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 6939476744887135162, guid: 9d61ef152cac78b4186a358060cc86f1, type: 3}
-  m_PrefabInstance: {fileID: 2045036860}
-  m_PrefabAsset: {fileID: 0}
---- !u!1 &2045036863 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 6539847216629045470, guid: 9d61ef152cac78b4186a358060cc86f1, type: 3}
-  m_PrefabInstance: {fileID: 2045036860}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &2045036864
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2045036863}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2e6579c13a732d34b924f9fdfb5788fa, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::InteractablePromptEffect
-  anchor: {fileID: 2045036862}
-  useTilemapCenter: 0
-  useTriggerColliderCenter: 0
-  glowOffset: {x: -0.75, y: 2.36, z: 0}
-  rangeOffset: {x: 0, y: 0, z: 0}
-  detectRange: 2.2
-  sparkleTexture: {fileID: 0}
-  sparkleSheet: {fileID: 2800000, guid: 03fd7142bb729634dac79d32c16c8bfb, type: 3}
-  sheetFrameCount: 4
-  frameRate: 8
-  sparkleColor: {r: 1, g: 1, b: 1, a: 1}
-  sparkleSize: 54
-  pulseSpeed: 3.2
-  bobAmplitude: 2.5
-  screenOffset: {x: 0, y: -26}
-  showE: 1
-  promptText: E Search/ F Hide
-  promptFontSize: 15
-  promptLabelOffset: {x: 0, y: -64}
-  hideWhenUIBlocked: 1
---- !u!114 &2045036865
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2045036863}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 056684d1f787bc2468209207d2fb6c26, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::L2BedroomWardrobeInput
---- !u!114 &2045036866
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2045036863}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ac4aa1f375de914418e03a2a21de60c8, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SearchContainer
-  containerName: Wardrobe
-  slots: 00000000000000000000000000000000
-  initializeWithHangers: 0
-  interactPoint: {fileID: 2045036862}
-  interactRange: 2.2
-  sections: []
 --- !u!1 &2046230879
 GameObject:
   m_ObjectHideFlags: 0
