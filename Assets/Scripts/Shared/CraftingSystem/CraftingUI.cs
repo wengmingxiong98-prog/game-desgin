@@ -124,7 +124,7 @@ public sealed class CraftingUI : MonoBehaviour
     private static readonly Color ArrowFallbackText = new Color32(58, 37, 24, 255);
 
     private bool isOpen;
-    private AlexMovement player;
+    private PlayerMovement player;
     private PlayerBackpack inventory;
     private string status;
     private float statusUntil;
@@ -206,7 +206,7 @@ public sealed class CraftingUI : MonoBehaviour
             recipes = CreateDefaultRecipes();
     }
 
-    public void Open(AlexMovement activePlayer, PlayerBackpack playerInventory)
+    public void Open(PlayerMovement activePlayer, PlayerBackpack playerInventory)
     {
         if (isOpen || activePlayer == null || playerInventory == null)
             return;

@@ -230,7 +230,7 @@ namespace HouseArrest.HUDUI
                 characterTrait.uvRect = hud.traitIcon != null ? hud.traitIcon.uvRect : FullUV;
                 characterTrait.enabled = characterTrait.texture != null;
             }
-            if (levelLabel != null) levelLabel.text = hud.CurrentLevelName;
+            if (levelLabel != null) levelLabel.text = hud.CurrentPauseLevelName;
             if (timeLabel != null) timeLabel.text = hud.RemainingTimeLabel;
             if (chancesLabel != null) chancesLabel.text = hud.MaximumStrikes > 0 ? "" : "—";
             for (int i = 0; i < chanceHearts.Length; i++)

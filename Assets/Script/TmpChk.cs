@@ -10,7 +10,7 @@ public class TmpChk : MonoBehaviour
     static YieldInstruction W(float s) => null;
     static CustomYieldInstruction Wait(float s) => new WaitForSecondsRealtime(s);
     IEnumerator Shot(string n) { yield return new WaitForEndOfFrame(); ScreenCapture.CaptureScreenshot($"Logs/chk/{n}.png"); yield return Wait(.35f); }
-    static AlexMovement P => FindObjectsByType<AlexMovement>(FindObjectsSortMode.None).First(x => x.isActiveAndEnabled);
+    static PlayerMovement P => FindObjectsByType<PlayerMovement>(FindObjectsSortMode.None).First(x => x.isActiveAndEnabled);
     static void Put(Vector2 p) { var a = P; var b = a.GetComponent<Rigidbody2D>(); if (b) { b.linearVelocity = Vector2.zero; b.position = p; } a.transform.position = p; Physics2D.SyncTransforms(); }
     static GameObject Find(string n) => Resources.FindObjectsOfTypeAll<GameObject>().FirstOrDefault(g => g.scene.IsValid() && g.name.StartsWith(n));
     IEnumerator Load(string s) { yield return SceneManager.LoadSceneAsync(s); yield return Wait(1.5f); }
@@ -126,7 +126,7 @@ public class TmpChk : MonoBehaviour
         yield return Load(sc); bool l3 = sc.StartsWith("L3"); if (!l3) { L2DadAI.DisabledForTests = L2MomAI.DisabledForTests = true; L2Floors.Set("1F"); } else { L3_FloorController.SetFloor(L3_FloorId.Upstairs); foreach (var s in FindObjectsByType<L3_PickpocketWindowScheduler>(FindObjectsInactive.Include, FindObjectsSortMode.None)) s.enabled = false; }
         yield return Wait(.4f); var w = FindObjectsByType<Wardrobe>(FindObjectsInactive.Include, FindObjectsSortMode.None).First(x => x.name == "Interactable_AliceRoom_Wardrobe");
         string t = sc.Substring(0, 2); Put(w.InteractionPosition); yield return Wait(.7f); yield return Shot("w_" + t + "_0");
-        Log($"{sc} alice wardrobe interact {w.InteractionPosition} enter " + w.TryInteract(FindFirstObjectByType<AlexMovement>())); yield return Wait(.15f); yield return Shot("w_" + t + "_1"); yield return Shot("w_" + t + "_2"); yield return Wait(1.5f); yield return Shot("w_" + t + "_3");
+        Log($"{sc} alice wardrobe interact {w.InteractionPosition} enter " + w.TryInteract(FindFirstObjectByType<PlayerMovement>())); yield return Wait(.15f); yield return Shot("w_" + t + "_1"); yield return Shot("w_" + t + "_2"); yield return Wait(1.5f); yield return Shot("w_" + t + "_3");
         L2DadAI.DisabledForTests = L2MomAI.DisabledForTests = false;
     }
     IEnumerator Esc(bool doors)

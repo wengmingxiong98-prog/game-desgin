@@ -40,7 +40,7 @@ namespace HouseArrest.L3
             if (interactor == null) return;
             if (AnimatedWardrobe != null)
             {
-                AnimatedWardrobe.TryInteract(interactor.GetComponent<AlexMovement>());
+                AnimatedWardrobe.TryInteract(interactor.GetComponent<PlayerMovement>());
                 return;
             }
             var agent = interactor.GetComponent<L3_PlayerAgent>();

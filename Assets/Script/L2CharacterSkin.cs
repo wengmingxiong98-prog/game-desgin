@@ -23,7 +23,7 @@ public sealed class L2CharacterSkin : MonoBehaviour
     {
         id = string.IsNullOrWhiteSpace(id) ? "alex" : id.Trim().ToLowerInvariant();
         // All Level 2 characters share the same movement component.
-        if (TryGetComponent<AlexMovement>(out var movement))
+        if (TryGetComponent<PlayerMovement>(out var movement))
             movement.ApplyCharacterSpeed(id == "mia");
         if (id == "alex" || characterPrefabs == null) return;
         GameObject prefab = null;

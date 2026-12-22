@@ -22,7 +22,7 @@ public sealed class KitchenToolbox : MonoBehaviour
     public bool IsLocked { get; private set; }
     public bool IsOpen { get; private set; }
     public Vector3 InteractionPosition => interactPoint != null ? interactPoint.position : transform.position;
-    public AlexMovement NearbyPlayer { get; private set; }
+    public PlayerMovement NearbyPlayer { get; private set; }
 
     public string Prompt
     {
@@ -66,7 +66,7 @@ public sealed class KitchenToolbox : MonoBehaviour
     }
 
     /// <summary>Can be called by a central interaction demo as well as by this component's Update.</summary>
-    public bool TryInteract(AlexMovement player)
+    public bool TryInteract(PlayerMovement player)
     {
         if (!isActiveAndEnabled || player == null)
             return false;
@@ -105,7 +105,7 @@ public sealed class KitchenToolbox : MonoBehaviour
         return true;
     }
 
-    public bool IsPlayerInRange(AlexMovement player)
+    public bool IsPlayerInRange(PlayerMovement player)
     {
         if (player == null || !player.isActiveAndEnabled)
             return false;
@@ -117,7 +117,7 @@ public sealed class KitchenToolbox : MonoBehaviour
         for (int i = 0; i < hits.Length; i++)
         {
             if (hits[i] == null) continue;
-            var found = hits[i].GetComponentInParent<AlexMovement>();
+            var found = hits[i].GetComponentInParent<PlayerMovement>();
             if (found == player)
                 return true;
         }
@@ -125,17 +125,17 @@ public sealed class KitchenToolbox : MonoBehaviour
         return Vector2.Distance(point, playerPoint) <= interactRadius;
     }
 
-    private AlexMovement FindNearbyPlayer()
+    private PlayerMovement FindNearbyPlayer()
     {
         Vector2 point = interactPoint != null ? interactPoint.position : transform.position;
         Collider2D[] hits = Physics2D.OverlapCircleAll(point, interactRadius);
-        AlexMovement best = null;
+        PlayerMovement best = null;
         float bestDistance = float.MaxValue;
 
         for (int i = 0; i < hits.Length; i++)
         {
             if (hits[i] == null) continue;
-            var player = hits[i].GetComponentInParent<AlexMovement>();
+            var player = hits[i].GetComponentInParent<PlayerMovement>();
             if (player == null || !player.isActiveAndEnabled || player.IsHiding)
                 continue;
 
@@ -150,7 +150,7 @@ public sealed class KitchenToolbox : MonoBehaviour
         if (best != null)
             return best;
 
-        var players = Object.FindObjectsByType<AlexMovement>(FindObjectsSortMode.None);
+        var players = Object.FindObjectsByType<PlayerMovement>(FindObjectsSortMode.None);
         for (int i = 0; i < players.Length; i++)
         {
             var player = players[i];

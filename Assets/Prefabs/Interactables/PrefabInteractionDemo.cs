@@ -3,12 +3,12 @@ using UnityEngine.InputSystem;
 
 public sealed class PrefabInteractionDemo : MonoBehaviour
 {
-    [SerializeField] private AlexMovement[] characters;
+    [SerializeField] private PlayerMovement[] characters;
     [SerializeField] private Wardrobe wardrobe;
     [SerializeField] private KitchenToolbox toolbox;
     [SerializeField, Min(0.1f)] private float range = 1.25f;
 
-    private AlexMovement current;
+    private PlayerMovement current;
     private bool nearWardrobe;
     private bool nearToolbox;
 

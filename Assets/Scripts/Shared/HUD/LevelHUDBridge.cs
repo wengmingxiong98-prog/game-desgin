@@ -122,7 +122,7 @@ public sealed class LevelHUDBridge : MonoBehaviour, IResumePart
         if (IsPlayerHidden != null)
             hud.SetHidingState(IsPlayerHidden());
         else
-            hud.SetHidingState(FindFirstObjectByType<AlexMovement>() is AlexMovement player && player.IsHiding);
+            hud.SetHidingState(FindFirstObjectByType<PlayerMovement>() is PlayerMovement player && player.IsHiding);
     }
 
     public void SetObjective(string text)

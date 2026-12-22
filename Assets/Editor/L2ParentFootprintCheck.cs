@@ -57,7 +57,7 @@ public static class L2ParentFootprintCheck
         string floor = L2Floors.FloorOf(owner.transform);
         return !Physics2D.OverlapCapsuleAll(point + L2ParentBody.Offset, L2ParentBody.Size, CapsuleDirection2D.Vertical, 0)
             .Any(c => !c.isTrigger && !c.transform.IsChildOf(owner.transform) && (string.IsNullOrEmpty(floor) || L2Floors.CountsOn(c, floor))
-                      && c.GetComponentInParent<AlexMovement>() == null && c.GetComponentInParent<DoorController>() == null);
+                      && c.GetComponentInParent<PlayerMovement>() == null && c.GetComponentInParent<DoorController>() == null);
     }
 
     static void Nudge(StringBuilder sb, Transform w, GameObject owner, Transform seat)
@@ -88,7 +88,7 @@ public static class L2ParentFootprintCheck
         Vector2 p = (Vector2)t.position + L2ParentBody.Offset;
         var hits = Physics2D.OverlapCapsuleAll(p, L2ParentBody.Size, CapsuleDirection2D.Vertical, 0)
             .Where(c => !c.isTrigger && !c.transform.IsChildOf(owner.transform) && (string.IsNullOrEmpty(floor) || L2Floors.CountsOn(c, floor))
-                        && c.GetComponentInParent<AlexMovement>() == null)
+                        && c.GetComponentInParent<PlayerMovement>() == null)
             .Select(c => GetPath(c.transform) + (c.GetComponentInParent<DoorController>() != null ? " [door]" : ""));
         var list = hits.ToList();
         sb.AppendLine($"  {label} {GetPath(t)} {(Vector2)t.position}: " + (list.Count == 0 ? "OK" : "BLOCKED by " + string.Join(" | ", list)));

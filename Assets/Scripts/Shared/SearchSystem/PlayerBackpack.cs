@@ -123,7 +123,7 @@ public sealed class PlayerBackpack : MonoBehaviour
             return;
         }
 
-        var movement = GetComponent<AlexMovement>();
+        var movement = GetComponent<PlayerMovement>();
         if (movement != null && (movement.IsHiding || movement.MovementLocked))
             return;
 

@@ -429,14 +429,14 @@ public sealed class RoomSlotSortingManager : MonoBehaviour
     {
         for (var cur = t; cur != null; cur = cur.parent)
         {
-            if (cur.GetComponent<AlexMovement>() != null) return cur;
+            if (cur.GetComponent<PlayerMovement>() != null) return cur;
             var mbsHere = cur.GetComponents<MonoBehaviour>();
             for (int i = 0; i < mbsHere.Length; i++)
             {
                 var mb = mbsHere[i];
                 if (mb == null) continue;
                 string n = mb.GetType().Name;
-                if (n == "AlexMovement" || n.EndsWith("AI") || n.StartsWith("L3_PlayerAgent")
+                if (n == "PlayerMovement" || n.EndsWith("AI") || n.StartsWith("L3_PlayerAgent")
                     || n == "L3_PickpocketWindowScheduler" || n == "L3_AliceBribeInteractable" || n == "L3_DogeBribeInteractable") return cur;
             }
         }
@@ -446,7 +446,7 @@ public sealed class RoomSlotSortingManager : MonoBehaviour
     public static bool IsCharacterObject(GameObject go)
     {
         if (go == null) return false;
-        if (go.GetComponent<AlexMovement>() != null) return true;
+        if (go.GetComponent<PlayerMovement>() != null) return true;
         // L2 NPCs carry their AI on the root object while their SortingGroup sits on a child model.
         if (go.GetComponentInParent<L2MomAI>(true) != null || go.GetComponentInParent<L2DadAI>(true) != null ||
             go.GetComponentInParent<L2DogeAI>(true) != null) return true;
@@ -456,7 +456,7 @@ public sealed class RoomSlotSortingManager : MonoBehaviour
             var mb = mbs[i];
             if (mb == null) continue;
             string n = mb.GetType().Name;
-            if (n == "AlexMovement" || n.EndsWith("AI") || n.StartsWith("L3_PlayerAgent")
+            if (n == "PlayerMovement" || n.EndsWith("AI") || n.StartsWith("L3_PlayerAgent")
                 || n == "L3_PickpocketWindowScheduler" || n == "L3_AliceBribeInteractable" || n == "L3_DogeBribeInteractable")
                 return true;
         }

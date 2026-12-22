@@ -36,7 +36,7 @@ public sealed class LevelPlayerSelector : MonoBehaviour
     {
         if (defaultPlayer == null)
         {
-            var existing = FindFirstObjectByType<AlexMovement>();
+            var existing = FindFirstObjectByType<PlayerMovement>();
             if (existing != null)
                 defaultPlayer = existing.transform;
         }

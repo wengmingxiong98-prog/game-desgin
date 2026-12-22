@@ -20,7 +20,7 @@ public static class L2MainIntegration
         player.name = "L2_Player_Alex";
         player.transform.position = spawn.position + new Vector3(-3f, 1.5f, 0f);
         player.transform.localScale = Vector3.one * 0.14f;
-        player.GetComponent<AlexMovement>().enabled = true;
+        player.GetComponent<PlayerMovement>().enabled = true;
         foreach (var renderer in player.GetComponentsInChildren<SpriteRenderer>())
             renderer.sortingOrder = renderer.gameObject.name == "Shadow" ? 9 : 10;
         var body = player.GetComponent<Rigidbody2D>();

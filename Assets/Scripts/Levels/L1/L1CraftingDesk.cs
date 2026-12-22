@@ -15,7 +15,7 @@ public sealed class L1CraftingDesk : MonoBehaviour
     [Tooltip("集齐 3 本教科书后，交互提示显示的 Q 提示文字。")]
     [SerializeField] private string studyPromptText = "Q Study";
 
-    private AlexMovement nearbyPlayer;
+    private PlayerMovement nearbyPlayer;
     private InteractablePromptEffect promptEffect;
 
     private void Awake()
@@ -57,6 +57,7 @@ public sealed class L1CraftingDesk : MonoBehaviour
         if (keyboard.eKey.wasPressedThisFrame && !SearchUIState.IsInteractionUsedThisFrame)
         {
             SearchUIState.MarkInteractionUsed();
+            nearbyPlayer?.PlayInteract();
             OpenCrafting();
         }
     }
@@ -96,7 +97,7 @@ public sealed class L1CraftingDesk : MonoBehaviour
             flow.BeginStudy(nearbyPlayer);
     }
 
-    private PlayerBackpack ResolveInventory(AlexMovement player)
+    private PlayerBackpack ResolveInventory(PlayerMovement player)
     {
         if (player != null)
         {
@@ -108,10 +109,10 @@ public sealed class L1CraftingDesk : MonoBehaviour
         return Object.FindFirstObjectByType<PlayerBackpack>();
     }
 
-    private AlexMovement FindNearbyPlayer()
+    private PlayerMovement FindNearbyPlayer()
     {
-        var players = Object.FindObjectsByType<AlexMovement>(FindObjectsSortMode.None);
-        AlexMovement best = null;
+        var players = Object.FindObjectsByType<PlayerMovement>(FindObjectsSortMode.None);
+        PlayerMovement best = null;
         float bestDistance = float.MaxValue;
         Vector2 point = transform.position;
 

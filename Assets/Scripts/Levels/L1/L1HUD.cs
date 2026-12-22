@@ -18,13 +18,16 @@ public sealed class L1HUD : MonoBehaviour
     private bool promptVisible;
     private InteractablePromptEffect[] promptEffects;
     private Wardrobe[] wardrobes;
-    private AlexMovement player;
+    private PlayerMovement player;
     private L1LockedDoor lockedDoor;
     private bool timedOut;
 
     private void Awake()
     {
         bridge = GetComponent<LevelHUDBridge>();
+        // L1 previously relied on L1StatsHud (fallback only) to start the clock; the shared HUD scene
+        // only has L1HUD + LevelHUDBridge, so start the L1 run timer here like L2HUD.Awake does.
+        L1LevelStats.BeginLevel();
         bridge.Countdown = () => Mathf.Max(0f, L1LevelStats.TimeTargetSeconds - L1LevelStats.ElapsedSeconds);
         bridge.IsTraitAvailable = () =>
         {
@@ -45,6 +48,10 @@ public sealed class L1HUD : MonoBehaviour
 
     private void Update()
     {
+        // Tick every frame (like L2HUD.ElapsedSeconds = Time.time - runStart), even while a modal/Study
+        // temporarily blocks interaction; pause already stops Time.time via timeScale = 0.
+        L1LevelStats.Tick();
+
         int n = L1LevelStats.Collectibles;
         if (n != shownCollectibles)
         {
@@ -56,15 +63,15 @@ public sealed class L1HUD : MonoBehaviour
 
     private void CheckTimeout()
     {
-        if (timedOut || L1LevelCompletePanel.Completed) return;
+        if (timedOut || L1LevelCompletePanel.Completed || bridge == null || bridge.IsGameOver) return;
         if (SearchUIState.InteractionBlocked) return; // Study, ending or transition in progress
-        L1LevelStats.Tick();
-        if (L1LevelStats.ElapsedSeconds <= L1LevelStats.TimeTargetSeconds + 0.0001f) return;
+        // Align with L2HUD.CheckTimeout: timeout triggers when elapsed reaches the set time (not only after it).
+        if (L1LevelStats.ElapsedSeconds < L1LevelStats.TimeTargetSeconds) return;
         timedOut = true;
         SearchUIState.InteractionBlocked = true;
         if (SearchContainerUI.Instance != null) SearchContainerUI.Instance.Close();
         if (CraftingUI.Instance != null) CraftingUI.Instance.Close();
-        foreach (var p in Object.FindObjectsByType<AlexMovement>(FindObjectsSortMode.None))
+        foreach (var p in Object.FindObjectsByType<PlayerMovement>(FindObjectsSortMode.None))
             if (p.isActiveAndEnabled) p.SetMovementLocked(true);
 
         MissThePartyScreen.OpenLevel1Timeout();
@@ -106,9 +113,9 @@ public sealed class L1HUD : MonoBehaviour
         hud.ShowInteractionPrompt(action);
     }
 
-    private bool TryGetPlayer(out AlexMovement movement)
+    private bool TryGetPlayer(out PlayerMovement movement)
     {
-        if (player == null) player = Object.FindFirstObjectByType<AlexMovement>();
+        if (player == null) player = Object.FindFirstObjectByType<PlayerMovement>();
         movement = player;
         return movement != null && movement.isActiveAndEnabled;
     }
@@ -144,7 +151,7 @@ public sealed class L1HUD : MonoBehaviour
         return "E";
     }
 
-    private void ResolvePrompt(AlexMovement movement, out string action, out string key)
+    private void ResolvePrompt(PlayerMovement movement, out string action, out string key)
     {
         action = null;
         key = "E";

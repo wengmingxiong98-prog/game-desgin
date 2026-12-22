@@ -1,7 +1,7 @@
 // SWE 305 House Arrest - Level 3
 // Adapter attached to scene instances of the team's real character prefabs
 // (Player_Alex / Player_Leo / Player_Mia / Player_Nina) in L3_Countermeasures.unity.
-// Does NOT modify AlexMovement.cs or any shared character prefabs.
+// Does NOT modify PlayerMovement.cs or any shared character prefabs.
 
 using System.Collections;
 using UnityEngine;
@@ -45,7 +45,7 @@ namespace HouseArrest.L3
         private AudioSource _sfxSource;
         private float _nextStepSoundTime;
 
-        private AlexMovement _alexMovement;
+        private PlayerMovement _alexMovement;
         private Animator _animator;
         private SpriteLibrary _spriteLibrary;
         private SpriteRenderer[] _renderers;
@@ -116,7 +116,7 @@ namespace HouseArrest.L3
                 gameObject.tag = L3_Constants.PlayerTag;
             }
 
-            _alexMovement = GetComponent<AlexMovement>();
+            _alexMovement = GetComponent<PlayerMovement>();
             _animator = GetComponent<Animator>();
             _spriteLibrary = GetComponent<SpriteLibrary>();
             _renderers = GetComponentsInChildren<SpriteRenderer>(true);
@@ -313,7 +313,7 @@ namespace HouseArrest.L3
             bool parentCapture = coreBridge.CapturingParent != null;
             bool lockForL3 = l3ModalOpen || inputPaused || _isHidden || parentCapture || coreBridge.IsLevelCleared;
 
-            // Only toggle AlexMovement.SetMovementLocked when our own L3 state changes,
+            // Only toggle PlayerMovement.SetMovementLocked when our own L3 state changes,
             // so we never overwrite SearchContainerUI's movement lock!
             SyncL3MovementLock(lockForL3);
             if (_pauseMenu == null && LevelHUDBridge.Instance?.Hud != null)
@@ -359,6 +359,7 @@ namespace HouseArrest.L3
                 if (L3_InputHelper.HidePressedThisFrame())
                 {
                     SearchUIState.MarkInteractionUsed();
+                    _alexMovement?.PlayInteract();
                     ExitHide(coreBridge);
                 }
                 return;
@@ -389,6 +390,7 @@ namespace HouseArrest.L3
                 if (spot != null)
                 {
                     SearchUIState.MarkInteractionUsed();
+                    if (spot.AnimatedWardrobe == null) _alexMovement?.PlayInteract();
                     spot.Interact(gameObject, coreBridge);
                     return;
                 }
@@ -402,6 +404,7 @@ namespace HouseArrest.L3
                          TryGetComponent<PlayerBackpack>(out var inventory))
                 {
                     SearchUIState.MarkInteractionUsed();
+                    TriggerInteractAnimation();
                     SearchContainerUI.Instance.Open(_alexMovement, inventory, _currentSearchTarget);
                 }
             }
@@ -807,8 +810,7 @@ namespace HouseArrest.L3
                     _animator.enabled = true;
                 }
                 _animator.SetBool("IsMoving", _isMoving);
-                // Character_Controller loops Idle<->Sneak at 60Hz if IsSneaking=true while IsMoving=false
-                _animator.SetBool("IsSneaking", _isMoving && _isSneaking);
+                _animator.SetBool("IsSneaking", _isSneaking);
             }
 
             if (botActive && _bodyVisualRenderer != null && Mathf.Abs(moveDirX) > 0.05f)

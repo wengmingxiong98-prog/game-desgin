@@ -25,7 +25,7 @@ public sealed class L2WardrobeHideAnywhere : MonoBehaviour
     {
         if (SearchContainerUI.IsOpen || CraftingUI.IsOpen || SearchUIState.InteractionBlocked ||
             Keyboard.current == null || !Keyboard.current.fKey.wasPressedThisFrame) return;
-        var player = FindFirstObjectByType<AlexMovement>();
+        var player = FindFirstObjectByType<PlayerMovement>();
         if (player == null) return;
         Wardrobe best = null; float bestDist = Range;
         foreach (var w in FindObjectsByType<Wardrobe>(FindObjectsSortMode.None))

@@ -129,7 +129,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c560de23bfcc38448bbd4de221edc375, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::AlexMovement
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerMovement
 --- !u!1001 &95510603
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -493,7 +493,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c560de23bfcc38448bbd4de221edc375, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::AlexMovement
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerMovement
 --- !u!1 &519420028
 GameObject:
   m_ObjectHideFlags: 0
@@ -959,7 +959,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c560de23bfcc38448bbd4de221edc375, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::AlexMovement
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerMovement
 --- !u!1001 &1709983205
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1124,7 +1124,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c560de23bfcc38448bbd4de221edc375, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::AlexMovement
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerMovement
 --- !u!1001 &2073551403
 PrefabInstance:
   m_ObjectHideFlags: 0

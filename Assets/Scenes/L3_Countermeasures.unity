@@ -45548,7 +45548,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LevelHUDBridge
   hudPrefab: {fileID: 10001, guid: e3f8137e973c4516b2aa24ad1e9add8c, type: 3}
-  levelName: "L3 \u2014 One Step Ahead"
+  levelName: "L3 \u2014 House Lockdown:Countermeasures"
   objective: Escape the house and get to the party
 --- !u!4 &676621913
 Transform:

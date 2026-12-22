@@ -93,7 +93,7 @@ public sealed class L1LevelCompletePanel : MonoBehaviour
         if (SearchContainerUI.Instance != null)
             SearchContainerUI.Instance.Close();
 
-        var players = Object.FindObjectsByType<AlexMovement>(FindObjectsSortMode.None);
+        var players = Object.FindObjectsByType<PlayerMovement>(FindObjectsSortMode.None);
         for (int i = 0; i < players.Length; i++)
             if (players[i] != null && players[i].isActiveAndEnabled)
                 players[i].SetMovementLocked(true);

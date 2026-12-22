@@ -2,7 +2,7 @@ using UnityEngine;
 
 // Level 2 moves the player with Rigidbody2D velocity (stairs edge colliders, stacked-floor collision filtering,
 // doorway steering). The shared player prefabs use transform movement, so this adds the body and a solid
-// capsule on the player at load (or on a character spawned at runtime) and switches AlexMovement over.
+// capsule on the player at load (or on a character spawned at runtime) and switches PlayerMovement over.
 // The capsule is given in world units so the level's walkable space does not change with the sprite scale.
 [DefaultExecutionOrder(-1000)]
 public sealed class L2PlayerPhysics : MonoBehaviour
@@ -37,7 +37,7 @@ public sealed class L2PlayerPhysics : MonoBehaviour
             cap.offset = new Vector2(WorldOffset.x / sx, WorldOffset.y / sy);
             cap.size = new Vector2(WorldSize.x / sx, WorldSize.y / sy);
         }
-        var move = go.GetComponent<AlexMovement>();
+        var move = go.GetComponent<PlayerMovement>();
         if (move != null) { move.RefreshBody(); move.UsePhysicsMovement = true; }
     }
 }

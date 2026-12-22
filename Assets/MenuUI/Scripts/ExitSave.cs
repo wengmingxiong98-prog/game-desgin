@@ -208,14 +208,14 @@ public sealed class ExitSave : MonoBehaviour
     {
         foreach (var root in gameObject.scene.GetRootGameObjects())
             foreach (var c in root.GetComponentsInChildren<MonoBehaviour>(true))
-                if (c is IResumePart || c is DoorController || c is L2RoutePoint || c is AlexMovement ||
+                if (c is IResumePart || c is DoorController || c is L2RoutePoint || c is PlayerMovement ||
                     c is SearchContainer || c is PlayerBackpack) yield return c;
     }
 
     static void Transfer(MonoBehaviour c, ResumeRecord r)
     {
         if (c is IResumePart part) part.Transfer(r);
-        else if (c is AlexMovement) r.Position(c);
+        else if (c is PlayerMovement) r.Position(c);
         else if (c is DoorController door)
         {
             r.Field("open", ref door.isOpen);

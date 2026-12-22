@@ -30,9 +30,9 @@
 2. **放 UI**：把你的关卡场景里加入 `Assets/Prefabs/Shared/SearchSystem_UI.prefab`（一个场景一个即可）。
    - 它会自动提供 `Tab / B` 背包面板、搜索面板和右下角 HUD 物品栏。
    - 若过关后要禁止搜索/背包输入，在你的过关逻辑里设置 `SearchUIState.InteractionBlocked = true;`（重开/重新进入关卡时设为 `false`；每次 Play 会自动重置）。
-3. **玩家挂背包**：确认关卡当前激活的 Player 对象上有 `PlayerBackpack` 组件，且使用 `AlexMovement`（`Assets/Characters/AlexMovement.cs`，四个 `Player_*.prefab` 已自带 `PlayerBackpack`）。
-   - `AlexMovement` 需提供 `IsHiding`、`MovementLocked`、`SetMovementLocked(bool)` 以及正常移动；搜索界面会在打开时锁定移动、关闭时恢复。
-   - 如果 L3 使用 `L3_PlayerAgent` 等自定义控制器，需要改成兼容 `AlexMovement` 的接口或额外适配。
+3. **玩家挂背包**：确认关卡当前激活的 Player 对象上有 `PlayerBackpack` 组件，且使用 `PlayerMovement`（`Assets/Characters/PlayerMovement.cs`，四个 `Player_*.prefab` 已自带 `PlayerBackpack`）。
+   - `PlayerMovement` 需提供 `IsHiding`、`MovementLocked`、`SetMovementLocked(bool)` 以及正常移动；搜索界面会在打开时锁定移动、关闭时恢复。
+   - 如果 L3 使用 `L3_PlayerAgent` 等自定义控制器，需要改成兼容 `PlayerMovement` 的接口或额外适配。
 4. **放容器**：在你的可交互物体（衣柜、柜子、床、桌子等）上：
    - 方式 A：挂 `SearchContainer` 组件并配置。
    - 方式 B：直接放 `Assets/Prefabs/Shared/SearchContainer_Base.prefab`、`L1_Bed.prefab` 或复制后修改。
@@ -135,9 +135,9 @@
 - **教科书收集**：L1 三个教科书收集品默认 `addToBackpack = false`，按 `E` 收集后只增加 `L1LevelStats.Collectibles`，不占背包格；HUD/评分面板读取该数量。
 - **书桌解锁学习（Q 提示）**：`L1CraftingDesk` 检查 `L1LevelStats.Collectibles >= 3`；集齐后书桌的通用提示会通过 `InteractablePromptEffect.SetPromptOverride(true, studyPromptText)` 显示 **`Q 学习`**（`studyPromptText` 可改）；未集齐时保持普通闪光提示。玩家在书桌范围内按 `Q` 开始学习，按 `E` 仍打开制作面板。
 - **学习状态（后台计时、无进度条）**：
-  - 按 `Q` 后 `L1GoodStudentEnding.BeginStudy(player)` 进入学习状态：设置 `SearchUIState.InteractionBlocked = true`，并调用 `AlexMovement.SetStudyState(true)` 让玩家切换到占位学习动作（锁定移动，使用 SpriteResolver 的占位姿势：`studyPlaceholderCategory = "Interact"`、`studyPlaceholderLabel = "Interact_0"`，等组员完成真正 Study 动作后在 `AlexMovement` 上替换即可）。
+  - 按 `Q` 后 `L1GoodStudentEnding.BeginStudy(player)` 进入学习状态：设置 `SearchUIState.InteractionBlocked = true`，并调用 `PlayerMovement.SetStudyState(true)` 让玩家切换到占位学习动作（锁定移动，使用 SpriteResolver 的占位姿势：`studyPlaceholderCategory = "Interact"`、`studyPlaceholderLabel = "Interact_0"`，等组员完成真正 Study 动作后在 `PlayerMovement` 上替换即可）。
   - **隐藏路线不在界面上显示进度条/学习面板**，仅在后台用 `studyDurationSeconds`（默认 3 秒，在 `L1_UI → L1GoodStudentEnding` 里可改）计时。
-  - **随时按任意键打断**：学习期间任意键盘按键或鼠标按键都会立即取消学习，玩家恢复 Idle、移动与交互（`AlexMovement.SetStudyState(false)`、清除 `InteractionBlocked`、重新显示 Q 提示）。
+  - **随时按任意键打断**：学习期间任意键盘按键或鼠标按键都会立即取消学习，玩家恢复 Idle、移动与交互（`PlayerMovement.SetStudyState(false)`、清除 `InteractionBlocked`、重新显示 Q 提示）。
   - 计时满后自动进入 Good Student 结局占位。
 - **Good Student 结局占位**：结局面板显示占位标题与说明文字（`endingTitle`、`endingDescription` 可改），具体画面等待组员制作。
 - **结局后处理**：结局面板提供两个按钮：

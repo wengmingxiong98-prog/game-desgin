@@ -389,7 +389,7 @@ public sealed class L2Autoplay : MonoBehaviour
         else if (Time.time - lastProgress > .8f && Time.time - lastEPress > 1f)
         {
             // Stuck: probably a closed door. Press E once (opens the nearest door).
-            Log($"  stuck at {me} heading {goal}; keyboard={Keyboard.current?.deviceId}/{keyboard.deviceId}, WASD={keyboard.wKey.isPressed}/{keyboard.aKey.isPressed}/{keyboard.sKey.isPressed}/{keyboard.dKey.isPressed}, movement={GetComponent<AlexMovement>().enabled}, lock={GetComponent<AlexMovement>().MovementLocked}, body={GetComponent<Rigidbody2D>().simulated}/{GetComponent<Rigidbody2D>().constraints}, speed={GetComponent<Rigidbody2D>().linearVelocity}; pressing E ({route.LastFeedback})");
+            Log($"  stuck at {me} heading {goal}; keyboard={Keyboard.current?.deviceId}/{keyboard.deviceId}, WASD={keyboard.wKey.isPressed}/{keyboard.aKey.isPressed}/{keyboard.sKey.isPressed}/{keyboard.dKey.isPressed}, movement={GetComponent<PlayerMovement>().enabled}, lock={GetComponent<PlayerMovement>().MovementLocked}, body={GetComponent<Rigidbody2D>().simulated}/{GetComponent<Rigidbody2D>().constraints}, speed={GetComponent<Rigidbody2D>().linearVelocity}; pressing E ({route.LastFeedback})");
             pressE = true; lastEPress = Time.time; lastProgress = Time.time;
             var hits = new RaycastHit2D[16];
             int hitCount = player.Cast((goal-me).normalized, hits, .55f);

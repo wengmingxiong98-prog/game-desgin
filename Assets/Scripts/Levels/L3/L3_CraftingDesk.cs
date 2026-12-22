@@ -29,8 +29,8 @@ namespace HouseArrest.L3
             // Only the shared pixel-art CraftingUI is supported (legacy whitebox panel removed).
             CraftingUI ui = CraftingUI.Instance != null ? CraftingUI.Instance : FindFirstObjectByType<CraftingUI>();
             PlayerBackpack backpack = PlayerBackpack.Instance != null ? PlayerBackpack.Instance : FindFirstObjectByType<PlayerBackpack>();
-            AlexMovement movement = interactor != null ? interactor.GetComponent<AlexMovement>() : null;
-            if (movement == null) movement = FindFirstObjectByType<AlexMovement>();
+            PlayerMovement movement = interactor != null ? interactor.GetComponent<PlayerMovement>() : null;
+            if (movement == null) movement = FindFirstObjectByType<PlayerMovement>();
 
             if (ui == null || backpack == null || movement == null)
             {
