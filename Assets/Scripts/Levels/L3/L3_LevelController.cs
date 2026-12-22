@@ -177,6 +177,9 @@ namespace HouseArrest.L3
                     var sc = sb != null ? (sb.GetComponent<SearchContainer>() ?? sb.GetComponentInChildren<SearchContainer>(true)) : null;
                     if (sc != null) coreBridge.SyncSafeBoxFrom(sc);
                 }
+                // The bedroom Safe Box is a section of the shared bed container, so read that section too.
+                foreach (var sc in FindObjectsByType<SearchContainer>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                    if (sc.SafeBoxSection >= 0) coreBridge.SyncSafeBoxFrom(sc, sc.SafeBoxSection);
 
                 foreach (var pickup in _registeredPickups)
                 {

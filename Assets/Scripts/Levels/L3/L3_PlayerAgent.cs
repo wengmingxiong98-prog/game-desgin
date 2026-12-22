@@ -601,7 +601,7 @@ namespace HouseArrest.L3
             _currentTarget = best;
             _currentHidingSpot = FindNearbyHidingSpot();
             string prompt = _currentSearchTarget != null
-                ? $"[E] Search {_currentSearchTarget.ContainerName}"
+                ? SearchPrompt()
                 : best?.GetPromptText(coreBridge) ?? _currentHidingSpot?.GetPromptText(coreBridge) ?? "";
 
             // L1-style shared CollectibleInteractable (Tilemap textbooks + InteractablePromptEffect):
@@ -618,6 +618,15 @@ namespace HouseArrest.L3
                 prompt = "[E] Pick up " + itemName;
             }
             _currentPrompt = prompt;
+        }
+
+        // Same wording as Level 2's centre prompt.
+        private string SearchPrompt()
+        {
+            if (_currentHidingSpot != null && _currentHidingSpot.gameObject == _currentSearchTarget.gameObject &&
+                _currentHidingSpot.AnimatedWardrobe is Wardrobe wardrobe)
+                return wardrobe.IsOpen ? "[E] Search / F Hide" : "[E] Search / F Open";
+            return $"[E] Search {_currentSearchTarget.ContainerName}";
         }
 
         private CollectibleInteractable FindNearestSharedCollectible(Vector2 origin, ref float bestDistSq)
@@ -689,7 +698,9 @@ namespace HouseArrest.L3
                 if (spot == null || !spot.isActiveAndEnabled) continue;
                 var wardrobe = spot.AnimatedWardrobe;
                 if (wardrobe != null && (wardrobe.IsBusy || !wardrobe.IsPlayerInRange(_alexMovement))) continue;
-                if (!CanReachInteractableFrom(spot, transform.position)) continue;
+                // Same reach rule as searching, so "E Search" and "F Hide" appear together.
+                if (wardrobe != null ? !CanReachWithoutWall(origin, wardrobe.InteractionPosition, spot.transform)
+                    : !CanReachInteractableFrom(spot, transform.position)) continue;
                 float distSq = ((Vector2)spot.transform.position - origin).sqrMagnitude;
                 if (distSq < bestDistSq && distSq <= (InteractRadius + 1.0f) * (InteractRadius + 1.0f))
                 {

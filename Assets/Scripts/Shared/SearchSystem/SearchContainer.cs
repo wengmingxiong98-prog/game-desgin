@@ -40,6 +40,10 @@ public sealed class SearchContainer : MonoBehaviour
 
     public bool UsesSections => sections != null && sections.Length > 0;
     public int SectionCount => UsesSections ? sections.Length : 1;
+
+    /// <summary>Index of the Safe Box section (the one Nina's trait expands), or -1 when there is none.</summary>
+    internal int SafeBoxSection => UsesSections ? Array.FindIndex(sections, s => s != null && s.expandForNina) : -1;
+
     internal Vector2 InteractionPoint => interactPoint != null ? interactPoint.position : transform.position;
     internal float InteractionRange => interactRange;
 

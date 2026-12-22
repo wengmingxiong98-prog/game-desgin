@@ -32568,7 +32568,7 @@ MonoBehaviour:
   useTriggerColliderCenter: 0
   glowOffset: {x: -0.75, y: 2.36, z: 0}
   rangeOffset: {x: 0, y: 0, z: 0}
-  detectRange: 2.2
+  detectRange: 1.7
   sparkleTexture: {fileID: 0}
   sparkleSheet: {fileID: 2800000, guid: 03fd7142bb729634dac79d32c16c8bfb, type: 3}
   sheetFrameCount: 4
@@ -32590,7 +32590,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 439380268}
-  m_Enabled: 0
+  m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ac4aa1f375de914418e03a2a21de60c8, type: 3}
   m_Name: 
@@ -32599,7 +32599,7 @@ MonoBehaviour:
   slots: 00000000000000000000000000000000
   initializeWithHangers: 0
   interactPoint: {fileID: 889190138}
-  interactRange: 2.2
+  interactRange: 1.7
   sections: []
 --- !u!114 &439380277
 MonoBehaviour:
@@ -35556,7 +35556,7 @@ MonoBehaviour:
   useTriggerColliderCenter: 0
   glowOffset: {x: -0.75, y: 2.36, z: 0}
   rangeOffset: {x: 0, y: 0, z: 0}
-  detectRange: 2.2
+  detectRange: 1.7
   sparkleTexture: {fileID: 0}
   sparkleSheet: {fileID: 2800000, guid: 03fd7142bb729634dac79d32c16c8bfb, type: 3}
   sheetFrameCount: 4
@@ -35580,9 +35580,10 @@ MonoBehaviour:
   m_GameObject: {fileID: 535232054}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 056684d1f787bc2468209207d2fb6c26, type: 3}
+  m_Script: {fileID: 11500000, guid: 1f5670866c598426883e2bdb1735a272, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::L2BedroomWardrobeInput
+  m_EditorClassIdentifier: Assembly-CSharp::HouseArrest.L3.L3_HidingSpot
+  spotName: Hall Wardrobe
 --- !u!114 &535232058
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -35599,7 +35600,7 @@ MonoBehaviour:
   slots: 00000000000000000000000000000000
   initializeWithHangers: 0
   interactPoint: {fileID: 1436074000}
-  interactRange: 2.2
+  interactRange: 1.7
   sections: []
 --- !u!1 &535939162
 GameObject:
@@ -52917,9 +52918,9 @@ MonoBehaviour:
   anchor: {fileID: 1834440633}
   useTilemapCenter: 0
   useTriggerColliderCenter: 0
-  glowOffset: {x: -0.4513626, y: 1.4619865, z: 0}
+  glowOffset: {x: -0.81, y: 2.05, z: 0}
   rangeOffset: {x: 0, y: 0, z: 0}
-  detectRange: 2.2
+  detectRange: 1.7
   sparkleTexture: {fileID: 0}
   sparkleSheet: {fileID: 2800000, guid: 03fd7142bb729634dac79d32c16c8bfb, type: 3}
   sheetFrameCount: 4
@@ -52950,7 +52951,7 @@ MonoBehaviour:
   slots: 00000000000000000000000000000000
   initializeWithHangers: 0
   interactPoint: {fileID: 1834440633}
-  interactRange: 2.2
+  interactRange: 1.7
   sections: []
 --- !u!114 &841383364
 MonoBehaviour:
@@ -83753,7 +83754,7 @@ MonoBehaviour:
   useTriggerColliderCenter: 0
   glowOffset: {x: -0.75, y: 2.36, z: 0}
   rangeOffset: {x: 0, y: 0, z: 0}
-  detectRange: 2.2
+  detectRange: 1.7
   sparkleTexture: {fileID: 0}
   sparkleSheet: {fileID: 2800000, guid: 03fd7142bb729634dac79d32c16c8bfb, type: 3}
   sheetFrameCount: 4
@@ -83777,9 +83778,10 @@ MonoBehaviour:
   m_GameObject: {fileID: 1332483801}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 056684d1f787bc2468209207d2fb6c26, type: 3}
+  m_Script: {fileID: 11500000, guid: 1f5670866c598426883e2bdb1735a272, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::L2BedroomWardrobeInput
+  m_EditorClassIdentifier: Assembly-CSharp::HouseArrest.L3.L3_HidingSpot
+  spotName: Living Room Wardrobe
 --- !u!114 &1332483805
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -83796,7 +83798,7 @@ MonoBehaviour:
   slots: 00000000000000000000000000000000
   initializeWithHangers: 0
   interactPoint: {fileID: 1332483802}
-  interactRange: 2.2
+  interactRange: 1.7
   sections: []
 --- !u!4 &1332483811 stripped
 Transform:
@@ -107527,7 +107529,7 @@ MonoBehaviour:
   useTriggerColliderCenter: 0
   glowOffset: {x: -0.75, y: 2.36, z: 0}
   rangeOffset: {x: 0, y: 0, z: 0}
-  detectRange: 2.2
+  detectRange: 1.7
   sparkleTexture: {fileID: 0}
   sparkleSheet: {fileID: 2800000, guid: 03fd7142bb729634dac79d32c16c8bfb, type: 3}
   sheetFrameCount: 4
@@ -107558,7 +107560,7 @@ MonoBehaviour:
   slots: 01000000010000000100000001000000
   initializeWithHangers: 0
   interactPoint: {fileID: 767549910}
-  interactRange: 2.2
+  interactRange: 1.7
   sections: []
 --- !u!61 &1900963829
 BoxCollider2D:
@@ -107662,7 +107664,7 @@ MonoBehaviour:
   interactPoint: {fileID: 767549910}
   hidePoint: {fileID: 1998301680}
   motionDuration: 0.55
-  interactRadius: 1.6
+  interactRadius: 1.7
 --- !u!61 &1900963833
 BoxCollider2D:
   m_ObjectHideFlags: 0

@@ -454,15 +454,15 @@ namespace HouseArrest.L3
         }
 
         /// <summary>Rebuilds the L3 safe-box contents from a shared SearchContainer's first section.</summary>
-        public void SyncSafeBoxFrom(SearchContainer container)
+        public void SyncSafeBoxFrom(SearchContainer container, int section = 0)
         {
             _safeBox.Clear();
             if (container != null)
             {
-                int cap = container.GetSectionCapacity(0);
+                int cap = container.GetSectionCapacity(section);
                 for (int i = 0; i < cap; i++)
                 {
-                    SearchItemType st = container.GetSlot(0, i);
+                    SearchItemType st = container.GetSlot(section, i);
                     if (st == SearchItemType.None) continue;
                     if (!TryMapFromSearchItem(st, out L3_ItemId id)) continue;
                     if (L3_Constants.IsZeroSlotNonConfiscatable(id)) continue;

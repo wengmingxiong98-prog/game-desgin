@@ -302,7 +302,7 @@ MonoBehaviour:
   interactPoint: {fileID: 6939476744887135162}
   hidePoint: {fileID: 4652016952204796501}
   motionDuration: 0.55
-  interactRadius: 1.6
+  interactRadius: 1.7
 --- !u!210 &2180852192774856710
 SortingGroup:
   m_ObjectHideFlags: 0
@@ -407,7 +407,7 @@ MonoBehaviour:
   useTriggerColliderCenter: 1
   glowOffset: {x: -0.75, y: 2.36, z: 0}
   rangeOffset: {x: 0, y: 0, z: 0}
-  detectRange: 2.2
+  detectRange: 1.7
   sparkleTexture: {fileID: 0}
   sparkleSheet: {fileID: 2800000, guid: 03fd7142bb729634dac79d32c16c8bfb, type: 3}
   sheetFrameCount: 4

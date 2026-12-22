@@ -5,7 +5,6 @@ using UnityEngine.InputSystem;
 [RequireComponent(typeof(Wardrobe))]
 public sealed class L2BedroomWardrobeInput : MonoBehaviour
 {
-    private const float Range = 2.2f;
     private Wardrobe wardrobe;
     private AlexMovement player;
 
@@ -31,7 +30,6 @@ public sealed class L2BedroomWardrobeInput : MonoBehaviour
                 : FindFirstObjectByType<AlexMovement>();
         if (player == null || !player.isActiveAndEnabled || player.MovementLocked) return false;
         if (wardrobe.IsOccupied) return true;
-        return !player.IsHiding &&
-            ((Vector2)(player.transform.position - wardrobe.InteractionPosition)).sqrMagnitude <= Range * Range;
+        return !player.IsHiding && wardrobe.IsPlayerInRange(player);
     }
 }

@@ -18,9 +18,59 @@ public sealed class L2HUD : MonoBehaviour
     private static readonly HashSet<string> collectedBooks = new HashSet<string>();
     private static string BookKey(CollectibleInteractable book) => book.transform.root.name + "/" + book.name;
 
+    // Safe Box slots saved when the player is caught, put back after the reload.
+    private static readonly List<SearchItemType> safeItems = new List<SearchItemType>();
+
+    private static void SaveSafeBox()
+    {
+        safeItems.Clear();
+        foreach (var box in FindObjectsByType<SearchContainer>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        {
+            int section = box.SafeBoxSection;
+            if (section < 0) continue;
+            for (int i = 0; i < box.GetSectionCapacity(section); i++) safeItems.Add(box.GetSlot(section, i));
+            return;
+        }
+    }
+
+    private static void RestoreSafeBox()
+    {
+        if (!safeItems.Exists(item => item != SearchItemType.None)) return;
+        var boxes = FindObjectsByType<SearchContainer>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        var safe = System.Array.Find(boxes, box => box.SafeBoxSection >= 0);
+        if (safe == null) return;
+        for (int i = 0; i < safeItems.Count; i++)
+            if (safe.TryAddItemAt(safe.SafeBoxSection, i, safeItems[i])) RemoveOriginal(safeItems[i], boxes);
+    }
+
+    // The reload also puts every item back in its first place; take one away for each item kept in the Safe Box.
+    private static void RemoveOriginal(SearchItemType item, SearchContainer[] boxes)
+    {
+        foreach (var box in boxes)
+        for (int s = 0; s < box.SectionCount; s++)
+        {
+            if (s == box.SafeBoxSection) continue;
+            for (int i = 0; i < box.GetSectionCapacity(s); i++)
+                if (box.GetSlot(s, i) == item) { box.TryRemoveAt(s, i, out _); return; }
+        }
+
+        L2RoutePoint.Action kind;
+        switch (item)
+        {
+            case SearchItemType.Hanger: kind = L2RoutePoint.Action.Hanger; break;
+            case SearchItemType.Screwdriver: kind = L2RoutePoint.Action.Screwdriver; break;
+            case SearchItemType.Bedsheet: kind = L2RoutePoint.Action.Bedsheet; break;
+            case SearchItemType.Snack: kind = L2RoutePoint.Action.Snack; break;
+            default: return;
+        }
+        foreach (var point in FindObjectsByType<L2RoutePoint>(FindObjectsSortMode.None))
+            if (point.Kind == kind && point.GetComponent<SearchContainer>() == null) { point.gameObject.SetActive(false); return; }
+    }
+
     private void Start()
     {
         route = FindFirstObjectByType<L2FrontDoorRoute>();
+        RestoreSafeBox();
         if (collectedBooks.Count == 0) return;
         foreach (var book in FindObjectsByType<CollectibleInteractable>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             if (collectedBooks.Contains(BookKey(book))) book.MarkCollected();
@@ -47,7 +97,7 @@ public sealed class L2HUD : MonoBehaviour
     internal static void RestoreTime(float elapsed) => runStart = Time.time - elapsed;
     private static bool keepTimer;
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void ResetTimer() { keepTimer = false; collectedBooks.Clear(); }
+    private static void ResetTimer() { keepTimer = false; collectedBooks.Clear(); safeItems.Clear(); }
 
     /// <summary>Seconds spent on this Level 2 run (pauses while the game is paused).</summary>
     public static float ElapsedSeconds => Time.time - runStart;
@@ -60,6 +110,7 @@ public sealed class L2HUD : MonoBehaviour
             runStart = Time.time;
             CollectibleTracker.ResetAll();
             collectedBooks.Clear();
+            safeItems.Clear();
         }
         keepTimer = false;
         bridge.IsTraitAvailable = () => route == null || !route.LockTrickUsed;
@@ -101,6 +152,7 @@ public sealed class L2HUD : MonoBehaviour
         if (bridge.LoseChance()) return;
         bridge.KeepChancesForReload();
         keepTimer = true;
+        SaveSafeBox();
         collectedBooks.Clear();
         foreach (var book in FindObjectsByType<CollectibleInteractable>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             if (book.Collected) collectedBooks.Add(BookKey(book));

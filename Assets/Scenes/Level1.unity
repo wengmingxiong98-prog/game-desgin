@@ -5655,7 +5655,7 @@ MonoBehaviour:
   slots: 01000000010000000100000001000000
   initializeWithHangers: 1
   interactPoint: {fileID: 0}
-  interactRange: 2.2
+  interactRange: 1.7
   sections: []
 --- !u!4 &1727696488 stripped
 Transform:

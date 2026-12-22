@@ -42,7 +42,7 @@ public sealed class Wardrobe : MonoBehaviour, IResumePart
 
     [Header("Motion")]
     [SerializeField, Min(0.05f)] private float motionDuration = 0.55f;
-    [SerializeField, Min(0.1f)] private float interactRadius = 1.6f;
+    [SerializeField, Min(0.1f)] private float interactRadius = 1.7f;
 
     internal bool UsesExternalInput { get; set; }
     internal bool Contains(AlexMovement player) => player != null && occupant == player;
@@ -75,7 +75,7 @@ public sealed class Wardrobe : MonoBehaviour, IResumePart
     {
         if (motionDuration <= 0.01f) motionDuration = 0.55f;
         if (doorDuration <= 0.01f) doorDuration = 0.34f;
-        if (interactRadius <= 0.01f) interactRadius = 1.6f;
+        if (interactRadius <= 0.01f) interactRadius = 1.7f;
 
         var colliders = GetComponents<Collider2D>();
         var solids = new List<Collider2D>();
@@ -160,19 +160,9 @@ public sealed class Wardrobe : MonoBehaviour, IResumePart
         if (player == null || !player.isActiveAndEnabled)
             return false;
 
-        Vector2 point = interactPoint != null ? interactPoint.position : transform.position;
-        if (Vector2.SqrMagnitude((Vector2)player.transform.position - point) <= interactRadius * interactRadius)
-            return true;
-
-        Collider2D[] hits = Physics2D.OverlapCircleAll(point, interactRadius);
-        for (int i = 0; i < hits.Length; i++)
-        {
-            if (hits[i] == null) continue;
-            var found = hits[i].GetComponentInParent<AlexMovement>();
-            if (found == player)
-                return true;
-        }
-        return false;
+        // Measured from the player's centre, so a hand or foot touching the circle is not enough.
+        Vector2 delta = player.transform.position - InteractionPosition;
+        return delta.sqrMagnitude <= interactRadius * interactRadius;
     }
 
     private AlexMovement FindNearbyPlayer()
@@ -180,44 +170,16 @@ public sealed class Wardrobe : MonoBehaviour, IResumePart
         if (occupant != null)
             return occupant;
 
-        Vector2 point = interactPoint != null ? interactPoint.position : transform.position;
-        Collider2D[] hits = Physics2D.OverlapCircleAll(point, interactRadius);
         AlexMovement best = null;
         float bestDistance = float.MaxValue;
-
-        for (int i = 0; i < hits.Length; i++)
+        foreach (var player in FindObjectsByType<AlexMovement>(FindObjectsSortMode.None))
         {
-            if (hits[i] == null) continue;
-            var player = hits[i].GetComponentInParent<AlexMovement>();
-            if (player == null || !player.isActiveAndEnabled || player.IsHiding)
-                continue;
-
-            float distance = Vector2.SqrMagnitude((Vector2)player.transform.position - point);
-            if (distance < bestDistance)
-            {
-                bestDistance = distance;
-                best = player;
-            }
+            if (player.IsHiding || !IsPlayerInRange(player)) continue;
+            float distance = ((Vector2)(player.transform.position - InteractionPosition)).sqrMagnitude;
+            if (distance >= bestDistance) continue;
+            bestDistance = distance;
+            best = player;
         }
-
-        if (best != null)
-            return best;
-
-        var players = Object.FindObjectsByType<AlexMovement>(FindObjectsSortMode.None);
-        for (int i = 0; i < players.Length; i++)
-        {
-            var player = players[i];
-            if (player == null || !player.isActiveAndEnabled || player.IsHiding)
-                continue;
-
-            float distance = Vector2.SqrMagnitude((Vector2)player.transform.position - point);
-            if (distance <= interactRadius * interactRadius && distance < bestDistance)
-            {
-                bestDistance = distance;
-                best = player;
-            }
-        }
-
         return best;
     }
 

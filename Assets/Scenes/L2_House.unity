@@ -36467,7 +36467,7 @@ MonoBehaviour:
   useTriggerColliderCenter: 0
   glowOffset: {x: -0.75, y: 2.36, z: 0}
   rangeOffset: {x: 0, y: 0, z: 0}
-  detectRange: 2.2
+  detectRange: 1.7
   sparkleTexture: {fileID: 0}
   sparkleSheet: {fileID: 2800000, guid: 03fd7142bb729634dac79d32c16c8bfb, type: 3}
   sheetFrameCount: 4
@@ -36498,7 +36498,7 @@ MonoBehaviour:
   slots: 00000000000000000000000000000000
   initializeWithHangers: 0
   interactPoint: {fileID: 889190138}
-  interactRange: 2.2
+  interactRange: 1.7
   sections: []
 --- !u!1 &441871183
 GameObject:
@@ -58353,7 +58353,7 @@ MonoBehaviour:
   useTriggerColliderCenter: 0
   glowOffset: {x: -0.81, y: 2.05, z: 0}
   rangeOffset: {x: 0, y: 0, z: 0}
-  detectRange: 2.2
+  detectRange: 1.7
   sparkleTexture: {fileID: 0}
   sparkleSheet: {fileID: 2800000, guid: 03fd7142bb729634dac79d32c16c8bfb, type: 3}
   sheetFrameCount: 4
@@ -58384,7 +58384,7 @@ MonoBehaviour:
   slots: 00000000000000000000000000000000
   initializeWithHangers: 0
   interactPoint: {fileID: 1834440633}
-  interactRange: 2.2
+  interactRange: 1.7
   sections: []
 --- !u!1 &841738734
 GameObject:
@@ -83322,7 +83322,7 @@ MonoBehaviour:
   useTriggerColliderCenter: 0
   glowOffset: {x: -0.75, y: 2.36, z: 0}
   rangeOffset: {x: 0, y: 0, z: 0}
-  detectRange: 2.2
+  detectRange: 1.7
   sparkleTexture: {fileID: 0}
   sparkleSheet: {fileID: 2800000, guid: 03fd7142bb729634dac79d32c16c8bfb, type: 3}
   sheetFrameCount: 4
@@ -83365,7 +83365,7 @@ MonoBehaviour:
   slots: 00000000000000000000000000000000
   initializeWithHangers: 0
   interactPoint: {fileID: 1165199083}
-  interactRange: 2.2
+  interactRange: 1.7
   sections: []
 --- !u!1 &1166372228
 GameObject:
@@ -98124,7 +98124,7 @@ MonoBehaviour:
   useTriggerColliderCenter: 0
   glowOffset: {x: -0.75, y: 2.36, z: 0}
   rangeOffset: {x: 0, y: 0, z: 0}
-  detectRange: 2.2
+  detectRange: 1.7
   sparkleTexture: {fileID: 0}
   sparkleSheet: {fileID: 2800000, guid: 03fd7142bb729634dac79d32c16c8bfb, type: 3}
   sheetFrameCount: 4
@@ -98167,7 +98167,7 @@ MonoBehaviour:
   slots: 00000000000000000000000000000000
   initializeWithHangers: 0
   interactPoint: {fileID: 1488185964}
-  interactRange: 2.2
+  interactRange: 1.7
   sections: []
 --- !u!1 &1489292624
 GameObject:
@@ -116813,7 +116813,7 @@ MonoBehaviour:
   useTriggerColliderCenter: 0
   glowOffset: {x: -0.75, y: 2.36, z: 0}
   rangeOffset: {x: 0, y: 0, z: 0}
-  detectRange: 2.2
+  detectRange: 1.7
   sparkleTexture: {fileID: 0}
   sparkleSheet: {fileID: 2800000, guid: 03fd7142bb729634dac79d32c16c8bfb, type: 3}
   sheetFrameCount: 4
@@ -116844,7 +116844,7 @@ MonoBehaviour:
   slots: 01000000010000000100000001000000
   initializeWithHangers: 0
   interactPoint: {fileID: 767549910}
-  interactRange: 2.2
+  interactRange: 1.7
   sections: []
 --- !u!114 &1900963828
 MonoBehaviour:
@@ -116960,7 +116960,7 @@ MonoBehaviour:
   interactPoint: {fileID: 767549910}
   hidePoint: {fileID: 1998301680}
   motionDuration: 0.55
-  interactRadius: 1.6
+  interactRadius: 1.7
 --- !u!61 &1900963833
 BoxCollider2D:
   m_ObjectHideFlags: 0
