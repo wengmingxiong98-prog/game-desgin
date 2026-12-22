@@ -4170,7 +4170,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4896695436727844974, guid: 31d3ae97ff1d70349b67e60d58c24376, type: 3}
       propertyPath: recipes.Array.data[2].displayName
-      value: "\u5F3A\u5316\u64AC\u9501\u5957\u88C5\uFF08\u87BA\u4E1D\u5200\u4FDD\u7559\uFF09"
+      value: Lockpick Kit
       objectReference: {fileID: 0}
     - target: {fileID: 4896695436727844974, guid: 31d3ae97ff1d70349b67e60d58c24376, type: 3}
       propertyPath: recipes.Array.data[2].ingredients.Array.data[1].retainAfterCraft
@@ -34640,13 +34640,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ac4aa1f375de914418e03a2a21de60c8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SearchContainer
-  containerName: "\u5E8A"
+  containerName: Bed
   slots: 0e000000000000000000000000000000
   initializeWithHangers: 0
   interactPoint: {fileID: 0}
   interactRange: 2.8
   sections:
-  - name: "\u5E8A"
+  - name: Bed
     slots: 0e000000000000000000000000000000
     initializeWithHangers: 0
     expandForNina: 0
@@ -36654,7 +36654,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ac4aa1f375de914418e03a2a21de60c8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SearchContainer
-  containerName: "\u8863\u67DC"
+  containerName: Wardrobe
   slots: 00000000000000000000000000000000
   initializeWithHangers: 0
   interactPoint: {fileID: 889190138}
@@ -58300,7 +58300,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ac4aa1f375de914418e03a2a21de60c8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SearchContainer
-  containerName: "\u8863\u67DC"
+  containerName: Wardrobe
   slots: 00000000000000000000000000000000
   initializeWithHangers: 0
   interactPoint: {fileID: 1834440633}
@@ -97974,7 +97974,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ac4aa1f375de914418e03a2a21de60c8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SearchContainer
-  containerName: "\u8863\u67DC"
+  containerName: Wardrobe
   slots: 00000000000000000000000000000000
   initializeWithHangers: 0
   interactPoint: {fileID: 1488185964}
@@ -115060,7 +115060,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ac4aa1f375de914418e03a2a21de60c8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SearchContainer
-  containerName: "\u4E66\u684C"
+  containerName: Desk
   slots: 03000000000000000000000000000000
   initializeWithHangers: 0
   interactPoint: {fileID: 0}
@@ -116627,7 +116627,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ac4aa1f375de914418e03a2a21de60c8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SearchContainer
-  containerName: "\u8863\u67DC"
+  containerName: Wardrobe
   slots: 01000000010000000100000001000000
   initializeWithHangers: 0
   interactPoint: {fileID: 767549910}
@@ -124340,7 +124340,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ac4aa1f375de914418e03a2a21de60c8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SearchContainer
-  containerName: "\u8863\u67DC"
+  containerName: Wardrobe
   slots: 00000000000000000000000000000000
   initializeWithHangers: 0
   interactPoint: {fileID: 2045036862}

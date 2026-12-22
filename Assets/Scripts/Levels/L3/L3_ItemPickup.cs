@@ -46,8 +46,8 @@ namespace HouseArrest.L3
         {
             string name = L3_Constants.GetItemDisplayName(itemId);
             return string.IsNullOrEmpty(locationHint)
-                ? $"[E] 拾取【{name}】"
-                : $"[E] 搜索{locationHint}，获得【{name}】";
+                ? $"[E] Pick up {name}"
+                : $"[E] {locationHint}: take {name}";
         }
 
         public bool CanInteract(L3_CoreBridge bridge) => !_collected && bridge != null;

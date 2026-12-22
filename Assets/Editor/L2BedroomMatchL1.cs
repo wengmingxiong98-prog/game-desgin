@@ -12,7 +12,7 @@ using System;using System.IO;using System.Linq;using UnityEditor;using UnityEdit
  {
      var container = Undo.AddComponent<SearchContainer>(closet.gameObject);
      var so = new SerializedObject(container);
-     so.FindProperty("containerName").stringValue = "衣柜";
+     so.FindProperty("containerName").stringValue = "Wardrobe";
      so.FindProperty("initializeWithHangers").boolValue = true;
      so.FindProperty("interactPoint").objectReferenceValue = closet.Find("InteractPoint");
      so.ApplyModifiedProperties();

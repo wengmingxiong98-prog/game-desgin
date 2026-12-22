@@ -78,7 +78,7 @@ public sealed class L2HUD : MonoBehaviour
         SearchUIState.InteractionBlocked = true;
         if (SearchContainerUI.Instance != null) SearchContainerUI.Instance.Close();
         if (CraftingUI.Instance != null) CraftingUI.Instance.Close();
-        bridge?.Notify("时间到！重新开始 L2…", 1.2f);
+        bridge?.Notify("Time's up! Restarting L2...", 1.2f);
 
         var players = FindObjectsByType<AlexMovement>(FindObjectsSortMode.None);
         for (int i = 0; i < players.Length; i++)

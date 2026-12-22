@@ -60,7 +60,7 @@ namespace HouseArrest.L3
         private L3_ItemId _pendingItem;
 
         internal bool HasPendingItem => _pendingItem != L3_ItemId.None;
-        internal string PendingItemPrompt => $"[E] 领取 Doge 留在门边的【{L3_Constants.GetItemDisplayName(_pendingItem)}】";
+        internal string PendingItemPrompt => $"[E] Take {L3_Constants.GetItemDisplayName(_pendingItem)} from Doge";
         private float _emoteHideTime;
 
         public void ConfigureFeedback(Sprite barkSprite, Sprite heartSprite, AudioClip barkAudio, Sprite yardKeySprite = null)
@@ -149,7 +149,7 @@ namespace HouseArrest.L3
             _fetchingKey = true;
             _bringingKey = false;
             ShowEmote(emoteHeartSprite, 4.0f);
-            bridge.Notify("Doge 闻到了【高级香肠】！正去取【后院钥匙】...");
+            bridge.Notify("Doge smells the Premium Sausage and runs to fetch the Yard Key...");
         }
 
         private void FixedUpdate() => _fetchMotor?.Tick();
@@ -166,8 +166,8 @@ namespace HouseArrest.L3
                     _pendingItem = L3_ItemId.PremiumSausage;
                     TryClaimPendingItem(_pendingBridge);
                     _pendingBridge.Notify(HasPendingItem
-                        ? "Doge 没能走到后院门，清出背包空位后可在门边领回香肠。"
-                        : "Doge 没能走到后院门，请清出通道后重试。");
+                        ? "Doge could not reach the door. Free a slot to take the sausage back."
+                        : "Doge could not reach the door. Clear the way and try again.");
                     _pendingBridge = null;
                     if (_animator != null && _animator.runtimeAnimatorController != null) _animator.SetFloat("Speed", 0f);
                     return;
@@ -267,7 +267,7 @@ namespace HouseArrest.L3
                     float falloff = Mathf.Clamp01(1f - dist / 12f);
                     if (falloff > 0.02f) _sfxSource.PlayOneShot(barkClip, 1.0f * falloff);
                 }
-                _bridge.TriggerAlert("Doge 听见脚步声开始狂吠，正在引来父母！", transform.position);
+                _bridge.TriggerAlert("Doge heard you and is barking!", transform.position);
             }
         }
 
@@ -277,13 +277,13 @@ namespace HouseArrest.L3
             _pendingItem = L3_ItemId.YardKey;
             if (TryClaimPendingItem(bridge))
             {
-                bridge.Notify("Doge 把【后院钥匙】交给了你！现在可以开门进入后院。");
+                bridge.Notify("Doge gave you the Yard Key! You can open the back door now.");
                 return;
             }
 
             _keyInMouth.sprite = carriedKey;
             _keyInMouth.enabled = carriedKey != null;
-            bridge.Notify("Doge 在门边等你领【后院钥匙】。腾出背包空位后，在后院门按 E 领取。");
+            bridge.Notify("Doge has the Yard Key. Free a slot, then press E at the back door.");
         }
 
         internal bool TryClaimPendingItem(L3_CoreBridge bridge)
@@ -298,14 +298,14 @@ namespace HouseArrest.L3
         {
             if (HasPendingItem) return PendingItemPrompt;
             if (bridge.GetFlag(L3_Constants.FlagDogeBribed))
-                return "Doge（正在开心吃高级香肠，已安全）";
+                return "Doge (happily eating)";
 
             if (bridge.HasItem(L3_ItemId.PremiumSausage))
-                return "[E] 喂【高级香肠】收买 Doge";
+                return "[E] Feed Doge Premium Sausage";
 
             return bridge.IsImmuneToAliceAndDoge()
-                ? "Doge（Mia 特性生效：不会对你吠叫告警）"
-                : "Doge（只认厨房上锁储物柜里的【高级香肠】！）";
+                ? "Doge (will not bark at Mia)"
+                : "Doge (only wants Premium Sausage)";
         }
 
         public bool CanInteract(L3_CoreBridge bridge) => bridge != null;
@@ -322,13 +322,13 @@ namespace HouseArrest.L3
 
             if (bridge.GetFlag(L3_Constants.FlagDogeBribed))
             {
-                bridge.Notify("Doge 摇着尾巴啃香肠，不会再叫了。");
+                bridge.Notify("Doge wags his tail and eats. No more barking.");
                 return;
             }
 
             if (!bridge.HasItem(L3_ItemId.PremiumSausage))
             {
-                bridge.Notify("Doge 嫌弃普通零食，L3 必须用厨房上锁储物柜里的【高级香肠】收买！");
+                bridge.Notify("Doge only wants the Premium Sausage from the locked kitchen cabinet!");
                 return;
             }
 

@@ -63,22 +63,22 @@ namespace HouseArrest.L3
             if (isConfiscatedSafe)
             {
                 if (!bridge.GetConfig().keepConfiscatedSafe)
-                    return "没收保险柜（当前配置未启用）";
+                    return "Confiscated items safe (disabled)";
 
                 int count = bridge.ConfiscatedSnapshot.Count;
                 return count > 0
-                    ? $"[E] 打开没收保险柜（内有 {count} 种被没收道具）"
-                    : "没收保险柜（空）";
+                    ? $"[E] Take back confiscated items ({count})"
+                    : "Confiscated items safe (empty)";
             }
 
-            if (_rewardTaken) return $"父母卧室保险柜（已取走{L3_Constants.GetItemDisplayName(rewardItem)}）";
+            if (_rewardTaken) return $"Parents' safe (empty)";
 
             if (bridge.GetFlag(L3_Constants.FlagSafeOpen))
-                return $"[E] 取出【{L3_Constants.GetItemDisplayName(rewardItem)}】";
+                return $"[E] Take {L3_Constants.GetItemDisplayName(rewardItem)}";
 
             return bridge.HasItem(L3_ItemId.SafeClue)
-                ? "[E] 输入保险柜密码（已持有密码线索）"
-                : "[E] 父母卧室保险柜（需要书房的密码线索）";
+                ? "[E] Enter safe code"
+                : "[E] Safe (find the code in the study)";
         }
 
         public bool CanInteract(L3_CoreBridge bridge)
@@ -96,14 +96,14 @@ namespace HouseArrest.L3
             {
                 if (!bridge.GetConfig().keepConfiscatedSafe)
                 {
-                    bridge.Notify("没收保险柜当前在 L3_LevelConfig 中已关闭（被没收道具已退回原位）。");
+                    bridge.Notify("This safe is disabled. Confiscated items are back in their places.");
                     return;
                 }
 
                 int recovered = bridge.RetrieveAllConfiscatedItems();
                 bridge.Notify(recovered > 0
-                    ? $"从没收保险柜偷回了 {recovered} 件被没收道具！"
-                    : "没收保险柜里没有东西或背包已满。");
+                    ? $"Took back {recovered} confiscated item(s)!"
+                    : "The safe is empty or your backpack is full.");
                 return;
             }
 
@@ -120,7 +120,7 @@ namespace HouseArrest.L3
 
             if (!bridge.HasItem(L3_ItemId.SafeClue))
             {
-                bridge.Notify("先在二楼书房查找保险柜密码线索。");
+                bridge.Notify("Find the safe code clue in the study upstairs first.");
                 return;
             }
 
@@ -128,17 +128,17 @@ namespace HouseArrest.L3
             if (keypadOverlay != null)
             {
                 var cfg = bridge.GetConfig();
-                string hint = $"密码线索显示：{cfg.safePasscode}";
+                string hint = $"Code {cfg.safePasscode}";
 
                 keypadOverlay.Open(
-                    "父母主卧保险柜",
+                    "Parents' Safe",
                     cfg.safePasscode,
                     hint,
                     onSuccess: () =>
                     {
                         bridge.SetFlag(L3_Constants.FlagSafeOpen, true);
                         if (visualRenderer != null) visualRenderer.color = openedColor;
-                        bridge.Notify("保险柜已打开！");
+                        bridge.Notify("The safe is open!");
                         if (bridge.TryAddItem(rewardItem))
                         {
                             _rewardTaken = true;

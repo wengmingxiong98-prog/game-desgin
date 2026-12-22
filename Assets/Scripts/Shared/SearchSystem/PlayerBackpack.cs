@@ -30,25 +30,25 @@ public static class SearchItemNames
     {
         switch (type)
         {
-            case SearchItemType.Hanger: return "衣架";
-            case SearchItemType.Lockpick: return "简易开锁器";
-            case SearchItemType.Screwdriver: return "螺丝刀";
-            case SearchItemType.Crowbar: return "撬棍";
-            case SearchItemType.KeyBlue: return "蓝色钥匙";
-            case SearchItemType.KeyRed: return "红色钥匙";
-            case SearchItemType.KeyYellow: return "黄色钥匙";
-            case SearchItemType.Snack: return "零食";
-            case SearchItemType.Cake: return "蛋糕";
-            case SearchItemType.Sausage: return "高级香肠";
-            case SearchItemType.Sock: return "袜子";
-            case SearchItemType.Textbook: return "教科书";
-            case SearchItemType.Generic: return "道具";
-            case SearchItemType.Bedsheet: return "床单";
-            case SearchItemType.BedsheetRope: return "床单绳索";
-            case SearchItemType.YardKey: return "后院钥匙";
-            case SearchItemType.LockpickKit: return "强化撬锁套装";
-            case SearchItemType.GarageRemote: return "车库遥控器";
-            default: return "空";
+            case SearchItemType.Hanger: return "Hanger";
+            case SearchItemType.Lockpick: return "Lockpick";
+            case SearchItemType.Screwdriver: return "Screwdriver";
+            case SearchItemType.Crowbar: return "Crowbar";
+            case SearchItemType.KeyBlue: return "Blue Key";
+            case SearchItemType.KeyRed: return "Red Key";
+            case SearchItemType.KeyYellow: return "Yellow Key";
+            case SearchItemType.Snack: return "Snack";
+            case SearchItemType.Cake: return "Cake";
+            case SearchItemType.Sausage: return "Premium Sausage";
+            case SearchItemType.Sock: return "Sock";
+            case SearchItemType.Textbook: return "Textbook";
+            case SearchItemType.Generic: return "Item";
+            case SearchItemType.Bedsheet: return "Bedsheet";
+            case SearchItemType.BedsheetRope: return "Bedsheet Rope";
+            case SearchItemType.YardKey: return "Yard Key";
+            case SearchItemType.LockpickKit: return "Lockpick Kit";
+            case SearchItemType.GarageRemote: return "Garage Remote";
+            default: return "Empty";
         }
     }
 }
@@ -220,8 +220,8 @@ public sealed class PlayerBackpack : MonoBehaviour
             if (!TryAddItem(SearchItemType.Hanger)) break;
             added++;
         }
-        if (added > 0) ShowMessage("获得衣架 ×" + added);
-        if (added < amount) ShowMessage("背包已满，只放入了 " + added + " 个衣架。");
+        if (added > 0) ShowMessage("Got Hanger ×" + added);
+        if (added < amount) ShowMessage("Backpack full. Hangers added: " + added + ".");
     }
 
     public void AddLockpick(int amount = 1)
@@ -232,8 +232,8 @@ public sealed class PlayerBackpack : MonoBehaviour
             if (!TryAddItem(SearchItemType.Lockpick)) break;
             added++;
         }
-        if (added > 0) ShowMessage("获得简易开锁器 ×" + added);
-        if (added < amount) ShowMessage("背包已满，只放入了 " + added + " 个开锁器。");
+        if (added > 0) ShowMessage("Got Lockpick ×" + added);
+        if (added < amount) ShowMessage("Backpack full. Lockpicks added: " + added + ".");
     }
 
     public bool ConsumeHanger(int amount = 1)

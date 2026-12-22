@@ -81,7 +81,7 @@ public static class LevelCompleteCutscene
         GUI.color = new Color(0f, 0f, 0f, 0.55f * fade);
         GUI.DrawTexture(hintRect, Texture2D.whiteTexture);
         GUI.color = new Color(1f, 1f, 1f, fade);
-        GUI.Label(hintRect, "点击或按空格继续", hintStyle);
+        GUI.Label(hintRect, "Click or press Space to continue", hintStyle);
         GUI.color = old;
 
         bool clicked = Event.current != null && Event.current.type == EventType.MouseDown && Event.current.button == 0;

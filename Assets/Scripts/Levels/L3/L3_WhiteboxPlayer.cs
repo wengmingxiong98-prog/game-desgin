@@ -65,7 +65,7 @@ namespace HouseArrest.L3
             if (_isHidden)
             {
                 _moveInput = Vector2.zero;
-                _currentPrompt = "[E / H] 离开躲藏点";
+                _currentPrompt = "[E / H] Leave hiding spot";
                 if (L3_InputHelper.InteractPressedThisFrame() || L3_InputHelper.HidePressedThisFrame())
                 {
                     ExitHide(coreBridge);
@@ -144,7 +144,7 @@ namespace HouseArrest.L3
                 c.a = 0.35f;
                 bodyRenderer.color = c;
             }
-            bridge?.Notify($"已躲进 {spotName}（监控和父母暂时看不到你）。");
+            bridge?.Notify($"Hiding ({spotName}). Cameras and parents cannot see you.");
         }
 
         private void ExitHide(L3_CoreBridge bridge)
@@ -157,7 +157,7 @@ namespace HouseArrest.L3
                 c.a = 1f;
                 bodyRenderer.color = c;
             }
-            bridge?.Notify("已离开躲藏点。");
+            bridge?.Notify("You left the hiding spot.");
         }
     }
 }

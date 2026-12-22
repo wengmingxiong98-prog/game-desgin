@@ -22,19 +22,19 @@ public static class L2SharedSystemSetup {
  if(ui==null){var go=(GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Shared/SearchSystem_UI.prefab"));Undo.RegisterCreatedObjectUndo(go,"Shared L2 UI");ui=go.GetComponent<SearchContainerUI>();go.name="L2 Shared Search and Crafting UI";}
  var crafting=ui.GetComponent<CraftingUI>();var recipeSO=new SerializedObject(crafting);var recipes=recipeSO.FindProperty("recipes");
  for(int i=0;i<recipes.arraySize;i++){var r=recipes.GetArrayElementAtIndex(i);if(r.FindPropertyRelative("result").enumValueIndex!=(int)SearchItemType.LockpickKit)continue;
- r.FindPropertyRelative("displayName").stringValue="强化撬锁套装（螺丝刀保留）";
+ r.FindPropertyRelative("displayName").stringValue="Lockpick Kit";
  var ingredients=r.FindPropertyRelative("ingredients");for(int j=0;j<ingredients.arraySize;j++){var ing=ingredients.GetArrayElementAtIndex(j);ing.FindPropertyRelative("retainAfterCraft").boolValue=ing.FindPropertyRelative("type").enumValueIndex==(int)SearchItemType.Screwdriver;}}
  recipeSO.ApplyModifiedProperties();
  int count=0;
  foreach(var wardrobe in UnityEngine.Object.FindObjectsByType<Wardrobe>(FindObjectsInactive.Include,FindObjectsSortMode.None)) {
- if(wardrobe.GetComponent<SearchContainer>()==null){var c=Undo.AddComponent<SearchContainer>(wardrobe.gameObject);var so=new SerializedObject(c);so.FindProperty("containerName").stringValue="衣柜";so.FindProperty("initializeWithHangers").boolValue=false;so.FindProperty("interactPoint").objectReferenceValue=wardrobe.transform.Find("InteractPoint");so.ApplyModifiedProperties();}
+ if(wardrobe.GetComponent<SearchContainer>()==null){var c=Undo.AddComponent<SearchContainer>(wardrobe.gameObject);var so=new SerializedObject(c);so.FindProperty("containerName").stringValue="Wardrobe";so.FindProperty("initializeWithHangers").boolValue=false;so.FindProperty("interactPoint").objectReferenceValue=wardrobe.transform.Find("InteractPoint");so.ApplyModifiedProperties();}
  if(!wardrobe.GetComponent<L2BedroomWardrobeInput>())Undo.AddComponent<L2BedroomWardrobeInput>(wardrobe.gameObject);
  Prompt(wardrobe,wardrobe.transform.Find("InteractPoint"),2.2f);
  }
  foreach(var point in UnityEngine.Object.FindObjectsByType<L2RoutePoint>(FindObjectsInactive.Include,FindObjectsSortMode.None)){
  if(point.Kind==L2RoutePoint.Action.Exit||point.Kind==L2RoutePoint.Action.YardExit||point.Kind==L2RoutePoint.Action.Stairs)continue;
  if(point.Kind==L2RoutePoint.Action.Bedsheet && !point.GetComponent<SearchContainer>()){
- var c=Undo.AddComponent<SearchContainer>(point.gameObject);var so=new SerializedObject(c);so.FindProperty("containerName").stringValue="床";so.FindProperty("initializeWithHangers").boolValue=false;so.FindProperty("slots").GetArrayElementAtIndex(0).enumValueIndex=(int)SearchItemType.Bedsheet;so.ApplyModifiedProperties();}
+ var c=Undo.AddComponent<SearchContainer>(point.gameObject);var so=new SerializedObject(c);so.FindProperty("containerName").stringValue="Bed";so.FindProperty("initializeWithHangers").boolValue=false;so.FindProperty("slots").GetArrayElementAtIndex(0).enumValueIndex=(int)SearchItemType.Bedsheet;so.ApplyModifiedProperties();}
  var circle=point.GetComponent<CircleCollider2D>();Prompt(point,point.transform,circle?circle.radius*Mathf.Max(Mathf.Abs(point.transform.lossyScale.x),Mathf.Abs(point.transform.lossyScale.y))+.4f:2.2f);count++;}
  foreach(var door in UnityEngine.Object.FindObjectsByType<DoorController>(FindObjectsInactive.Include,FindObjectsSortMode.None)){
  if(UnityEngine.Object.FindObjectsByType<L2RoutePoint>(FindObjectsInactive.Include,FindObjectsSortMode.None).Any(p=>p.Door==door))continue;
@@ -56,5 +56,5 @@ public static class L2SharedSystemSetup {
  }
  static void RegisterItems(){var db=AssetDatabase.LoadAssetAtPath<SearchItemDatabase>("Assets/Resources/SearchItemDatabase.asset");var so=new SerializedObject(db);var entries=so.FindProperty("entries");
  void Add(SearchItemType type,string name,string guid){for(int i=0;i<entries.arraySize;i++)if(entries.GetArrayElementAtIndex(i).FindPropertyRelative("type").enumValueIndex==(int)type)return;int index=entries.arraySize++;var e=entries.GetArrayElementAtIndex(index);e.FindPropertyRelative("type").enumValueIndex=(int)type;e.FindPropertyRelative("displayName").stringValue=name;e.FindPropertyRelative("icon").objectReferenceValue=FindIcon(type,guid);}
- Add(SearchItemType.Snack,"零食","");Add(SearchItemType.YardKey,"后院钥匙","f32037db1d415de47b89ccdc830d4a6a");so.ApplyModifiedProperties();}
+ Add(SearchItemType.Snack,"Snack","");Add(SearchItemType.YardKey,"Yard Key","f32037db1d415de47b89ccdc830d4a6a");so.ApplyModifiedProperties();}
 }

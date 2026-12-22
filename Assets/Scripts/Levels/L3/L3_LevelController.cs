@@ -27,7 +27,7 @@ namespace HouseArrest.L3
         [SerializeField] private Transform momStairDoorway;
 
         [Header("Objective")]
-        [SerializeField] private string currentObjective = "逃出家门，冲向派对";
+        [SerializeField] private string currentObjective = "Escape the house and get to the party";
 
         [Header("UnityEvents (Hook Cutscenes / UI here)")]
         public UnityEvent<string> onObjectiveUpdated;
@@ -95,7 +95,7 @@ namespace HouseArrest.L3
             CollectibleTracker.ResetAll();
             _elapsedLevelSeconds = 0f;
             onObjectiveUpdated?.Invoke(currentObjective);
-            coreBridge?.Notify($"L3 道高一尺 开始！目标：{currentObjective}");
+            coreBridge?.Notify($"L3 starts! Goal: {currentObjective}");
         }
 
         private void Update()
@@ -282,7 +282,7 @@ namespace HouseArrest.L3
             FindFirstObjectByType<L3_WhiteboxHUD>()?.ResetOverlaysForRestart();
             L3_FloorController.ForceRefresh();
 
-            currentObjective = "逃出家门，冲向派对";
+            currentObjective = "Escape the house and get to the party";
             onObjectiveUpdated?.Invoke(currentObjective);
         }
 
@@ -306,8 +306,8 @@ namespace HouseArrest.L3
         private void HandleLevelCleared(L3_ExitId exitId, L3_EndingType ending)
         {
             currentObjective = ending == L3_EndingType.Party
-                ? "结局：Party（成功赶上派对！）"
-                : "结局：Miss the Party（超时错过派对）";
+                ? "Ending: Party (you made it!)"
+                : "Ending: Miss the Party (out of time)";
             onObjectiveUpdated?.Invoke(currentObjective);
             var rating = coreBridge.GetCompletionRating(ending);
             string breakdown = LevelRatingRules.FormatBreakdown(rating);

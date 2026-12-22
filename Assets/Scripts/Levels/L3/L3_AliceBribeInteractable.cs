@@ -263,7 +263,7 @@ namespace HouseArrest.L3
             ShowEmote(emoteAlertSprite, 2.8f);
             if (_animator != null && _animator.runtimeAnimatorController != null)
                 _animator.SetTrigger("Shout");
-            _bridge.TriggerAlert("Alice 大喊：『爸妈！他溜到走廊啦！』Mom 正在赶上二楼巡逻！", transform.position);
+            _bridge.TriggerAlert("Alice yells for Mom and Dad! Mom is coming upstairs!", transform.position);
         }
 
         private void Move(Vector2 dir, float step)
@@ -364,7 +364,7 @@ namespace HouseArrest.L3
                     _animator.SetTrigger("Spot");
                 }
                 ShowEmote(emoteAlertSprite, 2.2f);
-                _bridge.Notify("Alice 看到你了，正在大喊通知 Mom 上楼！");
+                _bridge.Notify("Alice saw you and is calling Mom upstairs!");
             }
         }
 
@@ -373,14 +373,14 @@ namespace HouseArrest.L3
         public string GetPromptText(L3_CoreBridge bridge)
         {
             if (bridge.GetFlag(L3_Constants.FlagAliceBribed))
-                return "Alice（已收买：已交出【车库遥控器】，不再告状）";
+                return "Alice (bribed, will not tell)";
 
             if (bridge.HasItem(L3_ItemId.Cake))
-                return "[E] 用【蛋糕】收买 Alice，换取【车库遥控器】";
+                return "[E] Trade Cake for Garage Remote";
 
             return bridge.IsImmuneToAliceAndDoge()
-                ? "Alice（Mia 特性生效：不会告状；给蛋糕可换【车库遥控器】）"
-                : "Alice（容易大喊告状！可去一楼厨房冰箱拿【蛋糕】收买换【车库遥控器】）";
+                ? "Alice (will not tell on Mia; wants Cake)"
+                : "Alice (will tell on you! Wants Cake)";
         }
 
         public bool CanInteract(L3_CoreBridge bridge) => bridge != null;
@@ -391,13 +391,13 @@ namespace HouseArrest.L3
 
             if (bridge.GetFlag(L3_Constants.FlagAliceBribed))
             {
-                bridge.Notify("Alice 小声说：“车库遥控器已经给你啦，别告诉爸妈哦！”");
+                bridge.Notify("Alice whispers: You have the Garage Remote. Do not tell Mom and Dad!");
                 return;
             }
 
             if (!bridge.HasItem(L3_ItemId.Cake))
             {
-                bridge.Notify("Alice 说：“哼，除非给我吃冰箱里的【蛋糕】，不然我就大喊叫爸妈！”");
+                bridge.Notify("Alice: Bring me the Cake from the fridge, or I will call Mom and Dad!");
                 return;
             }
 
@@ -409,7 +409,7 @@ namespace HouseArrest.L3
             bridge.TryAddItem(L3_ItemId.GarageRemote);
             if (bodyRenderer != null) bodyRenderer.color = bribedColor;
             ShowEmote(emoteHeartSprite, 3.0f);
-            bridge.Notify("成功收买 Alice！她不再告状，并偷偷塞给你【车库遥控器】！");
+            bridge.Notify("Alice is bribed! She slips you the Garage Remote.");
         }
 
         #endregion

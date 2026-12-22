@@ -968,7 +968,7 @@ MonoBehaviour:
   mainCamera: {fileID: 1309896859}
   momStairArrival: {fileID: 2005001102}
   momStairDoorway: {fileID: 2005001104}
-  currentObjective: "\u9003\u51FA\u5BB6\u95E8\uFF0C\u51B2\u5411\u6D3E\u5BF9"
+  currentObjective: Escape the house and get to the party
   onObjectiveUpdated:
     m_PersistentCalls:
       m_Calls: []
@@ -3642,7 +3642,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4896695436727844974, guid: 31d3ae97ff1d70349b67e60d58c24376, type: 3}
       propertyPath: recipes.Array.data[2].displayName
-      value: "\u5F3A\u5316\u64AC\u9501\u5957\u88C5\uFF08\u87BA\u4E1D\u5200\u4FDD\u7559\uFF09"
+      value: Lockpick Kit
       objectReference: {fileID: 0}
     - target: {fileID: 4896695436727844974, guid: 31d3ae97ff1d70349b67e60d58c24376, type: 3}
       propertyPath: recipes.Array.data[2].ingredients.Array.data[1].retainAfterCraft
@@ -32986,7 +32986,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ac4aa1f375de914418e03a2a21de60c8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SearchContainer
-  containerName: "\u8863\u67DC"
+  containerName: Wardrobe
   slots: 00000000000000000000000000000000
   initializeWithHangers: 0
   interactPoint: {fileID: 889190138}
@@ -33004,7 +33004,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1f5670866c598426883e2bdb1735a272, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HouseArrest.L3.L3_HidingSpot
-  spotName: "\u7236\u6BCD\u4E3B\u5367\u8863\u67DC"
+  spotName: Parents' Wardrobe
 --- !u!61 &439380278
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -41742,7 +41742,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 33672c4d34e774555971fe1b5b9b923e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HouseArrest.L3.L3_KitchenCabinet
-  containerLabel: "\u53A8\u623F\u4E0A\u9501\u50A8\u7269\u67DC"
+  containerLabel: Kitchen Cabinet
   lockType: 0
   rewardItem: 18
   unlockedFlagName: L3_KitchenCabinet_Open
@@ -41841,7 +41841,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ac4aa1f375de914418e03a2a21de60c8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SearchContainer
-  containerName: "\u5496\u5561\u673A\u4E0B\u65B9\u50A8\u85CF\u67DC"
+  containerName: Cabinet
   slots: 0a000000000000000000000000000000
   initializeWithHangers: 0
   interactPoint: {fileID: 586429200}
@@ -44250,7 +44250,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1f5670866c598426883e2bdb1735a272, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HouseArrest.L3.L3_HidingSpot
-  spotName: "\u53A8\u623F\u4E2D\u5C9B"
+  spotName: Kitchen Island
 --- !u!61 &634838958
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -45343,7 +45343,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ac4aa1f375de914418e03a2a21de60c8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SearchContainer
-  containerName: "\u53A8\u623F\u51B0\u7BB1"
+  containerName: Fridge
   slots: 09000000000000000000000000000000
   initializeWithHangers: 0
   interactPoint: {fileID: 0}
@@ -45639,8 +45639,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LevelHUDBridge
   hudPrefab: {fileID: 10001, guid: e3f8137e973c4516b2aa24ad1e9add8c, type: 3}
-  levelName: "L3 \u2014 \u9053\u9AD8\u4E00\u5C3A"
-  objective: "\u9003\u51FA\u5BB6\u95E8\uFF0C\u51B2\u5411\u6D3E\u5BF9"
+  levelName: "L3 \u2014 House Lockdown: Countermeasures"
+  objective: Escape the house and get to the party
 --- !u!4 &676621913
 Transform:
   m_ObjectHideFlags: 0
@@ -53038,7 +53038,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ac4aa1f375de914418e03a2a21de60c8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SearchContainer
-  containerName: "\u8863\u67DC"
+  containerName: Wardrobe
   slots: 00000000000000000000000000000000
   initializeWithHangers: 0
   interactPoint: {fileID: 1834440633}
@@ -53056,7 +53056,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1f5670866c598426883e2bdb1735a272, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HouseArrest.L3.L3_HidingSpot
-  spotName: "\u59B9\u59B9\u623F\u95F4\u8863\u67DC"
+  spotName: Alice's Wardrobe
 --- !u!1 &841738734
 GameObject:
   m_ObjectHideFlags: 0
@@ -53436,7 +53436,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: baa02d8c6bf624014a3a931f326fdd9b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HouseArrest.L3.L3_SecurityCamera
-  cameraLabel: "\u540E\u9662\u6444\u50CF\u5934"
+  cameraLabel: Yard Camera
   baseAngleDegrees: -90
   sweepHalfAngle: 30
   sweepSpeed: 1
@@ -55100,7 +55100,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::HouseArrest.L3.L3_ItemPickup
   itemId: 6
   amount: 1
-  locationHint: "\u8F66\u5E93\u5DE5\u5177\u53F0"
+  locationHint: Workbench
 --- !u!61 &880852562
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -56330,7 +56330,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::HouseArrest.L3.L3_ItemPickup
   itemId: 6
   amount: 1
-  locationHint: "\u4E66\u623F\u62BD\u5C49"
+  locationHint: Study Drawer
 --- !u!61 &944732524
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -83680,7 +83680,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: baa02d8c6bf624014a3a931f326fdd9b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HouseArrest.L3.L3_SecurityCamera
-  cameraLabel: "\u4E8C\u697C\u8D70\u5ECA\u6444\u50CF\u5934"
+  cameraLabel: Hallway Camera
   baseAngleDegrees: -90
   sweepHalfAngle: 35
   sweepSpeed: 0.9
@@ -84547,7 +84547,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1f5670866c598426883e2bdb1735a272, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HouseArrest.L3.L3_HidingSpot
-  spotName: "\u8F66\u5E93\u6728\u7BB1\u5806"
+  spotName: Garage Crates
 --- !u!61 &1364406964
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -88737,7 +88737,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::HouseArrest.L3.L3_ItemPickup
   itemId: 14
   amount: 1
-  locationHint: "\u4E66\u623F\u4E66\u684C"
+  locationHint: Study Desk
 --- !u!61 &1451031745
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -89361,7 +89361,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::HouseArrest.L3.L3_ItemPickup
   itemId: 19
   amount: 1
-  locationHint: "\u5367\u5BA4\u6D17\u8863\u7BEE"
+  locationHint: Laundry Basket
 --- !u!61 &1466910182
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -90616,7 +90616,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ac4aa1f375de914418e03a2a21de60c8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SearchContainer
-  containerName: "\u8863\u67DC"
+  containerName: Wardrobe
   slots: 00000000000000000000000000000000
   initializeWithHangers: 0
   interactPoint: {fileID: 1488185964}
@@ -90634,7 +90634,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1f5670866c598426883e2bdb1735a272, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HouseArrest.L3.L3_HidingSpot
-  spotName: "\u5BA2\u5385\u8863\u67DC"
+  spotName: Living Room Wardrobe
 --- !u!1 &1489292624
 GameObject:
   m_ObjectHideFlags: 0
@@ -92113,7 +92113,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::HouseArrest.L3.L3_ItemPickup
   itemId: 6
   amount: 1
-  locationHint: "Alice \u623F\u95F4\u4E66\u684C"
+  locationHint: Alice's Desk
 --- !u!61 &1512191899
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -94838,7 +94838,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: baa02d8c6bf624014a3a931f326fdd9b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HouseArrest.L3.L3_SecurityCamera
-  cameraLabel: "\u7384\u5173\u6444\u50CF\u5934"
+  cameraLabel: Entrance Camera
   baseAngleDegrees: -120
   sweepHalfAngle: 40
   sweepSpeed: 0.85
@@ -107581,7 +107581,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ac4aa1f375de914418e03a2a21de60c8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SearchContainer
-  containerName: "\u8863\u67DC"
+  containerName: Wardrobe
   slots: 01000000010000000100000001000000
   initializeWithHangers: 0
   interactPoint: {fileID: 767549910}
@@ -107748,7 +107748,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1f5670866c598426883e2bdb1735a272, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HouseArrest.L3.L3_HidingSpot
-  spotName: "\u5367\u5BA4\u8863\u67DC"
+  spotName: Bedroom Wardrobe
 --- !u!1 &1901461713
 GameObject:
   m_ObjectHideFlags: 0
@@ -112594,7 +112594,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ac4aa1f375de914418e03a2a21de60c8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SearchContainer
-  containerName: "\u8863\u67DC"
+  containerName: Wardrobe
   slots: 00000000000000000000000000000000
   initializeWithHangers: 0
   interactPoint: {fileID: 2045036862}
@@ -112612,7 +112612,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1f5670866c598426883e2bdb1735a272, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HouseArrest.L3.L3_HidingSpot
-  spotName: "\u5367\u5BA4\u8863\u67DC"
+  spotName: Bedroom Wardrobe
 --- !u!1 &2048179791
 GameObject:
   m_ObjectHideFlags: 0
@@ -115885,7 +115885,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::HouseArrest.L3.L3_ItemPickup
   itemId: 19
   amount: 1
-  locationHint: "Alice \u623F\u95F4\u89D2\u843D"
+  locationHint: Alice's Room
 --- !u!61 &2146735359
 BoxCollider2D:
   m_ObjectHideFlags: 0

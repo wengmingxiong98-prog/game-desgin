@@ -64,7 +64,7 @@ public sealed class L1HUD : MonoBehaviour
         SearchUIState.InteractionBlocked = true;
         if (SearchContainerUI.Instance != null) SearchContainerUI.Instance.Close();
         if (CraftingUI.Instance != null) CraftingUI.Instance.Close();
-        bridge?.Notify("时间到！重新开始 L1…", 1.2f);
+        bridge?.Notify("Time's up! Restarting L1...", 1.2f);
 
         var players = Object.FindObjectsByType<AlexMovement>(FindObjectsSortMode.None);
         for (int i = 0; i < players.Length; i++)
@@ -92,7 +92,7 @@ public sealed class L1HUD : MonoBehaviour
             if (movement.IsHiding)
             {
                 foreach (var w in GetWardrobes())
-                    if (w != null && w.isActiveAndEnabled && w.IsOccupied) { action = "离开衣柜"; key = "F"; break; }
+                    if (w != null && w.isActiveAndEnabled && w.IsOccupied) { action = "Leave wardrobe"; key = "F"; break; }
             }
             else
             {
@@ -178,14 +178,14 @@ public sealed class L1HUD : MonoBehaviour
 
         if (sc != null && sc.isActiveAndEnabled)
         {
-            action = "搜索" + sc.ContainerName;
+            action = "Search " + sc.ContainerName;
             if (w != null && w.isActiveAndEnabled)
-                action = w.IsOpen ? "搜索 / F 躲藏" : "搜索 / F 开柜";
+                action = w.IsOpen ? "Search / F Hide" : "Search / F Open";
             key = "E";
         }
         else if (desk != null && desk.isActiveAndEnabled)
         {
-            action = desk.IsStudyUnlocked() ? "合成 / Q 学习" : "合成";
+            action = desk.IsStudyUnlocked() ? "Craft / Q Study" : "Craft";
             key = "E";
         }
         else if (door != null && door.isActiveAndEnabled)
@@ -198,12 +198,12 @@ public sealed class L1HUD : MonoBehaviour
             string itemName = SearchItemDatabase.Instance != null
                 ? SearchItemDatabase.Instance.GetDisplayName(col.ItemType)
                 : SearchItemNames.DisplayName(col.ItemType);
-            action = "拾取" + itemName;
+            action = "Pick up " + itemName;
             key = "E";
         }
         else if (w != null && w.isActiveAndEnabled)
         {
-            action = "躲进衣柜";
+            action = "Hide in wardrobe";
             key = "F";
         }
     }

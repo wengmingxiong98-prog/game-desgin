@@ -49,19 +49,19 @@ namespace HouseArrest.L3
             bool lock2 = bridge.GetFlag(L3_Constants.FlagFrontLock2Open);
 
             if (lock1 && lock2)
-                return "[E] 推开双锁大门逃出！";
+                return "[E] Escape!";
 
             if (!lock1 && !lock2 && bridge.HasItem(L3_ItemId.Key1) && bridge.HasItem(L3_ItemId.Key2))
-                return "[E] 使用【钥匙 #1 + 钥匙 #2】同时打开双锁大门逃出！";
+                return "[E] Unlock both locks and escape!";
 
             if (!lock1 && bridge.HasItem(L3_ItemId.Key1))
-                return "[E] 使用【钥匙 #1】打开第一道门锁";
+                return "[E] Unlock with Key #1";
 
             if (!lock2 && bridge.HasItem(L3_ItemId.Key2))
-                return "[E] 使用【钥匙 #2】打开第二道门锁";
+                return "[E] Unlock with Key #2";
 
             int opened = (lock1 ? 1 : 0) + (lock2 ? 1 : 0);
-            return $"[E] 双锁大门（已开 {opened}/2 锁；需要大门钥匙 #1 和 #2）";
+            return $"[E] Front door (locks open: {opened}/2)";
         }
 
         public bool CanInteract(L3_CoreBridge bridge) => bridge != null && !bridge.IsLevelCleared;
@@ -88,7 +88,7 @@ namespace HouseArrest.L3
                 bridge.SetFlag(L3_Constants.FlagFrontLock1Open, true);
                 lock1 = true;
                 unlockedAny = true;
-                bridge.Notify("已打开大门第一道锁（被抓后也会保持开启）。");
+                bridge.Notify("First lock opened. It stays open even if you get caught.");
             }
 
             if (!lock2 && bridge.HasItem(L3_ItemId.Key2))
@@ -97,7 +97,7 @@ namespace HouseArrest.L3
                 bridge.SetFlag(L3_Constants.FlagFrontLock2Open, true);
                 lock2 = true;
                 unlockedAny = true;
-                bridge.Notify("已打开大门第二道锁（被抓后也会保持开启）。");
+                bridge.Notify("Second lock opened. It stays open even if you get caught.");
             }
 
             if (unlockedAny)
@@ -110,7 +110,7 @@ namespace HouseArrest.L3
                 return;
             }
 
-            bridge.Notify("大门装了双锁！需要主卧保险柜里的【大门钥匙 #1】和从 Mom 或 Dad 身上扒窃的【大门钥匙 #2】。");
+            bridge.Notify("Two locks! Key #1 is in the parents' safe. Steal Key #2 from Mom or Dad.");
         }
 
         private void OpenFrontDoorAndExit(L3_CoreBridge bridge)

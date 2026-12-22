@@ -18,7 +18,7 @@ namespace HouseArrest.L3
 
         public void ClosePanel() => _panelOpen = false;
 
-        public string GetPromptText(L3_CoreBridge bridge) => "[E] 打开书桌制作台（合成撬锁器 / 强化撬锁套装）";
+        public string GetPromptText(L3_CoreBridge bridge) => "[E] Craft";
 
         public bool CanInteract(L3_CoreBridge bridge) => bridge != null && !bridge.IsLevelCleared;
 
@@ -34,7 +34,7 @@ namespace HouseArrest.L3
 
             if (ui == null || backpack == null || movement == null)
             {
-                bridge?.Notify("制作台界面暂不可用。");
+                bridge?.Notify("Crafting is not available right now.");
                 return;
             }
             ui.Open(movement, backpack);

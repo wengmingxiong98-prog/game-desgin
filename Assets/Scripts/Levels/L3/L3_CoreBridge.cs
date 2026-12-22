@@ -150,7 +150,7 @@ namespace HouseArrest.L3
             _captureGraceUntil = -10f;
             SearchUIState.InteractionBlocked = false;
             InitializeSessionState();
-            Notify("已重置 L3 关卡状态，重新开始挑战！");
+            Notify("Level 3 reset. Try again!");
         }
 
         public void SwitchCharacterForTesting(L3_CharacterId character)
@@ -186,7 +186,7 @@ namespace HouseArrest.L3
                 PlayerBackpack.Instance.RefreshCapacity();
             }
 
-            Notify($"已切换测试角色：{character}（机会 {MaxChances} / 背包 {MaxInventorySlots} / 安全箱 {MaxSafeBoxSlots}）");
+            Notify($"Test character: {character} (Chances {MaxChances} / Bag {MaxInventorySlots} / Safe {MaxSafeBoxSlots})");
             OnCharacterChanged?.Invoke(character);
             OnInventoryChanged?.Invoke();
         }
@@ -209,7 +209,7 @@ namespace HouseArrest.L3
         {
             if (!CanUseFreeBasicLockTrait()) return false;
             _alexMischiefChargesRemaining--;
-            Notify("发动【小捣蛋】特性：免道具打开基础锁！（本关剩余次数：0）");
+            Notify("Lock Trick used: basic lock opened for free! (0 left)");
             return true;
         }
 
@@ -291,14 +291,14 @@ namespace HouseArrest.L3
                 var backpack = PlayerBackpack.Instance;
                 if (amount > freeUnified || amount > backpack.Capacity - backpack.UsedSlots)
                 {
-                    string fullMsg = $"背包已满（{UsedInventorySlots}/{MaxInventorySlots}），请先存入安全箱！";
+                    string fullMsg = $"Backpack full ({UsedInventorySlots}/{MaxInventorySlots}). Use the Safe Box first!";
                     backpack.ShowMessage(fullMsg);
                     Notify(fullMsg);
                     return false;
                 }
 
                 for (int i = 0; i < amount; i++) backpack.TryAddItem(st);
-                string gainMsg = $"获得道具：{L3_Constants.GetItemDisplayName(item)}";
+                string gainMsg = $"Got: {L3_Constants.GetItemDisplayName(item)}";
                 backpack.ShowMessage(gainMsg);
                 Notify(gainMsg);
                 OnInventoryChanged?.Invoke();
@@ -310,13 +310,13 @@ namespace HouseArrest.L3
 
             if (!zeroSlot && !alreadyHasStack && UsedInventorySlots >= MaxInventorySlots)
             {
-                Notify($"背包已满（{UsedInventorySlots}/{MaxInventorySlots}），请先存入床底安全箱！");
+                Notify($"Backpack full ({UsedInventorySlots}/{MaxInventorySlots}). Use the Safe Box under the bed!");
                 return false;
             }
 
             _inventory[item] = current + amount;
             ItemPickupAudio.Play();
-            Notify($"获得道具：{L3_Constants.GetItemDisplayName(item)}");
+            Notify($"Got: {L3_Constants.GetItemDisplayName(item)}");
             OnInventoryChanged?.Invoke();
             return true;
         }
@@ -420,14 +420,14 @@ namespace HouseArrest.L3
 
             if (UsedSafeBoxSlots >= MaxSafeBoxSlots)
             {
-                Notify($"床底安全箱已满（{UsedSafeBoxSlots}/{MaxSafeBoxSlots}）！");
+                Notify($"Safe Box is full ({UsedSafeBoxSlots}/{MaxSafeBoxSlots})!");
                 return false;
             }
 
             if (!ConsumeItem(item, 1)) return false;
             _safeBox.TryGetValue(item, out int count);
             _safeBox[item] = count + 1;
-            Notify($"已存入安全箱：{L3_Constants.GetItemDisplayName(item)}");
+            Notify($"Stored in Safe Box: {L3_Constants.GetItemDisplayName(item)}");
             OnInventoryChanged?.Invoke();
             return true;
         }
@@ -531,7 +531,7 @@ namespace HouseArrest.L3
         {
             // F1 test mode: NPC aggro off.
             if (GameTestMode.NpcAggroDisabled) return;
-            Notify($"警报：{source} 发现了异常！");
+            Notify($"Alert! {source}");
             if (L3_FloorController.Instance != null && L3_FloorController.CurrentFloor == L3_FloorId.Upstairs)
             {
                 _pendingUpstairsAlert = source;
@@ -568,8 +568,8 @@ namespace HouseArrest.L3
 
             bool isFinal = _remainingChances <= 0;
             Notify(isFinal
-                ? $"被抓住了（{reason}）！机会耗尽，触发 {L3_Constants.CutsceneCaughtFinal} 重开本关。"
-                : $"被抓住了（{reason}）！剩余机会：{_remainingChances}/{MaxChances}（安全箱与已开锁保留）。");
+                ? $"{reason}! No chances left."
+                : $"{reason}! Chances: {_remainingChances}/{MaxChances}. Safe Box and opened locks are kept.");
 
             OnPlayerCaught?.Invoke(reason, isFinal);
         }
@@ -610,10 +610,10 @@ namespace HouseArrest.L3
                 LevelProgress.CompleteLevel(3, stars);
 
             string endingLabel = ending == L3_EndingType.Party
-                ? "Party（准时赶上 Sam 的派对！）"
-                : "Miss the Party（派对已经结束了…）";
+                ? "Party (on time for Sam's party!)"
+                : "Miss the Party (it is already over...)";
 
-            Notify($"通过出口【{exitId}】成功逃出！触发 {L3_Constants.CutsceneRunToParty} → 结局：{endingLabel}");
+            Notify($"Escaped! Ending: {endingLabel}");
             OnLevelCleared?.Invoke(exitId, ending);
         }
 

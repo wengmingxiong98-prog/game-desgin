@@ -83,7 +83,7 @@ public class DoorController : MonoBehaviour
             if (isLocked)
             {
                 // TODO: 后续接入背包/道具检查后将 isLocked 设为 false
-                Debug.Log($"门已上锁，需要道具：{requiredItem}");
+                Debug.Log($"Door locked. Requires: {requiredItem}");
                 return;
             }
         }

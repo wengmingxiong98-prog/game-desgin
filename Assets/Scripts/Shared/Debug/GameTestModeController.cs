@@ -301,41 +301,41 @@ public sealed class GameTestModeController : MonoBehaviour
         float contentW = panel.width - 132f * s;
         float y = panel.y + 42f * s;
 
-        GUI.Label(new Rect(x, y, contentW, 24f * s), "测试模式 TEST MODE   [F1 开关]", titleStyle);
+        GUI.Label(new Rect(x, y, contentW, 24f * s), "TEST MODE   [F1 to toggle]", titleStyle);
         y += 24f * s;
-        GUI.Label(new Rect(x, y, contentW, 18f * s), "场景：" + SceneManager.GetActiveScene().name + "    玩家：" + PlayerInfo(), bodyStyle);
+        GUI.Label(new Rect(x, y, contentW, 18f * s), "Scene: " + SceneManager.GetActiveScene().name + "    Player: " + PlayerInfo(), bodyStyle);
         y += 26f * s;
 
         const float buttonH = 31f;
         const float buttonGap = 5f;
-        if (DrawMenuButton(new Rect(x, y, contentW, buttonH * s), ToggleLabel(GameTestMode.NpcAggroDisabled, "关闭 NPC 索敌（不追不抓，仍巡逻）"), GameTestMode.NpcAggroDisabled, s))
+        if (DrawMenuButton(new Rect(x, y, contentW, buttonH * s), ToggleLabel(GameTestMode.NpcAggroDisabled, "NPCs ignore player (still patrol)"), GameTestMode.NpcAggroDisabled, s))
             GameTestMode.NpcAggroDisabled = !GameTestMode.NpcAggroDisabled;
         y += (buttonH + buttonGap) * s;
 
-        if (DrawMenuButton(new Rect(x, y, contentW, buttonH * s), ToggleLabel(GameTestMode.AllDoorsOpen, "开启所有门（解锁 + 打开，关闭恢复）"), GameTestMode.AllDoorsOpen, s))
+        if (DrawMenuButton(new Rect(x, y, contentW, buttonH * s), ToggleLabel(GameTestMode.AllDoorsOpen, "Open all doors"), GameTestMode.AllDoorsOpen, s))
             GameTestMode.AllDoorsOpen = !GameTestMode.AllDoorsOpen;
         y += (buttonH + buttonGap) * s;
 
-        if (DrawMenuButton(new Rect(x, y, contentW, buttonH * s), ToggleLabel(GameTestMode.AllConditionsTrue, "所有判断为 true（绕过锁/道具/材料/学习条件）"), GameTestMode.AllConditionsTrue, s))
+        if (DrawMenuButton(new Rect(x, y, contentW, buttonH * s), ToggleLabel(GameTestMode.AllConditionsTrue, "Skip all lock / item checks"), GameTestMode.AllConditionsTrue, s))
             GameTestMode.AllConditionsTrue = !GameTestMode.AllConditionsTrue;
         y += (buttonH + buttonGap) * s;
 
-        if (DrawMenuButton(new Rect(x, y, contentW, buttonH * s), ToggleLabel(GameTestMode.ShowInteractionPoints, "交互点显示模式（显示全部交互提示）"), GameTestMode.ShowInteractionPoints, s))
+        if (DrawMenuButton(new Rect(x, y, contentW, buttonH * s), ToggleLabel(GameTestMode.ShowInteractionPoints, "Show all interaction points"), GameTestMode.ShowInteractionPoints, s))
             GameTestMode.ShowInteractionPoints = !GameTestMode.ShowInteractionPoints;
         y += (buttonH + buttonGap) * s;
 
         var tuner = FindHudTuner();
         bool tuning = tuner != null && tuner.IsTuning;
-        if (DrawMenuButton(new Rect(x, y, contentW, buttonH * s), ToggleLabel(tuning, "UI 调整模式（HUD 调参，F2 也可退出）"), tuning, s))
+        if (DrawMenuButton(new Rect(x, y, contentW, buttonH * s), ToggleLabel(tuning, "HUD layout mode (F2 to exit)"), tuning, s))
             ToggleHudTuner();
         y += (buttonH + buttonGap) * s;
 
-        if (DrawMenuButton(new Rect(x, y, contentW, buttonH * s), "关闭全部测试选项并恢复门状态", false, s))
+        if (DrawMenuButton(new Rect(x, y, contentW, buttonH * s), "Turn off all and restore doors", false, s))
             CloseAllCheats();
         y += (buttonH + 6f) * s;
 
         GUI.Label(new Rect(x, y, contentW, 32f * s),
-            "F1 隐藏/显示面板。选项只在本次 Play 生效；切换场景自动关闭。", noteStyle);
+            "F1 shows / hides this panel. Options reset when the scene changes.", noteStyle);
     }
 
     private void DrawPanel(Rect panel, float s)

@@ -228,7 +228,7 @@ public sealed class L2Autoplay : MonoBehaviour
     string seenFeedback = "";
     void Update()
     {
-        if (route != null && (route.LastFeedback ?? "") != seenFeedback) { seenFeedback = route.LastFeedback ?? ""; if (seenFeedback.Contains("开锁器") || seenFeedback.Contains("门")) Log($"  feedback: {seenFeedback} | items {route.ItemsText}"); }
+        if (route != null && (route.LastFeedback ?? "") != seenFeedback) { seenFeedback = route.LastFeedback ?? ""; if (seenFeedback.Contains("Lockpick") || seenFeedback.Contains("oor")) Log($"  feedback: {seenFeedback} | items {route.ItemsText}"); }
         if (steps == null || step == null) return;
         if (step == "waiting") { if (Application.isBatchMode) InputSystem.Update(); else Send(Vector2.zero); return; }
         var momAI = FindFirstObjectByType<L2MomAI>();

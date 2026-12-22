@@ -31,12 +31,12 @@ public sealed class L1GoodStudentEnding : MonoBehaviour
     [SerializeField] private Texture2D selectedButtonTexture; // selected_button
 
     [Header("Texts — Good Student Ending (placeholder)")]
-    [SerializeField] private string endingTitle = "Good Student · 好学生结局（占位）";
+    [SerializeField] private string endingTitle = "Good Student Ending (placeholder)";
     [TextArea]
     [SerializeField] private string endingDescription =
-        "你没有翻窗，也没有撬锁。\nMom 查房时被感动，当场解除禁足。\n（具体结局画面与演出等待组员实现）";
-    [SerializeField] private string mainMenuLabel = "返回主菜单";
-    [SerializeField] private string exitLabel = "退出游戏";
+        "You did not climb out the window or pick any locks.\nMom was touched when she checked on you and ended your grounding.\n(Final ending scene to be added by the team)";
+    [SerializeField] private string mainMenuLabel = "Main Menu";
+    [SerializeField] private string exitLabel = "Quit Game";
 
     [Header("Colors")]
     [SerializeField] private Color titleColor = new Color32(31, 78, 121, 255);

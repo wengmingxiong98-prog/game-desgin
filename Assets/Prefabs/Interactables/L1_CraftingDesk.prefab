@@ -154,7 +154,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::L1CraftingDesk
   inventory: {fileID: 0}
   interactRange: 2
-  studyPromptText: "Q \u5B66\u4E60"
+  studyPromptText: Q Study
 --- !u!114 &8149583148842312512
 MonoBehaviour:
   m_ObjectHideFlags: 0

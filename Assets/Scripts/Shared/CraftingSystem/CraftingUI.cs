@@ -65,7 +65,7 @@ public sealed class CraftingUI : MonoBehaviour
     [SerializeField] private int titleFontSize = 23;
     [Tooltip("标题文字颜色。")]
     [SerializeField] private Color titleColor = new Color32(31, 78, 121, 255);
-    [SerializeField] private string titleText = "制作台";
+    [SerializeField] private string titleText = "Crafting Desk";
 
     [Header("Layout — Recipe Rows (relative to panel top-left)")]
     [Tooltip("Top of the first recipe row.")]
@@ -144,7 +144,7 @@ public sealed class CraftingUI : MonoBehaviour
         {
             new CraftingRecipe
             {
-                displayName = "简易开锁器",
+                displayName = "Lockpick",
                 ingredients = new[]
                 {
                     new CraftingIngredient { type = SearchItemType.Hanger, amount = 1 }
@@ -154,7 +154,7 @@ public sealed class CraftingUI : MonoBehaviour
             },
             new CraftingRecipe
             {
-                displayName = "床单绳索",
+                displayName = "Bedsheet Rope",
                 ingredients = new[]
                 {
                     new CraftingIngredient { type = SearchItemType.Bedsheet, amount = 1 }
@@ -164,7 +164,7 @@ public sealed class CraftingUI : MonoBehaviour
             },
             new CraftingRecipe
             {
-                displayName = "强化撬锁套装",
+                displayName = "Lockpick Kit",
                 ingredients = new[]
                 {
                     new CraftingIngredient { type = SearchItemType.Hanger, amount = 1 },
@@ -282,7 +282,7 @@ public sealed class CraftingUI : MonoBehaviour
             normal = { textColor = new Color(1f, 1f, 1f, 0.92f) }
         });
         GUI.Label(new Rect(0f, Screen.height - hintOffsetFromBottom * s, Screen.width, hintHeight * s),
-            "拖动标题栏移动面板     左键点击右侧成品进行制作     Esc 或右上角关闭", hintStyle);
+            "Drag title bar to move panel     Click the result on the right to craft     Esc or top-right button to close", hintStyle);
 
         if (!string.IsNullOrEmpty(status) && Time.unscaledTime < statusUntil)
         {
@@ -573,7 +573,7 @@ public sealed class CraftingUI : MonoBehaviour
             alignment = TextAnchor.MiddleCenter,
             normal = { textColor = CreamText }
         });
-        GUI.Label(Rel(rect, closeLabelOffset, closeLabelSize), "关闭", style);
+        GUI.Label(Rel(rect, closeLabelOffset, closeLabelSize), "Close", style);
 
         if (GUI.Button(rect, GUIContent.none, GUIStyle.none))
             Close();
@@ -630,19 +630,19 @@ public sealed class CraftingUI : MonoBehaviour
         bool bypassMaterials = GameTestMode.AllConditionsTrue;
         if (!bypassMaterials && !HasAllMaterials(recipe, out string missing))
         {
-            SetStatus("材料不足：" + missing);
+            SetStatus("Missing: " + missing);
             return;
         }
 
         if (!HasResultSpace(recipe))
         {
-            SetStatus("背包空间不足，无法放入" + ItemName(recipe.result) + "。");
+            SetStatus("Backpack full. No room for " + ItemName(recipe.result) + ".");
             return;
         }
 
         if (!bypassMaterials && !ConsumeIngredients(recipe))
         {
-            SetStatus("材料不足。");
+            SetStatus("Not enough materials.");
             return;
         }
 
@@ -656,11 +656,11 @@ public sealed class CraftingUI : MonoBehaviour
 
         if (added <= 0)
         {
-            SetStatus("制作失败：背包空间不足。");
+            SetStatus("Crafting failed: backpack full.");
             return;
         }
 
-        SetStatus("制作成功：" + ItemName(recipe.result) + " ×" + added + "。");
+        SetStatus("Crafted: " + ItemName(recipe.result) + " ×" + added + ".");
     }
 
     private bool HasAllMaterials(CraftingRecipe recipe, out string missingText)
@@ -695,7 +695,7 @@ public sealed class CraftingUI : MonoBehaviour
         var names = new string[missingTypes.Count];
         for (int i = 0; i < names.Length; i++)
             names[i] = ItemName(missingTypes[i]);
-        missingText = string.Join("、", names);
+        missingText = string.Join(", ", names);
         return false;
     }
 
