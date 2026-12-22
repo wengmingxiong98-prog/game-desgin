@@ -50,7 +50,8 @@ namespace HouseArrest.L3
         public void RespawnRewardIfConfiscated(L3_CoreBridge bridge)
         {
             if (isConfiscatedSafe || !_rewardTaken || bridge == null) return;
-            if (bridge.GetFlag(L3_Constants.FlagFrontLock2Open)) return;
+            string lockFlag = rewardItem == L3_ItemId.Key1 ? L3_Constants.FlagFrontLock1Open : L3_Constants.FlagFrontLock2Open;
+            if (bridge.GetFlag(lockFlag)) return;
             bool inSafe = bridge.SafeBoxSnapshot.TryGetValue(rewardItem, out int cnt) && cnt > 0;
             if (!bridge.HasItem(rewardItem) && !inSafe)
             {

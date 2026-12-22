@@ -184,12 +184,10 @@ namespace HouseArrest.L3
                 {
                     _returningToRest = false;
                     _fetchMotor?.Stop();
-                    if (_animator != null && _animator.runtimeAnimatorController != null) _animator.SetFloat("Speed", 0f);
                 }
                 else
                 {
                     if (Mathf.Abs(deltaRest.x) > 0.05f && bodyRenderer != null) bodyRenderer.flipX = deltaRest.x > 0f;
-                    if (_animator != null && _animator.runtimeAnimatorController != null) _animator.SetFloat("Speed", 2.2f);
                 }
                 return;
             }
@@ -207,7 +205,6 @@ namespace HouseArrest.L3
                         ? "Doge could not reach the door. Free a slot to take the sausage back."
                         : "Doge could not reach the door. Clear the way and try again.");
                     _pendingBridge = null;
-                    if (_animator != null && _animator.runtimeAnimatorController != null) _animator.SetFloat("Speed", 0f);
                     return;
                 }
 
@@ -236,10 +233,6 @@ namespace HouseArrest.L3
                             _returningToRest = true;
                             _fetchDeadline = Time.time + 12f;
                         }
-                        else if (_animator != null && _animator.runtimeAnimatorController != null)
-                        {
-                            _animator.SetFloat("Speed", 0f);
-                        }
                     }
                 }
                 else
@@ -251,7 +244,6 @@ namespace HouseArrest.L3
                         if (bodyRenderer != null) bodyRenderer.flipX = dir.x > 0f;
                         _keyInMouth.transform.localPosition = new Vector3(Mathf.Sign(dir.x) * 0.42f, 0.55f, 0f);
                     }
-                    if (_animator != null && _animator.runtimeAnimatorController != null) _animator.SetFloat("Speed", 2.4f);
                 }
                 return;
             }

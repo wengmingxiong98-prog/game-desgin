@@ -167,23 +167,55 @@ namespace HouseArrest.L3
             // Respawn player in bedroom (unlocked locks stay open!)
             MoveToBedroomSpawn();
 
-            // Prevent soft-locks when ConfiscatedSafe is disabled: return confiscated pickups & container rewards
+            // Prevent soft-locks when ConfiscatedSafe is disabled: return confiscated pickups & container rewards,
+            // while NEVER respawning items already safely stored in the Safe Box!
             if (coreBridge != null && !coreBridge.GetConfig().keepConfiscatedSafe)
             {
+                // Sync any open/active SafeBox SearchContainer into coreBridge.SafeBoxSnapshot before checking
+                foreach (var sb in FindObjectsByType<L3_SafeBoxInteractable>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                {
+                    var sc = sb != null ? (sb.GetComponent<SearchContainer>() ?? sb.GetComponentInChildren<SearchContainer>(true)) : null;
+                    if (sc != null) coreBridge.SyncSafeBoxFrom(sc);
+                }
+
                 foreach (var pickup in _registeredPickups)
                 {
                     if (pickup != null) pickup.RespawnIfConfiscated(coreBridge);
                 }
                 CollectibleTracker.ResetAll();
-            foreach (var col in FindObjectsByType<L3_CollectibleInteractable>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-                col?.ResetForNewRun();
+                foreach (var col in FindObjectsByType<L3_CollectibleInteractable>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                    col?.ResetForNewRun();
 
-            foreach (var cab in FindObjectsByType<L3_KitchenCabinet>(FindObjectsSortMode.None))
+                foreach (var cab in FindObjectsByType<L3_KitchenCabinet>(FindObjectsInactive.Include, FindObjectsSortMode.None))
                     cab?.RespawnRewardIfConfiscated(coreBridge);
-                foreach (var safe in FindObjectsByType<L3_SafeCodePuzzle>(FindObjectsSortMode.None))
+                foreach (var safe in FindObjectsByType<L3_SafeCodePuzzle>(FindObjectsInactive.Include, FindObjectsSortMode.None))
                     safe?.RespawnRewardIfConfiscated(coreBridge);
-                foreach (var parentNpc in FindObjectsByType<L3_PickpocketWindowScheduler>(FindObjectsSortMode.None))
+                foreach (var parentNpc in FindObjectsByType<L3_PickpocketWindowScheduler>(FindObjectsInactive.Include, FindObjectsSortMode.None))
                     parentNpc?.RespawnRewardIfConfiscated(coreBridge);
+
+                // Refill bedroom wardrobe/bed Hanger containers & kitchen fridge Cake (unless Cake is in SafeBox or Alice bribed)
+                bool cakeInSafe = coreBridge.SafeBoxSnapshot.TryGetValue(L3_ItemId.Cake, out int cakeCnt) && cakeCnt > 0;
+                foreach (var sc in FindObjectsByType<SearchContainer>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                {
+                    if (sc == null || sc.GetComponent<L3_SafeBoxInteractable>() != null || sc.GetComponent<L3_KitchenCabinet>() != null)
+                        continue;
+                    if (sc.gameObject.name == "Kitchen_Fridge_Cake")
+                    {
+                        if (!cakeInSafe && !coreBridge.HasItem(L3_ItemId.Cake) && !coreBridge.GetFlag(L3_Constants.FlagAliceBribed))
+                        {
+                            bool hasCake = false;
+                            for (int i = 0; i < sc.Capacity; i++) if (sc.GetSlot(i) == SearchItemType.Cake) hasCake = true;
+                            if (!hasCake) sc.TryAddItem(SearchItemType.Cake);
+                        }
+                    }
+                    else if (sc.gameObject.name.Contains("Wardrobe") || sc.gameObject.name.Contains("Bed"))
+                    {
+                        for (int i = 0; i < sc.Capacity; i++)
+                        {
+                            if (sc.GetSlot(i) == SearchItemType.None) sc.TryAddItemAt(i, SearchItemType.Hanger);
+                        }
+                    }
+                }
             }
 
             // Re-sync floor visibility immediately so re-activated downstairs pickups never flash on Upstairs
