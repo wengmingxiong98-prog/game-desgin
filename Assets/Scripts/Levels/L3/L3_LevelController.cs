@@ -194,7 +194,7 @@ namespace HouseArrest.L3
                 foreach (var parentNpc in FindObjectsByType<L3_PickpocketWindowScheduler>(FindObjectsInactive.Include, FindObjectsSortMode.None))
                     parentNpc?.RespawnRewardIfConfiscated(coreBridge);
 
-                // Refill bedroom wardrobe/bed Hanger containers & kitchen fridge Cake (unless Cake is in SafeBox or Alice bribed)
+                // Refill the bedroom wardrobe Hangers & kitchen fridge Cake (unless Cake is in SafeBox or Alice bribed)
                 bool cakeInSafe = coreBridge.SafeBoxSnapshot.TryGetValue(L3_ItemId.Cake, out int cakeCnt) && cakeCnt > 0;
                 foreach (var sc in FindObjectsByType<SearchContainer>(FindObjectsInactive.Include, FindObjectsSortMode.None))
                 {
@@ -209,12 +209,15 @@ namespace HouseArrest.L3
                             if (!hasCake) sc.TryAddItem(SearchItemType.Cake);
                         }
                     }
-                    else if (sc.gameObject.name.Contains("Wardrobe") || sc.gameObject.name.Contains("Bed"))
+                    else if (sc.gameObject.name == "HidingSpot_Wardrobe")
                     {
+                        // Only the player's own wardrobe starts with Hangers. Top it up to that number,
+                        // counting the ones already kept in the Safe Box.
+                        coreBridge.SafeBoxSnapshot.TryGetValue(L3_ItemId.Hanger, out int hangers);
                         for (int i = 0; i < sc.Capacity; i++)
-                        {
-                            if (sc.GetSlot(i) == SearchItemType.None) sc.TryAddItemAt(i, SearchItemType.Hanger);
-                        }
+                            if (sc.GetSlot(i) == SearchItemType.Hanger) hangers++;
+                        for (int i = 0; i < sc.Capacity && hangers < sc.Capacity; i++)
+                            if (sc.TryAddItemAt(i, SearchItemType.Hanger)) hangers++;
                     }
                 }
             }
