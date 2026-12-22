@@ -1,6 +1,7 @@
 using UnityEngine;
 
-// Simple 2D sounds: volume falls off with distance to the player (no 3D audio needed).
+// Simple 2D sounds: volume falls off with distance to the player (no 3D audio needed)
+// and always follows the SFX slider in Settings, also for sounds that are already playing.
 public sealed class L2Sound : MonoBehaviour
 {
     public float hearDistance = 12f;
@@ -27,18 +28,28 @@ public sealed class L2Sound : MonoBehaviour
     public void Loop(AudioClip clip, float volume = 1)
     {
         if (clip == null) { Stop(); return; }
+        baseVolume = volume;
+        ApplyVolume();
         if (loop.clip != clip) { loop.clip = clip; loop.Play(); }
         else if (!loop.isPlaying) loop.Play();
-        baseVolume = volume;
     }
 
     public void Stop() { if (loop.isPlaying) loop.Stop(); loop.clip = null; }
 
     public void Once(AudioClip clip, float volume = 1)
     {
-        if (clip != null) shots.PlayOneShot(clip, volume * Falloff());
+        if (clip == null) return;
+        ApplyVolume();
+        if (shots.volume > 0) shots.PlayOneShot(clip, volume * Falloff());
     }
 
     float baseVolume = 1;
-    void Update() { loop.volume = baseVolume * Falloff(); }
+    void Update() => ApplyVolume();
+
+    void ApplyVolume()
+    {
+        float sfx = Mathf.Clamp01(HouseArrest.MenuUI.SettingsScreen.SfxVolume);
+        shots.volume = sfx;
+        loop.volume = baseVolume * Falloff() * sfx;
+    }
 }
