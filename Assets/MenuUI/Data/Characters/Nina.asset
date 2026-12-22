@@ -20,7 +20,9 @@ MonoBehaviour:
   maxStrikes: 3
   inventorySlots: 6
   safeBoxSlots: 3
-  traitDescription: Gain two extra inventory slots and one extra safe storage slot.
+  traitDescription: 'Gain two extra inventory slots
+
+    and one extra safe storage slot.'
   difficultyTag: Normal
   archetype: The Organizer
   traitName: Extra Storage

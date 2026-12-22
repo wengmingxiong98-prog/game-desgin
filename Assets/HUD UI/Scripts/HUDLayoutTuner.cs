@@ -39,6 +39,8 @@ namespace HouseArrest.HUDUI
 
         private void Update()
         {
+            // Editor only: players must not get the layout tuner in an exported build.
+            if (!Application.isEditor) return;
             var keyboard = Keyboard.current;
             if (keyboard == null) return;
 

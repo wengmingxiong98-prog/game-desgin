@@ -199,7 +199,7 @@ namespace HouseArrest.MenuUI.Editor
             string[] ids={"lock_trick","extra_chance","agility","extra_storage"};
             string[] styles={"Shortcut Specialist","Chance Specialist","High Mobility","Resource Manager"};
             string[] descriptions={"Unlock one basic lock per level\nwithout an item.","Gain one extra chance\nwhen you fail a challenge.",
-                "Move faster and avoid pursuers\nmore easily.","Gain two extra inventory slots and one extra safe storage slot."};
+                "Move faster and avoid pursuers\nmore easily.","Gain two extra inventory slots\nand one extra safe storage slot."};
             string[] icons={"15_Lock_Icon.png","16_Heart_Icon.png","17_Lightning_Icon.png","18_Storage_Icon.png"};
             string[] tags={"Normal","Easy","Hard","Normal"}; int[] stars={3,1,4,3};
             Rect[] bounds={new Rect(55,164,1151,978),new Rect(81,156,1124,974),new Rect(35,185,1191,887),new Rect(110,114,1007,1006)};
