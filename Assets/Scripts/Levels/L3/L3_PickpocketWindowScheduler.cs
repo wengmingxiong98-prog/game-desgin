@@ -14,6 +14,7 @@ namespace HouseArrest.L3
         Dad  // Living Room TV/dozing window -> GarageRemote (17)
     }
 
+    [DefaultExecutionOrder(200)]
     [RequireComponent(typeof(Collider2D))]
     public class L3_PickpocketWindowScheduler : MonoBehaviour, IL3_Interactable, IResumePart
     {
@@ -446,7 +447,25 @@ namespace HouseArrest.L3
 
         private void LateUpdate()
         {
-            if (parentRole != L3_ParentRole.Dad || motor == null) return;
+            if (parentRole != L3_ParentRole.Dad) return;
+
+            // Run after RoomSlotSortingManager so sleeping Dad renders in front of the red sofa.
+            if (_phase == ParentPhase.AtWindowSpot)
+            {
+                var sortingGroup = GetComponentInChildren<UnityEngine.Rendering.SortingGroup>(true);
+                if (sortingGroup != null)
+                {
+                    sortingGroup.sortingLayerName = "Characters";
+                    sortingGroup.sortingOrder = 30500;
+                }
+                else if (bodyRenderer != null)
+                {
+                    bodyRenderer.sortingLayerName = "Characters";
+                    bodyRenderer.sortingOrder = 30500;
+                }
+            }
+
+            if (motor == null) return;
             var scale = transform.lossyScale;
             // During transitions the animator can still show the seated frame after patrol starts.
             var sprite = bodyRenderer != null ? bodyRenderer.sprite : null;
@@ -596,7 +615,7 @@ namespace HouseArrest.L3
                             _bridge.Notify(hint);
                         }
                     }
-                    else if (_movingToWindowElapsed > (parentRole == L3_ParentRole.Dad ? 22f : 14f))
+                    else if (_movingToWindowElapsed > 26f)
                     {
                         Debug.LogWarning($"[L3] {parentRole} timed out heading to {windowSpot.position} at {transform.position}");
                         _phase = ParentPhase.Patrol;
@@ -1155,16 +1174,22 @@ namespace HouseArrest.L3
                 return;
             }
 
-            if (Vector2.Distance(interactor.transform.position, transform.position) > cfg.pickpocketRange ||
-                !HasClearSightLine(interactor.transform.position))
+            float reach = parentRole == L3_ParentRole.Dad ? cfg.pickpocketRange + 0.7f : cfg.pickpocketRange;
+            if (Vector2.Distance(interactor.transform.position, transform.position) > reach ||
+                (parentRole != L3_ParentRole.Dad && !HasClearSightLine(interactor.transform.position)))
             {
-                bridge.Notify($"Too far! Get closer behind {parentRole} and press E.");
+                bridge.Notify($"Too far! Get closer to {parentRole} and press E.");
                 return;
             }
 
-            if (!IsPlayerSneaking(interactor) || !IsBehindInReach(interactor.transform.position, cfg))
+            // Dad is fast asleep on the sofa (backrest blocks walking behind him), so holding Shift from any side/front succeeds;
+            // Mom is awake cooking, so sneak behind her back while holding Shift.
+            bool angleOk = parentRole == L3_ParentRole.Dad || IsBehindInReach(interactor.transform.position, cfg);
+            if (!IsPlayerSneaking(interactor) || !angleOk)
             {
-                HandlePickpocketFailure(bridge, interactor.transform.position, $"Failed! Hold Shift and sneak behind {parentRole} first.");
+                HandlePickpocketFailure(bridge, interactor.transform.position, parentRole == L3_ParentRole.Dad
+                    ? "Failed! Hold Shift to sneak while stealing from sleeping Dad."
+                    : $"Failed! Hold Shift and sneak behind {parentRole} first.");
                 return;
             }
 
