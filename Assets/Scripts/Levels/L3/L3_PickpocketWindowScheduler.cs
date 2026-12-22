@@ -447,7 +447,25 @@ namespace HouseArrest.L3
 
         private void LateUpdate()
         {
-            if (parentRole != L3_ParentRole.Dad || motor == null) return;
+            if (parentRole != L3_ParentRole.Dad) return;
+
+            // Run after RoomSlotSortingManager so sleeping Dad renders in front of the red sofa.
+            if (_phase == ParentPhase.AtWindowSpot)
+            {
+                var sortingGroup = GetComponentInChildren<UnityEngine.Rendering.SortingGroup>(true);
+                if (sortingGroup != null)
+                {
+                    sortingGroup.sortingLayerName = "Characters";
+                    sortingGroup.sortingOrder = 30500;
+                }
+                else if (bodyRenderer != null)
+                {
+                    bodyRenderer.sortingLayerName = "Characters";
+                    bodyRenderer.sortingOrder = 30500;
+                }
+            }
+
+            if (motor == null) return;
             var scale = transform.lossyScale;
             // During transitions the animator can still show the seated frame after patrol starts.
             var sprite = bodyRenderer != null ? bodyRenderer.sprite : null;
@@ -1103,25 +1121,6 @@ namespace HouseArrest.L3
             }
 
             return true;
-        }
-
-        private void LateUpdate()
-        {
-            // Run after RoomSlotSortingManager.LateUpdate so sleeping Dad always renders in front of the red sofa
-            if (parentRole == L3_ParentRole.Dad && _phase == ParentPhase.AtWindowSpot)
-            {
-                var sg = GetComponentInChildren<UnityEngine.Rendering.SortingGroup>(true);
-                if (sg != null)
-                {
-                    sg.sortingLayerName = "Characters";
-                    sg.sortingOrder = 30500;
-                }
-                else if (bodyRenderer != null)
-                {
-                    bodyRenderer.sortingLayerName = "Characters";
-                    bodyRenderer.sortingOrder = 30500;
-                }
-            }
         }
 
         private void UpdateColor()
