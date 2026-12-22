@@ -1,6 +1,5 @@
-using System.Collections;
+using HouseArrest.HUDUI;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 /// <summary>
 /// Level 2 data for the shared HUD: each time Mom or Dad catches the player one chance is lost (Game Over when none
@@ -12,7 +11,7 @@ public sealed class L2HUD : MonoBehaviour
     private LevelHUDBridge bridge;
     private L2FrontDoorRoute route;
     private string lastAction, lastKey;
-    private bool timeoutRestarting;
+    private bool timedOut;
 
     private void Start() => route = FindFirstObjectByType<L2FrontDoorRoute>();
 
@@ -32,7 +31,7 @@ public sealed class L2HUD : MonoBehaviour
         hud.ShowInteractionPrompt(action);
     }
 
-    // Escape timer. It keeps running when the level reloads after a catch and restarts on a fresh entry or 重玩.
+    // Escape timer. It keeps running when the level reloads after a catch and restarts on a fresh entry or replay.
     private static float runStart;
     internal static void RestoreTime(float elapsed) => runStart = Time.time - elapsed;
     private static bool keepTimer;
@@ -52,7 +51,6 @@ public sealed class L2HUD : MonoBehaviour
         }
         keepTimer = false;
         bridge.IsTraitAvailable = () => route == null || !route.LockTrickUsed;
-        // Same "Party Countdown" as Level 1: time left before the set time; beyond it the level restarts (see 2.12.2).
         bridge.Countdown = () => Mathf.Max(0f, L2LevelCompletePanel.TimeTargetSeconds -
             (L2LevelCompletePanel.Completed ? L2LevelCompletePanel.EscapeSeconds : ElapsedSeconds));
     }
@@ -64,33 +62,24 @@ public sealed class L2HUD : MonoBehaviour
 
     private void CheckTimeout()
     {
-        if (timeoutRestarting || L2LevelCompletePanel.Completed || bridge == null || bridge.IsGameOver) return;
+        if (timedOut || L2LevelCompletePanel.Completed || bridge == null || bridge.IsGameOver) return;
         if (SearchUIState.InteractionBlocked) return; // capture/game-over/modal transition in progress
         float limit = L2LevelCompletePanel.TimeTargetSeconds > 0f
             ? L2LevelCompletePanel.TimeTargetSeconds
             : LevelRatingRules.L2SetTimeSeconds;
-        if (ElapsedSeconds <= limit + 0.0001f) return;
-        StartCoroutine(RestartAfterTimeout());
-    }
+        if (ElapsedSeconds < limit) return;
 
-    private IEnumerator RestartAfterTimeout()
-    {
-        timeoutRestarting = true;
+        timedOut = true;
+        keepTimer = false;
         SearchUIState.InteractionBlocked = true;
-        if (SearchContainerUI.Instance != null) SearchContainerUI.Instance.Close();
-        if (CraftingUI.Instance != null) CraftingUI.Instance.Close();
-        bridge?.Notify("Time's up! Restarting L2...", 1.2f);
+        SearchContainerUI.Instance?.Close();
+        CraftingUI.Instance?.Close();
+        foreach (var player in FindObjectsByType<AlexMovement>(FindObjectsSortMode.None))
+            if (player.isActiveAndEnabled) player.SetMovementLocked(true);
 
-        var players = FindObjectsByType<AlexMovement>(FindObjectsSortMode.None);
-        for (int i = 0; i < players.Length; i++)
-            if (players[i] != null && players[i].isActiveAndEnabled)
-                players[i].SetMovementLocked(true);
-
-        yield return new WaitForSecondsRealtime(1.2f);
-        SearchUIState.InteractionBlocked = false;
-        Time.timeScale = 1f;
-        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+        MissThePartyScreen.OpenLevel2Timeout();
     }
+
     private void OnEnable() { L2FrontDoorRoute.PlayerWasCaught += OnCaught; }
     private void OnDisable() { L2FrontDoorRoute.PlayerWasCaught -= OnCaught; }
 
