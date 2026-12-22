@@ -22,7 +22,7 @@ public sealed class SecurityCamera : MonoBehaviour
     private Quaternion centerRotation;
     private float sweepTime;
     private float blindUntil;
-    private AlexMovement targetCharacter;
+    private PlayerMovement targetCharacter;
 
     public float BlindSecondsRemaining => Mathf.Max(0f, blindUntil - Time.time);
     public bool IsBlinded => BlindSecondsRemaining > 0f;
@@ -34,7 +34,7 @@ public sealed class SecurityCamera : MonoBehaviour
     {
         centerRotation = Pivot.localRotation;
         if (target != null)
-            targetCharacter = target.GetComponent<AlexMovement>();
+            targetCharacter = target.GetComponent<PlayerMovement>();
     }
 
     private void OnEnable()
@@ -63,7 +63,7 @@ public sealed class SecurityCamera : MonoBehaviour
     public void SetTarget(Transform player)
     {
         target = player;
-        targetCharacter = player != null ? player.GetComponent<AlexMovement>() : null;
+        targetCharacter = player != null ? player.GetComponent<PlayerMovement>() : null;
         SetVisibility(isActiveAndEnabled && !IsBlinded && IsTargetInView());
     }
 

@@ -4,11 +4,11 @@ using UnityEngine.InputSystem;
 public sealed class SecurityCameraDemo : MonoBehaviour
 {
     [SerializeField] private SecurityCamera securityCamera;
-    [SerializeField] private AlexMovement[] characters;
+    [SerializeField] private PlayerMovement[] characters;
     [SerializeField] private SpriteRenderer cameraSprite;
     [SerializeField] private float interactionRange = 1.5f;
 
-    private AlexMovement activeCharacter;
+    private PlayerMovement activeCharacter;
     private bool hasSock = true;
 
     private void Update()
@@ -16,7 +16,7 @@ public sealed class SecurityCameraDemo : MonoBehaviour
         if (securityCamera == null)
             return;
 
-        AlexMovement selected = System.Array.Find(characters, character => character != null && character.isActiveAndEnabled);
+        PlayerMovement selected = System.Array.Find(characters, character => character != null && character.isActiveAndEnabled);
         if (selected != activeCharacter)
         {
             activeCharacter = selected;

@@ -47,7 +47,7 @@ public class DoorController : MonoBehaviour
         playerInRange = false;
         foreach (var c in nearbyPlayers)
         {
-            var movement = c.GetComponentInParent<AlexMovement>();
+            var movement = c.GetComponentInParent<PlayerMovement>();
             if (movement != null ? movement.isActiveAndEnabled : c.CompareTag("Player"))
                 playerInRange = true;
         }
@@ -56,6 +56,13 @@ public class DoorController : MonoBehaviour
             !SearchContainerUI.IsOpen && !CraftingUI.IsOpen && !SearchUIState.InteractionBlocked &&
             Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
         {
+            PlayerMovement nearbyMovement = null;
+            foreach (var c in nearbyPlayers)
+            {
+                if (c != null) nearbyMovement = c.GetComponentInParent<PlayerMovement>();
+                if (nearbyMovement != null) break;
+            }
+            if (nearbyMovement != null) nearbyMovement.PlayInteract();
             TryToggleDoor();
         }
     }
@@ -119,7 +126,7 @@ public class DoorController : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D other)
     {
-        if (other.GetComponentInParent<AlexMovement>() != null || other.CompareTag("Player"))
+        if (other.GetComponentInParent<PlayerMovement>() != null || other.CompareTag("Player"))
         {
             nearbyPlayers.Add(other);
             playerInRange = true;
@@ -132,7 +139,7 @@ public class DoorController : MonoBehaviour
 
     private void OnTriggerExit2D(Collider2D other)
     {
-        if (other.GetComponentInParent<AlexMovement>() != null || other.CompareTag("Player"))
+        if (other.GetComponentInParent<PlayerMovement>() != null || other.CompareTag("Player"))
         {
             nearbyPlayers.Remove(other);
             playerInRange = nearbyPlayers.Count > 0;

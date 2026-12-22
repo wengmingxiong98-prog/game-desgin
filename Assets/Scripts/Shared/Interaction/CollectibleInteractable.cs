@@ -67,7 +67,7 @@ public sealed class CollectibleInteractable : MonoBehaviour, IResumePart
         if (keyboard == null || !keyboard.eKey.wasPressedThisFrame) return;
         if (SearchUIState.IsInteractionUsedThisFrame) return;
 
-        AlexMovement player = FindActivePlayer();
+        PlayerMovement player = FindActivePlayer();
         if (player == null || player.IsHiding) return;
 
         Vector3 focus = FocusPosition;
@@ -80,6 +80,7 @@ public sealed class CollectibleInteractable : MonoBehaviour, IResumePart
 
         // This collectible takes priority over other E interactions on the same frame.
         SearchUIState.MarkInteractionUsed();
+        player.PlayInteract();
 
         string itemName = SearchItemDatabase.Instance != null
             ? SearchItemDatabase.Instance.GetDisplayName(itemType)
@@ -128,9 +129,9 @@ public sealed class CollectibleInteractable : MonoBehaviour, IResumePart
         gameObject.SetActive(false);
     }
 
-    private static AlexMovement FindActivePlayer()
+    private static PlayerMovement FindActivePlayer()
     {
-        var players = Object.FindObjectsByType<AlexMovement>(FindObjectsSortMode.None);
+        var players = Object.FindObjectsByType<PlayerMovement>(FindObjectsSortMode.None);
         for (int i = 0; i < players.Length; i++)
             if (players[i] != null && players[i].isActiveAndEnabled)
                 return players[i];

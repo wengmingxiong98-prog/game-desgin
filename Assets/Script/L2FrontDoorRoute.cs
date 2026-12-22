@@ -6,8 +6,8 @@ using UnityEngine.SceneManagement;
 
 // Level 2 escape routes: front door (Lockpick Kit), study window (Bedsheet Rope),
 // backyard (snack -> Doge -> Yard Key -> back door -> fence).
-[DefaultExecutionOrder(100)] // Apply door steering after AlexMovement sets this tick's normal velocity.
-[RequireComponent(typeof(AlexMovement), typeof(Rigidbody2D), typeof(Collider2D))]
+[DefaultExecutionOrder(100)] // Apply door steering after PlayerMovement sets this tick's normal velocity.
+[RequireComponent(typeof(PlayerMovement), typeof(Rigidbody2D), typeof(Collider2D))]
 public sealed class L2FrontDoorRoute : MonoBehaviour, IResumePart
 {
     void IResumePart.Transfer(ResumeRecord d)
@@ -36,7 +36,7 @@ public sealed class L2FrontDoorRoute : MonoBehaviour, IResumePart
     [SerializeField] private float grilleNoiseRadius = 14f;
     [SerializeField] private float doorAssistSpeed = 5f;
 
-    private AlexMovement movement;
+    private PlayerMovement movement;
     private Rigidbody2D body;
     private Collider2D playerCollider;
     private L2RoutePoint[] points;
@@ -76,7 +76,7 @@ public sealed class L2FrontDoorRoute : MonoBehaviour, IResumePart
     public bool FrontDoorUnlocked => frontUnlocked;
     public bool BackDoorUnlocked => backUnlocked;
     public void SetRouteDoorsForTest(bool front, bool back) { frontUnlocked = front; backUnlocked = back; }
-    // Hidden in a wardrobe (team's AlexMovement): nobody can see, hear or catch the player.
+    // Hidden in a wardrobe (team's PlayerMovement): nobody can see, hear or catch the player.
     public bool IsHiddenAway => movement != null && movement.IsHidden;
     public string LastFeedback => feedback;
     public string ItemsText => Items();
@@ -103,7 +103,7 @@ public sealed class L2FrontDoorRoute : MonoBehaviour, IResumePart
 
     private void Awake()
     {
-        movement = GetComponent<AlexMovement>();
+        movement = GetComponent<PlayerMovement>();
         lockTrickUsed = carryLockTrickUsed;
         carryLockTrickUsed = false;
         inventory = GetComponent<PlayerBackpack>();
@@ -249,6 +249,7 @@ public sealed class L2FrontDoorRoute : MonoBehaviour, IResumePart
     private void ToggleNearestDoor(DoorController best)
     {
         if (best == null) return;
+        movement.PlayInteract();
         if (best.UnavailableInLevel2) { Notify("Not open in this level."); return; }
         if (!GameTestMode.AllConditionsTrue)
         {
@@ -284,7 +285,7 @@ public sealed class L2FrontDoorRoute : MonoBehaviour, IResumePart
     }
 
     // Steer toward an open doorway within the normal movement-speed budget.
-    // Never add a Transform/Rigidbody position jump on top of AlexMovement's velocity.
+    // Never add a Transform/Rigidbody position jump on top of PlayerMovement's velocity.
     private void FixedUpdate()
     {
         var keyboard = Keyboard.current;
@@ -334,6 +335,7 @@ public sealed class L2FrontDoorRoute : MonoBehaviour, IResumePart
 
     private void Interact(L2RoutePoint point)
     {
+        movement.PlayInteract();
         bool pickup=point.Kind==L2RoutePoint.Action.Hanger||point.Kind==L2RoutePoint.Action.Screwdriver||point.Kind==L2RoutePoint.Action.Bedsheet||point.Kind==L2RoutePoint.Action.Snack||point.Kind==L2RoutePoint.Action.YardKey;
         if(pickup && !GameTestMode.AllConditionsTrue && Inventory.IsFull){Notify("Backpack full. Store something first.");return;}
 

@@ -166,7 +166,7 @@ namespace HouseArrest.L3
 
             if (useSearchContainerUI && _searchContainer != null && SearchContainerUI.Instance != null)
             {
-                var move = interactor != null ? interactor.GetComponent<AlexMovement>() : FindFirstObjectByType<AlexMovement>();
+                var move = interactor != null ? interactor.GetComponent<PlayerMovement>() : FindFirstObjectByType<PlayerMovement>();
                 var bp = PlayerBackpack.Instance != null ? PlayerBackpack.Instance : FindFirstObjectByType<PlayerBackpack>();
                 SearchContainerUI.Instance.Open(move, bp, _searchContainer);
                 return;

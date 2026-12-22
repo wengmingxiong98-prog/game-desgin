@@ -137,7 +137,7 @@ public sealed class L2HUD : MonoBehaviour
         SearchUIState.InteractionBlocked = true;
         SearchContainerUI.Instance?.Close();
         CraftingUI.Instance?.Close();
-        foreach (var player in FindObjectsByType<AlexMovement>(FindObjectsSortMode.None))
+        foreach (var player in FindObjectsByType<PlayerMovement>(FindObjectsSortMode.None))
             if (player.isActiveAndEnabled) player.SetMovementLocked(true);
 
         MissThePartyScreen.OpenLevel2Timeout();

@@ -26,7 +26,7 @@ public sealed class L1GoodStudentEnding : MonoBehaviour
     private State state = State.Idle;
     private float studyStartedAt;
     private int studyStartedFrame = -1;
-    private AlexMovement studyingPlayer;
+    private PlayerMovement studyingPlayer;
 
     public float StudyDurationSeconds => studyDurationSeconds;
     public bool IsStudying => state == State.Studying;
@@ -58,7 +58,7 @@ public sealed class L1GoodStudentEnding : MonoBehaviour
     /// Starts the hidden study timer. Requires all 3 L1 textbooks collected.
     /// The player switches to the study animation and is locked in place.
     /// </summary>
-    public void BeginStudy(AlexMovement player = null)
+    public void BeginStudy(PlayerMovement player = null)
     {
         if (state != State.Idle) return;
         if (L1LevelCompletePanel.Completed) return;
@@ -144,9 +144,9 @@ public sealed class L1GoodStudentEnding : MonoBehaviour
         return false;
     }
 
-    private static AlexMovement FindActivePlayer()
+    private static PlayerMovement FindActivePlayer()
     {
-        var players = Object.FindObjectsByType<AlexMovement>(FindObjectsSortMode.None);
+        var players = Object.FindObjectsByType<PlayerMovement>(FindObjectsSortMode.None);
         for (int i = 0; i < players.Length; i++)
             if (players[i] != null && players[i].isActiveAndEnabled)
                 return players[i];

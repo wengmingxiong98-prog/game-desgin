@@ -25,7 +25,7 @@ public sealed class L1LockedDoor : MonoBehaviour, IResumePart
 
     [SerializeField, Min(0)] private int alexFreeBasicLocks = 1;
 
-    private AlexMovement nearbyPlayer;
+    private PlayerMovement nearbyPlayer;
     private bool isOpen;
     private bool alexFreeLockUsed;
 
@@ -79,6 +79,7 @@ public sealed class L1LockedDoor : MonoBehaviour, IResumePart
             !SearchUIState.IsInteractionUsedThisFrame)
         {
             SearchUIState.MarkInteractionUsed();
+            nearbyPlayer?.PlayInteract();
             TryOpen();
         }
     }
@@ -143,7 +144,7 @@ public sealed class L1LockedDoor : MonoBehaviour, IResumePart
         ApplyState();
     }
 
-    private PlayerBackpack ResolveInventory(AlexMovement player)
+    private PlayerBackpack ResolveInventory(PlayerMovement player)
     {
         if (player != null)
         {
@@ -155,10 +156,10 @@ public sealed class L1LockedDoor : MonoBehaviour, IResumePart
         return Object.FindFirstObjectByType<PlayerBackpack>();
     }
 
-    private AlexMovement FindNearbyPlayer()
+    private PlayerMovement FindNearbyPlayer()
     {
-        var players = Object.FindObjectsByType<AlexMovement>(FindObjectsSortMode.None);
-        AlexMovement best = null;
+        var players = Object.FindObjectsByType<PlayerMovement>(FindObjectsSortMode.None);
+        PlayerMovement best = null;
         float bestDistance = float.MaxValue;
         Vector2 point = transform.position;
 

@@ -4,7 +4,7 @@
 
 1. 使用 **Unity 6000.3.25f1** 打开本项目（当前本地位于 `feature/level3` 分支，已合并 `origin/main`）。
 2. 在 Unity 顶部菜单点击：**`HouseArrest → L3 → Create L3 Scene from Base.unity`**。
-   * 会无损复制 `Base.unity` 为独立场景 `Assets/Scenes/L3_Countermeasures.unity`（**不会改动 `Base.unity`、`Player_*.prefab`、`AlexMovement.cs` 等任何公共文件**）；
+   * 会无损复制 `Base.unity` 为独立场景 `Assets/Scenes/L3_Countermeasures.unity`（**不会改动 `Base.unity`、`Player_*.prefab`、`PlayerMovement.cs` 等任何公共文件**）；
    * 自动放进团队真实主角 `Player_Alex.prefab`，挂上 `L3_PlayerAgent` 并绑定 4 套 `SpriteLibrary` 与 `CinemachineCamera`；
    * 在 L3 场景内将 `1F`（一楼：厨房/客厅/车库/后院）平移至 `X=65`，与 `GF`（二楼：卧室/书房/主卧/Alice 房）并排分开，避免两层碰撞重叠；
    * 自动布好 L3 三条出口、3 个摄像头、Mom/Dad 扒窃窗口、Alice/Doge、保险柜、厨房基础锁储物柜与楼梯。

@@ -19,7 +19,7 @@ public sealed class Wardrobe : MonoBehaviour, IResumePart
         if (!d.reading || !isActiveAndEnabled) return;
         SetOpen(open);
         if (!occupied) return;
-        var player = FindFirstObjectByType<AlexMovement>();
+        var player = FindFirstObjectByType<PlayerMovement>();
         if (player == null) return;
         player.transform.position = outsidePosition;
         if (!player.BeginHiding(hidePoint != null ? hidePoint.position : transform.position)) return;
@@ -45,7 +45,7 @@ public sealed class Wardrobe : MonoBehaviour, IResumePart
     [SerializeField, Min(0.1f)] private float interactRadius = 1.7f;
 
     internal bool UsesExternalInput { get; set; }
-    internal bool Contains(AlexMovement player) => player != null && occupant == player;
+    internal bool Contains(PlayerMovement player) => player != null && occupant == player;
     internal void CancelHiding() => OnDisable();
 
     public bool IsOpen { get; private set; }
@@ -53,7 +53,7 @@ public sealed class Wardrobe : MonoBehaviour, IResumePart
     public bool IsBusy { get; private set; }
     public float InteractionRadius => interactRadius;
     public Vector3 InteractionPosition => interactPoint != null ? interactPoint.position : transform.position;
-    public AlexMovement NearbyPlayer { get; private set; }
+    public PlayerMovement NearbyPlayer { get; private set; }
 
     public string Prompt
     {
@@ -66,7 +66,7 @@ public sealed class Wardrobe : MonoBehaviour, IResumePart
         }
     }
 
-    private AlexMovement occupant;
+    private PlayerMovement occupant;
     private Vector3 outsidePosition;
     private Collider2D[] solidColliders;
     private bool[] initialSolidEnabled;
@@ -121,7 +121,7 @@ public sealed class Wardrobe : MonoBehaviour, IResumePart
     }
 
     /// <summary>One press enters and hides the player (or exits if already inside).</summary>
-    public bool TryInteract(AlexMovement player)
+    public bool TryInteract(PlayerMovement player)
     {
         if (!isActiveAndEnabled || player == null || IsBusy)
             return false;
@@ -155,7 +155,7 @@ public sealed class Wardrobe : MonoBehaviour, IResumePart
         return true;
     }
 
-    public bool IsPlayerInRange(AlexMovement player)
+    public bool IsPlayerInRange(PlayerMovement player)
     {
         if (player == null || !player.isActiveAndEnabled)
             return false;
@@ -165,14 +165,14 @@ public sealed class Wardrobe : MonoBehaviour, IResumePart
         return delta.sqrMagnitude <= interactRadius * interactRadius;
     }
 
-    private AlexMovement FindNearbyPlayer()
+    private PlayerMovement FindNearbyPlayer()
     {
         if (occupant != null)
             return occupant;
 
-        AlexMovement best = null;
+        PlayerMovement best = null;
         float bestDistance = float.MaxValue;
-        foreach (var player in FindObjectsByType<AlexMovement>(FindObjectsSortMode.None))
+        foreach (var player in FindObjectsByType<PlayerMovement>(FindObjectsSortMode.None))
         {
             if (player.IsHiding || !IsPlayerInRange(player)) continue;
             float distance = ((Vector2)(player.transform.position - InteractionPosition)).sqrMagnitude;
@@ -183,7 +183,7 @@ public sealed class Wardrobe : MonoBehaviour, IResumePart
         return best;
     }
 
-    private IEnumerator EnterSequence(AlexMovement player)
+    private IEnumerator EnterSequence(PlayerMovement player)
     {
         IsBusy = true;
         occupant = player;
@@ -222,7 +222,9 @@ public sealed class Wardrobe : MonoBehaviour, IResumePart
             occupant.SetHidden(false);
 
         yield return MoveOccupant(false);
+        var leavingPlayer = occupant;
         ReleaseOccupant();
+        if (leavingPlayer != null) leavingPlayer.PlayInteract();
 
         yield return AnimateDoors(false);
         RestoreSolidColliders();

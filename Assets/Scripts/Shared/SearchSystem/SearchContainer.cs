@@ -35,7 +35,7 @@ public sealed class SearchContainer : MonoBehaviour
     private int[] sectionBaseCapacities;
     private bool sectionsPrepared;
     private bool legacyInitialized;
-    private AlexMovement nearbyPlayer;
+    private PlayerMovement nearbyPlayer;
     private PlayerBackpack nearbyInventory;
 
     public bool UsesSections => sections != null && sections.Length > 0;
@@ -296,14 +296,15 @@ public sealed class SearchContainer : MonoBehaviour
             !SearchUIState.IsInteractionUsedThisFrame)
         {
             SearchUIState.MarkInteractionUsed();
+            nearbyPlayer.PlayInteract();
             SearchContainerUI.Instance.Open(nearbyPlayer, nearbyInventory, this);
         }
     }
 
-    private AlexMovement FindNearbyPlayer()
+    private PlayerMovement FindNearbyPlayer()
     {
-        var players = UnityEngine.Object.FindObjectsByType<AlexMovement>(FindObjectsSortMode.None);
-        AlexMovement best = null;
+        var players = UnityEngine.Object.FindObjectsByType<PlayerMovement>(FindObjectsSortMode.None);
+        PlayerMovement best = null;
         float bestDistance = float.MaxValue;
         if (!SearchUIState.Allows(this)) return null;
         Vector2 point = InteractionPoint;

@@ -126,7 +126,7 @@ public sealed class SearchContainerUI : MonoBehaviour
     private static readonly Color DarkBrownText = new Color32(58, 37, 24, 255);
 
     private bool isOpen;
-    private AlexMovement player;
+    private PlayerMovement player;
     private PlayerBackpack inventory;
     private SearchContainer container;
     private string status;
@@ -153,7 +153,7 @@ public sealed class SearchContainerUI : MonoBehaviour
         positionsReady = false;
     }
 
-    public void Open(AlexMovement activePlayer, PlayerBackpack playerInventory, SearchContainer searchContainer)
+    public void Open(PlayerMovement activePlayer, PlayerBackpack playerInventory, SearchContainer searchContainer)
     {
         if (isOpen || CraftingUI.IsOpen || activePlayer == null || playerInventory == null || searchContainer == null)
             return;
@@ -172,7 +172,7 @@ public sealed class SearchContainerUI : MonoBehaviour
     }
 
     /// <summary>Opens the backpack alone (Tab / B shortcut), without any searched container.</summary>
-    public void OpenBackpack(AlexMovement activePlayer, PlayerBackpack playerInventory)
+    public void OpenBackpack(PlayerMovement activePlayer, PlayerBackpack playerInventory)
     {
         if (isOpen || CraftingUI.IsOpen || activePlayer == null || playerInventory == null)
             return;

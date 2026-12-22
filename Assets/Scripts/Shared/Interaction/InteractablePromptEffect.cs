@@ -55,7 +55,7 @@ public sealed class InteractablePromptEffect : MonoBehaviour
     [SerializeField] private bool hideWhenUIBlocked = true;
 
     private Camera worldCamera;
-    private AlexMovement nearbyPlayer;
+    private PlayerMovement nearbyPlayer;
     private float appearTime;
     private bool wasInRange;
     private bool promptOverrideActive;
@@ -275,9 +275,9 @@ public sealed class InteractablePromptEffect : MonoBehaviour
         GUI.color = old;
     }
 
-    private static AlexMovement FindActivePlayer()
+    private static PlayerMovement FindActivePlayer()
     {
-        var players = Object.FindObjectsByType<AlexMovement>(FindObjectsSortMode.None);
+        var players = Object.FindObjectsByType<PlayerMovement>(FindObjectsSortMode.None);
         for (int i = 0; i < players.Length; i++)
             if (players[i] != null && players[i].isActiveAndEnabled)
                 return players[i];

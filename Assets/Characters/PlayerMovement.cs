@@ -3,7 +3,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.U2D.Animation;
 
 [RequireComponent(typeof(Animator))]
-public class AlexMovement : MonoBehaviour
+public class PlayerMovement : MonoBehaviour
 {
     private const float StandardSpeed = 3.3f, AgileSpeed = 3.7f;
     [SerializeField] private float speed = StandardSpeed;
@@ -91,8 +91,8 @@ public class AlexMovement : MonoBehaviour
 
         Vector3 direction = new Vector3(x, y, 0f).normalized;
         bool moving = direction.sqrMagnitude > 0f;
-        bool sneaking = moving &&
-            (keyboard.leftShiftKey.isPressed || keyboard.rightShiftKey.isPressed);
+        bool sneaking =
+            keyboard.leftShiftKey.isPressed || keyboard.rightShiftKey.isPressed;
 
         float currentSpeed = sneaking ? sneakSpeed : speed;
         if (UsePhysicsMovement && body != null)

@@ -16,7 +16,7 @@ public sealed class L1SearchableCabinet : MonoBehaviour, IResumePart
     [SerializeField, Min(0.1f)] private float interactRange = 2.0f;
     [SerializeField] private bool searched;
 
-    private AlexMovement nearbyPlayer;
+    private PlayerMovement nearbyPlayer;
     private Transform interactPoint;
 
     private void Awake()
@@ -47,6 +47,7 @@ public sealed class L1SearchableCabinet : MonoBehaviour, IResumePart
 
     private void Search()
     {
+        nearbyPlayer?.PlayInteract();
         if (searched)
         {
             inventory.ShowMessage("Already searched. Nothing else in here.");
@@ -58,7 +59,7 @@ public sealed class L1SearchableCabinet : MonoBehaviour, IResumePart
         inventory.ShowMessage("Found a Hanger! Added to your backpack.");
     }
 
-    private PlayerBackpack ResolveInventory(AlexMovement player)
+    private PlayerBackpack ResolveInventory(PlayerMovement player)
     {
         if (player != null)
         {
@@ -70,10 +71,10 @@ public sealed class L1SearchableCabinet : MonoBehaviour, IResumePart
         return Object.FindFirstObjectByType<PlayerBackpack>();
     }
 
-    private AlexMovement FindNearbyPlayer()
+    private PlayerMovement FindNearbyPlayer()
     {
-        var players = Object.FindObjectsByType<AlexMovement>(FindObjectsSortMode.None);
-        AlexMovement best = null;
+        var players = Object.FindObjectsByType<PlayerMovement>(FindObjectsSortMode.None);
+        PlayerMovement best = null;
         float bestDistance = float.MaxValue;
         Vector2 point = interactPoint != null ? interactPoint.position : transform.position;
 

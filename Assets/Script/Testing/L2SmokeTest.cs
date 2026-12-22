@@ -52,7 +52,7 @@ public sealed class L2SmokeTest : MonoBehaviour
         if (phase == "l2hud") { HudL2(t, scene); return; }
         if (phase == "level1")
         {
-            if (t > 6) Finish($"Level1 ran 6 s; player {(FindFirstObjectByType<AlexMovement>() ? "ok" : "MISSING")}");
+            if (t > 6) Finish($"Level1 ran 6 s; player {(FindFirstObjectByType<PlayerMovement>() ? "ok" : "MISSING")}");
             return;
         }
         if (!pressed && scene == "LevelSelection" && t > 2)
@@ -66,7 +66,7 @@ public sealed class L2SmokeTest : MonoBehaviour
         {
             var skin = FindFirstObjectByType<L2CharacterSkin>();
             var route = FindFirstObjectByType<L2FrontDoorRoute>();
-            var move = route ? route.GetComponent<AlexMovement>() : null;
+            var move = route ? route.GetComponent<PlayerMovement>() : null;
             Finish($"L2_House loaded via Level Selection; skin {(skin ? skin.AppliedId : "none")}, route {(route != null)}, physics movement {(move && move.UsePhysicsMovement)}");
             return;
         }

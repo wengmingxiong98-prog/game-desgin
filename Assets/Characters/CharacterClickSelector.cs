@@ -6,14 +6,14 @@ using UnityEngine.InputSystem;
 public class CharacterClickSelector : MonoBehaviour
 {
     [SerializeField] private Camera gameCamera;
-    [SerializeField] private AlexMovement[] characters;
-    [SerializeField] private AlexMovement startingCharacter;
+    [SerializeField] private PlayerMovement[] characters;
+    [SerializeField] private PlayerMovement startingCharacter;
 
-    private AlexMovement selectedCharacter;
+    private PlayerMovement selectedCharacter;
 
     private void Awake()
     {
-        foreach (AlexMovement character in characters)
+        foreach (PlayerMovement character in characters)
         {
             if (character != null)
                 character.enabled = false;
@@ -40,7 +40,7 @@ public class CharacterClickSelector : MonoBehaviour
 
         foreach (Collider2D hit in Physics2D.OverlapPointAll(point))
         {
-            var character = hit.GetComponentInParent<AlexMovement>();
+            var character = hit.GetComponentInParent<PlayerMovement>();
             if (character == null || Array.IndexOf(characters, character) < 0)
                 continue;
 
@@ -49,7 +49,7 @@ public class CharacterClickSelector : MonoBehaviour
         }
     }
 
-    private void SelectCharacter(AlexMovement character)
+    private void SelectCharacter(PlayerMovement character)
     {
         if (character == selectedCharacter || (selectedCharacter != null && selectedCharacter.IsHiding))
             return;

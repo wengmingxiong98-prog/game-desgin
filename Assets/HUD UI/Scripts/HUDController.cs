@@ -25,6 +25,8 @@ namespace HouseArrest.HUDUI
         public Text levelName, objective, countdown, characterName, traitLabel, strikeLabel, inventoryCount;
         public Text levelBadge;
         public string CurrentLevelName { get; private set; } = "—";
+        private string pauseLevelNameOverride;
+        public string CurrentPauseLevelName => string.IsNullOrEmpty(pauseLevelNameOverride) ? CurrentLevelName : pauseLevelNameOverride;
         public GameObject objectiveBody, characterPanel, interactionPrompt, selectedItemPanel;
         public Button collapseButton, pauseButton;
         public Text collapseLabel, interactionAction, selectedItemName, selectedItemQuantity;
@@ -107,6 +109,7 @@ namespace HouseArrest.HUDUI
             if (levelBadge != null) levelBadge.text = match.Success ? match.Groups[1].Value.ToUpperInvariant() : "—";
             if (levelName != null) levelName.text = levelBadge != null && match.Success ? match.Groups[2].Value : CurrentLevelName;
         }
+        public void UpdatePauseLevelName(string text){pauseLevelNameOverride = text ?? "";}
         public void UpdateObjective(string text)
         {
             if(objective==null)return;

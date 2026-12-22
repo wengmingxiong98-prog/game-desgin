@@ -35,7 +35,7 @@ namespace HouseArrest.L3
         private L3_CoreBridge _bridge;
         private L3_LevelController _controller;
         private L3_PlayerAgent _agent;
-        private AlexMovement _movement;
+        private PlayerMovement _movement;
         private Rigidbody2D _body;
         private L3_KeypadOverlay _keypad;
 
@@ -176,7 +176,7 @@ namespace HouseArrest.L3
             if (_bridge == null) _bridge = FindFirstObjectByType<L3_CoreBridge>();
             if (_controller == null) _controller = FindFirstObjectByType<L3_LevelController>();
             if (_agent == null) _agent = FindFirstObjectByType<L3_PlayerAgent>();
-            if (_movement == null && _agent != null) _movement = _agent.GetComponent<AlexMovement>();
+            if (_movement == null && _agent != null) _movement = _agent.GetComponent<PlayerMovement>();
             if (_body == null && _agent != null) _body = _agent.GetComponent<Rigidbody2D>();
             if (_keypad == null) _keypad = FindFirstObjectByType<L3_KeypadOverlay>();
         }
@@ -203,7 +203,7 @@ namespace HouseArrest.L3
             if (_movement != null)
             {
                 _movement.SetMovementLocked(true);
-                // Disable AlexMovement.Update while bot drives so it never resets Animator IsMoving/IsSneaking every frame
+                // Disable PlayerMovement.Update while bot drives so it never resets Animator IsMoving/IsSneaking every frame
                 _movement.enabled = false;
             }
             if (_body != null)

@@ -321,7 +321,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c560de23bfcc38448bbd4de221edc375, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::AlexMovement
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerMovement
   speed: 3.3
   visualRenderer: {fileID: 3758672715302663120}
   sneakSpeed: 1.4

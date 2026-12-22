@@ -17,7 +17,14 @@ public static class L1LevelStats
     public static bool IsTracking { get; private set; }
 
     private static float startTime;
-    internal static void RestoreTime(float elapsed) { startTime = Time.time - elapsed; ElapsedSeconds = elapsed; }
+    internal static void RestoreTime(float elapsed)
+    {
+        // Like L2HUD.RestoreTime: keep the timer running from the saved elapsed value.
+        elapsed = Mathf.Max(0f, elapsed);
+        startTime = Time.time - elapsed;
+        ElapsedSeconds = elapsed;
+        IsTracking = true;
+    }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     public static void ResetStatic()

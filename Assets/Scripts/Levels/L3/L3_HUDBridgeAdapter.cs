@@ -84,10 +84,13 @@ namespace HouseArrest.L3
             var hud = _hudBridge.Hud;
             if (hud != null)
             {
-                if (!_syncedLevelTitle || hud.CurrentLevelName != "L3 — One Step Ahead")
+                const string LevelTitle = "L3 — House Lockdown:Countermeasures";
+                const string PauseTitle = "L3:Countermeasures";
+                if (!_syncedLevelTitle || hud.CurrentLevelName != LevelTitle)
                 {
                     _syncedLevelTitle = true;
-                    hud.UpdateLevelName("L3 — One Step Ahead");
+                    hud.UpdateLevelName(LevelTitle);
+                    hud.UpdatePauseLevelName(PauseTitle);
                 }
 
                 if (_partyLabel == null && hud.countdown != null && hud.countdown.transform.parent != null)

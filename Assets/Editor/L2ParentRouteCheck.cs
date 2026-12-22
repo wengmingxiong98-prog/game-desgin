@@ -133,7 +133,7 @@ public static class L2ParentRouteCheck
             var c = h.collider;
             if (c.transform.IsChildOf(owner.transform) || stuck.Contains(c)) continue;
             if (!string.IsNullOrEmpty(floor) && !L2Floors.CountsOn(c, floor)) continue;
-            if (c.CompareTag("Player") || c.GetComponentInParent<AlexMovement>() != null) continue;
+            if (c.CompareTag("Player") || c.GetComponentInParent<PlayerMovement>() != null) continue;
             if (CanOpen(c.GetComponentInParent<DoorController>(), c)) continue;
             return c;
         }

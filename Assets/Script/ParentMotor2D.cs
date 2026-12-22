@@ -152,7 +152,7 @@ public sealed class ParentMotor2D
         foreach (var hit in hits)
         {
             var c = hit.collider;
-            if (Ignore(c) || c.CompareTag("Player") || c.GetComponentInParent<AlexMovement>() != null) continue;
+            if (Ignore(c) || c.CompareTag("Player") || c.GetComponentInParent<PlayerMovement>() != null) continue;
             if (CanOpen(c.GetComponentInParent<DoorController>(), c)) continue;
             if (hit.distance == 0 && from == body.position && Separating(c, delta)) continue;
             return false;

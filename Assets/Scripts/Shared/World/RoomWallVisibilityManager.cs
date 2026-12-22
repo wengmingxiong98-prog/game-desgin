@@ -43,7 +43,7 @@ public sealed class RoomWallVisibilityManager : MonoBehaviour
     private readonly List<Tilemap> allWalls = new List<Tilemap>();
     private readonly HashSet<Tilemap> wallsToHide = new HashSet<Tilemap>();
     private bool initialized;
-    private AlexMovement player;
+    private PlayerMovement player;
 
     private void Awake()
     {
@@ -148,7 +148,7 @@ public sealed class RoomWallVisibilityManager : MonoBehaviour
         if (!initialized)
             Initialize();
 
-        AlexMovement activePlayer = ResolvePlayer();
+        PlayerMovement activePlayer = ResolvePlayer();
         if (activePlayer == null)
         {
             RestoreAllWalls();
@@ -203,13 +203,13 @@ public sealed class RoomWallVisibilityManager : MonoBehaviour
         }
     }
 
-    private AlexMovement ResolvePlayer()
+    private PlayerMovement ResolvePlayer()
     {
         if (player != null && player.isActiveAndEnabled)
             return player;
 
         player = null;
-        var players = FindObjectsByType<AlexMovement>(FindObjectsSortMode.None);
+        var players = FindObjectsByType<PlayerMovement>(FindObjectsSortMode.None);
         for (int i = 0; i < players.Length; i++)
         {
             if (players[i] != null && players[i].isActiveAndEnabled)
@@ -269,7 +269,7 @@ public sealed class RoomWallVisibilityManager : MonoBehaviour
     {
         get
         {
-            AlexMovement activePlayer = ResolvePlayer();
+            PlayerMovement activePlayer = ResolvePlayer();
             if (activePlayer == null || mappings == null) return "";
             Vector2 point = RoomSlotSortingManager.CharacterFootPoint(activePlayer.transform);
             string currentFloor = restrictToPlayerFloor ? L2Floors.Current : "";

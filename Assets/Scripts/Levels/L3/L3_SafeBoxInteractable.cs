@@ -51,8 +51,8 @@ namespace HouseArrest.L3
             if (sharedContainer == null) sharedContainer = GetComponentInChildren<SearchContainer>(true);
             SearchContainerUI ui = SearchContainerUI.Instance != null ? SearchContainerUI.Instance : FindFirstObjectByType<SearchContainerUI>();
             PlayerBackpack backpack = PlayerBackpack.Instance != null ? PlayerBackpack.Instance : FindFirstObjectByType<PlayerBackpack>();
-            AlexMovement movement = interactor != null ? interactor.GetComponent<AlexMovement>() : null;
-            if (movement == null) movement = FindFirstObjectByType<AlexMovement>();
+            PlayerMovement movement = interactor != null ? interactor.GetComponent<PlayerMovement>() : null;
+            if (movement == null) movement = FindFirstObjectByType<PlayerMovement>();
 
             if (ui == null || sharedContainer == null || backpack == null || movement == null)
             {

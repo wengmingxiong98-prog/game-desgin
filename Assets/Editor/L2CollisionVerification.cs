@@ -13,7 +13,7 @@ using UnityEngine.Tilemaps;
 public static class L2CollisionVerification
 {
     static readonly BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
-    static void Call(AlexMovement mover, string name) => typeof(AlexMovement).GetMethod(name, Private).Invoke(mover, null);
+    static void Call(PlayerMovement mover, string name) => typeof(PlayerMovement).GetMethod(name, Private).Invoke(mover, null);
     static void DynamicInputUpdate() => InputSystem.Update();
     static void Check(bool pass, string message) { if (!pass) throw new Exception(message); Debug.Log("[L2Collision] PASS " + message); }
     static L2CollisionVerification() { EditorApplication.update += Poll; }
@@ -56,7 +56,7 @@ public static class L2CollisionVerification
         }
         Check(maps.Where(t => t.name == "Wall-Fake").All(t => t.GetComponent<Collider2D>() == null), "Upper decorative wall faces stay non-solid");
         var player = GameObject.Find("L2_Player_Alex");
-        var mover = player.GetComponent<AlexMovement>();
+        var mover = player.GetComponent<PlayerMovement>();
         var body = player.GetComponent<Rigidbody2D>();
         Call(mover, "Awake");
         InputSystem.settings = UnityEngine.Object.Instantiate(InputSystem.settings);

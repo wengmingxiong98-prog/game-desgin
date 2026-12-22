@@ -40,7 +40,7 @@ public static class L2BaseMapIntegration
     {
         var old=EditorSceneManager.OpenScene(Target);
         if(old.GetRootGameObjects().Any(g=>g.name=="1F"))throw new Exception("Base map already integrated. Restore the saved pre-integration scene to repeat this conversion.");
-        var oldPlayer=All<AlexMovement>(old).Single(m=>m.name=="L2_Player_Alex").gameObject;
+        var oldPlayer=All<PlayerMovement>(old).Single(m=>m.name=="L2_Player_Alex").gameObject;
         var oldDoors=All<DoorController>(old);
         var oldFloors=All<Transform>(old).Where(t=>t.name=="Floor_1F"||t.name=="Floor_2F").ToArray();
         var source=EditorSceneManager.OpenScene("Assets/Scenes/Base.unity",OpenSceneMode.Additive);
@@ -50,7 +50,7 @@ public static class L2BaseMapIntegration
         var bedroomFloor = roots.Single(g => g.transform.Find("PlayerRoom") != null);
         kitchenFloor.name = "GF";
         bedroomFloor.name = "1F";
-        var sourcePlayer=All<AlexMovement>(source).Single();var spawn=sourcePlayer.transform.position;
+        var sourcePlayer=All<PlayerMovement>(source).Single();var spawn=sourcePlayer.transform.position;
         Object.DestroyImmediate(sourcePlayer.gameObject);
         foreach(var c in source.GetRootGameObjects().Where(g=>g.GetComponent<Camera>()||g.GetComponent<CinemachineCamera>()).ToArray())Object.DestroyImmediate(c);
         foreach(var root in old.GetRootGameObjects().Where(g=>g.GetComponent<Camera>()||g.GetComponent<CinemachineCamera>()).ToArray())Move(root,source);
@@ -206,7 +206,7 @@ public static class L2BaseMapIntegration
     public static void Validate(){
         var s=SceneManager.GetActiveScene();var ts=All<Transform>(s);
         if(!s.GetRootGameObjects().Any(g=>g.name=="1F")||!s.GetRootGameObjects().Any(g=>g.name=="GF"))throw new Exception("Base floors missing");
-        if(All<AlexMovement>(s).Length!=1||All<Camera>(s).Length!=1||All<CinemachineCamera>(s).Length!=1)throw new Exception("Player/camera duplicate or missing");
+        if(All<PlayerMovement>(s).Length!=1||All<Camera>(s).Length!=1||All<CinemachineCamera>(s).Length!=1)throw new Exception("Player/camera duplicate or missing");
         if(All<DoorController>(s).Length!=9)throw new Exception("Expected 8 base room doors plus L2 front door");
         if(!ts.Any(t=>t.name.StartsWith("Item_Hanger_01"))||!ts.Any(t=>t.name.StartsWith("SafeBox_UnderBed")))throw new Exception("L2 interaction content missing");
         foreach(var go in ts){if(GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(go.gameObject)>0)throw new Exception("Missing script: "+go.name);}
