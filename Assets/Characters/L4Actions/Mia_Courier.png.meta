@@ -1,0 +1,513 @@
+fileFormatVersion: 2
+guid: 961463601da6a63438eab41eeb14f4ff
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 8227507505043988038
+    second: Mia_Courier_0
+  - first:
+      213: 4082463584035774222
+    second: Mia_Courier_1
+  - first:
+      213: 5372390378839863932
+    second: Mia_Courier_2
+  - first:
+      213: -1422002563900907667
+    second: Mia_Courier_3
+  - first:
+      213: -6702196375747511373
+    second: Mia_Courier_4
+  - first:
+      213: 8957869104932638203
+    second: Mia_Courier_5
+  - first:
+      213: 8751654139239333794
+    second: Mia_Courier_6
+  - first:
+      213: -7873428400859726739
+    second: Mia_Courier_7
+  - first:
+      213: -3552741292888030784
+    second: Mia_Courier_8
+  - first:
+      213: -8808409211772353537
+    second: Mia_Courier_9
+  - first:
+      213: -6358281884805884960
+    second: Mia_Courier_10
+  - first:
+      213: 3886199377839676968
+    second: Mia_Courier_11
+  - first:
+      213: -2367266423171018252
+    second: Mia_Courier_12
+  - first:
+      213: -6428378423709065762
+    second: Mia_Courier_13
+  - first:
+      213: -8604538501841451727
+    second: Mia_Courier_14
+  - first:
+      213: 8499190889512253244
+    second: Mia_Courier_15
+  - first:
+      213: 8870036354755261201
+    second: Mia_Courier_16
+  - first:
+      213: -8754693048575530665
+    second: Mia_Courier_17
+  - first:
+      213: 4132871189391953869
+    second: Mia_Courier_18
+  - first:
+      213: 7349534984013346459
+    second: Mia_Courier_19
+  - first:
+      213: -2788101482829414788
+    second: Mia_Courier_20
+  - first:
+      213: 2592120656725350046
+    second: Mia_Courier_21
+  - first:
+      213: 6254166491730516334
+    second: Mia_Courier_22
+  - first:
+      213: 694559171911543103
+    second: Mia_Courier_23
+  - first:
+      213: 3154458030568498633
+    second: Mia_Courier_24
+  - first:
+      213: -6636956568355029712
+    second: Mia_Courier_25
+  - first:
+      213: 1445087200048668945
+    second: Mia_Courier_26
+  - first:
+      213: -5537116965897458014
+    second: Mia_Courier_27
+  - first:
+      213: 8888652812424710465
+    second: Mia_Courier_28
+  - first:
+      213: 5741868315024612803
+    second: Mia_Courier_29
+  - first:
+      213: 7612468573188733453
+    second: Mia_Courier_30
+  - first:
+      213: -6497214677187827845
+    second: Mia_Courier_31
+  - first:
+      213: 908018302814166152
+    second: Mia_Courier_32
+  - first:
+      213: 384695404174050687
+    second: Mia_Courier_33
+  - first:
+      213: 2693711804792104832
+    second: Mia_Courier_34
+  - first:
+      213: 3419343734938529529
+    second: Mia_Courier_35
+  - first:
+      213: -6426435987285808487
+    second: Mia_Courier_36
+  - first:
+      213: -2624072872123915952
+    second: Mia_Courier_37
+  - first:
+      213: -7910273141606368217
+    second: Mia_Courier_38
+  - first:
+      213: -3216344263763341125
+    second: Mia_Courier_39
+  - first:
+      213: -3408288079608996690
+    second: Mia_Courier_40
+  - first:
+      213: -4693911846858705154
+    second: Mia_Courier_41
+  - first:
+      213: -3690153274722073034
+    second: Mia_Courier_42
+  - first:
+      213: -7249844195685875361
+    second: Mia_Courier_43
+  - first:
+      213: -2691756136619113753
+    second: Mia_Courier_44
+  - first:
+      213: -2081279126414774861
+    second: Mia_Courier_45
+  - first:
+      213: 552250267345063751
+    second: Mia_Courier_46
+  - first:
+      213: -4239370611188582552
+    second: Mia_Courier_47
+  - first:
+      213: -7981944848346736764
+    second: Mia_Courier_48
+  - first:
+      213: 6767380615940930651
+    second: Mia_Courier_49
+  - first:
+      213: -6141100662133045015
+    second: Mia_Courier_50
+  - first:
+      213: -1889970767372188444
+    second: Mia_Courier_51
+  - first:
+      213: -107369016413142546
+    second: Mia_Courier_52
+  - first:
+      213: -6189724362940471427
+    second: Mia_Courier_53
+  - first:
+      213: -4736438117763252754
+    second: Mia_Courier_54
+  - first:
+      213: -6573936709910973888
+    second: Mia_Courier_55
+  - first:
+      213: 8529270134110920909
+    second: Mia_Courier_56
+  - first:
+      213: 3896147145919986293
+    second: Mia_Courier_57
+  - first:
+      213: -4169966926799133811
+    second: Mia_Courier_58
+  - first:
+      213: 8230323394291150250
+    second: Mia_Courier_59
+  - first:
+      213: -6484573290456448005
+    second: Mia_Courier_60
+  - first:
+      213: 4568798594068878168
+    second: Mia_Courier_61
+  - first:
+      213: 2672128517420732988
+    second: Mia_Courier_62
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 108.027214
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 2
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Mia_Courier_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 833
+        width: 418
+        height: 421
+      alignment: 9
+      pivot: {x: 0.52392346, y: 0.4953189}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 64ed1011c7afd2270800000000000000
+      internalID: 8227507505043988038
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mia_Courier_1
+      rect:
+        serializedVersion: 2
+        x: 418
+        y: 833
+        width: 418
+        height: 421
+      alignment: 9
+      pivot: {x: 0.42822966, y: 0.4953189}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e0f9be6fff2d7a830800000000000000
+      internalID: 4082463584035774222
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mia_Courier_2
+      rect:
+        serializedVersion: 2
+        x: 836
+        y: 833
+        width: 418
+        height: 421
+      alignment: 9
+      pivot: {x: 0.52870816, y: 0.49056828}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c72f97dd5909e8a40800000000000000
+      internalID: 5372390378839863932
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mia_Courier_3
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 428
+        width: 418
+        height: 405
+      alignment: 9
+      pivot: {x: 0.6076555, y: 0.5074796}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d6fddf4c338044ce0800000000000000
+      internalID: -1422002563900907667
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mia_Courier_4
+      rect:
+        serializedVersion: 2
+        x: 418
+        y: 428
+        width: 418
+        height: 405
+      alignment: 9
+      pivot: {x: 0.54904306, y: 0.51735616}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3bbb8a0f7e30df2a0800000000000000
+      internalID: -6702196375747511373
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mia_Courier_5
+      rect:
+        serializedVersion: 2
+        x: 836
+        y: 428
+        width: 418
+        height: 405
+      alignment: 9
+      pivot: {x: 0.611244, y: 0.5099488}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bfdc4f77d7eb05c70800000000000000
+      internalID: 8957869104932638203
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mia_Courier_6
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 418
+        height: 428
+      alignment: 9
+      pivot: {x: 0.5, y: 0.47787207}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2afff66421f147970800000000000000
+      internalID: 8751654139239333794
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mia_Courier_7
+      rect:
+        serializedVersion: 2
+        x: 418
+        y: 0
+        width: 418
+        height: 428
+      alignment: 9
+      pivot: {x: 0.47129187, y: 0.64843285}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d6cb84aa596fbb290800000000000000
+      internalID: -7873428400859726739
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mia_Courier_8
+      rect:
+        serializedVersion: 2
+        x: 836
+        y: 0
+        width: 418
+        height: 428
+      alignment: 9
+      pivot: {x: 0.49282297, y: 0.50123656}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0c10c8a0e9022bec0800000000000000
+      internalID: -3552741292888030784
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: e6e3dc8aae73b0745b111a6efced6ffa
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Mia_Courier_0: 8227507505043988038
+      Mia_Courier_1: 4082463584035774222
+      Mia_Courier_2: 5372390378839863932
+      Mia_Courier_3: -1422002563900907667
+      Mia_Courier_4: -6702196375747511373
+      Mia_Courier_5: 8957869104932638203
+      Mia_Courier_6: 8751654139239333794
+      Mia_Courier_7: -7873428400859726739
+      Mia_Courier_8: -3552741292888030784
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

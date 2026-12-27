@@ -1,0 +1,465 @@
+fileFormatVersion: 2
+guid: e68e48a18b43c774387e24b8ba1a8fab
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -962604897134047058
+    second: Mia_Normal_0
+  - first:
+      213: 7850359122736808335
+    second: Mia_Normal_1
+  - first:
+      213: 7877578323199397998
+    second: Mia_Normal_2
+  - first:
+      213: 9198497127758441159
+    second: Mia_Normal_3
+  - first:
+      213: -8272688380933468790
+    second: Mia_Normal_4
+  - first:
+      213: -3349136531583853216
+    second: Mia_Normal_5
+  - first:
+      213: 8408335425022938291
+    second: Mia_Normal_6
+  - first:
+      213: -1689637959276924595
+    second: Mia_Normal_7
+  - first:
+      213: -1869511160248994694
+    second: Mia_Normal_8
+  - first:
+      213: -406454145287383058
+    second: Mia_Normal_9
+  - first:
+      213: -7732693416073079293
+    second: Mia_Normal_10
+  - first:
+      213: -4583587333857868291
+    second: Mia_Normal_11
+  - first:
+      213: -2681011789245015220
+    second: Mia_Normal_12
+  - first:
+      213: -94839342129913342
+    second: Mia_Normal_13
+  - first:
+      213: -8966753538023012376
+    second: Mia_Normal_14
+  - first:
+      213: -8964517240990289618
+    second: Mia_Normal_15
+  - first:
+      213: -1392105044300484825
+    second: Mia_Normal_16
+  - first:
+      213: -2542376235241173868
+    second: Mia_Normal_17
+  - first:
+      213: -7613945300318248062
+    second: Mia_Normal_18
+  - first:
+      213: 1526768196123379761
+    second: Mia_Normal_19
+  - first:
+      213: 5251505772824376244
+    second: Mia_Normal_20
+  - first:
+      213: -3304089560350453417
+    second: Mia_Normal_21
+  - first:
+      213: 4995251038344436965
+    second: Mia_Normal_22
+  - first:
+      213: 7504650537237721749
+    second: Mia_Normal_23
+  - first:
+      213: 1500104667607520762
+    second: Mia_Normal_24
+  - first:
+      213: -9211793139435860110
+    second: Mia_Normal_25
+  - first:
+      213: -7479505969022198556
+    second: Mia_Normal_26
+  - first:
+      213: -4637191702637052828
+    second: Mia_Normal_27
+  - first:
+      213: -6321536350635663422
+    second: Mia_Normal_28
+  - first:
+      213: 3790456234329657771
+    second: Mia_Normal_29
+  - first:
+      213: 7516313959094103078
+    second: Mia_Normal_30
+  - first:
+      213: 6309125508171682016
+    second: Mia_Normal_31
+  - first:
+      213: 613317663498841152
+    second: Mia_Normal_32
+  - first:
+      213: -484549942678419302
+    second: Mia_Normal_33
+  - first:
+      213: -2551450638814784970
+    second: Mia_Normal_34
+  - first:
+      213: 7038454612469769857
+    second: Mia_Normal_35
+  - first:
+      213: 8976550317926211249
+    second: Mia_Normal_36
+  - first:
+      213: -9105592601157973959
+    second: Mia_Normal_37
+  - first:
+      213: -8349714360953948145
+    second: Mia_Normal_38
+  - first:
+      213: -9106106285266545422
+    second: Mia_Normal_39
+  - first:
+      213: 1783287505274829522
+    second: Mia_Normal_40
+  - first:
+      213: -8408046356998249205
+    second: Mia_Normal_41
+  - first:
+      213: 6177735753472597601
+    second: Mia_Normal_42
+  - first:
+      213: -4302493517355333717
+    second: Mia_Normal_43
+  - first:
+      213: 212933838240519120
+    second: Mia_Normal_44
+  - first:
+      213: 1182509225202796734
+    second: Mia_Normal_45
+  - first:
+      213: -2607661800497897372
+    second: Mia_Normal_46
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 108.027214
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 2
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Mia_Normal_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 833
+        width: 418
+        height: 421
+      alignment: 9
+      pivot: {x: 0.52870816, y: 0.4953189}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ea0164732f324a2f0800000000000000
+      internalID: -962604897134047058
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mia_Normal_1
+      rect:
+        serializedVersion: 2
+        x: 418
+        y: 833
+        width: 418
+        height: 421
+      alignment: 9
+      pivot: {x: 0.4485646, y: 0.4953189}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f8189f5770412fc60800000000000000
+      internalID: 7850359122736808335
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mia_Normal_2
+      rect:
+        serializedVersion: 2
+        x: 836
+        y: 833
+        width: 418
+        height: 421
+      alignment: 9
+      pivot: {x: 0.534689, y: 0.4953189}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e601e9c6fb7c25d60800000000000000
+      internalID: 7877578323199397998
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mia_Normal_3
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 428
+        width: 418
+        height: 405
+      alignment: 9
+      pivot: {x: 0.62918663, y: 0.5074796}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7ca2e77e660a7af70800000000000000
+      internalID: 9198497127758441159
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mia_Normal_4
+      rect:
+        serializedVersion: 2
+        x: 418
+        y: 428
+        width: 418
+        height: 405
+      alignment: 9
+      pivot: {x: 0.5777512, y: 0.5099488}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a8d85f48fb1813d80800000000000000
+      internalID: -8272688380933468790
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mia_Normal_5
+      rect:
+        serializedVersion: 2
+        x: 836
+        y: 428
+        width: 418
+        height: 405
+      alignment: 9
+      pivot: {x: 0.6172249, y: 0.51735616}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 06d19aaa11a7581d0800000000000000
+      internalID: -3349136531583853216
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mia_Normal_6
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 418
+        height: 428
+      alignment: 9
+      pivot: {x: 0.5, y: 0.47086275}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3bc43d0158860b470800000000000000
+      internalID: 8408335425022938291
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mia_Normal_7
+      rect:
+        serializedVersion: 2
+        x: 418
+        y: 0
+        width: 418
+        height: 428
+      alignment: 9
+      pivot: {x: 0.51913875, y: 0.7045076}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d4178466a333d88e0800000000000000
+      internalID: -1689637959276924595
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mia_Normal_8
+      rect:
+        serializedVersion: 2
+        x: 836
+        y: 0
+        width: 418
+        height: 428
+      alignment: 9
+      pivot: {x: 0.5095694, y: 0.49890012}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a74fabd31892e06e0800000000000000
+      internalID: -1869511160248994694
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: d1a4ac1f71c943a49ad59f40b17d9dec
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Mia_Normal_0: -962604897134047058
+      Mia_Normal_1: 7850359122736808335
+      Mia_Normal_2: 7877578323199397998
+      Mia_Normal_3: 9198497127758441159
+      Mia_Normal_4: -8272688380933468790
+      Mia_Normal_5: -3349136531583853216
+      Mia_Normal_6: 8408335425022938291
+      Mia_Normal_7: -1689637959276924595
+      Mia_Normal_8: -1869511160248994694
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

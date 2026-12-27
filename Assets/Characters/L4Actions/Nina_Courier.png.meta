@@ -1,0 +1,738 @@
+fileFormatVersion: 2
+guid: 335a71ee5256fd7478fb63b38d0d71ce
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 935062526550768828
+    second: Nina_Courier_0
+  - first:
+      213: -8567089921728437572
+    second: Nina_Courier_1
+  - first:
+      213: -4377579957294238276
+    second: Nina_Courier_2
+  - first:
+      213: -8837313428806641753
+    second: Nina_Courier_3
+  - first:
+      213: 7161998371748657079
+    second: Nina_Courier_4
+  - first:
+      213: 5383423452365146339
+    second: Nina_Courier_5
+  - first:
+      213: 6315113864804989082
+    second: Nina_Courier_6
+  - first:
+      213: -1845911108446443529
+    second: Nina_Courier_7
+  - first:
+      213: 411290298976825583
+    second: Nina_Courier_8
+  - first:
+      213: 1161395219777017135
+    second: Nina_Courier_9
+  - first:
+      213: -4937862966875783058
+    second: Nina_Courier_10
+  - first:
+      213: 84629647656703702
+    second: Nina_Courier_11
+  - first:
+      213: -4074314741849489141
+    second: Nina_Courier_12
+  - first:
+      213: 2069097919667728485
+    second: Nina_Courier_13
+  - first:
+      213: -2532338253226898820
+    second: Nina_Courier_14
+  - first:
+      213: 3505473995792313048
+    second: Nina_Courier_15
+  - first:
+      213: -2958565343704826927
+    second: Nina_Courier_16
+  - first:
+      213: -3645056589099848032
+    second: Nina_Courier_17
+  - first:
+      213: -4227274258113718519
+    second: Nina_Courier_18
+  - first:
+      213: -5713329847635308677
+    second: Nina_Courier_19
+  - first:
+      213: 1670403552312021729
+    second: Nina_Courier_20
+  - first:
+      213: 3115129628326177870
+    second: Nina_Courier_21
+  - first:
+      213: -5404628543749068654
+    second: Nina_Courier_22
+  - first:
+      213: 5262410772292682672
+    second: Nina_Courier_23
+  - first:
+      213: 3447141807318210711
+    second: Nina_Courier_24
+  - first:
+      213: -18208340086618924
+    second: Nina_Courier_25
+  - first:
+      213: -1475493457651347867
+    second: Nina_Courier_26
+  - first:
+      213: 5741255828872539050
+    second: Nina_Courier_27
+  - first:
+      213: -469700983420237991
+    second: Nina_Courier_28
+  - first:
+      213: -3080245799396440007
+    second: Nina_Courier_29
+  - first:
+      213: 445391574375461943
+    second: Nina_Courier_30
+  - first:
+      213: -3105831406424910922
+    second: Nina_Courier_31
+  - first:
+      213: -4154282586806438831
+    second: Nina_Courier_32
+  - first:
+      213: 7607372515448103027
+    second: Nina_Courier_33
+  - first:
+      213: 1836959162433054592
+    second: Nina_Courier_34
+  - first:
+      213: 785221651459250512
+    second: Nina_Courier_35
+  - first:
+      213: 3333995257729549323
+    second: Nina_Courier_36
+  - first:
+      213: -4522690870313732236
+    second: Nina_Courier_37
+  - first:
+      213: -3735165590604208971
+    second: Nina_Courier_38
+  - first:
+      213: -820138070216053918
+    second: Nina_Courier_39
+  - first:
+      213: -1881527506468389772
+    second: Nina_Courier_40
+  - first:
+      213: 8865914347809462135
+    second: Nina_Courier_41
+  - first:
+      213: -6855214098687237187
+    second: Nina_Courier_42
+  - first:
+      213: -7347630591259849377
+    second: Nina_Courier_43
+  - first:
+      213: -2636368098169706179
+    second: Nina_Courier_44
+  - first:
+      213: 5599109289057371564
+    second: Nina_Courier_45
+  - first:
+      213: -8113681802591916452
+    second: Nina_Courier_46
+  - first:
+      213: -5185218316364280787
+    second: Nina_Courier_47
+  - first:
+      213: 2409306041090454292
+    second: Nina_Courier_48
+  - first:
+      213: -3710756342812798278
+    second: Nina_Courier_49
+  - first:
+      213: -1040631357278381357
+    second: Nina_Courier_50
+  - first:
+      213: -4071912278307998035
+    second: Nina_Courier_51
+  - first:
+      213: -7305957360736021750
+    second: Nina_Courier_52
+  - first:
+      213: -6505697913658703696
+    second: Nina_Courier_53
+  - first:
+      213: -5978494365283610841
+    second: Nina_Courier_54
+  - first:
+      213: 3129452727232173437
+    second: Nina_Courier_55
+  - first:
+      213: 2428436738460358277
+    second: Nina_Courier_56
+  - first:
+      213: 436363948963880810
+    second: Nina_Courier_57
+  - first:
+      213: 6464782387926052459
+    second: Nina_Courier_58
+  - first:
+      213: 4553410449973416788
+    second: Nina_Courier_59
+  - first:
+      213: -6746628215401969357
+    second: Nina_Courier_60
+  - first:
+      213: -5082762157259855645
+    second: Nina_Courier_61
+  - first:
+      213: 5358874550311858561
+    second: Nina_Courier_62
+  - first:
+      213: -4829885271671615479
+    second: Nina_Courier_63
+  - first:
+      213: -2819599235632356806
+    second: Nina_Courier_64
+  - first:
+      213: -2223057451833616606
+    second: Nina_Courier_65
+  - first:
+      213: -1045785266963990581
+    second: Nina_Courier_66
+  - first:
+      213: 2761947137994454976
+    second: Nina_Courier_67
+  - first:
+      213: 1881774162115684615
+    second: Nina_Courier_68
+  - first:
+      213: 117261113509138186
+    second: Nina_Courier_69
+  - first:
+      213: -3365274912839617993
+    second: Nina_Courier_70
+  - first:
+      213: 703979989144380171
+    second: Nina_Courier_71
+  - first:
+      213: 7257221073958053824
+    second: Nina_Courier_72
+  - first:
+      213: -2485963345676110263
+    second: Nina_Courier_73
+  - first:
+      213: -3280433961822493391
+    second: Nina_Courier_74
+  - first:
+      213: 5178846160534721333
+    second: Nina_Courier_75
+  - first:
+      213: -6846784199162788831
+    second: Nina_Courier_76
+  - first:
+      213: -3711159368986493309
+    second: Nina_Courier_77
+  - first:
+      213: -6875615677873389271
+    second: Nina_Courier_78
+  - first:
+      213: -6120940883413596046
+    second: Nina_Courier_79
+  - first:
+      213: 2666945847764964675
+    second: Nina_Courier_80
+  - first:
+      213: -8507843097991934624
+    second: Nina_Courier_81
+  - first:
+      213: -3448076877916013024
+    second: Nina_Courier_82
+  - first:
+      213: -2100653198898950134
+    second: Nina_Courier_83
+  - first:
+      213: -3354057033509703154
+    second: Nina_Courier_84
+  - first:
+      213: -7845930330617662034
+    second: Nina_Courier_85
+  - first:
+      213: -5690997969492765146
+    second: Nina_Courier_86
+  - first:
+      213: -5295916326138817572
+    second: Nina_Courier_87
+  - first:
+      213: 2450539632825908669
+    second: Nina_Courier_88
+  - first:
+      213: -5694352413881860323
+    second: Nina_Courier_89
+  - first:
+      213: 2249870235073646413
+    second: Nina_Courier_90
+  - first:
+      213: 4981293299053570709
+    second: Nina_Courier_91
+  - first:
+      213: -8063643906668952567
+    second: Nina_Courier_92
+  - first:
+      213: -405551291946630514
+    second: Nina_Courier_93
+  - first:
+      213: 2489719156760528232
+    second: Nina_Courier_94
+  - first:
+      213: 2196259460189913019
+    second: Nina_Courier_95
+  - first:
+      213: 8859481062265238451
+    second: Nina_Courier_96
+  - first:
+      213: 7037383861787145335
+    second: Nina_Courier_97
+  - first:
+      213: -429929547291043271
+    second: Nina_Courier_98
+  - first:
+      213: 7316212357058974793
+    second: Nina_Courier_99
+  - first:
+      213: 6127514642222462267
+    second: Nina_Courier_100
+  - first:
+      213: -9119319047667277889
+    second: Nina_Courier_101
+  - first:
+      213: 9150773439565817510
+    second: Nina_Courier_102
+  - first:
+      213: 7663612981553418087
+    second: Nina_Courier_103
+  - first:
+      213: -1707585685862092061
+    second: Nina_Courier_104
+  - first:
+      213: 5878799664707195622
+    second: Nina_Courier_105
+  - first:
+      213: 8094271248772151096
+    second: Nina_Courier_106
+  - first:
+      213: 5234901006929676516
+    second: Nina_Courier_107
+  - first:
+      213: -8669211363886857217
+    second: Nina_Courier_108
+  - first:
+      213: 3250523806782121860
+    second: Nina_Courier_109
+  - first:
+      213: -7743912647549880139
+    second: Nina_Courier_110
+  - first:
+      213: 4198980430709969502
+    second: Nina_Courier_111
+  - first:
+      213: -4036199611855350754
+    second: Nina_Courier_112
+  - first:
+      213: 7156461273455398204
+    second: Nina_Courier_113
+  - first:
+      213: 5296069713654687439
+    second: Nina_Courier_114
+  - first:
+      213: -9065278465437421208
+    second: Nina_Courier_115
+  - first:
+      213: -1430848692686506653
+    second: Nina_Courier_116
+  - first:
+      213: 5812871889255892191
+    second: Nina_Courier_117
+  - first:
+      213: 4357622505295263305
+    second: Nina_Courier_118
+  - first:
+      213: -6879578740573458335
+    second: Nina_Courier_119
+  - first:
+      213: -5754509491135989587
+    second: Nina_Courier_120
+  - first:
+      213: 1208517115153891085
+    second: Nina_Courier_121
+  - first:
+      213: 34212302404358512
+    second: Nina_Courier_122
+  - first:
+      213: -7070367537854907921
+    second: Nina_Courier_123
+  - first:
+      213: -181812147764128724
+    second: Nina_Courier_124
+  - first:
+      213: 7443288521081502024
+    second: Nina_Courier_125
+  - first:
+      213: 1120790948821722697
+    second: Nina_Courier_126
+  - first:
+      213: -7512485589620262052
+    second: Nina_Courier_127
+  - first:
+      213: -4942774321285194160
+    second: Nina_Courier_128
+  - first:
+      213: -7771536487182486939
+    second: Nina_Courier_129
+  - first:
+      213: 8268713753780293322
+    second: Nina_Courier_130
+  - first:
+      213: 7621203252008789675
+    second: Nina_Courier_131
+  - first:
+      213: 5673794169069208399
+    second: Nina_Courier_132
+  - first:
+      213: -1366528616433235637
+    second: Nina_Courier_133
+  - first:
+      213: -1150755460527589185
+    second: Nina_Courier_134
+  - first:
+      213: -6214057897681855811
+    second: Nina_Courier_135
+  - first:
+      213: 8848923239071715193
+    second: Nina_Courier_136
+  - first:
+      213: -989856991834761695
+    second: Nina_Courier_137
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 106.12245
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 2
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Nina_Courier_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 833
+        width: 418
+        height: 421
+      alignment: 9
+      pivot: {x: 0.53708136, y: 0.4868389}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cbc76d9e9620afc00800000000000000
+      internalID: 935062526550768828
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Nina_Courier_1
+      rect:
+        serializedVersion: 2
+        x: 418
+        y: 833
+        width: 418
+        height: 421
+      alignment: 9
+      pivot: {x: 0.45215312, y: 0.4868389}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cb22c884b159b1980800000000000000
+      internalID: -8567089921728437572
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Nina_Courier_2
+      rect:
+        serializedVersion: 2
+        x: 836
+        y: 833
+        width: 418
+        height: 421
+      alignment: 9
+      pivot: {x: 0.54545456, y: 0.4892142}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cb57b95e836bf33c0800000000000000
+      internalID: -4377579957294238276
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Nina_Courier_3
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 428
+        width: 418
+        height: 405
+      alignment: 9
+      pivot: {x: 0.56698567, y: 0.49125725}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7a7d033324e8b5580800000000000000
+      internalID: -8837313428806641753
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Nina_Courier_4
+      rect:
+        serializedVersion: 2
+        x: 418
+        y: 428
+        width: 418
+        height: 405
+      alignment: 9
+      pivot: {x: 0.5215311, y: 0.5011338}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7b7310eb297846360800000000000000
+      internalID: 7161998371748657079
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Nina_Courier_5
+      rect:
+        serializedVersion: 2
+        x: 836
+        y: 428
+        width: 418
+        height: 405
+      alignment: 9
+      pivot: {x: 0.54545456, y: 0.49619552}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3e84bb97b13c5ba40800000000000000
+      internalID: 5383423452365146339
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Nina_Courier_6
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 418
+        height: 428
+      alignment: 9
+      pivot: {x: 0.5, y: 0.4695308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a9878d3e99ac3a750800000000000000
+      internalID: 6315113864804989082
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Nina_Courier_7
+      rect:
+        serializedVersion: 2
+        x: 418
+        y: 0
+        width: 418
+        height: 428
+      alignment: 9
+      pivot: {x: 0.48205742, y: 0.642428}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7f72a1e70a10266e0800000000000000
+      internalID: -1845911108446443529
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Nina_Courier_8
+      rect:
+        serializedVersion: 2
+        x: 836
+        y: 0
+        width: 418
+        height: 428
+      alignment: 9
+      pivot: {x: 0.5251196, y: 0.5513065}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fe0f31a095235b500800000000000000
+      internalID: 411290298976825583
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 6bb3433f70873e34ca534441175f4ed0
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Nina_Courier_0: 935062526550768828
+      Nina_Courier_1: -8567089921728437572
+      Nina_Courier_2: -4377579957294238276
+      Nina_Courier_3: -8837313428806641753
+      Nina_Courier_4: 7161998371748657079
+      Nina_Courier_5: 5383423452365146339
+      Nina_Courier_6: 6315113864804989082
+      Nina_Courier_7: -1845911108446443529
+      Nina_Courier_8: 411290298976825583
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

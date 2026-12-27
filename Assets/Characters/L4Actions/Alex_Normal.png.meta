@@ -1,0 +1,645 @@
+fileFormatVersion: 2
+guid: d90d6d5ae1dcdee49808ae57197b0af8
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -1756731769461634245
+    second: Alex_Normal_0
+  - first:
+      213: 5520205188134571965
+    second: Alex_Normal_1
+  - first:
+      213: -6363105346791692539
+    second: Alex_Normal_2
+  - first:
+      213: -7921583390273896368
+    second: Alex_Normal_3
+  - first:
+      213: -943861351039254804
+    second: Alex_Normal_4
+  - first:
+      213: 1233284753027957962
+    second: Alex_Normal_5
+  - first:
+      213: 4906218151808342606
+    second: Alex_Normal_6
+  - first:
+      213: -5044750418486273247
+    second: Alex_Normal_7
+  - first:
+      213: 966032387307842484
+    second: Alex_Normal_8
+  - first:
+      213: -8813118936654148638
+    second: Alex_Normal_9
+  - first:
+      213: -5486834790942844056
+    second: Alex_Normal_10
+  - first:
+      213: -6071193648454266841
+    second: Alex_Normal_11
+  - first:
+      213: 6148486429467889973
+    second: Alex_Normal_12
+  - first:
+      213: -6536774463181968722
+    second: Alex_Normal_13
+  - first:
+      213: -290715777915684990
+    second: Alex_Normal_14
+  - first:
+      213: 4750941454613674962
+    second: Alex_Normal_15
+  - first:
+      213: -5018424909934545303
+    second: Alex_Normal_16
+  - first:
+      213: 1874966540992818371
+    second: Alex_Normal_17
+  - first:
+      213: 7102949078308362591
+    second: Alex_Normal_18
+  - first:
+      213: -6440208087235289728
+    second: Alex_Normal_19
+  - first:
+      213: -3477549206058662871
+    second: Alex_Normal_20
+  - first:
+      213: 8821796479801256172
+    second: Alex_Normal_21
+  - first:
+      213: -2757324369465572059
+    second: Alex_Normal_22
+  - first:
+      213: -5261090952566059761
+    second: Alex_Normal_23
+  - first:
+      213: 4567796658152496914
+    second: Alex_Normal_24
+  - first:
+      213: -602060073809420523
+    second: Alex_Normal_25
+  - first:
+      213: -2755885348013770645
+    second: Alex_Normal_26
+  - first:
+      213: -1354921813639765076
+    second: Alex_Normal_27
+  - first:
+      213: 3180900021543814243
+    second: Alex_Normal_28
+  - first:
+      213: -5640487237658286160
+    second: Alex_Normal_29
+  - first:
+      213: -8558534786598878308
+    second: Alex_Normal_30
+  - first:
+      213: -5895086008562045870
+    second: Alex_Normal_31
+  - first:
+      213: 5280261909269448334
+    second: Alex_Normal_32
+  - first:
+      213: -5846583757635349740
+    second: Alex_Normal_33
+  - first:
+      213: -7225314920914455784
+    second: Alex_Normal_34
+  - first:
+      213: 4680283650432962148
+    second: Alex_Normal_35
+  - first:
+      213: 149976606162000333
+    second: Alex_Normal_36
+  - first:
+      213: -9024356711234801089
+    second: Alex_Normal_37
+  - first:
+      213: -8058823032729792475
+    second: Alex_Normal_38
+  - first:
+      213: -3830362383692774768
+    second: Alex_Normal_39
+  - first:
+      213: -3728915310429558058
+    second: Alex_Normal_40
+  - first:
+      213: -4365826648620793245
+    second: Alex_Normal_41
+  - first:
+      213: -8458211013592710054
+    second: Alex_Normal_42
+  - first:
+      213: 8058598376096114937
+    second: Alex_Normal_43
+  - first:
+      213: -2396900201535868117
+    second: Alex_Normal_44
+  - first:
+      213: 4385952492392669582
+    second: Alex_Normal_45
+  - first:
+      213: 8099756168013619987
+    second: Alex_Normal_46
+  - first:
+      213: -5766691949284187258
+    second: Alex_Normal_47
+  - first:
+      213: -4777329017055011493
+    second: Alex_Normal_48
+  - first:
+      213: -4435811918913777883
+    second: Alex_Normal_49
+  - first:
+      213: -9015597679177726590
+    second: Alex_Normal_50
+  - first:
+      213: 7618769884674302392
+    second: Alex_Normal_51
+  - first:
+      213: -408070756562939585
+    second: Alex_Normal_52
+  - first:
+      213: 2783326215169858456
+    second: Alex_Normal_53
+  - first:
+      213: 5578258915026859824
+    second: Alex_Normal_54
+  - first:
+      213: -875567621987042180
+    second: Alex_Normal_55
+  - first:
+      213: 3442609903140621240
+    second: Alex_Normal_56
+  - first:
+      213: 4694307461486580950
+    second: Alex_Normal_57
+  - first:
+      213: -3552689738423424328
+    second: Alex_Normal_58
+  - first:
+      213: 5489266153738559916
+    second: Alex_Normal_59
+  - first:
+      213: 2678302723177416294
+    second: Alex_Normal_60
+  - first:
+      213: -6655894974516608465
+    second: Alex_Normal_61
+  - first:
+      213: -408980939303636731
+    second: Alex_Normal_62
+  - first:
+      213: -4294175519307761965
+    second: Alex_Normal_63
+  - first:
+      213: 5831365372466393059
+    second: Alex_Normal_64
+  - first:
+      213: 4102396661727339288
+    second: Alex_Normal_65
+  - first:
+      213: -5734931987122586266
+    second: Alex_Normal_66
+  - first:
+      213: -9051322480389463280
+    second: Alex_Normal_67
+  - first:
+      213: -2429052846315547061
+    second: Alex_Normal_68
+  - first:
+      213: 4575220536543429555
+    second: Alex_Normal_69
+  - first:
+      213: 3103722889210887961
+    second: Alex_Normal_70
+  - first:
+      213: -4923793522322413563
+    second: Alex_Normal_71
+  - first:
+      213: 1991409666090333889
+    second: Alex_Normal_72
+  - first:
+      213: -2391376124252980369
+    second: Alex_Normal_73
+  - first:
+      213: -4267980516318315279
+    second: Alex_Normal_74
+  - first:
+      213: 242570375230963031
+    second: Alex_Normal_75
+  - first:
+      213: 7543641406441545851
+    second: Alex_Normal_76
+  - first:
+      213: -8098374458342448006
+    second: Alex_Normal_77
+  - first:
+      213: 6957942087250792007
+    second: Alex_Normal_78
+  - first:
+      213: -4442344807265988394
+    second: Alex_Normal_79
+  - first:
+      213: -4975002803326565599
+    second: Alex_Normal_80
+  - first:
+      213: -4970413600967415301
+    second: Alex_Normal_81
+  - first:
+      213: 7562800925051984680
+    second: Alex_Normal_82
+  - first:
+      213: 7993877236591285580
+    second: Alex_Normal_83
+  - first:
+      213: -2221235749926224005
+    second: Alex_Normal_84
+  - first:
+      213: 3388159626280858097
+    second: Alex_Normal_85
+  - first:
+      213: -282117566893959277
+    second: Alex_Normal_86
+  - first:
+      213: -3445630325331647103
+    second: Alex_Normal_87
+  - first:
+      213: 3833891466473875231
+    second: Alex_Normal_88
+  - first:
+      213: 1332674104959578884
+    second: Alex_Normal_89
+  - first:
+      213: -7063587040862527125
+    second: Alex_Normal_90
+  - first:
+      213: 1773896465532722620
+    second: Alex_Normal_91
+  - first:
+      213: 1057148006811359846
+    second: Alex_Normal_92
+  - first:
+      213: -5336682421045398888
+    second: Alex_Normal_93
+  - first:
+      213: 7727858902691009772
+    second: Alex_Normal_94
+  - first:
+      213: -2875897287346062954
+    second: Alex_Normal_95
+  - first:
+      213: 5136923912134151799
+    second: Alex_Normal_96
+  - first:
+      213: -6243459618722427323
+    second: Alex_Normal_97
+  - first:
+      213: -1757153889195039476
+    second: Alex_Normal_98
+  - first:
+      213: -7735587993632370478
+    second: Alex_Normal_99
+  - first:
+      213: 8907259678767004475
+    second: Alex_Normal_100
+  - first:
+      213: 9187517413484525592
+    second: Alex_Normal_101
+  - first:
+      213: -759885177715349134
+    second: Alex_Normal_102
+  - first:
+      213: 3089645993680221163
+    second: Alex_Normal_103
+  - first:
+      213: 2105551265568088515
+    second: Alex_Normal_104
+  - first:
+      213: 3548347966434674970
+    second: Alex_Normal_105
+  - first:
+      213: 5734855318454179058
+    second: Alex_Normal_106
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 26.870749
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 2
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Alex_Normal_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 833
+        width: 418
+        height: 421
+      alignment: 9
+      pivot: {x: 0.53708136, y: 0.48347795}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b3b889363c5de97e0800000000000000
+      internalID: -1756731769461634245
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Alex_Normal_1
+      rect:
+        serializedVersion: 2
+        x: 418
+        y: 833
+        width: 418
+        height: 421
+      alignment: 9
+      pivot: {x: 0.43540668, y: 0.4953544}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dbf870e0f55bb9c40800000000000000
+      internalID: 5520205188134571965
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Alex_Normal_2
+      rect:
+        serializedVersion: 2
+        x: 836
+        y: 833
+        width: 418
+        height: 421
+      alignment: 9
+      pivot: {x: 0.5681818, y: 0.49297914}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 507a7187665b1b7a0800000000000000
+      internalID: -6363105346791692539
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Alex_Normal_3
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 428
+        width: 418
+        height: 405
+      alignment: 9
+      pivot: {x: 0.6232057, y: 0.5173931}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 050071c70e1e01290800000000000000
+      internalID: -7921583390273896368
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Alex_Normal_4
+      rect:
+        serializedVersion: 2
+        x: 418
+        y: 428
+        width: 418
+        height: 405
+      alignment: 9
+      pivot: {x: 0.55263156, y: 0.51986223}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ceeb51e1a1bb6e2f0800000000000000
+      internalID: -943861351039254804
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Alex_Normal_5
+      rect:
+        serializedVersion: 2
+        x: 836
+        y: 428
+        width: 418
+        height: 405
+      alignment: 9
+      pivot: {x: 0.6148325, y: 0.52726966}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ac4032bd2f18d1110800000000000000
+      internalID: 1233284753027957962
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Alex_Normal_6
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 418
+        height: 428
+      alignment: 9
+      pivot: {x: 0.5, y: 0.4942622}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e4a1c113a63661440800000000000000
+      internalID: 4906218151808342606
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Alex_Normal_7
+      rect:
+        serializedVersion: 2
+        x: 418
+        y: 0
+        width: 418
+        height: 428
+      alignment: 9
+      pivot: {x: 0.4700957, y: 0.66015005}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 12b5f9df8327df9b0800000000000000
+      internalID: -5044750418486273247
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Alex_Normal_8
+      rect:
+        serializedVersion: 2
+        x: 836
+        y: 0
+        width: 418
+        height: 428
+      alignment: 9
+      pivot: {x: 0.5430622, y: 0.51295376}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4bba1078659086d00800000000000000
+      internalID: 966032387307842484
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 1b084be6523ba7c418917b57f3dde235
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Alex_Normal_0: -1756731769461634245
+      Alex_Normal_1: 5520205188134571965
+      Alex_Normal_2: -6363105346791692539
+      Alex_Normal_3: -7921583390273896368
+      Alex_Normal_4: -943861351039254804
+      Alex_Normal_5: 1233284753027957962
+      Alex_Normal_6: 4906218151808342606
+      Alex_Normal_7: -5044750418486273247
+      Alex_Normal_8: 966032387307842484
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

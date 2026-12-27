@@ -1,0 +1,699 @@
+fileFormatVersion: 2
+guid: e785f9a0b685ac94c83e1f97ecaf8d0c
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 4653218949421757016
+    second: Leo_Courier_0
+  - first:
+      213: -8081933310006805309
+    second: Leo_Courier_1
+  - first:
+      213: -7249650960245061329
+    second: Leo_Courier_2
+  - first:
+      213: 4235648563718215733
+    second: Leo_Courier_3
+  - first:
+      213: -4945436939581332193
+    second: Leo_Courier_4
+  - first:
+      213: -5712790019653484756
+    second: Leo_Courier_5
+  - first:
+      213: -7381972472349325050
+    second: Leo_Courier_6
+  - first:
+      213: -7563590408892345057
+    second: Leo_Courier_7
+  - first:
+      213: 9136072435949909162
+    second: Leo_Courier_8
+  - first:
+      213: -8093811963758994176
+    second: Leo_Courier_9
+  - first:
+      213: -1676961930603911602
+    second: Leo_Courier_10
+  - first:
+      213: -5043274962725998935
+    second: Leo_Courier_11
+  - first:
+      213: 7336897401654181450
+    second: Leo_Courier_12
+  - first:
+      213: -2412626362905890791
+    second: Leo_Courier_13
+  - first:
+      213: 4944369529748896636
+    second: Leo_Courier_14
+  - first:
+      213: -6813893235611870933
+    second: Leo_Courier_15
+  - first:
+      213: -2940702384332703534
+    second: Leo_Courier_16
+  - first:
+      213: 5216126540032655602
+    second: Leo_Courier_17
+  - first:
+      213: -8749577624924307558
+    second: Leo_Courier_18
+  - first:
+      213: -1397177350755251652
+    second: Leo_Courier_19
+  - first:
+      213: -9114999557600930825
+    second: Leo_Courier_20
+  - first:
+      213: -4893024235644619228
+    second: Leo_Courier_21
+  - first:
+      213: -3244416478076026143
+    second: Leo_Courier_22
+  - first:
+      213: -4047072060827582851
+    second: Leo_Courier_23
+  - first:
+      213: 3076734854736281393
+    second: Leo_Courier_24
+  - first:
+      213: -8402302773101441261
+    second: Leo_Courier_25
+  - first:
+      213: -4849892835684212399
+    second: Leo_Courier_26
+  - first:
+      213: 3530231073470663018
+    second: Leo_Courier_27
+  - first:
+      213: 2916778505390702384
+    second: Leo_Courier_28
+  - first:
+      213: -900946609051320791
+    second: Leo_Courier_29
+  - first:
+      213: -1806540569261163158
+    second: Leo_Courier_30
+  - first:
+      213: 3803511766949269528
+    second: Leo_Courier_31
+  - first:
+      213: 7033665520505129523
+    second: Leo_Courier_32
+  - first:
+      213: -4514257329036327343
+    second: Leo_Courier_33
+  - first:
+      213: -1631816329734723442
+    second: Leo_Courier_34
+  - first:
+      213: -6505781186143288172
+    second: Leo_Courier_35
+  - first:
+      213: 5260418042215105681
+    second: Leo_Courier_36
+  - first:
+      213: 6320948137316639729
+    second: Leo_Courier_37
+  - first:
+      213: -2440825989294877320
+    second: Leo_Courier_38
+  - first:
+      213: -1834694448247686312
+    second: Leo_Courier_39
+  - first:
+      213: 1435181525534338737
+    second: Leo_Courier_40
+  - first:
+      213: -6603403531341588769
+    second: Leo_Courier_41
+  - first:
+      213: 4770111762718682040
+    second: Leo_Courier_42
+  - first:
+      213: 6367024331712608491
+    second: Leo_Courier_43
+  - first:
+      213: 3949823732705950672
+    second: Leo_Courier_44
+  - first:
+      213: 5819648800413436707
+    second: Leo_Courier_45
+  - first:
+      213: 4427951827115241793
+    second: Leo_Courier_46
+  - first:
+      213: 7708857418943997213
+    second: Leo_Courier_47
+  - first:
+      213: 9064928506773643824
+    second: Leo_Courier_48
+  - first:
+      213: 99253136341300740
+    second: Leo_Courier_49
+  - first:
+      213: 4559562541849583441
+    second: Leo_Courier_50
+  - first:
+      213: -2850602129915123108
+    second: Leo_Courier_51
+  - first:
+      213: 6097033393722686644
+    second: Leo_Courier_52
+  - first:
+      213: -3876541137169179242
+    second: Leo_Courier_53
+  - first:
+      213: -543146675110164874
+    second: Leo_Courier_54
+  - first:
+      213: 6822137920054918817
+    second: Leo_Courier_55
+  - first:
+      213: -4159961559319508856
+    second: Leo_Courier_56
+  - first:
+      213: -9075079976377349616
+    second: Leo_Courier_57
+  - first:
+      213: -2950763307059975542
+    second: Leo_Courier_58
+  - first:
+      213: -670575935041647224
+    second: Leo_Courier_59
+  - first:
+      213: 399599202141802628
+    second: Leo_Courier_60
+  - first:
+      213: 7875351317637730248
+    second: Leo_Courier_61
+  - first:
+      213: -7842741828335076371
+    second: Leo_Courier_62
+  - first:
+      213: -8274534570052960226
+    second: Leo_Courier_63
+  - first:
+      213: -6445017566322582942
+    second: Leo_Courier_64
+  - first:
+      213: -6047613789803603777
+    second: Leo_Courier_65
+  - first:
+      213: 5396158299015084693
+    second: Leo_Courier_66
+  - first:
+      213: 1389043398695717705
+    second: Leo_Courier_67
+  - first:
+      213: 7542223963082772507
+    second: Leo_Courier_68
+  - first:
+      213: 4663985622397273415
+    second: Leo_Courier_69
+  - first:
+      213: -3551210474720595954
+    second: Leo_Courier_70
+  - first:
+      213: 5345127866519112219
+    second: Leo_Courier_71
+  - first:
+      213: 2227950402277073263
+    second: Leo_Courier_72
+  - first:
+      213: -2184449203559774934
+    second: Leo_Courier_73
+  - first:
+      213: -7290351741464038292
+    second: Leo_Courier_74
+  - first:
+      213: 3986174701336580862
+    second: Leo_Courier_75
+  - first:
+      213: -446768418174988937
+    second: Leo_Courier_76
+  - first:
+      213: 2521689770683966278
+    second: Leo_Courier_77
+  - first:
+      213: -2312946595536185349
+    second: Leo_Courier_78
+  - first:
+      213: -4010351851438488545
+    second: Leo_Courier_79
+  - first:
+      213: -8475163660363159178
+    second: Leo_Courier_80
+  - first:
+      213: -6279725079605377619
+    second: Leo_Courier_81
+  - first:
+      213: 1418176940322654880
+    second: Leo_Courier_82
+  - first:
+      213: -4728951467171906326
+    second: Leo_Courier_83
+  - first:
+      213: 8727959736146619753
+    second: Leo_Courier_84
+  - first:
+      213: 2549517034190833185
+    second: Leo_Courier_85
+  - first:
+      213: 7276108521236012099
+    second: Leo_Courier_86
+  - first:
+      213: -5822745729438593244
+    second: Leo_Courier_87
+  - first:
+      213: 7797345798740422644
+    second: Leo_Courier_88
+  - first:
+      213: 8779551401653191454
+    second: Leo_Courier_89
+  - first:
+      213: 3708185848175214531
+    second: Leo_Courier_90
+  - first:
+      213: -7128931603451114627
+    second: Leo_Courier_91
+  - first:
+      213: -3374058695672387222
+    second: Leo_Courier_92
+  - first:
+      213: 3263649318827863972
+    second: Leo_Courier_93
+  - first:
+      213: -6684105565968839270
+    second: Leo_Courier_94
+  - first:
+      213: 3796166296826653925
+    second: Leo_Courier_95
+  - first:
+      213: -7798073687778591717
+    second: Leo_Courier_96
+  - first:
+      213: 8605376068681062374
+    second: Leo_Courier_97
+  - first:
+      213: -804212499220372888
+    second: Leo_Courier_98
+  - first:
+      213: -2554961647017205278
+    second: Leo_Courier_99
+  - first:
+      213: -5580317558224887597
+    second: Leo_Courier_100
+  - first:
+      213: -119226284915224478
+    second: Leo_Courier_101
+  - first:
+      213: -1489657596847581348
+    second: Leo_Courier_102
+  - first:
+      213: 2107716733650467115
+    second: Leo_Courier_103
+  - first:
+      213: -223654257789963303
+    second: Leo_Courier_104
+  - first:
+      213: 6316430086796487071
+    second: Leo_Courier_105
+  - first:
+      213: -7314931590016249895
+    second: Leo_Courier_106
+  - first:
+      213: -4200643446424968072
+    second: Leo_Courier_107
+  - first:
+      213: 349772187176356222
+    second: Leo_Courier_108
+  - first:
+      213: -6702400199676973650
+    second: Leo_Courier_109
+  - first:
+      213: -7515818805678176554
+    second: Leo_Courier_110
+  - first:
+      213: 3563411843460943160
+    second: Leo_Courier_111
+  - first:
+      213: -5011909338350361008
+    second: Leo_Courier_112
+  - first:
+      213: 3817905409754293285
+    second: Leo_Courier_113
+  - first:
+      213: 2072831664634087322
+    second: Leo_Courier_114
+  - first:
+      213: -6583140157042545461
+    second: Leo_Courier_115
+  - first:
+      213: 5659842238788518961
+    second: Leo_Courier_116
+  - first:
+      213: 8679903415725121882
+    second: Leo_Courier_117
+  - first:
+      213: 6317157794052550198
+    second: Leo_Courier_118
+  - first:
+      213: -357144197325025151
+    second: Leo_Courier_119
+  - first:
+      213: -4506002170692069583
+    second: Leo_Courier_120
+  - first:
+      213: -3702896233777142561
+    second: Leo_Courier_121
+  - first:
+      213: 7138135482101043511
+    second: Leo_Courier_122
+  - first:
+      213: 3296516046800663469
+    second: Leo_Courier_123
+  - first:
+      213: -2826828285722634804
+    second: Leo_Courier_124
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 105.57823
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 2
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Leo_Courier_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 833
+        width: 418
+        height: 421
+      alignment: 9
+      pivot: {x: 0.50717705, y: 0.4871653}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 852766e0bfd839040800000000000000
+      internalID: 4653218949421757016
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Leo_Courier_1
+      rect:
+        serializedVersion: 2
+        x: 418
+        y: 833
+        width: 418
+        height: 421
+      alignment: 9
+      pivot: {x: 0.44617224, y: 0.4895406}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3ccb5a6797437df80800000000000000
+      internalID: -8081933310006805309
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Leo_Courier_2
+      rect:
+        serializedVersion: 2
+        x: 836
+        y: 833
+        width: 418
+        height: 421
+      alignment: 9
+      pivot: {x: 0.54545456, y: 0.4895406}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f290609acd0146b90800000000000000
+      internalID: -7249650960245061329
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Leo_Courier_3
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 428
+        width: 418
+        height: 405
+      alignment: 9
+      pivot: {x: 0.611244, y: 0.51381874}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 53851d16deb08ca30800000000000000
+      internalID: 4235648563718215733
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Leo_Courier_4
+      rect:
+        serializedVersion: 2
+        x: 418
+        y: 428
+        width: 418
+        height: 405
+      alignment: 9
+      pivot: {x: 0.53708136, y: 0.5311027}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f15e8253e474e5bb0800000000000000
+      internalID: -4945436939581332193
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Leo_Courier_5
+      rect:
+        serializedVersion: 2
+        x: 836
+        y: 428
+        width: 418
+        height: 405
+      alignment: 9
+      pivot: {x: 0.534689, y: 0.53604096}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c2f382aaeb718b0b0800000000000000
+      internalID: -5712790019653484756
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Leo_Courier_6
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 418
+        height: 428
+      alignment: 9
+      pivot: {x: 0.5, y: 0.48387054}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 60908e3d527fd8990800000000000000
+      internalID: -7381972472349325050
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Leo_Courier_7
+      rect:
+        serializedVersion: 2
+        x: 418
+        y: 0
+        width: 418
+        height: 428
+      alignment: 9
+      pivot: {x: 0.4748804, y: 0.66611356}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f159b63c89ab80790800000000000000
+      internalID: -7563590408892345057
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Leo_Courier_8
+      rect:
+        serializedVersion: 2
+        x: 836
+        y: 0
+        width: 418
+        height: 428
+      alignment: 9
+      pivot: {x: 0.54545456, y: 0.52359015}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aa4380bb979d9ce70800000000000000
+      internalID: 9136072435949909162
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5b27ee592cbdf79458eac38020cf62cd
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Leo_Courier_0: 4653218949421757016
+      Leo_Courier_1: -8081933310006805309
+      Leo_Courier_2: -7249650960245061329
+      Leo_Courier_3: 4235648563718215733
+      Leo_Courier_4: -4945436939581332193
+      Leo_Courier_5: -5712790019653484756
+      Leo_Courier_6: -7381972472349325050
+      Leo_Courier_7: -7563590408892345057
+      Leo_Courier_8: 9136072435949909162
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

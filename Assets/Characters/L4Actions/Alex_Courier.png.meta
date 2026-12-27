@@ -1,0 +1,654 @@
+fileFormatVersion: 2
+guid: 6079af335b056884da749e9d64f72048
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -570669076956243732
+    second: Alex_Courier_0
+  - first:
+      213: -4645509810022819558
+    second: Alex_Courier_1
+  - first:
+      213: 1000475071781503302
+    second: Alex_Courier_2
+  - first:
+      213: -1654703186040593404
+    second: Alex_Courier_3
+  - first:
+      213: -617968338143738506
+    second: Alex_Courier_4
+  - first:
+      213: 8744251668958156159
+    second: Alex_Courier_5
+  - first:
+      213: -3759656857574880073
+    second: Alex_Courier_6
+  - first:
+      213: 3598476804789275559
+    second: Alex_Courier_7
+  - first:
+      213: 8859458677764561994
+    second: Alex_Courier_8
+  - first:
+      213: -1672097146857883997
+    second: Alex_Courier_9
+  - first:
+      213: -4681341455171538534
+    second: Alex_Courier_10
+  - first:
+      213: -2408854984576869332
+    second: Alex_Courier_11
+  - first:
+      213: -1992692588680899219
+    second: Alex_Courier_12
+  - first:
+      213: 181457456354182368
+    second: Alex_Courier_13
+  - first:
+      213: 2219229661005527404
+    second: Alex_Courier_14
+  - first:
+      213: -46842807223409531
+    second: Alex_Courier_15
+  - first:
+      213: -3676176622479225836
+    second: Alex_Courier_16
+  - first:
+      213: -3159362792860599799
+    second: Alex_Courier_17
+  - first:
+      213: -5346110412146710236
+    second: Alex_Courier_18
+  - first:
+      213: -332217807344059089
+    second: Alex_Courier_19
+  - first:
+      213: 7971017596404119579
+    second: Alex_Courier_20
+  - first:
+      213: -7653290326021887505
+    second: Alex_Courier_21
+  - first:
+      213: 1202956322213557451
+    second: Alex_Courier_22
+  - first:
+      213: 5240829913523638369
+    second: Alex_Courier_23
+  - first:
+      213: 5656975596551293207
+    second: Alex_Courier_24
+  - first:
+      213: -3680156831891083973
+    second: Alex_Courier_25
+  - first:
+      213: -6911915540253140616
+    second: Alex_Courier_26
+  - first:
+      213: 5869248830712661423
+    second: Alex_Courier_27
+  - first:
+      213: 418613304016856343
+    second: Alex_Courier_28
+  - first:
+      213: 7736843149311855367
+    second: Alex_Courier_29
+  - first:
+      213: -1961826951907985218
+    second: Alex_Courier_30
+  - first:
+      213: 7354988162722205374
+    second: Alex_Courier_31
+  - first:
+      213: 3746135641204922423
+    second: Alex_Courier_32
+  - first:
+      213: 2761259392953167529
+    second: Alex_Courier_33
+  - first:
+      213: 6941255149277061751
+    second: Alex_Courier_34
+  - first:
+      213: 2381529833333793253
+    second: Alex_Courier_35
+  - first:
+      213: 4745956191667678660
+    second: Alex_Courier_36
+  - first:
+      213: 7035261208428092892
+    second: Alex_Courier_37
+  - first:
+      213: -5028807952774441184
+    second: Alex_Courier_38
+  - first:
+      213: 1780762340846978478
+    second: Alex_Courier_39
+  - first:
+      213: 4281020022916999401
+    second: Alex_Courier_40
+  - first:
+      213: -5968347802183468060
+    second: Alex_Courier_41
+  - first:
+      213: -8240467432400092555
+    second: Alex_Courier_42
+  - first:
+      213: 28981268302795843
+    second: Alex_Courier_43
+  - first:
+      213: 3481179579767943505
+    second: Alex_Courier_44
+  - first:
+      213: 686421773981358505
+    second: Alex_Courier_45
+  - first:
+      213: -7617965792611994479
+    second: Alex_Courier_46
+  - first:
+      213: -7610948347827285564
+    second: Alex_Courier_47
+  - first:
+      213: 2107188439987695850
+    second: Alex_Courier_48
+  - first:
+      213: -3223894992759127708
+    second: Alex_Courier_49
+  - first:
+      213: -9166394540042375156
+    second: Alex_Courier_50
+  - first:
+      213: 3365327793340683653
+    second: Alex_Courier_51
+  - first:
+      213: -3553836587213989508
+    second: Alex_Courier_52
+  - first:
+      213: -2890952801137926233
+    second: Alex_Courier_53
+  - first:
+      213: 1863994227413870136
+    second: Alex_Courier_54
+  - first:
+      213: -9049242934681415173
+    second: Alex_Courier_55
+  - first:
+      213: 714058114266541565
+    second: Alex_Courier_56
+  - first:
+      213: -4878992063448185177
+    second: Alex_Courier_57
+  - first:
+      213: 9133025583220815662
+    second: Alex_Courier_58
+  - first:
+      213: 7353638019743085228
+    second: Alex_Courier_59
+  - first:
+      213: 1835677649757716926
+    second: Alex_Courier_60
+  - first:
+      213: 6599731904630421782
+    second: Alex_Courier_61
+  - first:
+      213: -4068689958480315976
+    second: Alex_Courier_62
+  - first:
+      213: -1070148333274554331
+    second: Alex_Courier_63
+  - first:
+      213: -2867918405307347420
+    second: Alex_Courier_64
+  - first:
+      213: -7958774048036926003
+    second: Alex_Courier_65
+  - first:
+      213: 7487990209035038221
+    second: Alex_Courier_66
+  - first:
+      213: -4667265299488692938
+    second: Alex_Courier_67
+  - first:
+      213: -3157793589953294296
+    second: Alex_Courier_68
+  - first:
+      213: 5590814444275510133
+    second: Alex_Courier_69
+  - first:
+      213: 8871533586087329086
+    second: Alex_Courier_70
+  - first:
+      213: 4174346158856418663
+    second: Alex_Courier_71
+  - first:
+      213: 1642097529924334296
+    second: Alex_Courier_72
+  - first:
+      213: 4401244999756496646
+    second: Alex_Courier_73
+  - first:
+      213: 4879039489135987659
+    second: Alex_Courier_74
+  - first:
+      213: 985332921074162381
+    second: Alex_Courier_75
+  - first:
+      213: -4198211066023926891
+    second: Alex_Courier_76
+  - first:
+      213: 4147473303940003775
+    second: Alex_Courier_77
+  - first:
+      213: -3092510771819822106
+    second: Alex_Courier_78
+  - first:
+      213: 622049757818789659
+    second: Alex_Courier_79
+  - first:
+      213: 5879886807177296489
+    second: Alex_Courier_80
+  - first:
+      213: 7102562585696093313
+    second: Alex_Courier_81
+  - first:
+      213: -896708253508312310
+    second: Alex_Courier_82
+  - first:
+      213: 2950836607383418573
+    second: Alex_Courier_83
+  - first:
+      213: 6535184171475027903
+    second: Alex_Courier_84
+  - first:
+      213: -8447341368547981088
+    second: Alex_Courier_85
+  - first:
+      213: -5588494838196172833
+    second: Alex_Courier_86
+  - first:
+      213: -8448186731165005582
+    second: Alex_Courier_87
+  - first:
+      213: -8645765893726433369
+    second: Alex_Courier_88
+  - first:
+      213: -4860394165002128278
+    second: Alex_Courier_89
+  - first:
+      213: -3430114151956320657
+    second: Alex_Courier_90
+  - first:
+      213: -724802137838271521
+    second: Alex_Courier_91
+  - first:
+      213: -3724770656410563870
+    second: Alex_Courier_92
+  - first:
+      213: 7443945696817326431
+    second: Alex_Courier_93
+  - first:
+      213: 372480598855115856
+    second: Alex_Courier_94
+  - first:
+      213: -8071881534139323006
+    second: Alex_Courier_95
+  - first:
+      213: 4800196704950316424
+    second: Alex_Courier_96
+  - first:
+      213: -396233825187186668
+    second: Alex_Courier_97
+  - first:
+      213: 2472908363953445312
+    second: Alex_Courier_98
+  - first:
+      213: -8380749011101553289
+    second: Alex_Courier_99
+  - first:
+      213: 9012659761973879921
+    second: Alex_Courier_100
+  - first:
+      213: 2568151215252589492
+    second: Alex_Courier_101
+  - first:
+      213: 1881474952111012032
+    second: Alex_Courier_102
+  - first:
+      213: 7780272927301523446
+    second: Alex_Courier_103
+  - first:
+      213: 2869797994867443746
+    second: Alex_Courier_104
+  - first:
+      213: -5518452980418831474
+    second: Alex_Courier_105
+  - first:
+      213: 1630670978200735610
+    second: Alex_Courier_106
+  - first:
+      213: 8849919708926803429
+    second: Alex_Courier_107
+  - first:
+      213: 6280580859284482971
+    second: Alex_Courier_108
+  - first:
+      213: 6389966069641625849
+    second: Alex_Courier_109
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 26.59864
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 2
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Alex_Courier_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 833
+        width: 418
+        height: 421
+      alignment: 9
+      pivot: {x: 0.50717705, y: 0.50255144}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ce819bf7f739418f0800000000000000
+      internalID: -570669076956243732
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Alex_Courier_1
+      rect:
+        serializedVersion: 2
+        x: 418
+        y: 833
+        width: 418
+        height: 421
+      alignment: 9
+      pivot: {x: 0.41148326, y: 0.50492674}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a195ff4d075d78fb0800000000000000
+      internalID: -4645509810022819558
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Alex_Courier_2
+      rect:
+        serializedVersion: 2
+        x: 836
+        y: 833
+        width: 418
+        height: 421
+      alignment: 9
+      pivot: {x: 0.5562201, y: 0.50492674}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6418b2ce6c662ed00800000000000000
+      internalID: 1000475071781503302
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Alex_Courier_3
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 428
+        width: 418
+        height: 405
+      alignment: 9
+      pivot: {x: 0.58253586, y: 0.52487445}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 404e75328305909e0800000000000000
+      internalID: -1654703186040593404
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Alex_Courier_4
+      rect:
+        serializedVersion: 2
+        x: 418
+        y: 428
+        width: 418
+        height: 405
+      alignment: 9
+      pivot: {x: 0.5334928, y: 0.5298127}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 675018212198c67f0800000000000000
+      internalID: -617968338143738506
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Alex_Courier_5
+      rect:
+        serializedVersion: 2
+        x: 836
+        y: 428
+        width: 418
+        height: 405
+      alignment: 9
+      pivot: {x: 0.56698567, y: 0.52487445}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f751eda5092d95970800000000000000
+      internalID: 8744251668958156159
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Alex_Courier_6
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 418
+        height: 428
+      alignment: 9
+      pivot: {x: 0.5, y: 0.47096765}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7bc43eee10403dbc0800000000000000
+      internalID: -3759656857574880073
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Alex_Courier_7
+      rect:
+        serializedVersion: 2
+        x: 418
+        y: 0
+        width: 418
+        height: 428
+      alignment: 9
+      pivot: {x: 0.465311, y: 0.70694894}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7ab82f1a69b50f130800000000000000
+      internalID: 3598476804789275559
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Alex_Courier_8
+      rect:
+        serializedVersion: 2
+        x: 836
+        y: 0
+        width: 418
+        height: 428
+      alignment: 9
+      pivot: {x: 0.5131579, y: 0.5784443}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a4c986e5abe13fa70800000000000000
+      internalID: 8859458677764561994
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 49b0c805c5a97af40bc268799f749f4d
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Alex_Courier_0: -570669076956243732
+      Alex_Courier_1: -4645509810022819558
+      Alex_Courier_2: 1000475071781503302
+      Alex_Courier_3: -1654703186040593404
+      Alex_Courier_4: -617968338143738506
+      Alex_Courier_5: 8744251668958156159
+      Alex_Courier_6: -3759656857574880073
+      Alex_Courier_7: 3598476804789275559
+      Alex_Courier_8: 8859458677764561994
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

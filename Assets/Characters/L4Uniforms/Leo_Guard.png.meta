@@ -1,0 +1,741 @@
+fileFormatVersion: 2
+guid: 87847dbc5697ec24295f2b195417fe84
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -1512831164420946513
+    second: Leo_Guard_0
+  - first:
+      213: 5333396662114434245
+    second: Leo_Guard_1
+  - first:
+      213: 1523329625396804608
+    second: Leo_Guard_2
+  - first:
+      213: 1448153349242371921
+    second: Leo_Guard_3
+  - first:
+      213: -1361200616925802876
+    second: Leo_Guard_4
+  - first:
+      213: -1952295635796012399
+    second: Leo_Guard_5
+  - first:
+      213: 2967325902185528713
+    second: Leo_Guard_6
+  - first:
+      213: 3589312231730702029
+    second: Leo_Guard_7
+  - first:
+      213: 473945775400739017
+    second: Leo_Guard_8
+  - first:
+      213: -6475793809870131489
+    second: Leo_Guard_9
+  - first:
+      213: 8939570084370966952
+    second: Leo_Guard_10
+  - first:
+      213: 4159410422414744873
+    second: Leo_Guard_11
+  - first:
+      213: -3705231787437311740
+    second: Leo_Guard_12
+  - first:
+      213: -8197056928369503774
+    second: Leo_Guard_13
+  - first:
+      213: -682537980707618186
+    second: Leo_Guard_14
+  - first:
+      213: -3063286085767960728
+    second: Leo_Guard_15
+  - first:
+      213: -9190605094852116233
+    second: Leo_Guard_16
+  - first:
+      213: 897301641703496652
+    second: Leo_Guard_17
+  - first:
+      213: 7056836865938820755
+    second: Leo_Guard_18
+  - first:
+      213: -4242538178588925275
+    second: Leo_Guard_19
+  - first:
+      213: 6636378809602599941
+    second: Leo_Guard_20
+  - first:
+      213: -5388761528817176913
+    second: Leo_Guard_21
+  - first:
+      213: 1601443218058960650
+    second: Leo_Guard_22
+  - first:
+      213: -8419727701813561164
+    second: Leo_Guard_23
+  - first:
+      213: -7868025883806933768
+    second: Leo_Guard_24
+  - first:
+      213: 3408293614271897907
+    second: Leo_Guard_25
+  - first:
+      213: -1872355470268950188
+    second: Leo_Guard_26
+  - first:
+      213: 3190826946593838991
+    second: Leo_Guard_27
+  - first:
+      213: -8960129996852536733
+    second: Leo_Guard_28
+  - first:
+      213: 2127988745392399444
+    second: Leo_Guard_29
+  - first:
+      213: -1824791540740574472
+    second: Leo_Guard_30
+  - first:
+      213: 4645805066716233833
+    second: Leo_Guard_31
+  - first:
+      213: -7852099813304997697
+    second: Leo_Guard_32
+  - first:
+      213: 5324515060065571353
+    second: Leo_Guard_33
+  - first:
+      213: -3767634733341531697
+    second: Leo_Guard_34
+  - first:
+      213: 4272295426997940683
+    second: Leo_Guard_35
+  - first:
+      213: 4272769416552621878
+    second: Leo_Guard_36
+  - first:
+      213: -440614998542197869
+    second: Leo_Guard_37
+  - first:
+      213: -6232576209713639623
+    second: Leo_Guard_38
+  - first:
+      213: 7091989447511900368
+    second: Leo_Guard_39
+  - first:
+      213: -5823887137197426504
+    second: Leo_Guard_40
+  - first:
+      213: 7368767014859069508
+    second: Leo_Guard_41
+  - first:
+      213: 6929402851466145168
+    second: Leo_Guard_42
+  - first:
+      213: -3531479306666076789
+    second: Leo_Guard_43
+  - first:
+      213: -5989647458546479872
+    second: Leo_Guard_44
+  - first:
+      213: -7526944196292594533
+    second: Leo_Guard_45
+  - first:
+      213: 1646905934714359985
+    second: Leo_Guard_46
+  - first:
+      213: 3527699126933835683
+    second: Leo_Guard_47
+  - first:
+      213: -7793436828847277317
+    second: Leo_Guard_48
+  - first:
+      213: -3629869183258009459
+    second: Leo_Guard_49
+  - first:
+      213: -2960028087999999180
+    second: Leo_Guard_50
+  - first:
+      213: 5586331303816491691
+    second: Leo_Guard_51
+  - first:
+      213: 1617626269961514532
+    second: Leo_Guard_52
+  - first:
+      213: 5532944922450127011
+    second: Leo_Guard_53
+  - first:
+      213: -566960071121693076
+    second: Leo_Guard_54
+  - first:
+      213: -9016602039143883021
+    second: Leo_Guard_55
+  - first:
+      213: 2332660289199592895
+    second: Leo_Guard_56
+  - first:
+      213: -8150020646367277639
+    second: Leo_Guard_57
+  - first:
+      213: 6024001579299638206
+    second: Leo_Guard_58
+  - first:
+      213: 5468371138141756095
+    second: Leo_Guard_59
+  - first:
+      213: -7417209940933269506
+    second: Leo_Guard_60
+  - first:
+      213: 2542420516235501787
+    second: Leo_Guard_61
+  - first:
+      213: -834055948340561275
+    second: Leo_Guard_62
+  - first:
+      213: -4459478794392068945
+    second: Leo_Guard_63
+  - first:
+      213: 719356898405379574
+    second: Leo_Guard_64
+  - first:
+      213: -2971636390731066275
+    second: Leo_Guard_65
+  - first:
+      213: -4183273610991491854
+    second: Leo_Guard_66
+  - first:
+      213: -8840565961667088831
+    second: Leo_Guard_67
+  - first:
+      213: -3623365113052325833
+    second: Leo_Guard_68
+  - first:
+      213: 6698591602280484579
+    second: Leo_Guard_69
+  - first:
+      213: 7100771563173693366
+    second: Leo_Guard_70
+  - first:
+      213: -8736047169434058909
+    second: Leo_Guard_71
+  - first:
+      213: -4421268097777799993
+    second: Leo_Guard_72
+  - first:
+      213: 2848791853639248622
+    second: Leo_Guard_73
+  - first:
+      213: 9160009076459386438
+    second: Leo_Guard_74
+  - first:
+      213: -8220252245417758191
+    second: Leo_Guard_75
+  - first:
+      213: -1683749018945646120
+    second: Leo_Guard_76
+  - first:
+      213: 2462462003037158202
+    second: Leo_Guard_77
+  - first:
+      213: 4429437796487533963
+    second: Leo_Guard_78
+  - first:
+      213: 4919296048065682334
+    second: Leo_Guard_79
+  - first:
+      213: -9032633389200757307
+    second: Leo_Guard_80
+  - first:
+      213: 3011015186976661583
+    second: Leo_Guard_81
+  - first:
+      213: 2394337005236179857
+    second: Leo_Guard_82
+  - first:
+      213: 8671975772059417878
+    second: Leo_Guard_83
+  - first:
+      213: -789845723375147353
+    second: Leo_Guard_84
+  - first:
+      213: 205559295735532473
+    second: Leo_Guard_85
+  - first:
+      213: -7117843989804989623
+    second: Leo_Guard_86
+  - first:
+      213: -851204256807065095
+    second: Leo_Guard_87
+  - first:
+      213: -7015198586876024083
+    second: Leo_Guard_88
+  - first:
+      213: 6539324771356979174
+    second: Leo_Guard_89
+  - first:
+      213: -947427962306108023
+    second: Leo_Guard_90
+  - first:
+      213: -3555702776238764950
+    second: Leo_Guard_91
+  - first:
+      213: -3197041645721002280
+    second: Leo_Guard_92
+  - first:
+      213: 7902527064674475347
+    second: Leo_Guard_93
+  - first:
+      213: 4730117324321710853
+    second: Leo_Guard_94
+  - first:
+      213: 5122602682711080003
+    second: Leo_Guard_95
+  - first:
+      213: 8279081412121877994
+    second: Leo_Guard_96
+  - first:
+      213: -3335950178662599811
+    second: Leo_Guard_97
+  - first:
+      213: 7909307658602190719
+    second: Leo_Guard_98
+  - first:
+      213: 7871832443001282345
+    second: Leo_Guard_99
+  - first:
+      213: 3908416494867228200
+    second: Leo_Guard_100
+  - first:
+      213: 5080159606746498293
+    second: Leo_Guard_101
+  - first:
+      213: 4377151854557154070
+    second: Leo_Guard_102
+  - first:
+      213: 7971515088924400274
+    second: Leo_Guard_103
+  - first:
+      213: 6135727106167123698
+    second: Leo_Guard_104
+  - first:
+      213: 2037999451261655704
+    second: Leo_Guard_105
+  - first:
+      213: 9047438825894975825
+    second: Leo_Guard_106
+  - first:
+      213: -8584913742662799510
+    second: Leo_Guard_107
+  - first:
+      213: -7684565113104152172
+    second: Leo_Guard_108
+  - first:
+      213: -7587433516260435389
+    second: Leo_Guard_109
+  - first:
+      213: -2868451270713732259
+    second: Leo_Guard_110
+  - first:
+      213: -5156271794457714731
+    second: Leo_Guard_111
+  - first:
+      213: 8795017824980729157
+    second: Leo_Guard_112
+  - first:
+      213: 3701118783445233024
+    second: Leo_Guard_113
+  - first:
+      213: 8916775557134179401
+    second: Leo_Guard_114
+  - first:
+      213: 8528621435795414465
+    second: Leo_Guard_115
+  - first:
+      213: 7964759477306752703
+    second: Leo_Guard_116
+  - first:
+      213: -1405596921824143826
+    second: Leo_Guard_117
+  - first:
+      213: 8187628542208183260
+    second: Leo_Guard_118
+  - first:
+      213: -509973834614492114
+    second: Leo_Guard_119
+  - first:
+      213: 7099675060073220662
+    second: Leo_Guard_120
+  - first:
+      213: 3196661502125167349
+    second: Leo_Guard_121
+  - first:
+      213: -5471803701342868549
+    second: Leo_Guard_122
+  - first:
+      213: 154979684361204597
+    second: Leo_Guard_123
+  - first:
+      213: 1006953631134974253
+    second: Leo_Guard_124
+  - first:
+      213: -815191973783495795
+    second: Leo_Guard_125
+  - first:
+      213: 2472532014988824035
+    second: Leo_Guard_126
+  - first:
+      213: -5450988029331723381
+    second: Leo_Guard_127
+  - first:
+      213: -7983716950450294511
+    second: Leo_Guard_128
+  - first:
+      213: 7242252998598213064
+    second: Leo_Guard_129
+  - first:
+      213: -7211733700822498972
+    second: Leo_Guard_130
+  - first:
+      213: -3881428757631988
+    second: Leo_Guard_131
+  - first:
+      213: -5993488210511101039
+    second: Leo_Guard_132
+  - first:
+      213: 7623316871245266468
+    second: Leo_Guard_133
+  - first:
+      213: 5935569536052499204
+    second: Leo_Guard_134
+  - first:
+      213: -5698644628322324474
+    second: Leo_Guard_135
+  - first:
+      213: 4533835774245742554
+    second: Leo_Guard_136
+  - first:
+      213: -1800576399560783343
+    second: Leo_Guard_137
+  - first:
+      213: -7580845709421460045
+    second: Leo_Guard_138
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 109.11565
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 2
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Leo_Guard_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 836
+        width: 418
+        height: 418
+      alignment: 9
+      pivot: {x: 0.5083732, y: 0.49162516}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fa58c8f3218510be0800000000000000
+      internalID: -1512831164420946513
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Leo_Guard_1
+      rect:
+        serializedVersion: 2
+        x: 418
+        y: 836
+        width: 418
+        height: 418
+      alignment: 9
+      pivot: {x: 0.49880382, y: 0.49162516}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5ccb593b108040a40800000000000000
+      internalID: 5333396662114434245
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Leo_Guard_2
+      rect:
+        serializedVersion: 2
+        x: 836
+        y: 836
+        width: 418
+        height: 418
+      alignment: 9
+      pivot: {x: 0.49043062, y: 0.4940175}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 00cfa9d2934f32510800000000000000
+      internalID: 1523329625396804608
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Leo_Guard_3
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 418
+        width: 418
+        height: 418
+      alignment: 9
+      pivot: {x: 0.4868421, y: 0.4940175}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 15f32e96ccfd81410800000000000000
+      internalID: 1448153349242371921
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Leo_Guard_4
+      rect:
+        serializedVersion: 2
+        x: 418
+        y: 418
+        width: 418
+        height: 418
+      alignment: 9
+      pivot: {x: 0.53588516, y: 0.5370797}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 48e4818304b0c1de0800000000000000
+      internalID: -1361200616925802876
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Leo_Guard_5
+      rect:
+        serializedVersion: 2
+        x: 836
+        y: 418
+        width: 418
+        height: 418
+      alignment: 9
+      pivot: {x: 0.5334928, y: 0.532295}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 19255d3867d08e4e0800000000000000
+      internalID: -1952295635796012399
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Leo_Guard_6
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 418
+        height: 418
+      alignment: 9
+      pivot: {x: 0.54904306, y: 0.51794094}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 98d759cbf2f0e2920800000000000000
+      internalID: 2967325902185528713
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Leo_Guard_7
+      rect:
+        serializedVersion: 2
+        x: 418
+        y: 0
+        width: 418
+        height: 418
+      alignment: 9
+      pivot: {x: 0.49760765, y: 0.50119454}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dc6e540357ccfc130800000000000000
+      internalID: 3589312231730702029
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Leo_Guard_8
+      rect:
+        serializedVersion: 2
+        x: 836
+        y: 0
+        width: 418
+        height: 418
+      alignment: 9
+      pivot: {x: 0.5035885, y: 0.49880219}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9c0ee81fb2bc39600800000000000000
+      internalID: 473945775400739017
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: b2774cc296234e74bb52a1b654101221
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Leo_Guard_0: -1512831164420946513
+      Leo_Guard_1: 5333396662114434245
+      Leo_Guard_2: 1523329625396804608
+      Leo_Guard_3: 1448153349242371921
+      Leo_Guard_4: -1361200616925802876
+      Leo_Guard_5: -1952295635796012399
+      Leo_Guard_6: 2967325902185528713
+      Leo_Guard_7: 3589312231730702029
+      Leo_Guard_8: 473945775400739017
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

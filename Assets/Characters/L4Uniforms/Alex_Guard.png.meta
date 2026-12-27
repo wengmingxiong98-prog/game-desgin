@@ -1,0 +1,639 @@
+fileFormatVersion: 2
+guid: d694b3f7743aa1942a3b66df84c6fd5d
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -8298476157112181624
+    second: Alex_Guard_0
+  - first:
+      213: 8743581990540013438
+    second: Alex_Guard_1
+  - first:
+      213: -3196357135642612329
+    second: Alex_Guard_2
+  - first:
+      213: -1358094902510983162
+    second: Alex_Guard_3
+  - first:
+      213: 7608008811992821291
+    second: Alex_Guard_4
+  - first:
+      213: 1636860953875236529
+    second: Alex_Guard_5
+  - first:
+      213: 202675926180098209
+    second: Alex_Guard_6
+  - first:
+      213: 3194009579958551451
+    second: Alex_Guard_7
+  - first:
+      213: 3892469329096258389
+    second: Alex_Guard_8
+  - first:
+      213: -4581696823338375765
+    second: Alex_Guard_9
+  - first:
+      213: 3399542897646121472
+    second: Alex_Guard_10
+  - first:
+      213: -1156946764127259668
+    second: Alex_Guard_11
+  - first:
+      213: -4250630760694975427
+    second: Alex_Guard_12
+  - first:
+      213: -551889469074968909
+    second: Alex_Guard_13
+  - first:
+      213: -4041550252135969668
+    second: Alex_Guard_14
+  - first:
+      213: -8695995564727659969
+    second: Alex_Guard_15
+  - first:
+      213: 1638658035475009114
+    second: Alex_Guard_16
+  - first:
+      213: 805151730693924482
+    second: Alex_Guard_17
+  - first:
+      213: -7720772127279456188
+    second: Alex_Guard_18
+  - first:
+      213: -428296948663875925
+    second: Alex_Guard_19
+  - first:
+      213: 7375363272867989262
+    second: Alex_Guard_20
+  - first:
+      213: 4533982073475682121
+    second: Alex_Guard_21
+  - first:
+      213: 8337298306181213287
+    second: Alex_Guard_22
+  - first:
+      213: -2244114721826131937
+    second: Alex_Guard_23
+  - first:
+      213: 8357484869433496890
+    second: Alex_Guard_24
+  - first:
+      213: 9098469542737145159
+    second: Alex_Guard_25
+  - first:
+      213: 3795776214210959791
+    second: Alex_Guard_26
+  - first:
+      213: -4943716127003540579
+    second: Alex_Guard_27
+  - first:
+      213: -6909916553881004409
+    second: Alex_Guard_28
+  - first:
+      213: 5424267693287216874
+    second: Alex_Guard_29
+  - first:
+      213: 1806068927270152157
+    second: Alex_Guard_30
+  - first:
+      213: -4382715993374555834
+    second: Alex_Guard_31
+  - first:
+      213: -3898006985502409404
+    second: Alex_Guard_32
+  - first:
+      213: -5146438126812287793
+    second: Alex_Guard_33
+  - first:
+      213: -4375933417248919442
+    second: Alex_Guard_34
+  - first:
+      213: -2038945870383575278
+    second: Alex_Guard_35
+  - first:
+      213: 466740454319246298
+    second: Alex_Guard_36
+  - first:
+      213: -2277664637951737773
+    second: Alex_Guard_37
+  - first:
+      213: 1906372058821900240
+    second: Alex_Guard_38
+  - first:
+      213: 6458108357551191547
+    second: Alex_Guard_39
+  - first:
+      213: 6327733965165540711
+    second: Alex_Guard_40
+  - first:
+      213: -8859267269664597056
+    second: Alex_Guard_41
+  - first:
+      213: -5070831275842471838
+    second: Alex_Guard_42
+  - first:
+      213: -7266566816288392378
+    second: Alex_Guard_43
+  - first:
+      213: 8543290746120924753
+    second: Alex_Guard_44
+  - first:
+      213: 7447364288898559250
+    second: Alex_Guard_45
+  - first:
+      213: 8924019686822802083
+    second: Alex_Guard_46
+  - first:
+      213: -2128401812379918293
+    second: Alex_Guard_47
+  - first:
+      213: 1747277546471375241
+    second: Alex_Guard_48
+  - first:
+      213: -471426424787678806
+    second: Alex_Guard_49
+  - first:
+      213: -735037647040457534
+    second: Alex_Guard_50
+  - first:
+      213: 6419674417044279835
+    second: Alex_Guard_51
+  - first:
+      213: -9029166699160159755
+    second: Alex_Guard_52
+  - first:
+      213: -6541204556038624480
+    second: Alex_Guard_53
+  - first:
+      213: 1279716915946928652
+    second: Alex_Guard_54
+  - first:
+      213: 3952174855505442841
+    second: Alex_Guard_55
+  - first:
+      213: -1345146847540718357
+    second: Alex_Guard_56
+  - first:
+      213: -82555635765448612
+    second: Alex_Guard_57
+  - first:
+      213: -1711553029524474114
+    second: Alex_Guard_58
+  - first:
+      213: -2537016821511534804
+    second: Alex_Guard_59
+  - first:
+      213: -9021430800443450114
+    second: Alex_Guard_60
+  - first:
+      213: -5023940893916215922
+    second: Alex_Guard_61
+  - first:
+      213: -928495241817477270
+    second: Alex_Guard_62
+  - first:
+      213: -3718084019874106265
+    second: Alex_Guard_63
+  - first:
+      213: -6693141439500543362
+    second: Alex_Guard_64
+  - first:
+      213: -3757951000191835635
+    second: Alex_Guard_65
+  - first:
+      213: -1552944143464907417
+    second: Alex_Guard_66
+  - first:
+      213: -70941717746328002
+    second: Alex_Guard_67
+  - first:
+      213: 3086066719489903668
+    second: Alex_Guard_68
+  - first:
+      213: 5834488952475442220
+    second: Alex_Guard_69
+  - first:
+      213: 8012521128737724380
+    second: Alex_Guard_70
+  - first:
+      213: 2359662294747699064
+    second: Alex_Guard_71
+  - first:
+      213: -8730728767261140650
+    second: Alex_Guard_72
+  - first:
+      213: -3226598397511263427
+    second: Alex_Guard_73
+  - first:
+      213: 8230690885778921139
+    second: Alex_Guard_74
+  - first:
+      213: -5597104136474816093
+    second: Alex_Guard_75
+  - first:
+      213: 7905043818795095625
+    second: Alex_Guard_76
+  - first:
+      213: 1932767955507608101
+    second: Alex_Guard_77
+  - first:
+      213: -8915513615352621787
+    second: Alex_Guard_78
+  - first:
+      213: 7671314231383599984
+    second: Alex_Guard_79
+  - first:
+      213: -7360142441285031397
+    second: Alex_Guard_80
+  - first:
+      213: 5471073081491498895
+    second: Alex_Guard_81
+  - first:
+      213: -4567306346726824748
+    second: Alex_Guard_82
+  - first:
+      213: -5034523844557886511
+    second: Alex_Guard_83
+  - first:
+      213: 931971342894430878
+    second: Alex_Guard_84
+  - first:
+      213: 1264439492029789460
+    second: Alex_Guard_85
+  - first:
+      213: -1952912890363408639
+    second: Alex_Guard_86
+  - first:
+      213: 8504550847697661563
+    second: Alex_Guard_87
+  - first:
+      213: -8506431257679015470
+    second: Alex_Guard_88
+  - first:
+      213: 1101872342025132311
+    second: Alex_Guard_89
+  - first:
+      213: -8724095354569010739
+    second: Alex_Guard_90
+  - first:
+      213: 8828020210888983167
+    second: Alex_Guard_91
+  - first:
+      213: 7867480104569609466
+    second: Alex_Guard_92
+  - first:
+      213: 5994100764226622318
+    second: Alex_Guard_93
+  - first:
+      213: 7912125743499956513
+    second: Alex_Guard_94
+  - first:
+      213: 4544077284511900947
+    second: Alex_Guard_95
+  - first:
+      213: 8698591117899854080
+    second: Alex_Guard_96
+  - first:
+      213: 6172485831186618017
+    second: Alex_Guard_97
+  - first:
+      213: -6506932451531891260
+    second: Alex_Guard_98
+  - first:
+      213: 5302217105703268406
+    second: Alex_Guard_99
+  - first:
+      213: 3455520795408616322
+    second: Alex_Guard_100
+  - first:
+      213: -6663449228034267147
+    second: Alex_Guard_101
+  - first:
+      213: -7003444729099154975
+    second: Alex_Guard_102
+  - first:
+      213: -5577687870765539643
+    second: Alex_Guard_103
+  - first:
+      213: -7494861244413423395
+    second: Alex_Guard_104
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 26.462585
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 2
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Alex_Guard_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 836
+        width: 418
+        height: 418
+      alignment: 9
+      pivot: {x: 0.51435405, y: 0.5038017}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 88c974ef6e3e5dc80800000000000000
+      internalID: -8298476157112181624
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Alex_Guard_1
+      rect:
+        serializedVersion: 2
+        x: 418
+        y: 836
+        width: 418
+        height: 418
+      alignment: 9
+      pivot: {x: 0.48444977, y: 0.50619406}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e7fe3a2be71775970800000000000000
+      internalID: 8743581990540013438
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Alex_Guard_2
+      rect:
+        serializedVersion: 2
+        x: 836
+        y: 836
+        width: 418
+        height: 418
+      alignment: 9
+      pivot: {x: 0.5131579, y: 0.50619406}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 79dacb2ce1244a3d0800000000000000
+      internalID: -3196357135642612329
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Alex_Guard_3
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 418
+        width: 418
+        height: 418
+      alignment: 9
+      pivot: {x: 0.5203349, y: 0.51097876}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6086094b1e3172de0800000000000000
+      internalID: -1358094902510983162
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Alex_Guard_4
+      rect:
+        serializedVersion: 2
+        x: 418
+        y: 418
+        width: 418
+        height: 418
+      alignment: 9
+      pivot: {x: 0.51555026, y: 0.52772516}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b2eafde94b3159960800000000000000
+      internalID: 7608008811992821291
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Alex_Guard_5
+      rect:
+        serializedVersion: 2
+        x: 836
+        y: 418
+        width: 418
+        height: 418
+      alignment: 9
+      pivot: {x: 0.5502392, y: 0.5301175}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1b6c0767d5c47b610800000000000000
+      internalID: 1636860953875236529
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Alex_Guard_6
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 418
+        height: 418
+      alignment: 9
+      pivot: {x: 0.53229666, y: 0.51097876}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1a0fc785eac00d200800000000000000
+      internalID: 202675926180098209
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Alex_Guard_7
+      rect:
+        serializedVersion: 2
+        x: 418
+        y: 0
+        width: 418
+        height: 418
+      alignment: 9
+      pivot: {x: 0.49043062, y: 0.50140935}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b93cf965ac6635c20800000000000000
+      internalID: 3194009579958551451
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Alex_Guard_8
+      rect:
+        serializedVersion: 2
+        x: 836
+        y: 0
+        width: 418
+        height: 418
+      alignment: 9
+      pivot: {x: 0.50717705, y: 0.50140935}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 553b2eb4b34d40630800000000000000
+      internalID: 3892469329096258389
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 6d87216e90d50eb40ae2a3baf36971a9
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Alex_Guard_0: -8298476157112181624
+      Alex_Guard_1: 8743581990540013438
+      Alex_Guard_2: -3196357135642612329
+      Alex_Guard_3: -1358094902510983162
+      Alex_Guard_4: 7608008811992821291
+      Alex_Guard_5: 1636860953875236529
+      Alex_Guard_6: 202675926180098209
+      Alex_Guard_7: 3194009579958551451
+      Alex_Guard_8: 3892469329096258389
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
