@@ -1,0 +1,633 @@
+fileFormatVersion: 2
+guid: 046ad332a258e1c47a68f1413c3484fd
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -5071809926968554311
+    second: Warden_Reaction_0
+  - first:
+      213: 3866358723499117690
+    second: Warden_Reaction_1
+  - first:
+      213: 674222652824043115
+    second: Warden_Reaction_2
+  - first:
+      213: 7219985309614291440
+    second: Warden_Reaction_3
+  - first:
+      213: -202424995219742233
+    second: Warden_Reaction_4
+  - first:
+      213: -3703464313682449085
+    second: Warden_Reaction_5
+  - first:
+      213: 7968208455991377685
+    second: Warden_Reaction_6
+  - first:
+      213: -6171185785463909084
+    second: Warden_Reaction_7
+  - first:
+      213: 9123105423125900073
+    second: Warden_Reaction_8
+  - first:
+      213: 7216192756221353511
+    second: Warden_Reaction_9
+  - first:
+      213: 6939192188939610772
+    second: Warden_Reaction_10
+  - first:
+      213: -7905429056314282919
+    second: Warden_Reaction_11
+  - first:
+      213: -2641254410983518323
+    second: Warden_Reaction_12
+  - first:
+      213: -5660911782888101576
+    second: Warden_Reaction_13
+  - first:
+      213: -1618422530049949341
+    second: Warden_Reaction_14
+  - first:
+      213: 6688427060782723213
+    second: Warden_Reaction_15
+  - first:
+      213: -1999495735402920442
+    second: Warden_Reaction_16
+  - first:
+      213: -7810274703679256866
+    second: Warden_Reaction_17
+  - first:
+      213: -5906595408827492342
+    second: Warden_Reaction_18
+  - first:
+      213: -6871298822859515402
+    second: Warden_Reaction_19
+  - first:
+      213: -6662049230054704602
+    second: Warden_Reaction_20
+  - first:
+      213: 6215467482934211389
+    second: Warden_Reaction_21
+  - first:
+      213: -8810147458162439248
+    second: Warden_Reaction_22
+  - first:
+      213: -4407829142351457781
+    second: Warden_Reaction_23
+  - first:
+      213: -8556389509993759914
+    second: Warden_Reaction_24
+  - first:
+      213: -8562147651192306514
+    second: Warden_Reaction_25
+  - first:
+      213: -2266758532988661861
+    second: Warden_Reaction_26
+  - first:
+      213: -8505945639040779719
+    second: Warden_Reaction_27
+  - first:
+      213: 7599305585692433056
+    second: Warden_Reaction_28
+  - first:
+      213: 8601630890955992192
+    second: Warden_Reaction_29
+  - first:
+      213: -3862668483602538641
+    second: Warden_Reaction_30
+  - first:
+      213: -351213356149935101
+    second: Warden_Reaction_31
+  - first:
+      213: -850404245000894740
+    second: Warden_Reaction_32
+  - first:
+      213: 8896067406725110557
+    second: Warden_Reaction_33
+  - first:
+      213: 4224379890572413602
+    second: Warden_Reaction_34
+  - first:
+      213: 712432886039786085
+    second: Warden_Reaction_35
+  - first:
+      213: 7021035007210796589
+    second: Warden_Reaction_36
+  - first:
+      213: 3200180426599987504
+    second: Warden_Reaction_37
+  - first:
+      213: -6396651886897200824
+    second: Warden_Reaction_38
+  - first:
+      213: -7444828700221634952
+    second: Warden_Reaction_39
+  - first:
+      213: -1122601028185856861
+    second: Warden_Reaction_40
+  - first:
+      213: -5004085975298218156
+    second: Warden_Reaction_41
+  - first:
+      213: 2575192426193175995
+    second: Warden_Reaction_42
+  - first:
+      213: 19987535143021401
+    second: Warden_Reaction_43
+  - first:
+      213: 7572064244770156361
+    second: Warden_Reaction_44
+  - first:
+      213: 6161913430972882736
+    second: Warden_Reaction_45
+  - first:
+      213: 6454838616843138506
+    second: Warden_Reaction_46
+  - first:
+      213: -6626210654310323331
+    second: Warden_Reaction_47
+  - first:
+      213: -2069390883579661011
+    second: Warden_Reaction_48
+  - first:
+      213: 5293720132040077248
+    second: Warden_Reaction_49
+  - first:
+      213: -2037955673512123139
+    second: Warden_Reaction_50
+  - first:
+      213: 1522803586858043271
+    second: Warden_Reaction_51
+  - first:
+      213: -4927527725120234500
+    second: Warden_Reaction_52
+  - first:
+      213: 4880675933883158212
+    second: Warden_Reaction_53
+  - first:
+      213: 2215862034449995508
+    second: Warden_Reaction_54
+  - first:
+      213: -2628275373823150962
+    second: Warden_Reaction_55
+  - first:
+      213: -5421507550679840216
+    second: Warden_Reaction_56
+  - first:
+      213: -4492667912243404156
+    second: Warden_Reaction_57
+  - first:
+      213: 6672034490095423522
+    second: Warden_Reaction_58
+  - first:
+      213: -7793914354724599419
+    second: Warden_Reaction_59
+  - first:
+      213: -9105190721487438525
+    second: Warden_Reaction_60
+  - first:
+      213: 1932340538598495587
+    second: Warden_Reaction_61
+  - first:
+      213: -1641340842235343253
+    second: Warden_Reaction_62
+  - first:
+      213: 6957108259628434781
+    second: Warden_Reaction_63
+  - first:
+      213: -6093353911724227724
+    second: Warden_Reaction_64
+  - first:
+      213: 574834967329463349
+    second: Warden_Reaction_65
+  - first:
+      213: -3558499143963309419
+    second: Warden_Reaction_66
+  - first:
+      213: -7526638273819531375
+    second: Warden_Reaction_67
+  - first:
+      213: 9005830055416139625
+    second: Warden_Reaction_68
+  - first:
+      213: -6038236719673508565
+    second: Warden_Reaction_69
+  - first:
+      213: 3252209676036677473
+    second: Warden_Reaction_70
+  - first:
+      213: -5543724305382842020
+    second: Warden_Reaction_71
+  - first:
+      213: -4802376664931615224
+    second: Warden_Reaction_72
+  - first:
+      213: -4035463233819353662
+    second: Warden_Reaction_73
+  - first:
+      213: -2899078349477132452
+    second: Warden_Reaction_74
+  - first:
+      213: 8511263991014354821
+    second: Warden_Reaction_75
+  - first:
+      213: -2417997701233676136
+    second: Warden_Reaction_76
+  - first:
+      213: 17571845373222276
+    second: Warden_Reaction_77
+  - first:
+      213: -2459270245647610225
+    second: Warden_Reaction_78
+  - first:
+      213: -9097993045647642151
+    second: Warden_Reaction_79
+  - first:
+      213: -7829090215777812062
+    second: Warden_Reaction_80
+  - first:
+      213: 4776080104873418062
+    second: Warden_Reaction_81
+  - first:
+      213: -416159737872831790
+    second: Warden_Reaction_82
+  - first:
+      213: 8219231373705255019
+    second: Warden_Reaction_83
+  - first:
+      213: -1822653382317921770
+    second: Warden_Reaction_84
+  - first:
+      213: 5731871377262102223
+    second: Warden_Reaction_85
+  - first:
+      213: -4770425062790180116
+    second: Warden_Reaction_86
+  - first:
+      213: -1690834098266567576
+    second: Warden_Reaction_87
+  - first:
+      213: -620833503239517745
+    second: Warden_Reaction_88
+  - first:
+      213: 1709580082235620270
+    second: Warden_Reaction_89
+  - first:
+      213: -8411312221045191416
+    second: Warden_Reaction_90
+  - first:
+      213: -8436693114368447912
+    second: Warden_Reaction_91
+  - first:
+      213: -4113251370750213678
+    second: Warden_Reaction_92
+  - first:
+      213: -6319540242919745418
+    second: Warden_Reaction_93
+  - first:
+      213: 3572659539230988028
+    second: Warden_Reaction_94
+  - first:
+      213: -6705967127195006297
+    second: Warden_Reaction_95
+  - first:
+      213: -6111816815818810120
+    second: Warden_Reaction_96
+  - first:
+      213: 1279669269178870880
+    second: Warden_Reaction_97
+  - first:
+      213: 7707797342892771684
+    second: Warden_Reaction_98
+  - first:
+      213: 8801100694665979271
+    second: Warden_Reaction_99
+  - first:
+      213: -8263673615823338890
+    second: Warden_Reaction_100
+  - first:
+      213: -5419787457172303664
+    second: Warden_Reaction_101
+  - first:
+      213: -1773255607693475977
+    second: Warden_Reaction_102
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 156
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 2
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Warden_Reaction_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 836
+        width: 407
+        height: 418
+      alignment: 9
+      pivot: {x: 0.5257985, y: 0.031100478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9bc4db63ebf4d99b0800000000000000
+      internalID: -5071809926968554311
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_Reaction_1
+      rect:
+        serializedVersion: 2
+        x: 407
+        y: 836
+        width: 383
+        height: 418
+      alignment: 9
+      pivot: {x: 0.5195823, y: 0.031100478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a7cc56036c018a530800000000000000
+      internalID: 3866358723499117690
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_Reaction_2
+      rect:
+        serializedVersion: 2
+        x: 790
+        y: 836
+        width: 464
+        height: 418
+      alignment: 9
+      pivot: {x: 0.4525862, y: 0.031100478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b6e39193ee15b5900800000000000000
+      internalID: 674222652824043115
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_Reaction_3
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 418
+        width: 407
+        height: 418
+      alignment: 9
+      pivot: {x: 0.53808355, y: 0.050239235}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0f9391fc26a823460800000000000000
+      internalID: 7219985309614291440
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_Reaction_4
+      rect:
+        serializedVersion: 2
+        x: 407
+        y: 418
+        width: 383
+        height: 418
+      alignment: 9
+      pivot: {x: 0.537859, y: 0.050239235}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7e164421a87d03df0800000000000000
+      internalID: -202424995219742233
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_Reaction_5
+      rect:
+        serializedVersion: 2
+        x: 790
+        y: 418
+        width: 464
+        height: 418
+      alignment: 9
+      pivot: {x: 0.4827586, y: 0.050239235}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 34d2f9814d6aa9cc0800000000000000
+      internalID: -3703464313682449085
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_Reaction_6
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 407
+        height: 418
+      alignment: 9
+      pivot: {x: 0.54545456, y: 0.03827751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 51f31a39f53c49e60800000000000000
+      internalID: 7968208455991377685
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_Reaction_7
+      rect:
+        serializedVersion: 2
+        x: 407
+        y: 0
+        width: 383
+        height: 418
+      alignment: 9
+      pivot: {x: 0.59791124, y: 0.03827751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 425db76793b8b5aa0800000000000000
+      internalID: -6171185785463909084
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_Reaction_8
+      rect:
+        serializedVersion: 2
+        x: 790
+        y: 0
+        width: 464
+        height: 418
+      alignment: 9
+      pivot: {x: 0.47413793, y: 0.03827751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 92bebd9cb08cb9e70800000000000000
+      internalID: 9123105423125900073
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: ef2ae2abca93e064aa103f0d5ffc571b
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Warden_Reaction_0: -5071809926968554311
+      Warden_Reaction_1: 3866358723499117690
+      Warden_Reaction_2: 674222652824043115
+      Warden_Reaction_3: 7219985309614291440
+      Warden_Reaction_4: -202424995219742233
+      Warden_Reaction_5: -3703464313682449085
+      Warden_Reaction_6: 7968208455991377685
+      Warden_Reaction_7: -6171185785463909084
+      Warden_Reaction_8: 9123105423125900073
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

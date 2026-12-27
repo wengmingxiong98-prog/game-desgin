@@ -1,0 +1,287 @@
+fileFormatVersion: 2
+guid: d02357d7af4d967459260d77c000f222
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 7829570334971993746
+    second: WarehouseKey_0
+  - first:
+      213: -6069658664746356772
+    second: WarehouseKey_1
+  - first:
+      213: 4367561753584789282
+    second: WarehouseKey_2
+  - first:
+      213: -4997102987909106615
+    second: WarehouseKey_3
+  - first:
+      213: -8232950736584993859
+    second: WarehouseKey_4
+  - first:
+      213: 8541946013384690334
+    second: WarehouseKey_5
+  - first:
+      213: 1807091454279727259
+    second: WarehouseKey_6
+  - first:
+      213: -5388312094703085444
+    second: WarehouseKey_7
+  - first:
+      213: 8214783570072410453
+    second: WarehouseKey_8
+  - first:
+      213: 5046695914740594926
+    second: WarehouseKey_9
+  - first:
+      213: -5670923979548546478
+    second: WarehouseKey_10
+  - first:
+      213: -289434761484840714
+    second: WarehouseKey_11
+  - first:
+      213: -5449643813803179481
+    second: WarehouseKey_12
+  - first:
+      213: -8399785946812186813
+    second: WarehouseKey_13
+  - first:
+      213: 2913545476170680341
+    second: WarehouseKey_14
+  - first:
+      213: -8117823331771085570
+    second: WarehouseKey_15
+  - first:
+      213: 6918779603064095768
+    second: WarehouseKey_16
+  - first:
+      213: 7325896753741594041
+    second: WarehouseKey_17
+  - first:
+      213: 3113124520075139162
+    second: WarehouseKey_18
+  - first:
+      213: -6298370271090583180
+    second: WarehouseKey_19
+  - first:
+      213: 7593735023079046943
+    second: WarehouseKey_20
+  - first:
+      213: -2831034607657007211
+    second: WarehouseKey_21
+  - first:
+      213: -3781424944566779079
+    second: WarehouseKey_22
+  - first:
+      213: -6005328630686983597
+    second: WarehouseKey_23
+  - first:
+      213: 4083706856125530550
+    second: WarehouseKey_24
+  - first:
+      213: 7589577365828710447
+    second: WarehouseKey_25
+  - first:
+      213: -2626919399299305397
+    second: WarehouseKey_26
+  - first:
+      213: 2396772739875106815
+    second: WarehouseKey_27
+  - first:
+      213: -678026538897791670
+    second: WarehouseKey_28
+  - first:
+      213: -4065372684011332208
+    second: WarehouseKey_29
+  - first:
+      213: -4203437182095206750
+    second: WarehouseKey_30
+  - first:
+      213: -209980040141970991
+    second: WarehouseKey_31
+  - first:
+      213: 3262877049806445257
+    second: WarehouseKey_32
+  - first:
+      213: -215160365485474739
+    second: WarehouseKey_33
+  - first:
+      213: -1682262192329799857
+    second: WarehouseKey_34
+  - first:
+      213: 7584480116521824503
+    second: WarehouseKey_35
+  - first:
+      213: -4731306936823123744
+    second: WarehouseKey_36
+  - first:
+      213: 5602234228803197007
+    second: WarehouseKey_37
+  - first:
+      213: -1574286343994926456
+    second: WarehouseKey_38
+  - first:
+      213: -2572804358661271219
+    second: WarehouseKey_39
+  - first:
+      213: -2842615424920662915
+    second: WarehouseKey_40
+  - first:
+      213: -7902953435563988788
+    second: WarehouseKey_41
+  - first:
+      213: 8614937075780468551
+    second: WarehouseKey_42
+  - first:
+      213: -359930696028113827
+    second: WarehouseKey_43
+  - first:
+      213: 2978859396323364283
+    second: WarehouseKey_44
+  - first:
+      213: -7429933582630405185
+    second: WarehouseKey_45
+  - first:
+      213: -3227357161778127964
+    second: WarehouseKey_46
+  - first:
+      213: -1902726591074050881
+    second: WarehouseKey_47
+  - first:
+      213: -7395016666971585790
+    second: WarehouseKey_48
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 1980
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 2
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: WarehouseKey
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 1536
+        height: 1024
+      alignment: 9
+      pivot: {x: 0.5, y: 0.8613281}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 54aa60140fe79f64185cdfbf80521e2b
+      internalID: 949778180
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: f689858261a1df44b955ddd40aa44088
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      WarehouseKey: 949778180
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

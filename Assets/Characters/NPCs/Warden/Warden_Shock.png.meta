@@ -1,0 +1,702 @@
+fileFormatVersion: 2
+guid: 5b5e525f51ae8024cb7ebf8d88acc560
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -8082890491234958471
+    second: Warden_Shock_0
+  - first:
+      213: 3274385753142065064
+    second: Warden_Shock_1
+  - first:
+      213: -7101437069523388880
+    second: Warden_Shock_2
+  - first:
+      213: 7403096721301045834
+    second: Warden_Shock_3
+  - first:
+      213: -1267096279718497952
+    second: Warden_Shock_4
+  - first:
+      213: -5462404429867007794
+    second: Warden_Shock_5
+  - first:
+      213: 2980284426423274645
+    second: Warden_Shock_6
+  - first:
+      213: -3374097930959230642
+    second: Warden_Shock_7
+  - first:
+      213: -1580631495848354957
+    second: Warden_Shock_8
+  - first:
+      213: 3050876086404008557
+    second: Warden_Shock_9
+  - first:
+      213: -7445746221988374311
+    second: Warden_Shock_10
+  - first:
+      213: 7629164391585323887
+    second: Warden_Shock_11
+  - first:
+      213: -4440239513915142216
+    second: Warden_Shock_12
+  - first:
+      213: -532701414998040741
+    second: Warden_Shock_13
+  - first:
+      213: 14504048618781582
+    second: Warden_Shock_14
+  - first:
+      213: 3683197554963460133
+    second: Warden_Shock_15
+  - first:
+      213: 5721867696410819482
+    second: Warden_Shock_16
+  - first:
+      213: -6012229722438309724
+    second: Warden_Shock_17
+  - first:
+      213: -3584014500918084059
+    second: Warden_Shock_18
+  - first:
+      213: 7536106734354951009
+    second: Warden_Shock_19
+  - first:
+      213: 8302306140859427194
+    second: Warden_Shock_20
+  - first:
+      213: 5012393247335760927
+    second: Warden_Shock_21
+  - first:
+      213: 2895717665100506389
+    second: Warden_Shock_22
+  - first:
+      213: 7768574726142113010
+    second: Warden_Shock_23
+  - first:
+      213: -8701872087300981964
+    second: Warden_Shock_24
+  - first:
+      213: -6930079391855937842
+    second: Warden_Shock_25
+  - first:
+      213: -8754378991347981178
+    second: Warden_Shock_26
+  - first:
+      213: -4628024322075093706
+    second: Warden_Shock_27
+  - first:
+      213: 5253816260453671583
+    second: Warden_Shock_28
+  - first:
+      213: -4871136950961692639
+    second: Warden_Shock_29
+  - first:
+      213: -4188490670866945999
+    second: Warden_Shock_30
+  - first:
+      213: 4575038136647720796
+    second: Warden_Shock_31
+  - first:
+      213: 8166240842948476352
+    second: Warden_Shock_32
+  - first:
+      213: -2253523009136712913
+    second: Warden_Shock_33
+  - first:
+      213: -2546751644836123522
+    second: Warden_Shock_34
+  - first:
+      213: 5529910341465574780
+    second: Warden_Shock_35
+  - first:
+      213: -8980501402033039703
+    second: Warden_Shock_36
+  - first:
+      213: -7102270459021666433
+    second: Warden_Shock_37
+  - first:
+      213: -875387053429393030
+    second: Warden_Shock_38
+  - first:
+      213: 1146415381472932347
+    second: Warden_Shock_39
+  - first:
+      213: -3148054033537336338
+    second: Warden_Shock_40
+  - first:
+      213: -2780649789966819696
+    second: Warden_Shock_41
+  - first:
+      213: 8776290677668328988
+    second: Warden_Shock_42
+  - first:
+      213: 2836512043497825570
+    second: Warden_Shock_43
+  - first:
+      213: -1941015651817438248
+    second: Warden_Shock_44
+  - first:
+      213: 6567092629852382083
+    second: Warden_Shock_45
+  - first:
+      213: -8907746799485026982
+    second: Warden_Shock_46
+  - first:
+      213: 5713692752877557489
+    second: Warden_Shock_47
+  - first:
+      213: -6955422916220633312
+    second: Warden_Shock_48
+  - first:
+      213: 2483964996142946316
+    second: Warden_Shock_49
+  - first:
+      213: 7354793567115410913
+    second: Warden_Shock_50
+  - first:
+      213: -7753869130843614448
+    second: Warden_Shock_51
+  - first:
+      213: 8094149135108031709
+    second: Warden_Shock_52
+  - first:
+      213: 7311099777032768237
+    second: Warden_Shock_53
+  - first:
+      213: -1404167349458936498
+    second: Warden_Shock_54
+  - first:
+      213: -1501788942253824032
+    second: Warden_Shock_55
+  - first:
+      213: 8880395618211984012
+    second: Warden_Shock_56
+  - first:
+      213: -3261909166132383356
+    second: Warden_Shock_57
+  - first:
+      213: 6716406014116395140
+    second: Warden_Shock_58
+  - first:
+      213: -9052473563493293918
+    second: Warden_Shock_59
+  - first:
+      213: -2987381412386646482
+    second: Warden_Shock_60
+  - first:
+      213: 1903108721360441839
+    second: Warden_Shock_61
+  - first:
+      213: 6892317873256855389
+    second: Warden_Shock_62
+  - first:
+      213: -3451845088219002162
+    second: Warden_Shock_63
+  - first:
+      213: -5595239669946642158
+    second: Warden_Shock_64
+  - first:
+      213: 5268712866506413908
+    second: Warden_Shock_65
+  - first:
+      213: -3006820023716539042
+    second: Warden_Shock_66
+  - first:
+      213: -5306118922661241554
+    second: Warden_Shock_67
+  - first:
+      213: 8230471683696466297
+    second: Warden_Shock_68
+  - first:
+      213: -263796033560346563
+    second: Warden_Shock_69
+  - first:
+      213: -2826106123283464777
+    second: Warden_Shock_70
+  - first:
+      213: 903150604461151962
+    second: Warden_Shock_71
+  - first:
+      213: -8137022461566246227
+    second: Warden_Shock_72
+  - first:
+      213: 5217947644987224320
+    second: Warden_Shock_73
+  - first:
+      213: 2525791641632510685
+    second: Warden_Shock_74
+  - first:
+      213: -7549122723115659318
+    second: Warden_Shock_75
+  - first:
+      213: 4487933761269910552
+    second: Warden_Shock_76
+  - first:
+      213: 1576855464455449742
+    second: Warden_Shock_77
+  - first:
+      213: -8746739914216613971
+    second: Warden_Shock_78
+  - first:
+      213: -62094525511862607
+    second: Warden_Shock_79
+  - first:
+      213: 5418520012068694157
+    second: Warden_Shock_80
+  - first:
+      213: 5532084100655109165
+    second: Warden_Shock_81
+  - first:
+      213: -6879654113268798540
+    second: Warden_Shock_82
+  - first:
+      213: 1927065013867759554
+    second: Warden_Shock_83
+  - first:
+      213: 8537668383976020968
+    second: Warden_Shock_84
+  - first:
+      213: 3010806997491968449
+    second: Warden_Shock_85
+  - first:
+      213: 6826228144617879139
+    second: Warden_Shock_86
+  - first:
+      213: 6236394832436333999
+    second: Warden_Shock_87
+  - first:
+      213: -3305323725057912082
+    second: Warden_Shock_88
+  - first:
+      213: 7697388858285139714
+    second: Warden_Shock_89
+  - first:
+      213: 3343026176018069589
+    second: Warden_Shock_90
+  - first:
+      213: 6651845339792258209
+    second: Warden_Shock_91
+  - first:
+      213: -5022338738661435621
+    second: Warden_Shock_92
+  - first:
+      213: -2780983650617151574
+    second: Warden_Shock_93
+  - first:
+      213: 1944817328874417260
+    second: Warden_Shock_94
+  - first:
+      213: 8483764813379867133
+    second: Warden_Shock_95
+  - first:
+      213: 5108308049396754229
+    second: Warden_Shock_96
+  - first:
+      213: 3863709009743360232
+    second: Warden_Shock_97
+  - first:
+      213: 7575128998891933213
+    second: Warden_Shock_98
+  - first:
+      213: 1434419840248841008
+    second: Warden_Shock_99
+  - first:
+      213: 8126059436704934049
+    second: Warden_Shock_100
+  - first:
+      213: 9152807645905427845
+    second: Warden_Shock_101
+  - first:
+      213: 7450171960705429559
+    second: Warden_Shock_102
+  - first:
+      213: 748837686797749107
+    second: Warden_Shock_103
+  - first:
+      213: -9128410007669206468
+    second: Warden_Shock_104
+  - first:
+      213: 1882923974969572096
+    second: Warden_Shock_105
+  - first:
+      213: -1823340882065896846
+    second: Warden_Shock_106
+  - first:
+      213: -5030714049837085565
+    second: Warden_Shock_107
+  - first:
+      213: -4490357651693189576
+    second: Warden_Shock_108
+  - first:
+      213: -1360149482129380728
+    second: Warden_Shock_109
+  - first:
+      213: -2730825677477693861
+    second: Warden_Shock_110
+  - first:
+      213: 1396580271907418495
+    second: Warden_Shock_111
+  - first:
+      213: 7818355979190484426
+    second: Warden_Shock_112
+  - first:
+      213: 2918728211933936567
+    second: Warden_Shock_113
+  - first:
+      213: 6038967931349843210
+    second: Warden_Shock_114
+  - first:
+      213: 3090737644174385877
+    second: Warden_Shock_115
+  - first:
+      213: -1925086637241986276
+    second: Warden_Shock_116
+  - first:
+      213: 8560166286763703445
+    second: Warden_Shock_117
+  - first:
+      213: -5031139772655032847
+    second: Warden_Shock_118
+  - first:
+      213: -2144281702172519894
+    second: Warden_Shock_119
+  - first:
+      213: 4277016351829223974
+    second: Warden_Shock_120
+  - first:
+      213: 3887123498467479516
+    second: Warden_Shock_121
+  - first:
+      213: 8661027557599788516
+    second: Warden_Shock_122
+  - first:
+      213: -4760196367737254137
+    second: Warden_Shock_123
+  - first:
+      213: 5159644143917518591
+    second: Warden_Shock_124
+  - first:
+      213: -9166806508056883238
+    second: Warden_Shock_125
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 151
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 2
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Warden_Shock_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 836
+        width: 418
+        height: 418
+      alignment: 9
+      pivot: {x: 0.50239235, y: 0.040669855}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 973ce875cedc3df80800000000000000
+      internalID: -8082890491234958471
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_Shock_1
+      rect:
+        serializedVersion: 2
+        x: 418
+        y: 836
+        width: 418
+        height: 418
+      alignment: 9
+      pivot: {x: 0.4449761, y: 0.040669855}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8a7f1a97e74f07d20800000000000000
+      internalID: 3274385753142065064
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_Shock_2
+      rect:
+        serializedVersion: 2
+        x: 836
+        y: 836
+        width: 418
+        height: 418
+      alignment: 9
+      pivot: {x: 0.41148326, y: 0.040669855}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 036744c3c90a27d90800000000000000
+      internalID: -7101437069523388880
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_Shock_3
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 418
+        width: 418
+        height: 418
+      alignment: 9
+      pivot: {x: 0.52870816, y: 0.05263158}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a420207ae351db660800000000000000
+      internalID: 7403096721301045834
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_Shock_4
+      rect:
+        serializedVersion: 2
+        x: 418
+        y: 418
+        width: 418
+        height: 418
+      alignment: 9
+      pivot: {x: 0.4617225, y: 0.05263158}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 061f82f95ae5a6ee0800000000000000
+      internalID: -1267096279718497952
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_Shock_5
+      rect:
+        serializedVersion: 2
+        x: 836
+        y: 418
+        width: 418
+        height: 418
+      alignment: 9
+      pivot: {x: 0.43779904, y: 0.05263158}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ec0c142bc14a134b0800000000000000
+      internalID: -5462404429867007794
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_Shock_6
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 418
+        height: 418
+      alignment: 9
+      pivot: {x: 0.5430622, y: 0.07177033}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 59c869645e81c5920800000000000000
+      internalID: 2980284426423274645
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_Shock_7
+      rect:
+        serializedVersion: 2
+        x: 418
+        y: 0
+        width: 418
+        height: 418
+      alignment: 9
+      pivot: {x: 0.47607654, y: 0.06937799}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e496bcbfecbcc21d0800000000000000
+      internalID: -3374097930959230642
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_Shock_8
+      rect:
+        serializedVersion: 2
+        x: 836
+        y: 0
+        width: 418
+        height: 418
+      alignment: 9
+      pivot: {x: 0.46411484, y: 0.066985644}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 37b1a217708701ae0800000000000000
+      internalID: -1580631495848354957
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e9e2cd78ff625841bd8eeb3c748ad3f
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Warden_Shock_0: -8082890491234958471
+      Warden_Shock_1: 3274385753142065064
+      Warden_Shock_2: -7101437069523388880
+      Warden_Shock_3: 7403096721301045834
+      Warden_Shock_4: -1267096279718497952
+      Warden_Shock_5: -5462404429867007794
+      Warden_Shock_6: 2980284426423274645
+      Warden_Shock_7: -3374097930959230642
+      Warden_Shock_8: -1580631495848354957
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
