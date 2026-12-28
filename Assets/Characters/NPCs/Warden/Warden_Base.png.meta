@@ -1,0 +1,672 @@
+fileFormatVersion: 2
+guid: 1e3cc807b4e9cee47a5c6584de0f6b5e
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -2681527297044660812
+    second: Warden_Base_0
+  - first:
+      213: 7141111865833392953
+    second: Warden_Base_1
+  - first:
+      213: -1992462037950369363
+    second: Warden_Base_2
+  - first:
+      213: -3389719865899695716
+    second: Warden_Base_3
+  - first:
+      213: 7672320331105769249
+    second: Warden_Base_4
+  - first:
+      213: 8889587712060021214
+    second: Warden_Base_5
+  - first:
+      213: -557544427473060633
+    second: Warden_Base_6
+  - first:
+      213: 6161939349837249451
+    second: Warden_Base_7
+  - first:
+      213: 3643751124432058477
+    second: Warden_Base_8
+  - first:
+      213: 2663426670113685975
+    second: Warden_Base_9
+  - first:
+      213: -6696399302209707050
+    second: Warden_Base_10
+  - first:
+      213: -8529750954753058349
+    second: Warden_Base_11
+  - first:
+      213: -5674891632674721701
+    second: Warden_Base_12
+  - first:
+      213: -1896556401535189742
+    second: Warden_Base_13
+  - first:
+      213: -4808223751914650537
+    second: Warden_Base_14
+  - first:
+      213: 7339182592315965288
+    second: Warden_Base_15
+  - first:
+      213: 1644042050154025373
+    second: Warden_Base_16
+  - first:
+      213: 7611465049225115439
+    second: Warden_Base_17
+  - first:
+      213: 7898494307025499964
+    second: Warden_Base_18
+  - first:
+      213: -4749582399923064568
+    second: Warden_Base_19
+  - first:
+      213: -5566730302171788993
+    second: Warden_Base_20
+  - first:
+      213: 9219849189498791700
+    second: Warden_Base_21
+  - first:
+      213: -1065314484602133517
+    second: Warden_Base_22
+  - first:
+      213: -4165838794501228675
+    second: Warden_Base_23
+  - first:
+      213: -7697009875361075240
+    second: Warden_Base_24
+  - first:
+      213: -946550922612203176
+    second: Warden_Base_25
+  - first:
+      213: -5916898153408361283
+    second: Warden_Base_26
+  - first:
+      213: -938866988030044839
+    second: Warden_Base_27
+  - first:
+      213: 4881271278016254328
+    second: Warden_Base_28
+  - first:
+      213: 8420731244740581274
+    second: Warden_Base_29
+  - first:
+      213: -1992630780089229022
+    second: Warden_Base_30
+  - first:
+      213: 5177993296876382203
+    second: Warden_Base_31
+  - first:
+      213: -1363769735369074894
+    second: Warden_Base_32
+  - first:
+      213: 2424233452462219978
+    second: Warden_Base_33
+  - first:
+      213: -41087957322514699
+    second: Warden_Base_34
+  - first:
+      213: 5402670857564590964
+    second: Warden_Base_35
+  - first:
+      213: 9071543298546174876
+    second: Warden_Base_36
+  - first:
+      213: -4200645506249494789
+    second: Warden_Base_37
+  - first:
+      213: -6363259707769158024
+    second: Warden_Base_38
+  - first:
+      213: 2802012085961086814
+    second: Warden_Base_39
+  - first:
+      213: 8957395990276163754
+    second: Warden_Base_40
+  - first:
+      213: -7617284246812316024
+    second: Warden_Base_41
+  - first:
+      213: -2824641755671546289
+    second: Warden_Base_42
+  - first:
+      213: 5031805085845503709
+    second: Warden_Base_43
+  - first:
+      213: -6094312729891424911
+    second: Warden_Base_44
+  - first:
+      213: 3196747369733612816
+    second: Warden_Base_45
+  - first:
+      213: 4940644594982829676
+    second: Warden_Base_46
+  - first:
+      213: -7318727713486597754
+    second: Warden_Base_47
+  - first:
+      213: -8608201619185204067
+    second: Warden_Base_48
+  - first:
+      213: -6780361053381862508
+    second: Warden_Base_49
+  - first:
+      213: -8693797167000521304
+    second: Warden_Base_50
+  - first:
+      213: -4365000328241788579
+    second: Warden_Base_51
+  - first:
+      213: -2046469063860710036
+    second: Warden_Base_52
+  - first:
+      213: 586540252573901815
+    second: Warden_Base_53
+  - first:
+      213: -3522871372475906682
+    second: Warden_Base_54
+  - first:
+      213: 2287191579320816050
+    second: Warden_Base_55
+  - first:
+      213: -6115808518994783212
+    second: Warden_Base_56
+  - first:
+      213: -3056633320869153210
+    second: Warden_Base_57
+  - first:
+      213: 8968108555179636844
+    second: Warden_Base_58
+  - first:
+      213: 3454317858678913556
+    second: Warden_Base_59
+  - first:
+      213: -4202390396761416210
+    second: Warden_Base_60
+  - first:
+      213: -2664830117576290636
+    second: Warden_Base_61
+  - first:
+      213: -2215059200425313722
+    second: Warden_Base_62
+  - first:
+      213: -8319097422812364474
+    second: Warden_Base_63
+  - first:
+      213: -3576918176778048428
+    second: Warden_Base_64
+  - first:
+      213: -4692134847186474043
+    second: Warden_Base_65
+  - first:
+      213: -5542923170988078624
+    second: Warden_Base_66
+  - first:
+      213: -9112579847256128365
+    second: Warden_Base_67
+  - first:
+      213: 2926449447050614099
+    second: Warden_Base_68
+  - first:
+      213: -4079407603050109632
+    second: Warden_Base_69
+  - first:
+      213: 1773383759049117718
+    second: Warden_Base_70
+  - first:
+      213: 4705797583312572879
+    second: Warden_Base_71
+  - first:
+      213: -3535313542397607235
+    second: Warden_Base_72
+  - first:
+      213: 3439049084007089066
+    second: Warden_Base_73
+  - first:
+      213: -2095120890823123295
+    second: Warden_Base_74
+  - first:
+      213: 1319479278771960154
+    second: Warden_Base_75
+  - first:
+      213: 7351027348792283050
+    second: Warden_Base_76
+  - first:
+      213: -2731861526417035222
+    second: Warden_Base_77
+  - first:
+      213: -5596168235330311837
+    second: Warden_Base_78
+  - first:
+      213: 7508303194754157318
+    second: Warden_Base_79
+  - first:
+      213: -5222057823327544391
+    second: Warden_Base_80
+  - first:
+      213: 1810344012217644128
+    second: Warden_Base_81
+  - first:
+      213: -2241631072864625671
+    second: Warden_Base_82
+  - first:
+      213: 4465644077837812077
+    second: Warden_Base_83
+  - first:
+      213: -7239251759545028048
+    second: Warden_Base_84
+  - first:
+      213: 6017248384496019036
+    second: Warden_Base_85
+  - first:
+      213: 7326479423372021784
+    second: Warden_Base_86
+  - first:
+      213: 4238877174812817110
+    second: Warden_Base_87
+  - first:
+      213: -9090719919842942270
+    second: Warden_Base_88
+  - first:
+      213: -2710224721210713237
+    second: Warden_Base_89
+  - first:
+      213: 764063210969356994
+    second: Warden_Base_90
+  - first:
+      213: -2246356144971875626
+    second: Warden_Base_91
+  - first:
+      213: 6804000286935130529
+    second: Warden_Base_92
+  - first:
+      213: -7245371865979349140
+    second: Warden_Base_93
+  - first:
+      213: -9138626547151316799
+    second: Warden_Base_94
+  - first:
+      213: 1654371419821396604
+    second: Warden_Base_95
+  - first:
+      213: -2083685165649774225
+    second: Warden_Base_96
+  - first:
+      213: -3163990081071563423
+    second: Warden_Base_97
+  - first:
+      213: -4424636424853329319
+    second: Warden_Base_98
+  - first:
+      213: 4504220254816252865
+    second: Warden_Base_99
+  - first:
+      213: -5985159614997521032
+    second: Warden_Base_100
+  - first:
+      213: -5209198770963097320
+    second: Warden_Base_101
+  - first:
+      213: 6141504398721590809
+    second: Warden_Base_102
+  - first:
+      213: 6548155888985493292
+    second: Warden_Base_103
+  - first:
+      213: -4914202864901448553
+    second: Warden_Base_104
+  - first:
+      213: 6787287752942147097
+    second: Warden_Base_105
+  - first:
+      213: 4203234241188269176
+    second: Warden_Base_106
+  - first:
+      213: 9221811703339808459
+    second: Warden_Base_107
+  - first:
+      213: -6044068418188985420
+    second: Warden_Base_108
+  - first:
+      213: -6403999658254102581
+    second: Warden_Base_109
+  - first:
+      213: -4311164992314765078
+    second: Warden_Base_110
+  - first:
+      213: 1039010851827428016
+    second: Warden_Base_111
+  - first:
+      213: 8878460865953786925
+    second: Warden_Base_112
+  - first:
+      213: -3710213471156737528
+    second: Warden_Base_113
+  - first:
+      213: 720039584394010396
+    second: Warden_Base_114
+  - first:
+      213: 4289807273163644896
+    second: Warden_Base_115
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 154
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 2
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Warden_Base_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 836
+        width: 418
+        height: 418
+      alignment: 9
+      pivot: {x: 0.5119617, y: 0.031100478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4bdb324712d49cad0800000000000000
+      internalID: -2681527297044660812
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_Base_1
+      rect:
+        serializedVersion: 2
+        x: 418
+        y: 836
+        width: 418
+        height: 418
+      alignment: 9
+      pivot: {x: 0.45215312, y: 0.033492822}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 93b835028635a1360800000000000000
+      internalID: 7141111865833392953
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_Base_2
+      rect:
+        serializedVersion: 2
+        x: 836
+        y: 836
+        width: 418
+        height: 418
+      alignment: 9
+      pivot: {x: 0.3875598, y: 0.031100478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: da1748f355a5954e0800000000000000
+      internalID: -1992462037950369363
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_Base_3
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 418
+        width: 418
+        height: 418
+      alignment: 9
+      pivot: {x: 0.52392346, y: 0.05263158}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c91c6f0ddbb45f0d0800000000000000
+      internalID: -3389719865899695716
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_Base_4
+      rect:
+        serializedVersion: 2
+        x: 418
+        y: 418
+        width: 418
+        height: 418
+      alignment: 9
+      pivot: {x: 0.4569378, y: 0.05263158}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 127119201be897a60800000000000000
+      internalID: 7672320331105769249
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_Base_5
+      rect:
+        serializedVersion: 2
+        x: 836
+        y: 418
+        width: 418
+        height: 418
+      alignment: 9
+      pivot: {x: 0.4258373, y: 0.05263158}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ed9d301dce82e5b70800000000000000
+      internalID: 8889587712060021214
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_Base_6
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 418
+        height: 418
+      alignment: 9
+      pivot: {x: 0.53588516, y: 0.03827751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7ec38f51c443348f0800000000000000
+      internalID: -557544427473060633
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_Base_7
+      rect:
+        serializedVersion: 2
+        x: 418
+        y: 0
+        width: 418
+        height: 418
+      alignment: 9
+      pivot: {x: 0.4449761, y: 0.03827751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: babfc8af03b938550800000000000000
+      internalID: 6161939349837249451
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_Base_8
+      rect:
+        serializedVersion: 2
+        x: 836
+        y: 0
+        width: 418
+        height: 418
+      alignment: 9
+      pivot: {x: 0.430622, y: 0.03827751}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d68f3bd9754319230800000000000000
+      internalID: 3643751124432058477
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: e9854a3ae24663b4d8d7b97705892718
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Warden_Base_0: -2681527297044660812
+      Warden_Base_1: 7141111865833392953
+      Warden_Base_2: -1992462037950369363
+      Warden_Base_3: -3389719865899695716
+      Warden_Base_4: 7672320331105769249
+      Warden_Base_5: 8889587712060021214
+      Warden_Base_6: -557544427473060633
+      Warden_Base_7: 6161939349837249451
+      Warden_Base_8: 3643751124432058477
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

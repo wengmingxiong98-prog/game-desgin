@@ -1,0 +1,621 @@
+fileFormatVersion: 2
+guid: 337d596a0c34c7842953b847d3af9e2d
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 3530405275698538275
+    second: Nina_Guard_0
+  - first:
+      213: -2028245682058798391
+    second: Nina_Guard_1
+  - first:
+      213: -5961576502390620731
+    second: Nina_Guard_2
+  - first:
+      213: -9098219421781099385
+    second: Nina_Guard_3
+  - first:
+      213: 7168854128705797327
+    second: Nina_Guard_4
+  - first:
+      213: 3081257678922652754
+    second: Nina_Guard_5
+  - first:
+      213: -8496593084981599920
+    second: Nina_Guard_6
+  - first:
+      213: -7139402104931601900
+    second: Nina_Guard_7
+  - first:
+      213: -1000526742722506022
+    second: Nina_Guard_8
+  - first:
+      213: 429547090643351040
+    second: Nina_Guard_9
+  - first:
+      213: -8821951589332827073
+    second: Nina_Guard_10
+  - first:
+      213: -1679072905133582830
+    second: Nina_Guard_11
+  - first:
+      213: -4297137131633825663
+    second: Nina_Guard_12
+  - first:
+      213: 2919231373727595989
+    second: Nina_Guard_13
+  - first:
+      213: 4393344498226322421
+    second: Nina_Guard_14
+  - first:
+      213: -3468147241157733672
+    second: Nina_Guard_15
+  - first:
+      213: 7001785000389074173
+    second: Nina_Guard_16
+  - first:
+      213: -3076384572890784351
+    second: Nina_Guard_17
+  - first:
+      213: 4742981208947562581
+    second: Nina_Guard_18
+  - first:
+      213: -2779455949241653764
+    second: Nina_Guard_19
+  - first:
+      213: 8222508043111219011
+    second: Nina_Guard_20
+  - first:
+      213: 3986041975745356005
+    second: Nina_Guard_21
+  - first:
+      213: 65990800361856512
+    second: Nina_Guard_22
+  - first:
+      213: 6440423612109429863
+    second: Nina_Guard_23
+  - first:
+      213: -2653445581618178592
+    second: Nina_Guard_24
+  - first:
+      213: 4489923644855874517
+    second: Nina_Guard_25
+  - first:
+      213: -2989021009198203070
+    second: Nina_Guard_26
+  - first:
+      213: 5069220927579180523
+    second: Nina_Guard_27
+  - first:
+      213: 2714871623105184455
+    second: Nina_Guard_28
+  - first:
+      213: 9213477510531694732
+    second: Nina_Guard_29
+  - first:
+      213: -5429885739341453793
+    second: Nina_Guard_30
+  - first:
+      213: 8343888747400148302
+    second: Nina_Guard_31
+  - first:
+      213: -5144669628541137688
+    second: Nina_Guard_32
+  - first:
+      213: -8393643318188828117
+    second: Nina_Guard_33
+  - first:
+      213: 1738535461811478416
+    second: Nina_Guard_34
+  - first:
+      213: -6559806401643559943
+    second: Nina_Guard_35
+  - first:
+      213: -1655054972046170729
+    second: Nina_Guard_36
+  - first:
+      213: -8557668040877400137
+    second: Nina_Guard_37
+  - first:
+      213: 7359207864782624044
+    second: Nina_Guard_38
+  - first:
+      213: 3978483957570981189
+    second: Nina_Guard_39
+  - first:
+      213: 1991350839486567366
+    second: Nina_Guard_40
+  - first:
+      213: 9113590481542428964
+    second: Nina_Guard_41
+  - first:
+      213: -6240366534158162214
+    second: Nina_Guard_42
+  - first:
+      213: 2886578172119064276
+    second: Nina_Guard_43
+  - first:
+      213: -6943598031334998637
+    second: Nina_Guard_44
+  - first:
+      213: -7716387583035638569
+    second: Nina_Guard_45
+  - first:
+      213: 4445268017878194318
+    second: Nina_Guard_46
+  - first:
+      213: 4295332507054006970
+    second: Nina_Guard_47
+  - first:
+      213: -2691432416300810329
+    second: Nina_Guard_48
+  - first:
+      213: 1465075622174401943
+    second: Nina_Guard_49
+  - first:
+      213: -9036802903786366525
+    second: Nina_Guard_50
+  - first:
+      213: -4936860727510608512
+    second: Nina_Guard_51
+  - first:
+      213: 2816209053661051835
+    second: Nina_Guard_52
+  - first:
+      213: 7134268751172176974
+    second: Nina_Guard_53
+  - first:
+      213: 2763560907246559524
+    second: Nina_Guard_54
+  - first:
+      213: 5579243789598280100
+    second: Nina_Guard_55
+  - first:
+      213: 13253367559762595
+    second: Nina_Guard_56
+  - first:
+      213: -1450185010466885583
+    second: Nina_Guard_57
+  - first:
+      213: -5945720456355050008
+    second: Nina_Guard_58
+  - first:
+      213: -715145839883468516
+    second: Nina_Guard_59
+  - first:
+      213: 2805475632625551667
+    second: Nina_Guard_60
+  - first:
+      213: 4305210471329774093
+    second: Nina_Guard_61
+  - first:
+      213: 5161749349877911857
+    second: Nina_Guard_62
+  - first:
+      213: 5620324490207487994
+    second: Nina_Guard_63
+  - first:
+      213: -3211565311854173148
+    second: Nina_Guard_64
+  - first:
+      213: -3896885142292681390
+    second: Nina_Guard_65
+  - first:
+      213: 923088341681653469
+    second: Nina_Guard_66
+  - first:
+      213: 4877043907073464740
+    second: Nina_Guard_67
+  - first:
+      213: -9191102130573717777
+    second: Nina_Guard_68
+  - first:
+      213: -6922393260628796843
+    second: Nina_Guard_69
+  - first:
+      213: 5505721861075745573
+    second: Nina_Guard_70
+  - first:
+      213: -3390791427645940711
+    second: Nina_Guard_71
+  - first:
+      213: 6070845037303938837
+    second: Nina_Guard_72
+  - first:
+      213: -5437451710723891826
+    second: Nina_Guard_73
+  - first:
+      213: -2706241040418031784
+    second: Nina_Guard_74
+  - first:
+      213: 8467594946003641147
+    second: Nina_Guard_75
+  - first:
+      213: 8779912344860790969
+    second: Nina_Guard_76
+  - first:
+      213: -2531155158143226482
+    second: Nina_Guard_77
+  - first:
+      213: -3410977506425523827
+    second: Nina_Guard_78
+  - first:
+      213: 8748468450037049056
+    second: Nina_Guard_79
+  - first:
+      213: -533280919906705032
+    second: Nina_Guard_80
+  - first:
+      213: 6623272300128862008
+    second: Nina_Guard_81
+  - first:
+      213: -5417694827591295011
+    second: Nina_Guard_82
+  - first:
+      213: -3834523340169103507
+    second: Nina_Guard_83
+  - first:
+      213: -1489768291370182965
+    second: Nina_Guard_84
+  - first:
+      213: 7878381400105000264
+    second: Nina_Guard_85
+  - first:
+      213: 2036100575450462335
+    second: Nina_Guard_86
+  - first:
+      213: -2166117836501348123
+    second: Nina_Guard_87
+  - first:
+      213: 5488353576146519346
+    second: Nina_Guard_88
+  - first:
+      213: -2114729074826314146
+    second: Nina_Guard_89
+  - first:
+      213: -2270249913856853699
+    second: Nina_Guard_90
+  - first:
+      213: -6511486927805380372
+    second: Nina_Guard_91
+  - first:
+      213: -8447873482808210183
+    second: Nina_Guard_92
+  - first:
+      213: -3389878898389295299
+    second: Nina_Guard_93
+  - first:
+      213: -6619665374790104571
+    second: Nina_Guard_94
+  - first:
+      213: 1427795803832246016
+    second: Nina_Guard_95
+  - first:
+      213: 2167063115847232861
+    second: Nina_Guard_96
+  - first:
+      213: -1759575847460964881
+    second: Nina_Guard_97
+  - first:
+      213: -3295383856955716263
+    second: Nina_Guard_98
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 108.84354
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 2
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Nina_Guard_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 833
+        width: 418
+        height: 421
+      alignment: 9
+      pivot: {x: 0.5430622, y: 0.4912825}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3272d23b4e48ef030800000000000000
+      internalID: 3530405275698538275
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Nina_Guard_1
+      rect:
+        serializedVersion: 2
+        x: 418
+        y: 833
+        width: 418
+        height: 421
+      alignment: 9
+      pivot: {x: 0.4401914, y: 0.4889072}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9ca5aab5c493ad3e0800000000000000
+      internalID: -2028245682058798391
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Nina_Guard_2
+      rect:
+        serializedVersion: 2
+        x: 836
+        y: 833
+        width: 418
+        height: 421
+      alignment: 9
+      pivot: {x: 0.52272725, y: 0.4841566}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5cdf0b1c1c9344da0800000000000000
+      internalID: -5961576502390620731
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Nina_Guard_3
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 428
+        width: 418
+        height: 405
+      alignment: 9
+      pivot: {x: 0.57416266, y: 0.5008146}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 78c7d2ce3a1acb180800000000000000
+      internalID: -9098219421781099385
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Nina_Guard_4
+      rect:
+        serializedVersion: 2
+        x: 418
+        y: 428
+        width: 418
+        height: 405
+      alignment: 9
+      pivot: {x: 0.51076555, y: 0.4909381}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fccf91c09d2ec7360800000000000000
+      internalID: 7168854128705797327
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Nina_Guard_5
+      rect:
+        serializedVersion: 2
+        x: 836
+        y: 428
+        width: 418
+        height: 405
+      alignment: 9
+      pivot: {x: 0.57535887, y: 0.51069117}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 25c11a5a883d2ca20800000000000000
+      internalID: 3081257678922652754
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Nina_Guard_6
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 418
+        height: 428
+      alignment: 9
+      pivot: {x: 0.5, y: 0.48091105}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 051a1a82b99061a80800000000000000
+      internalID: -8496593084981599920
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Nina_Guard_7
+      rect:
+        serializedVersion: 2
+        x: 418
+        y: 0
+        width: 418
+        height: 428
+      alignment: 9
+      pivot: {x: 0.44377992, y: 0.6514718}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 41230ea9c9fbbec90800000000000000
+      internalID: -7139402104931601900
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Nina_Guard_8
+      rect:
+        serializedVersion: 2
+        x: 836
+        y: 0
+        width: 418
+        height: 428
+      alignment: 9
+      pivot: {x: 0.51435405, y: 0.506612}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ad21fbf7a3a6d12f0800000000000000
+      internalID: -1000526742722506022
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: a69067ab2b4da844698a28831018d598
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Nina_Guard_0: 3530405275698538275
+      Nina_Guard_1: -2028245682058798391
+      Nina_Guard_2: -5961576502390620731
+      Nina_Guard_3: -9098219421781099385
+      Nina_Guard_4: 7168854128705797327
+      Nina_Guard_5: 3081257678922652754
+      Nina_Guard_6: -8496593084981599920
+      Nina_Guard_7: -7139402104931601900
+      Nina_Guard_8: -1000526742722506022
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

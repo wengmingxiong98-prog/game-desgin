@@ -1,0 +1,702 @@
+fileFormatVersion: 2
+guid: 065561b628140a6479ae1d734c215098
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -1920367146336532996
+    second: Warden_Charge_0
+  - first:
+      213: -1409076684889637516
+    second: Warden_Charge_1
+  - first:
+      213: -1845416972981396515
+    second: Warden_Charge_2
+  - first:
+      213: 3273245983226729938
+    second: Warden_Charge_3
+  - first:
+      213: -6628863826390256018
+    second: Warden_Charge_4
+  - first:
+      213: -1371204113888190820
+    second: Warden_Charge_5
+  - first:
+      213: 6951357417293348217
+    second: Warden_Charge_6
+  - first:
+      213: 2458191188533183113
+    second: Warden_Charge_7
+  - first:
+      213: -3382193359468102912
+    second: Warden_Charge_8
+  - first:
+      213: 2711640923348535467
+    second: Warden_Charge_9
+  - first:
+      213: 2714504700064116460
+    second: Warden_Charge_10
+  - first:
+      213: 2231515536652785366
+    second: Warden_Charge_11
+  - first:
+      213: -391409896140066069
+    second: Warden_Charge_12
+  - first:
+      213: -8339045018450488813
+    second: Warden_Charge_13
+  - first:
+      213: -619864932920983912
+    second: Warden_Charge_14
+  - first:
+      213: 5051934385370653114
+    second: Warden_Charge_15
+  - first:
+      213: -4907714514768045265
+    second: Warden_Charge_16
+  - first:
+      213: -6961909580274476376
+    second: Warden_Charge_17
+  - first:
+      213: -8666096056749553850
+    second: Warden_Charge_18
+  - first:
+      213: -4921853111456633910
+    second: Warden_Charge_19
+  - first:
+      213: 3267795866886343469
+    second: Warden_Charge_20
+  - first:
+      213: -4405781958732139530
+    second: Warden_Charge_21
+  - first:
+      213: -5321019734341326085
+    second: Warden_Charge_22
+  - first:
+      213: 2806634376642324540
+    second: Warden_Charge_23
+  - first:
+      213: -5070796130232798221
+    second: Warden_Charge_24
+  - first:
+      213: -3145780048894659077
+    second: Warden_Charge_25
+  - first:
+      213: -8963823766537804725
+    second: Warden_Charge_26
+  - first:
+      213: -7286029509643365899
+    second: Warden_Charge_27
+  - first:
+      213: 5883647976615388809
+    second: Warden_Charge_28
+  - first:
+      213: -2262132999897786937
+    second: Warden_Charge_29
+  - first:
+      213: -7993992723741613769
+    second: Warden_Charge_30
+  - first:
+      213: -549489756709350611
+    second: Warden_Charge_31
+  - first:
+      213: -4530881090417238012
+    second: Warden_Charge_32
+  - first:
+      213: -7579339728903938438
+    second: Warden_Charge_33
+  - first:
+      213: -2855606256589355877
+    second: Warden_Charge_34
+  - first:
+      213: -1920278826115820924
+    second: Warden_Charge_35
+  - first:
+      213: -173511863724077434
+    second: Warden_Charge_36
+  - first:
+      213: 8980598726851856557
+    second: Warden_Charge_37
+  - first:
+      213: 916045731873687663
+    second: Warden_Charge_38
+  - first:
+      213: 938079969486824441
+    second: Warden_Charge_39
+  - first:
+      213: 5207794269499386888
+    second: Warden_Charge_40
+  - first:
+      213: 6437772530204311967
+    second: Warden_Charge_41
+  - first:
+      213: 7157459619345213676
+    second: Warden_Charge_42
+  - first:
+      213: 9176856754755448934
+    second: Warden_Charge_43
+  - first:
+      213: -6349584401627609282
+    second: Warden_Charge_44
+  - first:
+      213: -8038953136521612890
+    second: Warden_Charge_45
+  - first:
+      213: -7699181114174265540
+    second: Warden_Charge_46
+  - first:
+      213: -660053900986830620
+    second: Warden_Charge_47
+  - first:
+      213: 7440435606167546747
+    second: Warden_Charge_48
+  - first:
+      213: 871220665132893804
+    second: Warden_Charge_49
+  - first:
+      213: 7872298234513380609
+    second: Warden_Charge_50
+  - first:
+      213: 1199671483303732872
+    second: Warden_Charge_51
+  - first:
+      213: -6952004292747040818
+    second: Warden_Charge_52
+  - first:
+      213: 7735554498907508457
+    second: Warden_Charge_53
+  - first:
+      213: -8812227119273925653
+    second: Warden_Charge_54
+  - first:
+      213: 5655930029895374279
+    second: Warden_Charge_55
+  - first:
+      213: -8852143507276881064
+    second: Warden_Charge_56
+  - first:
+      213: 7816617328196147573
+    second: Warden_Charge_57
+  - first:
+      213: -4735971218706432342
+    second: Warden_Charge_58
+  - first:
+      213: -4141564645259597618
+    second: Warden_Charge_59
+  - first:
+      213: 6421780835599106020
+    second: Warden_Charge_60
+  - first:
+      213: 7897007319825840966
+    second: Warden_Charge_61
+  - first:
+      213: -6744508194582041509
+    second: Warden_Charge_62
+  - first:
+      213: -5508194457059297220
+    second: Warden_Charge_63
+  - first:
+      213: -322610254922963181
+    second: Warden_Charge_64
+  - first:
+      213: 1513464407793009185
+    second: Warden_Charge_65
+  - first:
+      213: -786043185636510031
+    second: Warden_Charge_66
+  - first:
+      213: -902977572464963291
+    second: Warden_Charge_67
+  - first:
+      213: 1143311911774483683
+    second: Warden_Charge_68
+  - first:
+      213: -2889231357061088546
+    second: Warden_Charge_69
+  - first:
+      213: -1772511884150645987
+    second: Warden_Charge_70
+  - first:
+      213: 4614349530981149816
+    second: Warden_Charge_71
+  - first:
+      213: 3148794210182706369
+    second: Warden_Charge_72
+  - first:
+      213: -6549880467036880536
+    second: Warden_Charge_73
+  - first:
+      213: -8302914799925001371
+    second: Warden_Charge_74
+  - first:
+      213: -5811712881406141392
+    second: Warden_Charge_75
+  - first:
+      213: -1988416457676347933
+    second: Warden_Charge_76
+  - first:
+      213: 454669082172352337
+    second: Warden_Charge_77
+  - first:
+      213: -6172992891841914187
+    second: Warden_Charge_78
+  - first:
+      213: 472187413684920438
+    second: Warden_Charge_79
+  - first:
+      213: 6842224852381953123
+    second: Warden_Charge_80
+  - first:
+      213: -5783146246889953715
+    second: Warden_Charge_81
+  - first:
+      213: 8429739775314245076
+    second: Warden_Charge_82
+  - first:
+      213: 1978342531381484437
+    second: Warden_Charge_83
+  - first:
+      213: 3307871180054367790
+    second: Warden_Charge_84
+  - first:
+      213: -3312615472746712385
+    second: Warden_Charge_85
+  - first:
+      213: -541367769686525949
+    second: Warden_Charge_86
+  - first:
+      213: -8934434332647933218
+    second: Warden_Charge_87
+  - first:
+      213: 7746376096720580494
+    second: Warden_Charge_88
+  - first:
+      213: -5696702727674385848
+    second: Warden_Charge_89
+  - first:
+      213: 3000430798521704477
+    second: Warden_Charge_90
+  - first:
+      213: 4114192174272185445
+    second: Warden_Charge_91
+  - first:
+      213: 7897522164277563418
+    second: Warden_Charge_92
+  - first:
+      213: 4963014335812944592
+    second: Warden_Charge_93
+  - first:
+      213: 5945184674983532201
+    second: Warden_Charge_94
+  - first:
+      213: -462207026710454056
+    second: Warden_Charge_95
+  - first:
+      213: -317908277471886425
+    second: Warden_Charge_96
+  - first:
+      213: -9162636007574195069
+    second: Warden_Charge_97
+  - first:
+      213: -3683263168925236714
+    second: Warden_Charge_98
+  - first:
+      213: -7739451560560334279
+    second: Warden_Charge_99
+  - first:
+      213: 6120981826334120062
+    second: Warden_Charge_100
+  - first:
+      213: -5234173297814420204
+    second: Warden_Charge_101
+  - first:
+      213: -7625350379944769713
+    second: Warden_Charge_102
+  - first:
+      213: 6124120287593055724
+    second: Warden_Charge_103
+  - first:
+      213: -16139114106483372
+    second: Warden_Charge_104
+  - first:
+      213: -3412444310126642220
+    second: Warden_Charge_105
+  - first:
+      213: -6630158251770760427
+    second: Warden_Charge_106
+  - first:
+      213: -7804270341521243928
+    second: Warden_Charge_107
+  - first:
+      213: -4712117296074599004
+    second: Warden_Charge_108
+  - first:
+      213: -105394538727902666
+    second: Warden_Charge_109
+  - first:
+      213: 6821237653384931558
+    second: Warden_Charge_110
+  - first:
+      213: 2806290236247415320
+    second: Warden_Charge_111
+  - first:
+      213: 1001148337799478933
+    second: Warden_Charge_112
+  - first:
+      213: 3312607748073299121
+    second: Warden_Charge_113
+  - first:
+      213: -1527587836384830254
+    second: Warden_Charge_114
+  - first:
+      213: 5630578515068371428
+    second: Warden_Charge_115
+  - first:
+      213: 3921443929377203655
+    second: Warden_Charge_116
+  - first:
+      213: -2460326075860401058
+    second: Warden_Charge_117
+  - first:
+      213: 8296066116146557950
+    second: Warden_Charge_118
+  - first:
+      213: -2962615212707924091
+    second: Warden_Charge_119
+  - first:
+      213: 4756741466784570192
+    second: Warden_Charge_120
+  - first:
+      213: -5552987582175006307
+    second: Warden_Charge_121
+  - first:
+      213: 5357141592650991470
+    second: Warden_Charge_122
+  - first:
+      213: 1576948804603122449
+    second: Warden_Charge_123
+  - first:
+      213: -7753403279923182851
+    second: Warden_Charge_124
+  - first:
+      213: 2240130173674890452
+    second: Warden_Charge_125
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 146
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 2
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Warden_Charge_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 836
+        width: 413
+        height: 418
+      alignment: 9
+      pivot: {x: 0.49878934, y: 0.028708134}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cf5c744414c7955e0800000000000000
+      internalID: -1920367146336532996
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_Charge_1
+      rect:
+        serializedVersion: 2
+        x: 413
+        y: 836
+        width: 414
+        height: 418
+      alignment: 9
+      pivot: {x: 0.5241546, y: 0.028708134}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 47d3edf7834f17ce0800000000000000
+      internalID: -1409076684889637516
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_Charge_2
+      rect:
+        serializedVersion: 2
+        x: 827
+        y: 836
+        width: 427
+        height: 418
+      alignment: 9
+      pivot: {x: 0.5081967, y: 0.028708134}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ddb97fe5a03c366e0800000000000000
+      internalID: -1845416972981396515
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_Charge_3
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 418
+        width: 440
+        height: 418
+      alignment: 9
+      pivot: {x: 0.4659091, y: 0.086124405}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2d514bc11e7ec6d20800000000000000
+      internalID: 3273245983226729938
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_Charge_4
+      rect:
+        serializedVersion: 2
+        x: 440
+        y: 418
+        width: 371
+        height: 418
+      alignment: 9
+      pivot: {x: 0.46361187, y: 0.09330144}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e66729b987b8104a0800000000000000
+      internalID: -6628863826390256018
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_Charge_5
+      rect:
+        serializedVersion: 2
+        x: 811
+        y: 418
+        width: 443
+        height: 418
+      alignment: 9
+      pivot: {x: 0.4582393, y: 0.08851675}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c9ed3259f1188fce0800000000000000
+      internalID: -1371204113888190820
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_Charge_6
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 413
+        height: 418
+      alignment: 9
+      pivot: {x: 0.52300245, y: 0.08851675}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 97dfb8cbdbe287060800000000000000
+      internalID: 6951357417293348217
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_Charge_7
+      rect:
+        serializedVersion: 2
+        x: 413
+        y: 0
+        width: 414
+        height: 418
+      alignment: 9
+      pivot: {x: 0.42753622, y: 0.086124405}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9820486acdf3d1220800000000000000
+      internalID: 2458191188533183113
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_Charge_8
+      rect:
+        serializedVersion: 2
+        x: 827
+        y: 0
+        width: 427
+        height: 418
+      alignment: 9
+      pivot: {x: 0.5316159, y: 0.086124405}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 00bf7372f090011d0800000000000000
+      internalID: -3382193359468102912
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 036dfbb3afd107f44bc369c57ac23d8f
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Warden_Charge_0: -1920367146336532996
+      Warden_Charge_1: -1409076684889637516
+      Warden_Charge_2: -1845416972981396515
+      Warden_Charge_3: 3273245983226729938
+      Warden_Charge_4: -6628863826390256018
+      Warden_Charge_5: -1371204113888190820
+      Warden_Charge_6: 6951357417293348217
+      Warden_Charge_7: 2458191188533183113
+      Warden_Charge_8: -3382193359468102912
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

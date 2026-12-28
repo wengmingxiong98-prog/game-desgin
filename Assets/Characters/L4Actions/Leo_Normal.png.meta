@@ -1,0 +1,675 @@
+fileFormatVersion: 2
+guid: 9c96fdf6e49420d48aaad2cd207a4047
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -6066199275351557664
+    second: Leo_Normal_0
+  - first:
+      213: 336568656713097883
+    second: Leo_Normal_1
+  - first:
+      213: -1008056804045100713
+    second: Leo_Normal_2
+  - first:
+      213: 6328961737032904583
+    second: Leo_Normal_3
+  - first:
+      213: -613546595590267731
+    second: Leo_Normal_4
+  - first:
+      213: -5188445100674819352
+    second: Leo_Normal_5
+  - first:
+      213: 7724693697567529839
+    second: Leo_Normal_6
+  - first:
+      213: 4820905167762979409
+    second: Leo_Normal_7
+  - first:
+      213: -3410229331253401390
+    second: Leo_Normal_8
+  - first:
+      213: 8068333995471007018
+    second: Leo_Normal_9
+  - first:
+      213: 5335253447496118049
+    second: Leo_Normal_10
+  - first:
+      213: 1675661421841899993
+    second: Leo_Normal_11
+  - first:
+      213: 4068312170951189812
+    second: Leo_Normal_12
+  - first:
+      213: 3657772626583220206
+    second: Leo_Normal_13
+  - first:
+      213: -1642022335583609315
+    second: Leo_Normal_14
+  - first:
+      213: -8583050382905702893
+    second: Leo_Normal_15
+  - first:
+      213: -1180275470647237112
+    second: Leo_Normal_16
+  - first:
+      213: -8323551250901488205
+    second: Leo_Normal_17
+  - first:
+      213: 5883108512370563992
+    second: Leo_Normal_18
+  - first:
+      213: 4937568385201860326
+    second: Leo_Normal_19
+  - first:
+      213: 2809947753509618103
+    second: Leo_Normal_20
+  - first:
+      213: -6156750167429878537
+    second: Leo_Normal_21
+  - first:
+      213: -6670399211231310408
+    second: Leo_Normal_22
+  - first:
+      213: 8514702393263909456
+    second: Leo_Normal_23
+  - first:
+      213: 3844415673109264896
+    second: Leo_Normal_24
+  - first:
+      213: 6487730239236758350
+    second: Leo_Normal_25
+  - first:
+      213: -6604349784904811638
+    second: Leo_Normal_26
+  - first:
+      213: 3066154520515031330
+    second: Leo_Normal_27
+  - first:
+      213: -5893468402228637509
+    second: Leo_Normal_28
+  - first:
+      213: 744503359254991744
+    second: Leo_Normal_29
+  - first:
+      213: 1289994963009862583
+    second: Leo_Normal_30
+  - first:
+      213: 453074852298848699
+    second: Leo_Normal_31
+  - first:
+      213: 7311582136552016719
+    second: Leo_Normal_32
+  - first:
+      213: 7623102999506727088
+    second: Leo_Normal_33
+  - first:
+      213: 2851287562303490142
+    second: Leo_Normal_34
+  - first:
+      213: 6599398602540197727
+    second: Leo_Normal_35
+  - first:
+      213: 8233705518531838611
+    second: Leo_Normal_36
+  - first:
+      213: -6900771417407108685
+    second: Leo_Normal_37
+  - first:
+      213: 6012248151667899548
+    second: Leo_Normal_38
+  - first:
+      213: -9047964399272158786
+    second: Leo_Normal_39
+  - first:
+      213: 5396951907667513898
+    second: Leo_Normal_40
+  - first:
+      213: -1112950116618572761
+    second: Leo_Normal_41
+  - first:
+      213: 6365097215592352019
+    second: Leo_Normal_42
+  - first:
+      213: -756691877789078327
+    second: Leo_Normal_43
+  - first:
+      213: 6110244833764376997
+    second: Leo_Normal_44
+  - first:
+      213: -1291218017225772760
+    second: Leo_Normal_45
+  - first:
+      213: -9022902417693027352
+    second: Leo_Normal_46
+  - first:
+      213: 2310358868968428075
+    second: Leo_Normal_47
+  - first:
+      213: -8236090349663796928
+    second: Leo_Normal_48
+  - first:
+      213: -5597486391145207670
+    second: Leo_Normal_49
+  - first:
+      213: 4475648338108331494
+    second: Leo_Normal_50
+  - first:
+      213: -8555301272058462745
+    second: Leo_Normal_51
+  - first:
+      213: -117552584241490596
+    second: Leo_Normal_52
+  - first:
+      213: 2426840052937926746
+    second: Leo_Normal_53
+  - first:
+      213: 4217112595130483838
+    second: Leo_Normal_54
+  - first:
+      213: 2453104874796695709
+    second: Leo_Normal_55
+  - first:
+      213: 8155998822469522021
+    second: Leo_Normal_56
+  - first:
+      213: -6147311244264087575
+    second: Leo_Normal_57
+  - first:
+      213: -2312904070059474200
+    second: Leo_Normal_58
+  - first:
+      213: -6501118118280516553
+    second: Leo_Normal_59
+  - first:
+      213: 3335061793681543690
+    second: Leo_Normal_60
+  - first:
+      213: -3787469037803900052
+    second: Leo_Normal_61
+  - first:
+      213: 1748787544093929247
+    second: Leo_Normal_62
+  - first:
+      213: -2228653263228825032
+    second: Leo_Normal_63
+  - first:
+      213: -5576561360397005436
+    second: Leo_Normal_64
+  - first:
+      213: -703679072112641773
+    second: Leo_Normal_65
+  - first:
+      213: -1825019932450979743
+    second: Leo_Normal_66
+  - first:
+      213: -7356653661226887011
+    second: Leo_Normal_67
+  - first:
+      213: 2871264622970541655
+    second: Leo_Normal_68
+  - first:
+      213: 5611501570015085942
+    second: Leo_Normal_69
+  - first:
+      213: -4295400709839649888
+    second: Leo_Normal_70
+  - first:
+      213: -8518183678540847052
+    second: Leo_Normal_71
+  - first:
+      213: 3191949740983840089
+    second: Leo_Normal_72
+  - first:
+      213: 1969877575477615583
+    second: Leo_Normal_73
+  - first:
+      213: 5837841209387372871
+    second: Leo_Normal_74
+  - first:
+      213: -2434807381183739503
+    second: Leo_Normal_75
+  - first:
+      213: 1075458449241871320
+    second: Leo_Normal_76
+  - first:
+      213: -6997767963616733146
+    second: Leo_Normal_77
+  - first:
+      213: 7424072731250234062
+    second: Leo_Normal_78
+  - first:
+      213: 2724757633591115629
+    second: Leo_Normal_79
+  - first:
+      213: -6316162736191737878
+    second: Leo_Normal_80
+  - first:
+      213: 7250947675014530400
+    second: Leo_Normal_81
+  - first:
+      213: 4786004376649173622
+    second: Leo_Normal_82
+  - first:
+      213: 8851443432778747338
+    second: Leo_Normal_83
+  - first:
+      213: -3818272721732027499
+    second: Leo_Normal_84
+  - first:
+      213: 9026330755487217884
+    second: Leo_Normal_85
+  - first:
+      213: 3881327256773994178
+    second: Leo_Normal_86
+  - first:
+      213: 7479142246669162042
+    second: Leo_Normal_87
+  - first:
+      213: -6120354873834381032
+    second: Leo_Normal_88
+  - first:
+      213: 3636691808268594111
+    second: Leo_Normal_89
+  - first:
+      213: -1007903000273755700
+    second: Leo_Normal_90
+  - first:
+      213: -5393793183427087883
+    second: Leo_Normal_91
+  - first:
+      213: -6892811497131527948
+    second: Leo_Normal_92
+  - first:
+      213: -4031742986370608622
+    second: Leo_Normal_93
+  - first:
+      213: -2662169438308339320
+    second: Leo_Normal_94
+  - first:
+      213: -4181294117753503395
+    second: Leo_Normal_95
+  - first:
+      213: 7961321834740784679
+    second: Leo_Normal_96
+  - first:
+      213: 8529007052475628041
+    second: Leo_Normal_97
+  - first:
+      213: -7408976956354678134
+    second: Leo_Normal_98
+  - first:
+      213: -2342859716278022994
+    second: Leo_Normal_99
+  - first:
+      213: -6455829293709205341
+    second: Leo_Normal_100
+  - first:
+      213: 921422105640914070
+    second: Leo_Normal_101
+  - first:
+      213: 5930801184634355821
+    second: Leo_Normal_102
+  - first:
+      213: -991480215664305563
+    second: Leo_Normal_103
+  - first:
+      213: 4739393641283010848
+    second: Leo_Normal_104
+  - first:
+      213: -3167295484218926626
+    second: Leo_Normal_105
+  - first:
+      213: 505236481656475074
+    second: Leo_Normal_106
+  - first:
+      213: 7958268686932123078
+    second: Leo_Normal_107
+  - first:
+      213: -1945530119687129168
+    second: Leo_Normal_108
+  - first:
+      213: 502987769629439590
+    second: Leo_Normal_109
+  - first:
+      213: -6067971224363339095
+    second: Leo_Normal_110
+  - first:
+      213: 1942613946930826401
+    second: Leo_Normal_111
+  - first:
+      213: -6423278841932762630
+    second: Leo_Normal_112
+  - first:
+      213: -2073323973005697601
+    second: Leo_Normal_113
+  - first:
+      213: -8300718544444304923
+    second: Leo_Normal_114
+  - first:
+      213: -5558799256248002602
+    second: Leo_Normal_115
+  - first:
+      213: 4449461598619160225
+    second: Leo_Normal_116
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 109.11565
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 2
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Leo_Normal_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 833
+        width: 418
+        height: 421
+      alignment: 9
+      pivot: {x: 0.5, y: 0.4976231}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0e930ff26e780dba0800000000000000
+      internalID: -6066199275351557664
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Leo_Normal_1
+      rect:
+        serializedVersion: 2
+        x: 418
+        y: 833
+        width: 418
+        height: 421
+      alignment: 9
+      pivot: {x: 0.39354068, y: 0.4976231}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b922ae9f86bbba400800000000000000
+      internalID: 336568656713097883
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Leo_Normal_2
+      rect:
+        serializedVersion: 2
+        x: 836
+        y: 833
+        width: 418
+        height: 421
+      alignment: 9
+      pivot: {x: 0.57416266, y: 0.49524778}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 759e9797da9a202f0800000000000000
+      internalID: -1008056804045100713
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Leo_Normal_3
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 428
+        width: 418
+        height: 405
+      alignment: 9
+      pivot: {x: 0.58253586, y: 0.51975137}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 78fa2e4ea2df4d750800000000000000
+      internalID: 6328961737032904583
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Leo_Normal_4
+      rect:
+        serializedVersion: 2
+        x: 418
+        y: 428
+        width: 418
+        height: 405
+      alignment: 9
+      pivot: {x: 0.57535887, y: 0.51975137}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dac11bc3f9e3c77f0800000000000000
+      internalID: -613546595590267731
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Leo_Normal_5
+      rect:
+        serializedVersion: 2
+        x: 836
+        y: 428
+        width: 418
+        height: 405
+      alignment: 9
+      pivot: {x: 0.59210527, y: 0.52222055}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8ea59a5aba0fef7b0800000000000000
+      internalID: -5188445100674819352
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Leo_Normal_6
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 418
+        height: 428
+      alignment: 9
+      pivot: {x: 0.5, y: 0.48247504}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f6b1632adff933b60800000000000000
+      internalID: 7724693697567529839
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Leo_Normal_7
+      rect:
+        serializedVersion: 2
+        x: 418
+        y: 0
+        width: 418
+        height: 428
+      alignment: 9
+      pivot: {x: 0.47607654, y: 0.69509184}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 15a7b5435bb47e240800000000000000
+      internalID: 4820905167762979409
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Leo_Normal_8
+      rect:
+        serializedVersion: 2
+        x: 836
+        y: 0
+        width: 418
+        height: 428
+      alignment: 9
+      pivot: {x: 0.51435405, y: 0.48247504}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2d8e50ccd7e6ca0d0800000000000000
+      internalID: -3410229331253401390
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 63def156bfed01c4c9498ee361b0a51c
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Leo_Normal_0: -6066199275351557664
+      Leo_Normal_1: 336568656713097883
+      Leo_Normal_2: -1008056804045100713
+      Leo_Normal_3: 6328961737032904583
+      Leo_Normal_4: -613546595590267731
+      Leo_Normal_5: -5188445100674819352
+      Leo_Normal_6: 7724693697567529839
+      Leo_Normal_7: 4820905167762979409
+      Leo_Normal_8: -3410229331253401390
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

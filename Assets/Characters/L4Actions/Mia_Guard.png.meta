@@ -1,0 +1,702 @@
+fileFormatVersion: 2
+guid: c743987877c70eb4789eab43e56b835c
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -1884277718426839393
+    second: Mia_Guard_0
+  - first:
+      213: -9030885739952418896
+    second: Mia_Guard_1
+  - first:
+      213: -8395869063861704109
+    second: Mia_Guard_2
+  - first:
+      213: -6167467480500087031
+    second: Mia_Guard_3
+  - first:
+      213: -1027946238992351188
+    second: Mia_Guard_4
+  - first:
+      213: 5093218656436135952
+    second: Mia_Guard_5
+  - first:
+      213: -8753889616734495879
+    second: Mia_Guard_6
+  - first:
+      213: -4203067501405322289
+    second: Mia_Guard_7
+  - first:
+      213: -1978515095528059298
+    second: Mia_Guard_8
+  - first:
+      213: 2314705261518381185
+    second: Mia_Guard_9
+  - first:
+      213: -8763463250412423997
+    second: Mia_Guard_10
+  - first:
+      213: 8153310661240946242
+    second: Mia_Guard_11
+  - first:
+      213: 4598575985223295753
+    second: Mia_Guard_12
+  - first:
+      213: -6835010347629879011
+    second: Mia_Guard_13
+  - first:
+      213: -7181039680111153644
+    second: Mia_Guard_14
+  - first:
+      213: 2997432200608255137
+    second: Mia_Guard_15
+  - first:
+      213: -34788147943149601
+    second: Mia_Guard_16
+  - first:
+      213: -1751742378196006840
+    second: Mia_Guard_17
+  - first:
+      213: 4398401280355868076
+    second: Mia_Guard_18
+  - first:
+      213: 5255990706214725396
+    second: Mia_Guard_19
+  - first:
+      213: 531792018414536249
+    second: Mia_Guard_20
+  - first:
+      213: 4984535578870139636
+    second: Mia_Guard_21
+  - first:
+      213: -7043186359974063750
+    second: Mia_Guard_22
+  - first:
+      213: 6229386228432386167
+    second: Mia_Guard_23
+  - first:
+      213: 1086535063721966025
+    second: Mia_Guard_24
+  - first:
+      213: -7873200281175402431
+    second: Mia_Guard_25
+  - first:
+      213: -2144073984873716742
+    second: Mia_Guard_26
+  - first:
+      213: -726617181569644404
+    second: Mia_Guard_27
+  - first:
+      213: -7037719385325269777
+    second: Mia_Guard_28
+  - first:
+      213: 5290562418550325914
+    second: Mia_Guard_29
+  - first:
+      213: -5579464465264760831
+    second: Mia_Guard_30
+  - first:
+      213: 6162323923935377006
+    second: Mia_Guard_31
+  - first:
+      213: -3116252361421041477
+    second: Mia_Guard_32
+  - first:
+      213: -6851218657680154393
+    second: Mia_Guard_33
+  - first:
+      213: -7761885262345452616
+    second: Mia_Guard_34
+  - first:
+      213: -6602303674149244288
+    second: Mia_Guard_35
+  - first:
+      213: -1876427799709969230
+    second: Mia_Guard_36
+  - first:
+      213: 3058107549928625388
+    second: Mia_Guard_37
+  - first:
+      213: -3884152081289318178
+    second: Mia_Guard_38
+  - first:
+      213: -8913275512015979017
+    second: Mia_Guard_39
+  - first:
+      213: -302829739343525550
+    second: Mia_Guard_40
+  - first:
+      213: 7660383298623409350
+    second: Mia_Guard_41
+  - first:
+      213: 8481663344032617818
+    second: Mia_Guard_42
+  - first:
+      213: -7065984024221210686
+    second: Mia_Guard_43
+  - first:
+      213: -229963961482048156
+    second: Mia_Guard_44
+  - first:
+      213: 7984808996795843808
+    second: Mia_Guard_45
+  - first:
+      213: 803105906076607949
+    second: Mia_Guard_46
+  - first:
+      213: 5662307640357553484
+    second: Mia_Guard_47
+  - first:
+      213: 7836069087558045522
+    second: Mia_Guard_48
+  - first:
+      213: 5675526506106736581
+    second: Mia_Guard_49
+  - first:
+      213: -7104858236631284702
+    second: Mia_Guard_50
+  - first:
+      213: -7364176123944936165
+    second: Mia_Guard_51
+  - first:
+      213: 6915390720114620260
+    second: Mia_Guard_52
+  - first:
+      213: 3241030203674713618
+    second: Mia_Guard_53
+  - first:
+      213: -2916598255878815203
+    second: Mia_Guard_54
+  - first:
+      213: -1725710690460022173
+    second: Mia_Guard_55
+  - first:
+      213: 679888395434235479
+    second: Mia_Guard_56
+  - first:
+      213: 8429052225498788461
+    second: Mia_Guard_57
+  - first:
+      213: -5349095935895372753
+    second: Mia_Guard_58
+  - first:
+      213: 5389602214402696474
+    second: Mia_Guard_59
+  - first:
+      213: -3285653372296090320
+    second: Mia_Guard_60
+  - first:
+      213: -5944043945356054931
+    second: Mia_Guard_61
+  - first:
+      213: 3177060189217818200
+    second: Mia_Guard_62
+  - first:
+      213: 378769114332796951
+    second: Mia_Guard_63
+  - first:
+      213: -2359683536341514372
+    second: Mia_Guard_64
+  - first:
+      213: 703643347580671058
+    second: Mia_Guard_65
+  - first:
+      213: -3074519583049436385
+    second: Mia_Guard_66
+  - first:
+      213: -6215618020227946054
+    second: Mia_Guard_67
+  - first:
+      213: 1893912151102731493
+    second: Mia_Guard_68
+  - first:
+      213: 4040611586596391725
+    second: Mia_Guard_69
+  - first:
+      213: -7040771740801264689
+    second: Mia_Guard_70
+  - first:
+      213: 2170486529633350163
+    second: Mia_Guard_71
+  - first:
+      213: -22088742874896280
+    second: Mia_Guard_72
+  - first:
+      213: 4655651028476751927
+    second: Mia_Guard_73
+  - first:
+      213: 8020462830370143143
+    second: Mia_Guard_74
+  - first:
+      213: -5620841944121314060
+    second: Mia_Guard_75
+  - first:
+      213: 672446168178372617
+    second: Mia_Guard_76
+  - first:
+      213: -7684960872493641215
+    second: Mia_Guard_77
+  - first:
+      213: 1451301427006206828
+    second: Mia_Guard_78
+  - first:
+      213: -5235102071141156560
+    second: Mia_Guard_79
+  - first:
+      213: -6594330900821405534
+    second: Mia_Guard_80
+  - first:
+      213: 7433198367416962072
+    second: Mia_Guard_81
+  - first:
+      213: -1629434973375047907
+    second: Mia_Guard_82
+  - first:
+      213: 4374660612311916700
+    second: Mia_Guard_83
+  - first:
+      213: -1815474743041396101
+    second: Mia_Guard_84
+  - first:
+      213: 6440664657311922618
+    second: Mia_Guard_85
+  - first:
+      213: -8832044624325774626
+    second: Mia_Guard_86
+  - first:
+      213: 4358938273969093003
+    second: Mia_Guard_87
+  - first:
+      213: -683576060821447048
+    second: Mia_Guard_88
+  - first:
+      213: 5739522764616819535
+    second: Mia_Guard_89
+  - first:
+      213: 4654807483355757506
+    second: Mia_Guard_90
+  - first:
+      213: -5987465307879337795
+    second: Mia_Guard_91
+  - first:
+      213: 5771990383715719932
+    second: Mia_Guard_92
+  - first:
+      213: 4916868800405757400
+    second: Mia_Guard_93
+  - first:
+      213: -1062142916272942887
+    second: Mia_Guard_94
+  - first:
+      213: 1893134715361909646
+    second: Mia_Guard_95
+  - first:
+      213: 647482887894351180
+    second: Mia_Guard_96
+  - first:
+      213: -4909592106173020579
+    second: Mia_Guard_97
+  - first:
+      213: 92010922757730461
+    second: Mia_Guard_98
+  - first:
+      213: 9088483326206172840
+    second: Mia_Guard_99
+  - first:
+      213: -1020463800297308447
+    second: Mia_Guard_100
+  - first:
+      213: -4453742757125160913
+    second: Mia_Guard_101
+  - first:
+      213: 7971620527835779663
+    second: Mia_Guard_102
+  - first:
+      213: 1906553957087715582
+    second: Mia_Guard_103
+  - first:
+      213: 8233004785325955119
+    second: Mia_Guard_104
+  - first:
+      213: 3776409616050090582
+    second: Mia_Guard_105
+  - first:
+      213: 1745530336144797114
+    second: Mia_Guard_106
+  - first:
+      213: 7838605867998120545
+    second: Mia_Guard_107
+  - first:
+      213: 4372467143843166652
+    second: Mia_Guard_108
+  - first:
+      213: -4598461922291809607
+    second: Mia_Guard_109
+  - first:
+      213: -7602463154707662907
+    second: Mia_Guard_110
+  - first:
+      213: -4888473615215722808
+    second: Mia_Guard_111
+  - first:
+      213: -53920719364850124
+    second: Mia_Guard_112
+  - first:
+      213: 5737771236337357062
+    second: Mia_Guard_113
+  - first:
+      213: 6371785492804579309
+    second: Mia_Guard_114
+  - first:
+      213: -5860663300838844321
+    second: Mia_Guard_115
+  - first:
+      213: 8833457155403759043
+    second: Mia_Guard_116
+  - first:
+      213: 3424158051129695149
+    second: Mia_Guard_117
+  - first:
+      213: 1298459692605810399
+    second: Mia_Guard_118
+  - first:
+      213: -8014518661128070390
+    second: Mia_Guard_119
+  - first:
+      213: -3598325130627332146
+    second: Mia_Guard_120
+  - first:
+      213: 1294470296173822487
+    second: Mia_Guard_121
+  - first:
+      213: -300735654623640532
+    second: Mia_Guard_122
+  - first:
+      213: -1678260092208627532
+    second: Mia_Guard_123
+  - first:
+      213: -2095465589546397516
+    second: Mia_Guard_124
+  - first:
+      213: -1839307793259193419
+    second: Mia_Guard_125
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 109.11565
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 2
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Mia_Guard_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 833
+        width: 418
+        height: 421
+      alignment: 9
+      pivot: {x: 0.5299043, y: 0.4976231}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f961cfef563b9d5e0800000000000000
+      internalID: -1884277718426839393
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mia_Guard_1
+      rect:
+        serializedVersion: 2
+        x: 418
+        y: 833
+        width: 418
+        height: 421
+      alignment: 9
+      pivot: {x: 0.44976076, y: 0.5023737}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0bfcef66449dba280800000000000000
+      internalID: -9030885739952418896
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mia_Guard_2
+      rect:
+        serializedVersion: 2
+        x: 836
+        y: 833
+        width: 418
+        height: 421
+      alignment: 9
+      pivot: {x: 0.5263158, y: 0.50712425}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 35ae4d3d191eb7b80800000000000000
+      internalID: -8395869063861704109
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mia_Guard_3
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 428
+        width: 418
+        height: 405
+      alignment: 9
+      pivot: {x: 0.5681818, y: 0.5271588}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 907d40dc001c86aa0800000000000000
+      internalID: -6167467480500087031
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mia_Guard_4
+      rect:
+        serializedVersion: 2
+        x: 418
+        y: 428
+        width: 418
+        height: 405
+      alignment: 9
+      pivot: {x: 0.5478469, y: 0.5296279}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c2089a887500cb1f0800000000000000
+      internalID: -1027946238992351188
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mia_Guard_5
+      rect:
+        serializedVersion: 2
+        x: 836
+        y: 428
+        width: 418
+        height: 405
+      alignment: 9
+      pivot: {x: 0.5394737, y: 0.5246897}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 018a44c026fbea640800000000000000
+      internalID: 5093218656436135952
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mia_Guard_6
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 418
+        height: 428
+      alignment: 9
+      pivot: {x: 0.5, y: 0.48481148}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 97b5f8f06cfe38680800000000000000
+      internalID: -8753889616734495879
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mia_Guard_7
+      rect:
+        serializedVersion: 2
+        x: 418
+        y: 0
+        width: 418
+        height: 428
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.6787367}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fc34fb35064bba5c0800000000000000
+      internalID: -4203067501405322289
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mia_Guard_8
+      rect:
+        serializedVersion: 2
+        x: 836
+        y: 0
+        width: 418
+        height: 428
+      alignment: 9
+      pivot: {x: 0.47129187, y: 0.5338769}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e5e4d44d007ea84e0800000000000000
+      internalID: -1978515095528059298
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: d74e64e8276d3b140bfb8b710d2eb0e0
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Mia_Guard_0: -1884277718426839393
+      Mia_Guard_1: -9030885739952418896
+      Mia_Guard_2: -8395869063861704109
+      Mia_Guard_3: -6167467480500087031
+      Mia_Guard_4: -1027946238992351188
+      Mia_Guard_5: 5093218656436135952
+      Mia_Guard_6: -8753889616734495879
+      Mia_Guard_7: -4203067501405322289
+      Mia_Guard_8: -1978515095528059298
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
