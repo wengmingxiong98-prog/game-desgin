@@ -21,7 +21,18 @@ public enum SearchItemType
     BedsheetRope,
     LockpickKit,
     YardKey,
-    GarageRemote
+    GarageRemote,
+    // L4: append only. Earlier IDs are serialized in L1-L3 prefabs.
+    GuardUniform = 19,
+    CourierUniform = 20,
+    MasterKey = 21,
+    WarehouseKey = 22,
+    KitchenKey = 23,
+    AccessCard = 24,
+    DeliveryPass = 25,
+    Stone = 26,
+    Twig = 27,
+    Ring = 28
 }
 
 public static class SearchItemNames
@@ -48,6 +59,16 @@ public static class SearchItemNames
             case SearchItemType.YardKey: return "Yard Key";
             case SearchItemType.LockpickKit: return "Lockpick Kit";
             case SearchItemType.GarageRemote: return "Garage Remote";
+            case SearchItemType.GuardUniform: return "Guard Uniform";
+            case SearchItemType.CourierUniform: return "Courier Uniform";
+            case SearchItemType.MasterKey: return "Master Key";
+            case SearchItemType.WarehouseKey: return "Warehouse Key";
+            case SearchItemType.KitchenKey: return "Kitchen Key";
+            case SearchItemType.AccessCard: return "Access Card";
+            case SearchItemType.DeliveryPass: return "Delivery Pass";
+            case SearchItemType.Stone: return "Stone";
+            case SearchItemType.Twig: return "Twig";
+            case SearchItemType.Ring: return "Ring";
             default: return "Empty";
         }
     }

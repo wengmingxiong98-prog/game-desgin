@@ -13,7 +13,8 @@ internal static class L4FurnitureCollisionMenu
     [MenuItem(Toggle, true), MenuItem(Show, true), MenuItem(Hide, true)]
     private static bool CanEdit() =>
         !EditorApplication.isPlayingOrWillChangePlaymode &&
-        SceneManager.GetActiveScene().path == "Assets/Scenes/L4_Base.unity";
+        (SceneManager.GetActiveScene().path == "Assets/Scenes/L4_Base.unity" ||
+         SceneManager.GetActiveScene().path == "Assets/Scenes/L4_Main.unity");
 
     [MenuItem(Toggle, false, 1)]
     private static void ToggleAll() => SetVisible(null);

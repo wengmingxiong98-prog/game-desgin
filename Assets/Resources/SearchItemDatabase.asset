@@ -61,3 +61,33 @@ MonoBehaviour:
   - type: 18
     displayName: Garage Remote
     icon: {fileID: 21300000, guid: d880960eb1394a84a8763aebec13b3ee, type: 3}
+  - type: 19
+    displayName: Guard Uniform
+    icon: {fileID: 21300000, guid: 2d3fcfd44d219f24aaaa1f0ccadcb273, type: 3}
+  - type: 20
+    displayName: Courier Uniform
+    icon: {fileID: 21300000, guid: d67d476b6138ab44ea63ff2a25c6d825, type: 3}
+  - type: 21
+    displayName: Master Key
+    icon: {fileID: 21300000, guid: 99b0ca6d8f6f4a31b056ac1e2535c02d, type: 3}
+  - type: 22
+    displayName: Warehouse Key
+    icon: {fileID: 21300000, guid: fdbb17401ee04ad7aaa9b6d817f7e4e3, type: 3}
+  - type: 23
+    displayName: Kitchen Key
+    icon: {fileID: 21300000, guid: e0dd00c97ef5451a950736699bd28482, type: 3}
+  - type: 24
+    displayName: Access Card
+    icon: {fileID: 21300000, guid: 4424584333aa6724097b2f086ba924c3, type: 3}
+  - type: 25
+    displayName: Delivery Pass
+    icon: {fileID: 21300000, guid: 09eb1286280a8734fb591ba568b2e4c6, type: 3}
+  - type: 26
+    displayName: Stone
+    icon: {fileID: 21300000, guid: f4b6641c03a73be40b112c139031e15d, type: 3}
+  - type: 27
+    displayName: Twig
+    icon: {fileID: 21300000, guid: ffffd9febcbd10f49b63f8cf9f7162aa, type: 3}
+  - type: 28
+    displayName: Ring
+    icon: {fileID: 21300000, guid: 036deefde03876a4697eebdb87d6a65a, type: 3}
