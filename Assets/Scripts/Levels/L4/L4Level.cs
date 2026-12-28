@@ -224,7 +224,7 @@ public sealed class L4Level : MonoBehaviour
                 PanelOpen?"Dodge a charge in front of the open power box.":
                 Bag.HasItem(Item.Crowbar)?"Pry open the power box in the boiler room.":
                 Bag.HasItem(Item.Screwdriver)?"Search the tool cabinet in the boiler room.":
-                Bag.HasItem(Item.GuardUniform)?"Find a screwdriver in the laundry drawer.":
+                Bag.HasItem(Item.GuardUniform)?"Find a screwdriver in the common room tool drawer.":
                 Bag.HasLockpick?"Open the laundry uniform locker.":
                 "Find a hanger and craft a lockpick in the common room.";
             if(next!=objective) { objective=next; bridge.SetObjective(next); }
@@ -338,7 +338,7 @@ public sealed class L4Level : MonoBehaviour
         SearchContainerUI.Instance.Open(Player,Bag,p.contents);
         if(!SearchContainerUI.IsOpen) return;
         if(p.kind==Kind.Tools) pendingLetter=1;
-        if(p.kind==Kind.Container && p.contents.GetSlot(0)==Item.Hanger) pendingLetter=0;
+        if(p.kind==Kind.Container && p.letter==0) pendingLetter=0;
         if(p.kind==Kind.Uniform) pendingUniform=true;
     }
     bool Need(Item item)

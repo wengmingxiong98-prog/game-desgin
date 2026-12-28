@@ -8,7 +8,7 @@ internal sealed class L4Journal
 {
     static readonly string[] Titles={"Old wardrobe","Tool cabinet","Uniform pocket"};
     static readonly string[] Letters={
-        "I tried to run straight for the gate on my first night here. You can guess how that ended. The director is fast, but once he charges he can't turn.\n\nThere's a metal panel in the boiler room. Look for a screwdriver in the laundry drawer, then get a crowbar to pry the cover off. Leave yourself room to dodge.",
+        "On my first night here, I also tried running straight for the main gate. You can probably guess how that ended. Later I worked it out: the director runs faster than anyone, but once he lowers his head and charges, he can't turn.\n\nThere's a metal box in the boiler room. Its cover only comes off with a crowbar. Go through the tool drawer in the common area. And don't forget to leave yourself room to dodge aside.",
         "Once the lights went out, he had only a flashlight. I put on the spare guard uniform from the laundry locker. He walked right past me in the north corridor.\n\nI threw a pebble ahead of him. He stopped to look. That's when I saw the key to the isolation cell hanging from his belt.",
         "I spent three days counting cracks in the cell wall. Its lock is on the outside. After I stole his key, I tossed a stone to the back of the cell. I waited until both his feet crossed the threshold, then locked him in.\n\nHis access card slid under the door. I picked it up, but there was still another guard at the gate. Don't rush."
     };

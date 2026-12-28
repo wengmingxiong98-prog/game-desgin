@@ -205,11 +205,11 @@ public static class L4Assembly
             p.reach=1.55f;
             level.bushes[i]=p;
         }
-        Loot(Prop("Common Area","Wardrobe","Coat closet",-4.9f,-28),Kind.Container,"Coat closet",Item.Hanger,Item.Hanger);
+        Loot(Prop("Common Area","Wardrobe","Coat closet",-4.9f,-28),Kind.Container,"Coat closet",Item.Hanger,Item.Hanger).letter=0;
         var desk=Prop("Common Area","CraftingDesk","Workbench",4.9f,-28.6f);
         Point(desk,Kind.Desk,"Craft");
         Loot(Prop("Laundry Room","Wardrobe","Uniform locker",16,-21),Kind.Uniform,"Uniform locker",Item.GuardUniform);
-        Loot(Prop("Laundry Room","Toolbox","Maintenance drawer",9.5f,-23),Kind.Container,"Drawer",Item.Screwdriver);
+        Loot(Prop("Common Area","Toolbox","Tool drawer",-2.4f,-29.6f),Kind.Container,"Tool drawer",Item.Screwdriver);
         Loot(Prop("Boiler Room","Toolbox","Tool cabinet",-4,-41.8f),Kind.Tools,"Tool cabinet",Item.Crowbar);
         Loot(Prop("Canteen","Toolbox","Snack box",26,-32),Kind.Container,"Snack box",Item.Snack,Item.Snack,Item.Snack);
         Loot(Prop("Storage Room","Toolbox","Delivery kit",41,-30.5f),Kind.Container,"Delivery kit",Item.CourierUniform,Item.DeliveryPass);

@@ -17,6 +17,8 @@ public sealed class L4Point : MonoBehaviour
     public L4Door door;
     public SearchItemType pickup;
     public int clue;
+    [Tooltip("Letter revealed when this container is opened. -1 = none.")]
+    public int letter = -1;
     public bool used;
 
     public Vector2 Anchor => transform.TransformPoint(offset);

@@ -786,6 +786,7 @@ MonoBehaviour:
   door: {fileID: 0}
   pickup: 0
   clue: 0
+  letter: -1
   used: 0
 --- !u!1 &103408336
 GameObject:
@@ -2486,6 +2487,7 @@ MonoBehaviour:
   door: {fileID: 0}
   pickup: 0
   clue: 0
+  letter: -1
   used: 0
 --- !u!114 &191096298
 MonoBehaviour:
@@ -8177,6 +8179,7 @@ MonoBehaviour:
   door: {fileID: 0}
   pickup: 0
   clue: 0
+  letter: -1
   used: 0
 --- !u!1 &255565248
 GameObject:
@@ -8830,6 +8833,7 @@ MonoBehaviour:
   door: {fileID: 272707483}
   pickup: 0
   clue: 0
+  letter: -1
   used: 0
 --- !u!1 &286335633
 GameObject:
@@ -10009,6 +10013,7 @@ MonoBehaviour:
   door: {fileID: 0}
   pickup: 0
   clue: 0
+  letter: -1
   used: 0
 --- !u!1 &378325254
 GameObject:
@@ -10779,6 +10784,7 @@ MonoBehaviour:
   door: {fileID: 0}
   pickup: 0
   clue: 0
+  letter: -1
   used: 0
 --- !u!1001 &428639109
 PrefabInstance:
@@ -12591,6 +12597,7 @@ MonoBehaviour:
   door: {fileID: 0}
   pickup: 0
   clue: 0
+  letter: -1
   used: 0
 --- !u!114 &533573043
 MonoBehaviour:
@@ -13237,6 +13244,7 @@ MonoBehaviour:
   door: {fileID: 0}
   pickup: 0
   clue: 0
+  letter: -1
   used: 0
 --- !u!1 &549053830
 GameObject:
@@ -13982,6 +13990,7 @@ MonoBehaviour:
   door: {fileID: 654590650}
   pickup: 0
   clue: 0
+  letter: -1
   used: 0
 --- !u!1 &656793128
 GameObject:
@@ -14515,6 +14524,7 @@ Transform:
   m_Children:
   - {fileID: 1579311272}
   - {fileID: 727563065}
+  - {fileID: 2071070332}
   m_Father: {fileID: 57713633}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &700596505
@@ -14868,6 +14878,7 @@ MonoBehaviour:
   door: {fileID: 0}
   pickup: 0
   clue: 0
+  letter: -1
   used: 0
 --- !u!1001 &712755796
 PrefabInstance:
@@ -14991,6 +15002,7 @@ MonoBehaviour:
   door: {fileID: 0}
   pickup: 0
   clue: 0
+  letter: -1
   used: 0
 --- !u!114 &712755801
 MonoBehaviour:
@@ -15136,6 +15148,7 @@ MonoBehaviour:
   door: {fileID: 0}
   pickup: 0
   clue: 0
+  letter: -1
   used: 0
 --- !u!114 &724836288
 MonoBehaviour:
@@ -15255,6 +15268,7 @@ MonoBehaviour:
   door: {fileID: 0}
   pickup: 0
   clue: 0
+  letter: -1
   used: 0
 --- !u!114 &727563068
 MonoBehaviour:
@@ -38763,6 +38777,7 @@ MonoBehaviour:
   door: {fileID: 0}
   pickup: 0
   clue: 0
+  letter: -1
   used: 0
 --- !u!114 &889775307
 MonoBehaviour:
@@ -39193,6 +39208,7 @@ MonoBehaviour:
   door: {fileID: 0}
   pickup: 0
   clue: 0
+  letter: -1
   used: 0
 --- !u!114 &918420859
 MonoBehaviour:
@@ -39306,6 +39322,7 @@ MonoBehaviour:
   door: {fileID: 0}
   pickup: 0
   clue: 1
+  letter: -1
   used: 0
 --- !u!1 &941734544
 GameObject:
@@ -39994,6 +40011,7 @@ MonoBehaviour:
   door: {fileID: 0}
   pickup: 0
   clue: 0
+  letter: -1
   used: 0
 --- !u!1 &1001069164
 GameObject:
@@ -41189,6 +41207,7 @@ MonoBehaviour:
   door: {fileID: 0}
   pickup: 0
   clue: 0
+  letter: -1
   used: 0
 --- !u!1 &1092558479
 GameObject:
@@ -41221,7 +41240,6 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1285183252}
-  - {fileID: 2071070332}
   m_Father: {fileID: 1744249292}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1092558481
@@ -41499,6 +41517,7 @@ MonoBehaviour:
   door: {fileID: 0}
   pickup: 0
   clue: 0
+  letter: -1
   used: 0
 --- !u!114 &1102621338
 MonoBehaviour:
@@ -42708,6 +42727,7 @@ MonoBehaviour:
   door: {fileID: 0}
   pickup: 0
   clue: 0
+  letter: -1
   used: 0
 --- !u!1 &1201639239
 GameObject:
@@ -44532,6 +44552,7 @@ MonoBehaviour:
   door: {fileID: 0}
   pickup: 0
   clue: 0
+  letter: -1
   used: 0
 --- !u!1 &1277920257
 GameObject:
@@ -44908,6 +44929,7 @@ MonoBehaviour:
   door: {fileID: 0}
   pickup: 0
   clue: 0
+  letter: -1
   used: 0
 --- !u!114 &1285183256
 MonoBehaviour:
@@ -45180,6 +45202,7 @@ MonoBehaviour:
   door: {fileID: 0}
   pickup: 0
   clue: 3
+  letter: -1
   used: 0
 --- !u!1 &1340885621
 GameObject:
@@ -45498,6 +45521,7 @@ MonoBehaviour:
   door: {fileID: 0}
   pickup: 0
   clue: 2
+  letter: -1
   used: 0
 --- !u!1 &1373440396
 GameObject:
@@ -46072,6 +46096,7 @@ MonoBehaviour:
   door: {fileID: 0}
   pickup: 0
   clue: 0
+  letter: -1
   used: 0
 --- !u!1001 &1382450782
 PrefabInstance:
@@ -46190,6 +46215,7 @@ MonoBehaviour:
   door: {fileID: 0}
   pickup: 0
   clue: 0
+  letter: -1
   used: 0
 --- !u!1001 &1382873019
 PrefabInstance:
@@ -46313,6 +46339,7 @@ MonoBehaviour:
   door: {fileID: 0}
   pickup: 0
   clue: 0
+  letter: -1
   used: 0
 --- !u!114 &1382873024
 MonoBehaviour:
@@ -47120,6 +47147,7 @@ MonoBehaviour:
   door: {fileID: 1447773131}
   pickup: 0
   clue: 0
+  letter: -1
   used: 0
 --- !u!1 &1452304088
 GameObject:
@@ -47588,6 +47616,7 @@ MonoBehaviour:
   door: {fileID: 0}
   pickup: 0
   clue: 0
+  letter: -1
   used: 0
 --- !u!1 &1507290945
 GameObject:
@@ -48352,6 +48381,7 @@ MonoBehaviour:
   door: {fileID: 0}
   pickup: 0
   clue: 0
+  letter: -1
   used: 0
 --- !u!1 &1560610548
 GameObject:
@@ -48624,6 +48654,7 @@ MonoBehaviour:
   door: {fileID: 0}
   pickup: 0
   clue: 0
+  letter: 0
   used: 0
 --- !u!114 &1579311276
 MonoBehaviour:
@@ -48919,6 +48950,7 @@ MonoBehaviour:
   door: {fileID: 0}
   pickup: 0
   clue: 0
+  letter: -1
   used: 0
 --- !u!1 &1601187724
 GameObject:
@@ -49088,6 +49120,7 @@ MonoBehaviour:
   door: {fileID: 0}
   pickup: 0
   clue: 0
+  letter: -1
   used: 0
 --- !u!1001 &1643401770
 PrefabInstance:
@@ -49298,6 +49331,7 @@ MonoBehaviour:
   door: {fileID: 0}
   pickup: 0
   clue: 0
+  letter: -1
   used: 0
 --- !u!1001 &1677230527
 PrefabInstance:
@@ -50791,6 +50825,7 @@ MonoBehaviour:
   door: {fileID: 0}
   pickup: 0
   clue: 0
+  letter: -1
   used: 0
 --- !u!1 &1861631728
 GameObject:
@@ -53128,7 +53163,7 @@ PrefabInstance:
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 1092558480}
+    m_TransformParent: {fileID: 700596504}
     m_Modifications:
     - target: {fileID: 3574311993413546236, guid: b890c4064fd74dcc82eb29ae56f017e2, type: 3}
       propertyPath: m_Enabled
@@ -53136,7 +53171,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3931756926007599083, guid: b890c4064fd74dcc82eb29ae56f017e2, type: 3}
       propertyPath: m_Name
-      value: Maintenance drawer
+      value: Tool drawer
       objectReference: {fileID: 0}
     - target: {fileID: 5667021756105073657, guid: b890c4064fd74dcc82eb29ae56f017e2, type: 3}
       propertyPath: m_Enabled
@@ -53144,11 +53179,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 9200553825396800223, guid: b890c4064fd74dcc82eb29ae56f017e2, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 9.5
+      value: -2.4
       objectReference: {fileID: 0}
     - target: {fileID: 9200553825396800223, guid: b890c4064fd74dcc82eb29ae56f017e2, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -23
+      value: -29.6
       objectReference: {fileID: 0}
     - target: {fileID: 9200553825396800223, guid: b890c4064fd74dcc82eb29ae56f017e2, type: 3}
       propertyPath: m_LocalPosition.z
@@ -53160,15 +53195,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 9200553825396800223, guid: b890c4064fd74dcc82eb29ae56f017e2, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 9200553825396800223, guid: b890c4064fd74dcc82eb29ae56f017e2, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 9200553825396800223, guid: b890c4064fd74dcc82eb29ae56f017e2, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 9200553825396800223, guid: b890c4064fd74dcc82eb29ae56f017e2, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -53218,7 +53253,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ac4aa1f375de914418e03a2a21de60c8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SearchContainer
-  containerName: Drawer
+  containerName: Tool drawer
   slots: 03000000000000000000000000000000
   initializeWithHangers: 0
   interactPoint: {fileID: 0}
@@ -53237,13 +53272,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::L4Point
   kind: 0
-  label: Drawer
+  label: Tool drawer
   offset: {x: 0, y: -0.43}
   reach: 2.2
   contents: {fileID: 2071070334}
   door: {fileID: 0}
   pickup: 0
   clue: 0
+  letter: -1
   used: 0
 --- !u!114 &2071070336
 MonoBehaviour:
