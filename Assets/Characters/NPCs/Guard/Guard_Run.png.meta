@@ -1,0 +1,489 @@
+fileFormatVersion: 2
+guid: 4713a73e97ede234da8bf22a5aa488d3
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -3713288350726203077
+    second: Guard_Run_0
+  - first:
+      213: -3075432489368584189
+    second: Guard_Run_1
+  - first:
+      213: -1328081290438882975
+    second: Guard_Run_2
+  - first:
+      213: -6531380406692682327
+    second: Guard_Run_3
+  - first:
+      213: 2984993684069362138
+    second: Guard_Run_4
+  - first:
+      213: -5715713622528954679
+    second: Guard_Run_5
+  - first:
+      213: -8858666120207749291
+    second: Guard_Run_6
+  - first:
+      213: -1700937128596190616
+    second: Guard_Run_7
+  - first:
+      213: 5838118613666208273
+    second: Guard_Run_8
+  - first:
+      213: 377014159073899660
+    second: Guard_Run_9
+  - first:
+      213: 8002560242032131887
+    second: Guard_Run_10
+  - first:
+      213: 3151152120418974341
+    second: Guard_Run_11
+  - first:
+      213: -3887458618981641683
+    second: Guard_Run_12
+  - first:
+      213: -4647687434470992871
+    second: Guard_Run_13
+  - first:
+      213: -4390128738060795795
+    second: Guard_Run_14
+  - first:
+      213: -5365603771360977255
+    second: Guard_Run_15
+  - first:
+      213: 5963795243417232817
+    second: Guard_Run_16
+  - first:
+      213: 2648866500143953624
+    second: Guard_Run_17
+  - first:
+      213: -5752233897805013686
+    second: Guard_Run_18
+  - first:
+      213: 7169101055960667117
+    second: Guard_Run_19
+  - first:
+      213: 2156419818544086387
+    second: Guard_Run_20
+  - first:
+      213: 2928935493447967891
+    second: Guard_Run_21
+  - first:
+      213: -8223988999571581830
+    second: Guard_Run_22
+  - first:
+      213: 7895077436398505171
+    second: Guard_Run_23
+  - first:
+      213: -7970347455878582749
+    second: Guard_Run_24
+  - first:
+      213: -1959819563415291708
+    second: Guard_Run_25
+  - first:
+      213: 611960679195871858
+    second: Guard_Run_26
+  - first:
+      213: -6194885455024324375
+    second: Guard_Run_27
+  - first:
+      213: -3902497077543808466
+    second: Guard_Run_28
+  - first:
+      213: 1142718017032279990
+    second: Guard_Run_29
+  - first:
+      213: 2548796242297519302
+    second: Guard_Run_30
+  - first:
+      213: 2758070865782372832
+    second: Guard_Run_31
+  - first:
+      213: -5376287867352479784
+    second: Guard_Run_32
+  - first:
+      213: -1171510250704974060
+    second: Guard_Run_33
+  - first:
+      213: -4314245769779621846
+    second: Guard_Run_34
+  - first:
+      213: 4536185138139702999
+    second: Guard_Run_35
+  - first:
+      213: -7697209252695631610
+    second: Guard_Run_36
+  - first:
+      213: 3126927383124032954
+    second: Guard_Run_37
+  - first:
+      213: -2129501935884195664
+    second: Guard_Run_38
+  - first:
+      213: 8172768098603046875
+    second: Guard_Run_39
+  - first:
+      213: 493319500424055237
+    second: Guard_Run_40
+  - first:
+      213: 3591064553973179171
+    second: Guard_Run_41
+  - first:
+      213: -7155549314108295617
+    second: Guard_Run_42
+  - first:
+      213: -5150568932538863366
+    second: Guard_Run_43
+  - first:
+      213: 7917158836503602799
+    second: Guard_Run_44
+  - first:
+      213: 7683893654027959474
+    second: Guard_Run_45
+  - first:
+      213: -7553075429408700697
+    second: Guard_Run_46
+  - first:
+      213: -5414008661882167815
+    second: Guard_Run_47
+  - first:
+      213: -7625793427138616991
+    second: Guard_Run_48
+  - first:
+      213: -4873652998961105909
+    second: Guard_Run_49
+  - first:
+      213: 6273769492371706924
+    second: Guard_Run_50
+  - first:
+      213: 8525383382988197306
+    second: Guard_Run_51
+  - first:
+      213: 5587401164397995449
+    second: Guard_Run_52
+  - first:
+      213: -6516776911503692918
+    second: Guard_Run_53
+  - first:
+      213: 349307238360092263
+    second: Guard_Run_54
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 161
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 2
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Guard_Run_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 836
+        width: 418
+        height: 418
+      alignment: 9
+      pivot: {x: 0.52870816, y: 0.04784689}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b395e5a3befb77cc0800000000000000
+      internalID: -3713288350726203077
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guard_Run_1
+      rect:
+        serializedVersion: 2
+        x: 418
+        y: 836
+        width: 418
+        height: 418
+      alignment: 9
+      pivot: {x: 0.51913875, y: 0.050239235}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3008d7cf17ed155d0800000000000000
+      internalID: -3075432489368584189
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guard_Run_2
+      rect:
+        serializedVersion: 2
+        x: 836
+        y: 836
+        width: 418
+        height: 418
+      alignment: 9
+      pivot: {x: 0.5, y: 0.04784689}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1694c825a15b19de0800000000000000
+      internalID: -1328081290438882975
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guard_Run_3
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 418
+        width: 418
+        height: 418
+      alignment: 9
+      pivot: {x: 0.53110045, y: 0.031100478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9a5e226ff10eb55a0800000000000000
+      internalID: -6531380406692682327
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guard_Run_4
+      rect:
+        serializedVersion: 2
+        x: 418
+        y: 418
+        width: 418
+        height: 418
+      alignment: 9
+      pivot: {x: 0.5119617, y: 0.033492822}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ad92db3c0f3dc6920800000000000000
+      internalID: 2984993684069362138
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guard_Run_5
+      rect:
+        serializedVersion: 2
+        x: 836
+        y: 418
+        width: 418
+        height: 418
+      alignment: 9
+      pivot: {x: 0.5, y: 0.040669855}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9ceec435eb4bda0b0800000000000000
+      internalID: -5715713622528954679
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guard_Run_6
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 418
+        height: 418
+      alignment: 9
+      pivot: {x: 0.53110045, y: 0.043062203}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 55faa315912bf0580800000000000000
+      internalID: -8858666120207749291
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guard_Run_7
+      rect:
+        serializedVersion: 2
+        x: 418
+        y: 0
+        width: 418
+        height: 418
+      alignment: 9
+      pivot: {x: 0.5119617, y: 0.031100478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 86a40c881be0568e0800000000000000
+      internalID: -1700937128596190616
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Guard_Run_8
+      rect:
+        serializedVersion: 2
+        x: 836
+        y: 0
+        width: 418
+        height: 418
+      alignment: 9
+      pivot: {x: 0.5, y: 0.043062203}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 11a9b2c82f9250150800000000000000
+      internalID: 5838118613666208273
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 7da85c162b3f8c941a5baf956c5b4f92
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Guard_Run_0: -3713288350726203077
+      Guard_Run_1: -3075432489368584189
+      Guard_Run_2: -1328081290438882975
+      Guard_Run_3: -6531380406692682327
+      Guard_Run_4: 2984993684069362138
+      Guard_Run_5: -5715713622528954679
+      Guard_Run_6: -8858666120207749291
+      Guard_Run_7: -1700937128596190616
+      Guard_Run_8: 5838118613666208273
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
