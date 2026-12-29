@@ -105,8 +105,9 @@ GameObject:
   - component: {fileID: 2741883531702880747}
   - component: {fileID: 5667021756105073657}
   - component: {fileID: 2938625812317751804}
+  - component: {fileID: 6245702390808942044}
   m_Layer: 0
-  m_Name: Interactable_KitchenToolbox
+  m_Name: L4_Toolbox
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -183,7 +184,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3931756926007599083}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 6e2f9632f686f5547b8be27bb91b6c4e, type: 3}
   m_Name: 
@@ -267,6 +268,32 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 1.4, y: 1.2}
   m_EdgeRadius: 0
+--- !u!114 &6245702390808942044
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3931756926007599083}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 483d513a5daa9ca4eac7c702d6606612, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::L4PropController
+  state: 2
+  variants:
+  - state: 2
+    visible: []
+    sprite: {fileID: 21300000, guid: 44093844e2c5f27499c2d396f9764c3a, type: 3}
+  - state: 0
+    visible: []
+    sprite: {fileID: 21300000, guid: 4de4c0a38c5acdd42bed7f8606a47d5c, type: 3}
+  - state: 1
+    visible: []
+    sprite: {fileID: 21300000, guid: 6fc7a98f793c7114880784c0520d8c5c, type: 3}
+  doorBlocker: {fileID: 0}
+  spriteTarget: {fileID: 1776377473069287344}
+  wardrobe: {fileID: 0}
 --- !u!1 &6650638436883800472
 GameObject:
   m_ObjectHideFlags: 0
