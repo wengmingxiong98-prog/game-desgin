@@ -200,8 +200,10 @@ GameObject:
   - component: {fileID: 2747261031551925388}
   - component: {fileID: 7009484244719212938}
   - component: {fileID: 1196088901412703666}
+  - component: {fileID: 3207315005301809891}
+  - component: {fileID: 3723472881508015206}
   m_Layer: 0
-  m_Name: HidingSpot_Wardrobe
+  m_Name: L4_Wardrobe
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -382,7 +384,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6539847216629045470}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8fea66082ec0035438d0fefa2405c90d, type: 3}
   m_Name: 
@@ -422,3 +424,41 @@ MonoBehaviour:
   promptFontSize: 15
   promptLabelOffset: {x: 0, y: -64}
   hideWhenUIBlocked: 1
+--- !u!114 &3207315005301809891
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6539847216629045470}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 483d513a5daa9ca4eac7c702d6606612, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::L4PropController
+  state: 0
+  variants:
+  - state: 0
+    visible: []
+    sprite: {fileID: 21300000, guid: c37e60fc7542ead4e869b7cda4c3566f, type: 3}
+  - state: 1
+    visible: []
+    sprite: {fileID: 21300000, guid: b6ffdaeebe51adb4188579fbefda6ee3, type: 3}
+  doorBlocker: {fileID: 0}
+  spriteTarget: {fileID: 1863919527305153907}
+  wardrobe: {fileID: 1852082127543664545}
+--- !u!114 &3723472881508015206
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6539847216629045470}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 19303a9496a46604095ff2c220f917af, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::L4CabinetInteraction
+  range: 1.5
+  requiredTool: 0
+  interactionPoint: {fileID: 3138439343741029936}
