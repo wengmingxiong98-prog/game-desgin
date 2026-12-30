@@ -57,4 +57,34 @@ public static class L4LetterFix
         SceneView.lastActiveSceneView?.FrameSelected();
         Debug.Log("[L4] Letter 1 now only from Coat closet; screwdriver drawer moved to Common Area at " + DrawerLocal);
     }
+
+    // Letter 1 becomes a pick-up item stored in the coat closet next to the two hangers.
+    [MenuItem("L4 Tools/Put Letter 1 In Coat Closet", false, 41)]
+    static void PutLetter()
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Stop Play mode first.");
+        var scene = SceneManager.GetActiveScene();
+        if (scene.path != Main)
+        {
+            if (scene.isDirty) throw new InvalidOperationException("Save the open scene first.");
+            scene = EditorSceneManager.OpenScene(Main);
+        }
+        var closet = UnityEngine.Object.FindObjectsByType<L4Point>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+            .Single(p => p.name == "Coat closet");
+        var so = new SerializedObject(closet.contents);
+        var slots = so.FindProperty("slots");
+        int at = -1;
+        for (int i = 0; i < slots.arraySize; i++)
+            if (slots.GetArrayElementAtIndex(i).intValue == (int)SearchItemType.Letter1) at = i;
+        if (at < 0)
+            for (int i = 0; i < slots.arraySize && at < 0; i++)
+                if (slots.GetArrayElementAtIndex(i).intValue == 0) at = i;
+        if (at < 0) throw new InvalidOperationException("Coat closet has no empty slot.");
+        slots.GetArrayElementAtIndex(at).intValue = (int)SearchItemType.Letter1;
+        so.ApplyModifiedProperties();
+        PrefabUtility.RecordPrefabInstancePropertyModifications(closet.contents);
+        EditorSceneManager.MarkSceneDirty(scene);
+        EditorSceneManager.SaveScene(scene);
+        Debug.Log("[L4] Old Letter placed in Coat closet slot " + (at + 1));
+    }
 }

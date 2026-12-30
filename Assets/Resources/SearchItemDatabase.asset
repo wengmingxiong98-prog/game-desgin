@@ -91,3 +91,6 @@ MonoBehaviour:
   - type: 28
     displayName: Ring
     icon: {fileID: 21300000, guid: 036deefde03876a4697eebdb87d6a65a, type: 3}
+  - type: 29
+    displayName: Old Letter
+    icon: {fileID: -2103934158021867133, guid: 67b42168d64da4862afa18f9c8c797d7, type: 3}

@@ -25,6 +25,9 @@ public sealed class L4Point : MonoBehaviour
 
     public void State(string name, params string[] alternatives)
     {
+        // Prefabs from the prop artist carry their own state switcher; use it when it knows this state.
+        var props = GetComponent<L4PropController>();
+        if (props && System.Enum.TryParse(name, out L4PropState look) && props.TrySetState(look)) return;
         foreach (var child in alternatives)
         {
             var target = transform.Find(child);

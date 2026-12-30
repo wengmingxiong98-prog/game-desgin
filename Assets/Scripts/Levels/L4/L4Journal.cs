@@ -24,7 +24,18 @@ internal sealed class L4Journal
         if(found[index]) return;
         found[index]=true;
         count++;
-        LevelHUDBridge.Instance.Notify("Letter found: "+Titles[index]+". Press J to read.",3);
+        LevelHUDBridge.Instance.Notify(index==0?"Old letter picked up. Double-click it in your bag to read.":"Letter found: "+Titles[index]+". Press J to read.",3);
+    }
+
+    public bool Found(int index) => found[index];
+    // Opens the reading panel on one letter, as J does, and pauses the clock and patrols.
+    public void Read(int index)
+    {
+        if(page>=0 || result || !found[index]) return;
+        previousScale=Time.timeScale;
+        Time.timeScale=0;
+        SearchUIState.InteractionBlocked=true;
+        page=index;
     }
 
     public bool Handle(Keyboard keyboard,bool canOpen)

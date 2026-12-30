@@ -36,8 +36,7 @@ public sealed class L4PropControllerEditor : Editor
                     "Cannot switch while occupied or animating.";
         }
         if (notice != null) EditorGUILayout.HelpBox(notice, MessageType.Info);
-        EditorGUILayout.LabelField("Input", prop.TryGetComponent<L4CabinetInteraction>(out var cabinet) && cabinet.enabled
-            ? "E / Inspector / Script" : "Inspector / Script");
+        EditorGUILayout.LabelField("Input", "Inspector / Script (E is handled by L4Level)");
     }
 
     public override bool RequiresConstantRepaint() => EditorApplication.isPlaying;

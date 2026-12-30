@@ -205,11 +205,11 @@ public static class L4Assembly
             p.reach=1.55f;
             level.bushes[i]=p;
         }
-        Loot(Prop("Common Area","Wardrobe","Coat closet",-4.9f,-28),Kind.Container,"Coat closet",Item.Hanger,Item.Hanger).letter=0;
+        Loot(Prop("Common Area","Wardrobe","Coat closet",6,-25.4f),Kind.Container,"Coat closet",Item.Hanger,Item.Hanger).letter=0;  // in scene: lives on the map group's top-right wardrobe
         var desk=Prop("Common Area","CraftingDesk","Workbench",4.9f,-28.6f);
         Point(desk,Kind.Desk,"Craft");
-        Loot(Prop("Laundry Room","Wardrobe","Uniform locker",16,-21),Kind.Uniform,"Uniform locker",Item.GuardUniform);
-        Loot(Prop("Common Area","Toolbox","Tool drawer",-2.4f,-29.6f),Kind.Container,"Tool drawer",Item.Screwdriver);
+        Loot(Prop("Laundry Room","UniformLocker","Uniform locker",17.3f,-19f),Kind.Uniform,"Uniform locker",Item.GuardUniform);
+        Loot(Prop("Common Area","Toolbox","Maintenance drawer",1.91f,-25.48f),Kind.Container,"Tool drawer",Item.Screwdriver);  // visual: map group's L4_ToolDrawer
         Loot(Prop("Boiler Room","Toolbox","Tool cabinet",-4,-41.8f),Kind.Tools,"Tool cabinet",Item.Crowbar);
         Loot(Prop("Canteen","Toolbox","Snack box",26,-32),Kind.Container,"Snack box",Item.Snack,Item.Snack,Item.Snack);
         Loot(Prop("Storage Room","Toolbox","Delivery kit",41,-30.5f),Kind.Container,"Delivery kit",Item.CourierUniform,Item.DeliveryPass);

@@ -201,7 +201,6 @@ GameObject:
   - component: {fileID: 7009484244719212938}
   - component: {fileID: 1196088901412703666}
   - component: {fileID: 3207315005301809891}
-  - component: {fileID: 3723472881508015206}
   m_Layer: 0
   m_Name: L4_Wardrobe
   m_TagString: Untagged
@@ -447,18 +446,3 @@ MonoBehaviour:
   doorBlocker: {fileID: 0}
   spriteTarget: {fileID: 1863919527305153907}
   wardrobe: {fileID: 1852082127543664545}
---- !u!114 &3723472881508015206
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6539847216629045470}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 19303a9496a46604095ff2c220f917af, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::L4CabinetInteraction
-  range: 1.5
-  requiredTool: 0
-  interactionPoint: {fileID: 3138439343741029936}

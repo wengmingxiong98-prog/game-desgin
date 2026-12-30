@@ -53,8 +53,10 @@ public sealed class L4Level : MonoBehaviour
     Vector2 throwTarget;
     int hints;
     readonly L4Journal journal=new();
-    int pendingLetter=-1;
+    int pendingLetter=-1, lastSlot=-1;
+    float lastSlotTime;
     bool pendingUniform;
+    L4Point uniformLocker;
     void OnGUI() => journal.Draw();
     string prompt;
     internal static bool AtStop(float seconds) => seconds>=90 && seconds%90<25;
@@ -190,6 +192,8 @@ public sealed class L4Level : MonoBehaviour
             SetPrompt(null);
             return;
         }
+        // Letter 1 is a real item in the coat closet: picking it up is what finds it.
+        if(!journal.Found(0) && Bag.HasItem(Item.Letter1)) journal.Discover(0);
         if(!SearchContainerUI.IsOpen && pendingLetter>=0)
         {
             journal.Discover(pendingLetter);
@@ -199,6 +203,7 @@ public sealed class L4Level : MonoBehaviour
         {
             journal.Discover(2);
             pendingUniform=false;
+            if(uniformLocker) uniformLocker.State("Empty");
         }
         if(Frozen || k==null || Time.timeScale<=0 || k.tabKey.wasPressedThisFrame || k.bKey.wasPressedThisFrame)
         {
@@ -338,8 +343,7 @@ public sealed class L4Level : MonoBehaviour
         SearchContainerUI.Instance.Open(Player,Bag,p.contents);
         if(!SearchContainerUI.IsOpen) return;
         if(p.kind==Kind.Tools) pendingLetter=1;
-        if(p.kind==Kind.Container && p.letter==0) pendingLetter=0;
-        if(p.kind==Kind.Uniform) pendingUniform=true;
+        if(p.kind==Kind.Uniform) { pendingUniform=true; uniformLocker=p; p.State("OpenWithUniform"); }
     }
     bool Need(Item item)
     {
@@ -481,6 +485,9 @@ public sealed class L4Level : MonoBehaviour
         var item=Bag.GetSlot(slot);
         aimed=Item.None;
         if(item==Item.None) return;
+        bool twice=slot==lastSlot && Time.unscaledTime-lastSlotTime<.4f;
+        lastSlot=slot; lastSlotTime=Time.unscaledTime;
+        if(item==Item.Letter1) { if(twice) { lastSlot=-1; journal.Read(0); } return; }
         if(item==Item.GuardUniform || item==Item.CourierUniform)
             Dress(item==worn?Item.None:item);
         else if(item==Item.Stone || item==Item.Twig) aimed=item;

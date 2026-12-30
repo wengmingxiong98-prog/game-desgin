@@ -32,7 +32,8 @@ public enum SearchItemType
     DeliveryPass = 25,
     Stone = 26,
     Twig = 27,
-    Ring = 28
+    Ring = 28,
+    Letter1 = 29
 }
 
 public static class SearchItemNames
@@ -69,6 +70,7 @@ public static class SearchItemNames
             case SearchItemType.Stone: return "Stone";
             case SearchItemType.Twig: return "Twig";
             case SearchItemType.Ring: return "Ring";
+            case SearchItemType.Letter1: return "Old Letter";
             default: return "Empty";
         }
     }
