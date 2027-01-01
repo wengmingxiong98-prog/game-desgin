@@ -37,20 +37,30 @@ namespace HouseArrest.MenuUI.Editor
    var title=Art("Title Plaque",header,"CharacterSelection/01_Empty_Title_Plaque.png",425,20,805,101);title.uvRect=new Rect(80f/2172,174f/724,2014f/2172,360f/724);
    var flag=Art("Flag Icon",header,"LevelSelection/gold_flag.png",519,38,64,58);flag.uvRect=new Rect(305f/1254,391f/1254,616f/1254,558f/1254);Label("Title",header,"SELECT LEVEL",602,27,550,85,25,Brown);
    Art("House Arrest Logo",header,"Branding/game_logo.png",1375,8,257,134);
-   var main=Rect("Levels",design,0,0,1674,730);Art("Main Panel",main,"LevelSelection/32_blank_main_panel.png",170,130,1330,590);
-   string[] names={"Bedroom Breakout","House Lockdown","One Step Ahead"},files={"bedroom_breakout","house_lockdown","one_step_ahead"};
-   var cards=new LevelSelectionController.LevelCard[3];
-   for(int i=0;i<3;i++)
+   var main=Rect("Levels",design,0,0,1674,730);Art("Main Panel",main,"LevelSelection/32_blank_main_panel.png",146,130,1382,590);
+   string[] names={"Bedroom Breakout","House Lockdown","One Step Ahead","The Facility Breakout"},files={"bedroom_breakout","house_lockdown","one_step_ahead","facility_breakout"};
+   var cards=new LevelSelectionController.LevelCard[names.Length];
+   for(int i=0;i<cards.Length;i++)
    {
-    var frame=Art("Level "+(i+1)+" Card",main,"LevelSelection/"+(i==0?"30_blank_level_card_selected.png":"31_blank_level_card_locked.png"),190+i*423,150,420,540);var select=Button(frame);
+    var frame=Art("Level "+(i+1)+" Card",main,"LevelSelection/"+(i==0?"30_blank_level_card_selected.png":"31_blank_level_card_locked.png"),168+i*338,150,336,540);var select=Button(frame);
     Art("Level Name Plaque",frame.transform,"CharacterSelection/09_Nameplate.png",43,24,334,102);
     Label("Level Number",frame.transform,"LEVEL 0"+(i+1),50,30,320,46,22,Cream);Label("Level Subtitle",frame.transform,names[i],35,79,350,35,13,Cream);
     string unlocked="LevelSelection/09_"+(i+1)+"_"+files[i]+"_unlocked.png",locked="LevelSelection/10_"+(i+1)+"_"+files[i]+"_locked.png";
+    bool facility=i==3;
+    if(facility)unlocked=locked="LevelSelection/facility_breakout_reference.png";
     var preview=Art("Room Preview",frame.transform,i==0?unlocked:locked,34,132,352,214);
+    if(facility)preview.uvRect=new Rect(1201f/1672,439f/941,292f/1672,213f/941);
     var status=Label("Level Status",frame.transform,i==0?"Available":"Locked",32,359,184,50,18,Brown);
     var stars=new RawImage[3];for(int j=0;j<3;j++)stars[j]=Art("Star "+(j+1),frame.transform,"LevelSelection/18_empty_star.png",226+j*49,363,47,48);
     var start=Blue("START",frame.transform,32,428,356,82);Label("Play Icon",start.transform,"\u25b6",17,7,55,65,23,Cream);Label("Start Label",start.transform,"START",76,4,251,69,22,Cream);
     var lockedButton=Art("LOCKED",frame.transform,"LevelSelection/22_locked_button.png",26,426,368,84);start.gameObject.SetActive(i==0);lockedButton.gameObject.SetActive(i!=0);select.interactable=i==0;
+    foreach(var child in frame.GetComponentsInChildren<RectTransform>(true))
+    {
+     if(child==frame.rectTransform)continue;
+     child.anchoredPosition=new Vector2(child.anchoredPosition.x*.8f,child.anchoredPosition.y);
+     child.sizeDelta=new Vector2(child.sizeDelta.x*.8f,child.sizeDelta.y);
+     if(child.TryGetComponent<Text>(out var label))label.fontSize=Mathf.RoundToInt(label.fontSize*.8f);
+    }
     cards[i]=new LevelSelectionController.LevelCard{selectButton=select,startButton=start,frame=frame,preview=preview,lockedButton=lockedButton.gameObject,status=status,stars=stars,unlockedPreview=Tex(unlocked),lockedPreview=Tex(locked)};
    }
    var footer=Rect("Current Character",design,0,0,1674,940);FooterArt("Character Panel",footer,"character_panel",78,737,1518,178,new Rect(20f/2172,214f/724,2132f/2172,332f/724));
@@ -70,7 +80,7 @@ namespace HouseArrest.MenuUI.Editor
   {
    var controller=UnityEngine.Object.FindFirstObjectByType<LevelSelectionController>();
    if(controller==null)throw new Exception("Open LevelSelection in Play mode first.");
-   for(int i=0;i<3;i++)
+   for(int i=0;i<4;i++)
    {
     var frame=controller.transform.Find("Level Selection Layout (1920 x 1080)/Levels/Level "+(i+1)+" Card");
     bool unlocked=LevelProgress.IsUnlocked(i+1);
