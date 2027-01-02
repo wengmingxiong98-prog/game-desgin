@@ -18,6 +18,26 @@ public static class L4PlayCheck
 {
     const string Flag="HouseArrest.L4.PendingCheck";
     static int frames;
+
+    static void CheckBoilerRoute(L4Level level)
+    {
+        var npc=level.director;
+        var motor=new ParentMotor2D(npc.GetComponent<Rigidbody2D>(),npc.GetComponent<CapsuleCollider2D>(),new L4WalkGrid(level.ground));
+        if (!motor.CanReachForTest(new Vector2(10,-14),new Vector2(1,-44)))
+            throw new InvalidOperationException("No A* route from north corridor to boiler room");
+        Debug.Log("[L4 test] A* north corridor to boiler room passed");
+    }
+
+    [MenuItem("L4 Tools/Check NPC Route")]
+    public static void BatchCheckRoute()
+    {
+        if (Application.isBatchMode)
+            EditorSceneManager.OpenScene("Assets/Scenes/L4_Main.unity");
+        if (EditorApplication.isPlayingOrWillChangePlaymode || SceneManager.GetActiveScene().name!="L4_Main") return;
+        Physics2D.SyncTransforms();
+        CheckBoilerRoute(UnityEngine.Object.FindFirstObjectByType<L4Level>());
+    }
+
     [MenuItem("L4 Tools/Test Truck and Nina #&7",false,23)]
     static void RunTruck()
     {
@@ -77,6 +97,149 @@ public static class L4PlayCheck
         EditorApplication.update+=Tick;
     }
 
+    [MenuItem("L4 Tools/Test Cell Door #&8",false,24)]
+    static void RunCell()
+    {
+        if(EditorApplication.isPlayingOrWillChangePlaymode || SceneManager.GetActiveScene().isDirty ||
+           SceneManager.GetActiveScene().name!="L4_Main") return;
+        SessionState.SetBool(Flag+".cell",true);
+        Run();
+    }
+
+    static System.Collections.IEnumerator CheckCellInput(L4Level l)
+    {
+        var keyboard=InputSystem.AddDevice<Keyboard>();
+        try
+        {
+            var cell=UnityEngine.Object.FindObjectsByType<L4Point>(FindObjectsSortMode.None)
+                .Single(p=>p.kind==Kind.Cell && p.door);
+            var rb=l.Player.GetComponent<Rigidbody2D>();
+            var cache=typeof(L4Watch).GetField("motor",BindingFlags.NonPublic|BindingFlags.Instance);
+            foreach(var npc in new[]{l.director,l.guard})
+            {
+                cache.SetValue(npc,null);
+                npc.Hear(npc.Feet+Vector2.right);
+            }
+            yield return new WaitForFixedUpdate();
+            yield return null;
+            Check(cache.GetValue(l.director)!=null && cache.GetValue(l.guard)!=null,"both NPC motors recover");
+            rb.position+=cell.Anchor-Vector2.up-l.InteractionFeet;
+            Physics2D.SyncTransforms();
+            yield return null;
+            yield return new WaitForFixedUpdate();
+            Check(l.Nearest(false,l.InteractionFeet)==cell,"cell interaction from corridor at "+l.InteractionFeet);
+            foreach(float x in new[]{-1f,0f,1f})
+                Check(l.Nearest(false,cell.Anchor+new Vector2(x,-1.5f))==cell,"cell approach x="+x);
+            Check(l.Bag.TryAddItem(Item.MasterKey,false),"give test master key");
+            InputSystem.QueueStateEvent(keyboard,new KeyboardState(Key.E));
+            yield return null;
+            yield return null;
+            InputSystem.QueueStateEvent(keyboard,new KeyboardState());
+            yield return null;
+            Check(cell.door.IsOpen && !cell.door.IsLocked && !l.Bag.HasItem(Item.MasterKey),"E unlocks cell and consumes key");
+            Check(l.cellArt.GetComponent<L4PropController>().CurrentState==L4PropState.Open &&
+                  l.cellArt.GetComponentsInChildren<BoxCollider2D>(true).All(box=>!box.enabled) && l.Grid.Walkable(cell.Anchor),"cell art and passage open");
+            Check(l.CurrentObjective.StartsWith("Lure the director"),"objective after consuming key: "+l.CurrentObjective);
+            yield return new WaitForSeconds(.3f);
+            var leaf=l.cellArt.transform.Find("LayeredRig/DoorLeafHinge/DoorLeaf");
+            Check(leaf && Quaternion.Angle(leaf.localRotation,Quaternion.identity)>60,"hinged door swings open");
+            l.Use(cell);
+            yield return null;
+            Check(l.CurrentObjective.StartsWith("Reopen"),"objective after closing unlocked door");
+            l.Use(cell);
+            l.director.GetComponent<Rigidbody2D>().position=cell.Anchor+Vector2.up*2;
+            yield return new WaitForFixedUpdate();
+            yield return null;
+            Physics2D.SyncTransforms();
+            l.Use(cell);
+            Check(l.director.Trapped && cell.door.IsLocked,"cell relatches from outside");
+            yield return new WaitForSeconds(.3f);
+            Check(Quaternion.Angle(leaf.localRotation,Quaternion.identity)<1 && l.cellArt.transform.Find("LayeredRig/OuterLatch").GetComponent<SpriteRenderer>().enabled,"closed door and visible bolt");
+            Debug.Log("[L4 test] CELL PASS");
+        }
+        finally { InputSystem.RemoveDevice(keyboard); EditorApplication.ExitPlaymode(); }
+    }
+
+    [MenuItem("L4 Tools/Test Catch Inventory #&9",false,25)]
+    static void RunCatch()
+    {
+        if(EditorApplication.isPlayingOrWillChangePlaymode || SceneManager.GetActiveScene().isDirty ||
+           SceneManager.GetActiveScene().name!="L4_Main") return;
+        SessionState.SetBool(Flag+".catch",true);
+        Run();
+    }
+
+    static System.Collections.IEnumerator CheckCatch(L4Level l)
+    {
+        try
+        {
+            var points=UnityEngine.Object.FindObjectsByType<L4Point>(FindObjectsSortMode.None);
+            var locker=points.First(p=>p.kind==Kind.Uniform);
+            var safe=points.First(p=>p.kind==Kind.Safe).contents;
+            var closet=points.First(p=>p.label=="Coat closet").contents;
+            var bag=l.Bag;
+            var hud=LevelHUDBridge.Instance;
+            int before=hud.RemainingChances;
+            Check(safe.TryAddItem(1,Item.Snack),"safe deposit");
+            Check(locker.contents.TryRemoveAt(0,out var uniform) && bag.TryAddItem(uniform,false),"take uniform");
+            locker.used=true;
+            l.Select(0);
+            Check(l.Disguised,"uniform worn");
+            Check(closet.TryRemoveAt(0,out var hanger) && hanger==Item.Hanger,"take hanger");
+            bag.AddLockpick();
+            l.director.LoseKey();
+            l.guard.LoseKey();
+            bag.TryAddItem(Item.MasterKey,false);
+            bag.TryAddItem(Item.WarehouseKey,false);
+            l.Caught();
+            yield return new WaitForSeconds(2.2f);
+            Check(hud.RemainingChances==before-1 && !l.Disguised && bag.UsedSlots==0,"one strike, empty bag and normal outfit");
+            Check(l.director.HasKey && l.guard.HasKey,"both keys returned");
+            Check(closet.GetSlot(0)==Item.Hanger && locker.contents.GetSlot(0)==Item.GuardUniform,"hanger and uniform restored");
+            Check(safe.GetSlot(1,0)==Item.Snack,"safe contents retained");
+            var cell=points.First(p=>p.kind==Kind.Cell && p.door);
+            var tools=points.First(p=>p.kind==Kind.Tools);
+            var drawer=points.First(p=>p.contents && p.contents.GetSlot(0)==Item.Screwdriver);
+            drawer.contents.TryRemoveAt(0,out _);
+            tools.contents.TryRemoveAt(0,out _);
+            tools.used=true;
+            bag.TryAddItem(Item.Crowbar,false);
+            l.Use(l.Panel);
+            l.Blackout();
+            var fx=l.Panel.GetComponentsInChildren<ParticleSystem>(true);
+            Check(fx.Length==3 && fx.All(ps=>ps.isPlaying && ps.particleCount>0),"arc, sparks and smoke on impact");
+            var storage=points.First(p=>p.kind==Kind.Storage);
+            var kitchen=points.First(p=>p.kind==Kind.Kitchen);
+            l.guard.LoseKey();
+            bag.TryAddItem(Item.WarehouseKey,false);
+            l.Use(storage);
+            l.ringSource.contents.TryRemoveAt(1,out _);
+            bag.TryAddItem(Item.Ring,false);
+            l.Use(points.First(p=>p.kind==Kind.Cook));
+            l.Use(kitchen);
+            Check(l.PowerOff && storage.door.IsOpen && kitchen.door.IsOpen,"blackout and open storage/kitchen");
+            l.director.LoseKey();
+            bag.TryAddItem(Item.MasterKey,false);
+            l.Use(cell);
+            l.director.transform.position=cell.Anchor+Vector2.up*2;
+            Physics2D.SyncTransforms();
+            l.Use(cell);
+            L4Point Card()=>UnityEngine.Object.FindObjectsByType<L4Point>(FindObjectsSortMode.None).Single(p=>p.pickup==Item.AccessCard);
+            l.Use(Card());
+            Check(bag.HasItem(Item.AccessCard),"card collected");
+            l.Caught();
+            yield return new WaitForSeconds(2.2f);
+            Check(hud.RemainingChances==before-2 && !l.director.Trapped && l.director.HasKey && l.guard.HasKey,"second strike releases director and restores keys");
+            Check(!bag.HasItem(Item.AccessCard) && !UnityEngine.Object.FindObjectsByType<L4Point>(FindObjectsSortMode.None).Any(p=>p.pickup==Item.AccessCard),"card reset");
+            Check(!l.PowerOff && !l.PanelOpen && l.beams.All(b=>b.gameObject.activeSelf),"panel and power restored");
+            Check(l.Doors.Count(d=>d.IsLocked)==3 && l.Doors.All(d=>!d.IsOpen) && cell.door.IsLocked && kitchen.door.IsLocked && storage.door.IsLocked,"all doors reset");
+            Check(!tools.used && drawer.contents.GetSlot(0)==Item.Screwdriver && tools.contents.GetSlot(0)==Item.Crowbar && l.ringSource.contents.GetSlot(1)==Item.Ring,"tools and ring available again");
+            Check(fx.All(ps=>!ps.gameObject.activeInHierarchy && ps.particleCount==0),"blackout effects cleared on respawn");
+            Debug.Log("[L4 test] CATCH PASS");
+        }
+        finally { EditorApplication.ExitPlaymode(); }
+    }
+
     static void Tick()
     {
         if(EditorApplication.isPlaying && (++frames<6 || Time.frameCount<5) && frames<300) return;
@@ -86,7 +249,15 @@ public static class L4PlayCheck
         {
             var level=UnityEngine.Object.FindFirstObjectByType<L4Level>();
             if(!level) throw new Exception("No L4 scene");
-            level.StartCoroutine(PressAndCheck(level));
+            if(SessionState.GetBool(Flag+".catch",false))
+            {
+                SessionState.EraseBool(Flag+".catch");
+                level.StartCoroutine(CheckCatch(level));
+                return;
+            }
+            bool cellTest=SessionState.GetBool(Flag+".cell",false);
+            SessionState.EraseBool(Flag+".cell");
+            level.StartCoroutine(cellTest?CheckCellInput(level):PressAndCheck(level));
         }
         catch(Exception e) { Debug.LogError("[L4 test] FAIL "+e); EditorApplication.ExitPlaymode(); }
     }
@@ -245,8 +416,7 @@ public static class L4PlayCheck
         Check(!door.TrySetOpen(false),"occupant blocks close");
         l.Use(One(Kind.Reader));
         Check(!l.Escaped,"missing card rejected");
-        var route=l.Grid.Route(new Vector2(10,-14),new Vector2(1,-44));
-        Check(route.Count>0 && Vector2.Distance(route.Last(),new Vector2(1,-44))<1,"north corridor to boiler path");
+        CheckBoilerRoute(l);
         Check(!L4Level.AtStop(89) && L4Level.AtStop(90) && !L4Level.AtStop(115) && L4Level.AtStop(630),"truck timing after countdown");
         Check(!l.Grid.Walkable(new Vector2(36.5f,-31)),"locked storage blocks navigation");
         bag.ConsumeItem(Item.Stone,bag.CountOf(Item.Stone));

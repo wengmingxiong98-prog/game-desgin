@@ -29,6 +29,26 @@ public sealed class ParentMotor2D
     public Vector2 Direction { get; private set; }
     public bool Blocked { get; private set; }
 
+    // L4 keeps its dynamic body and horizontal foot capsule for dash physics.
+    readonly L4WalkGrid levelGrid;
+    internal ParentMotor2D(Rigidbody2D existingBody, CapsuleCollider2D feet, L4WalkGrid grid)
+    {
+        body = existingBody;
+        shape = feet;
+        levelGrid = grid;
+        var scale = feet.transform.lossyScale;
+        Size = Vector2.Scale(feet.size, new Vector2(Mathf.Abs(scale.x), Mathf.Abs(scale.y)));
+        Offset = feet.transform.TransformVector(feet.offset);
+        SearchBudget = 8000;
+    }
+
+    public void InvalidatePath()
+    {
+        path.Clear();
+        retryAt = nextPlan = 0;
+        Blocked = false;
+    }
+
     public ParentMotor2D(GameObject owner, string floorName)
         : this(owner, floorName, DefaultSize, Vector2.zero, null) { }
 
@@ -147,13 +167,19 @@ public sealed class ParentMotor2D
     {
         Vector2 delta = to - from;
         if (delta.sqrMagnitude < .000001f) return true;
-        Physics2D.CapsuleCast(from + Offset, Size, CapsuleDirection2D.Vertical, 0, delta.normalized,
+        if (levelGrid != null && !levelGrid.HasGroundAlong(from, to)) return false;
+        Physics2D.CapsuleCast(from + Offset, Size, shape.direction, 0, delta.normalized,
             filter, hits, delta.magnitude + Skin);
         foreach (var hit in hits)
         {
             var c = hit.collider;
             if (Ignore(c) || c.CompareTag("Player") || c.GetComponentInParent<PlayerMovement>() != null) continue;
-            if (CanOpen(c.GetComponentInParent<DoorController>(), c)) continue;
+            if (levelGrid != null)
+            {
+                if (c.TryGetComponent<L4Door>(out var gate)) { if (!gate.IsLocked) continue; return false; }
+                if (c.attachedRigidbody && c.attachedRigidbody.bodyType != RigidbodyType2D.Static) continue;
+            }
+            else if (CanOpen(c.GetComponentInParent<DoorController>(), c)) continue;
             if (hit.distance == 0 && from == body.position && Separating(c, delta)) continue;
             return false;
         }
@@ -216,6 +242,18 @@ public sealed class ParentMotor2D
         if (path.Count == 0) { Blocked = true; retryAt = Time.fixedTime + .45f; }
     }
 
+#if UNITY_EDITOR
+    // Use a fresh motor for edit-mode probes so no live chase path is changed.
+    internal bool CanReachForTest(Vector2 from, Vector2 to)
+    {
+        goal = to;
+        arrival = .31f;
+        if (Clear(from, to)) return true;
+        Plan(from);
+        return path.Count > 0 && (path[0] - goal).sqrMagnitude < 1f && Clear(path[0], goal);
+    }
+#endif
+
     public void Tick()
     {
         Direction = Vector2.zero;
@@ -248,7 +286,13 @@ public sealed class ParentMotor2D
             // Shape casts can report the upstairs player even with pairwise collision disabled.
             if (!string.IsNullOrEmpty(floor) && c.GetComponentInParent<L2FrontDoorRoute>() is L2FrontDoorRoute player &&
                 !string.IsNullOrEmpty(player.CurrentFloor) && player.CurrentFloor != floor) continue;
-            var door = c.GetComponentInParent<DoorController>();
+            if (levelGrid != null && c.TryGetComponent<L4Door>(out var gate))
+            {
+                if (!gate.IsLocked && gate.TrySetOpen(true)) return;
+                path.Clear();
+                return;
+            }
+            var door = levelGrid == null ? c.GetComponentInParent<DoorController>() : null;
             if (CanOpen(door, c))
             {
                 door.SetOpen(true);
@@ -263,6 +307,7 @@ public sealed class ParentMotor2D
             return;
         }
         Direction = dir;
-        body.MovePosition(here + dir * step);
+        if (levelGrid != null) body.linearVelocity = dir * (step / Time.fixedDeltaTime);
+        else body.MovePosition(here + dir * step);
     }
 }

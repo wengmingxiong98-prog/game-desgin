@@ -18,6 +18,8 @@ public sealed class L4Level : MonoBehaviour
     public L4Watch director, guard;
     public L4Point panel, gate, cellArt;
     public Transform[] beams;
+    [Min(0.1f)] public float searchlightRange=10f;
+    const float BeamHalfAngle=14f;
     public Tilemap ground;
     public CinemachineCamera cameraRig;
     public LevelHUDBridge bridge;
@@ -38,7 +40,13 @@ public sealed class L4Level : MonoBehaviour
     public bool Escaped { get; private set; }
     public string ExitName { get; private set; }
     public bool Frozen => Escaped || caught || SearchUIState.HasOpenModal || SearchUIState.InteractionBlocked || bridge.IsGameOver;
-    internal L4WalkGrid Grid { get; private set; }
+    L4WalkGrid grid;
+    internal L4WalkGrid Grid => grid ??= new L4WalkGrid(ground);
+    L4Door cellDoor;
+    Rigidbody2D playerBody;
+    // The renderer can lag behind a physics step with interpolation enabled.
+    internal Vector2 InteractionFeet => Feet + (playerBody.position - (Vector2)Player.transform.position);
+    internal string CurrentObjective => objective;
     readonly List<L4Point> points=new();
     readonly List<RaycastHit2D> line=new();
     readonly ContactFilter2D filter=new() { useTriggers=false };
@@ -57,7 +65,7 @@ public sealed class L4Level : MonoBehaviour
     readonly L4Journal journal=new();
     int pendingLetter=-1, lastSlot=-1;
     float lastSlotTime;
-    bool pendingUniform;
+    bool pendingUniform, lockerUsedPick;
     L4Point uniformLocker;
     void OnGUI() => journal.Draw();
     string prompt;
@@ -81,6 +89,7 @@ public sealed class L4Level : MonoBehaviour
         Player=players[activeIndex];
         Bag=Player.GetComponent<PlayerBackpack>();
         Player.ApplyCharacterSpeed(CharacterRules.IsMia);
+        playerBody=Player.GetComponent<Rigidbody2D>();
         foot=Player.transform.Find("GroundPoint");
         cameraRig.Follow=Player.transform;
         spawn=Player.transform.position;
@@ -93,16 +102,43 @@ public sealed class L4Level : MonoBehaviour
         bridge.IsTraitAvailable=()=>!trick;
     }
 
+    void OnEnable()
+    {
+        // Rebuild runtime-only references after an editor script reload without relocking doors.
+        if (!Player) return;
+        playerBody=Player.GetComponent<Rigidbody2D>();
+        if (cellArt && cellArt.TryGetComponent<L4PropController>(out var cellVisual))
+            cellVisual.UseVisualsOnly();
+        if (didStart) RefreshPoints();
+    }
+
+    void RefreshPoints()
+    {
+        points.Clear();
+        points.AddRange(FindObjectsByType<L4Point>(FindObjectsSortMode.InstanceID));
+        foreach (var p in points)
+            if (p.kind==Kind.Cell && p.door) { cellDoor=p.door; break; }
+    }
+
     void Start()
     {
-        points.AddRange(FindObjectsByType<L4Point>(FindObjectsSortMode.InstanceID));
-        Grid=new L4WalkGrid(ground);
+        // Include points created by other components in Awake.
+        RefreshPoints();
+        foreach (var pivot in beams)
+        {
+            var lightSprite=pivot.GetComponentInChildren<SpriteRenderer>(true);
+            if (!lightSprite || !lightSprite.sprite) continue;
+            var size=lightSprite.sprite.bounds.size;
+            float width=2f*searchlightRange*Mathf.Tan(BeamHalfAngle*Mathf.Deg2Rad);
+            pivot.localScale=new Vector3(width/size.x,searchlightRange/size.y,1f);
+        }
         director.Bind(this);
         guard.Bind(this);
         foreach(var p in points)
             if(p.door) p.door.TrySetLocked(true);
         ringSource=bushes[Random.Range(0,4)];
         ringSource.contents.TryAddItem(Item.Ring);
+        RememberLootSources();
         Bag.RefreshCapacity();
         StartCoroutine(ConnectHud());
     }
@@ -152,16 +188,22 @@ public sealed class L4Level : MonoBehaviour
             if(!p || !p.isActiveAndEnabled || p==gate || p==cellArt) continue;
             var delta=p.Anchor-feet;
             float d=delta.sqrMagnitude;
-            if(d>p.reach*p.reach) continue;
+            bool cell=p.kind==Kind.Cell && p.door;
+            if(cell)
+            {
+                // Cover the full two-tile threshold, including approaches from either corner.
+                if(Mathf.Abs(delta.x)>1.45f || Mathf.Abs(delta.y)>1.8f) continue;
+            }
+            else if(d>p.reach*p.reach) continue;
             if(p.kind==Kind.Director || p.kind==Kind.Guard)
             {
                 var npc=p.GetComponent<L4Watch>();
                 if(!npc.HasKey || npc.Trapped) continue;
                 if(steal) d-=20; else d+=4;
             }
-            if(p.door)
+            if(p.door && !cell)
             {
-                if(p.kind!=Kind.Cell && !p.door.IsLocked) continue;
+                if(!p.door.IsLocked) continue;
                 if(Mathf.Abs(delta.x)>1.45f || Mathf.Abs(delta.y)>1.45f) continue;
             }
             if(d>=score || !Clear(feet+Vector2.up*.15f,p.Anchor,p.transform)) continue;
@@ -221,12 +263,14 @@ public sealed class L4Level : MonoBehaviour
             refreshAt=elapsed+.4f;
             string next=Bag.HasItem(Item.AccessCard)?"Swipe the access card at the south gate.":
                 director.Trapped?"Pick up the access card outside the cell.":
+                cellDoor && !cellDoor.IsLocked ?
+                    (cellDoor.IsOpen?"Lure the director into the cell. Latch it from outside.":"Reopen the cell door and lure the director inside."):
+                Bag.HasItem(Item.MasterKey)?"Unlock the isolation cell with the master key.":
                 Bag.HasItem(Item.DeliveryPass) && ringReturned?"Wear the courier uniform. "+(TruckHere?"Truck at kitchen!":"Truck in "+Mathf.CeilToInt(90-elapsed%90)+"s."):
                 Bag.HasItem(Item.Ring)?"Return the ring to the cook.":
                 ringReturned?"Get the courier uniform and pass from storage.":
                 Bag.HasItem(Item.WarehouseKey)?"Unlock storage east of the canteen.":
                 (hints&4)!=0?"Search the yard bushes for the lost ring.":
-                Bag.HasItem(Item.MasterKey)?"Lure the director into the cell. Latch it from outside.":
                 PowerOff?"Wear the guard uniform. Steal the director's key.":
                 PanelOpen?"Dodge a charge in front of the open power box.":
                 Bag.HasItem(Item.Crowbar)?"Pry open the power box in the boiler room.":
@@ -260,7 +304,7 @@ public sealed class L4Level : MonoBehaviour
         for(int i=0;i<Bag.Capacity;i++) if(k[(Key)((int)Key.Digit1+i)].wasPressedThisFrame) Select(i);
         if(aimed!=Item.None) { ResetHold(); Aim(); return; }
         bool shift=k.leftShiftKey.isPressed || k.rightShiftKey.isPressed;
-        focus=Nearest(shift,Feet);
+        focus=Nearest(shift,InteractionFeet);
         if(!focus)
         {
             ResetHold();
@@ -278,7 +322,8 @@ public sealed class L4Level : MonoBehaviour
         string hint=enemy?"Shift + E  Steal key":focus.kind==Kind.Bush?"Hold E  Search   F  Hide":
             focus.kind==Kind.Cargo?"F  Enter crate":"E  "+focus.label;
         if(focus.kind==Kind.Uniform && !focus.used && CharacterRules.IsAlex && !trick) hint+="   Q  Trick";
-        if(focus.kind==Kind.Cell && !focus.door.IsLocked) hint=focus.door.IsOpen?"E  Close / latch":"E  Open";
+        if(focus.kind==Kind.Cell)
+            hint=director.Trapped?"Latched from outside":focus.door.IsLocked?"E  Unlock with Master Key":focus.door.IsOpen?"E  Close / latch":"E  Open";
         if(focus.kind==Kind.Friend && (hints&(1<<focus.clue))==0) hint="E  Offer snack";
         SetPrompt(hint);
         if (SearchUIState.IsInteractionUsedThisFrame) return;
@@ -363,6 +408,7 @@ public sealed class L4Level : MonoBehaviour
             case Kind.Desk: CraftingUI.Instance.Open(Player,Bag); break;
             case Kind.Uniform:
                 if(!p.used && !Bag.ConsumeLockpick()) { Notify("Craft a lockpick at the common room desk."); break; }
+                if(!p.used) lockerUsedPick=true;
                 p.used=true;
                 Open(p);
                 break;
@@ -413,7 +459,7 @@ public sealed class L4Level : MonoBehaviour
             Bag.ConsumeItem(key);
             p.door.TrySetOpen(true);
         }
-        else if(p.kind==Kind.Cell && Feet.y<p.Anchor.y && director.Feet.y>p.Anchor.y+.5f &&
+        else if(p.kind==Kind.Cell && InteractionFeet.y<p.Anchor.y && director.Feet.y>p.Anchor.y+.5f &&
             Mathf.Abs(director.Feet.x-p.Anchor.x)<3 && director.Feet.y< -1)
         {
             if(!p.door.TrySetLocked(true)) { Notify("Clear the doorway."); return; }
@@ -423,7 +469,10 @@ public sealed class L4Level : MonoBehaviour
         }
         else if(!p.door.TrySetOpen(!p.door.IsOpen)) Notify("Doorway occupied.");
         if(p.kind==Kind.Cell)
+        {
+            refreshAt=0;
             cellArt.State(director.Trapped?"LatchedOutside":p.door.IsOpen?"Open":"Locked","LatchedOutside","Open","Locked");
+        }
     }
 
     void Talk(L4Point point)
@@ -492,7 +541,7 @@ public sealed class L4Level : MonoBehaviour
             beam.localRotation=Quaternion.Euler(0,0,Mathf.Sin(elapsed*.8f+i*Mathf.PI)*55);
             if(Hidden || Disguised || elapsed<nextLight) continue;
             var v=Feet-(Vector2)beam.position;
-            if(v.magnitude<7 && Vector2.Angle(v,-beam.up)<14 && Clear(beam.position,Feet,beam.parent))
+            if(v.magnitude<searchlightRange && Vector2.Angle(v,-beam.up)<BeamHalfAngle && Clear(beam.position,Feet,beam.parent))
             {
                 nextLight=elapsed+3;
                 guard.Hear(Feet,true);
@@ -598,6 +647,133 @@ public sealed class L4Level : MonoBehaviour
         if(Act(Motion.CrateEnter)) Finish("Delivery truck");
     }
 
+    [System.Serializable]
+    struct LootSource
+    {
+        public SearchContainer container;
+        public int section, slot;
+        public Item item;
+    }
+    List<LootSource> lootSources=new();
+
+    void RememberLootSources()
+    {
+        // Capture after bush randomization and the ring roll. Never refill a safe deposit slot.
+        lootSources.Clear();
+        foreach(var c in FindObjectsByType<SearchContainer>(FindObjectsSortMode.InstanceID))
+        {
+            if(c.gameObject.scene!=gameObject.scene) continue;
+            for(int section=0;section<c.SectionCount;section++)
+            {
+                if(section==c.SafeBoxSection) continue;
+                for(int slot=0;slot<c.GetSectionCapacity(section);slot++)
+                {
+                    var item=c.GetSlot(section,slot);
+                    if(item!=Item.None)
+                        lootSources.Add(new LootSource{container=c,section=section,slot=slot,item=item});
+                }
+            }
+        }
+    }
+
+    void ReturnConfiscated(Item item)
+    {
+        switch(item)
+        {
+            case Item.MasterKey: director.keyVisual.SetActive(true); return;
+            case Item.WarehouseKey: guard.keyVisual.SetActive(true); return;
+            case Item.AccessCard: return; // Earn another card by confining the director again.
+            case Item.KitchenKey: return; // ResetDoorsAndPower restores the ring for the trade.
+            case Item.Lockpick: item=Item.Hanger; break;
+        }
+        SearchContainer fallback=null;
+        foreach(var source in lootSources)
+        {
+            if(source.item!=item || !source.container) continue;
+            fallback=source.container;
+            if(!fallback.TryAddItemAt(source.section,source.slot,item)) continue;
+            if(item==Item.GuardUniform && fallback.TryGetComponent<L4Point>(out var locker))
+                locker.State("OpenWithUniform");
+            return;
+        }
+        // A player may have filled the original slot with another item.
+        if(fallback && fallback.SafeBoxSection!=0 && fallback.TryAddItem(item)) return;
+        Drop(item,spawn);
+    }
+
+    void ConfiscateBackpack()
+    {
+        if(worn!=Item.None) Dress(Item.None);
+        ResetHold();
+        pendingUniform=false;
+        lastSlot=-1;
+        for(int i=0;i<Bag.Capacity;i++)
+            if(Bag.TryRemoveAt(i,out var item)) ReturnConfiscated(item);
+        refreshAt=0;
+    }
+
+    void ResetDoorsAndPower()
+    {
+        // Move all three actors clear of thresholds before occupancy checks.
+        playerBody.position=spawn;
+        director.ResetPatrol();
+        guard.ResetPatrol();
+        Physics2D.SyncTransforms();
+        foreach(var door in Doors)
+            if(door.IsOpen) door.TrySetOpen(false);
+
+        bool restoreCrowbar=PanelOpen;
+        PowerOff=false;
+        panel.used=false;
+        panel.State("Closed","Closed","Open","Broken");
+        foreach(var beam in beams) beam.gameObject.SetActive(true);
+        nextLight=0;
+        cellArt.State("Locked","LatchedOutside","Open","Locked");
+
+        // Preserve stored items. A deposited key must not also respawn on its owner.
+        var stored=new HashSet<Item>();
+        foreach(var c in FindObjectsByType<SearchContainer>(FindObjectsSortMode.None))
+        {
+            if(c.gameObject.scene!=gameObject.scene) continue;
+            for(int section=0;section<c.SectionCount;section++)
+                for(int i=0;i<c.GetSectionCapacity(section);i++)
+                    stored.Add(c.GetSlot(section,i));
+        }
+        director.keyVisual.SetActive(!stored.Contains(Item.MasterKey));
+        guard.keyVisual.SetActive(!stored.Contains(Item.WarehouseKey));
+        cardSpawned=stored.Contains(Item.AccessCard);
+        for(int i=points.Count-1;i>=0;i--)
+        {
+            var p=points[i];
+            if(!p) continue;
+            if(p.kind==Kind.Pickup && p.pickup==Item.AccessCard)
+            {
+                points.RemoveAt(i);
+                p.gameObject.SetActive(false);
+                Destroy(p.gameObject);
+                continue;
+            }
+            if(p.door) p.door.TrySetLocked(true);
+            if(!p.used) continue;
+            if(p.kind==Kind.Tools || p.kind==Kind.Uniform)
+            {
+                p.used=false;
+                p.State("Locked");
+                if(p.kind==Kind.Tools && !stored.Contains(Item.Screwdriver))
+                    ReturnConfiscated(Item.Screwdriver);
+            }
+        }
+        if(lockerUsedPick) ReturnConfiscated(Item.Hanger);
+        lockerUsedPick=false;
+        if(restoreCrowbar && !stored.Contains(Item.Crowbar)) ReturnConfiscated(Item.Crowbar);
+        if(ringReturned && !stored.Contains(Item.KitchenKey))
+        {
+            ringReturned=false;
+            if(!stored.Contains(Item.Ring)) ReturnConfiscated(Item.Ring);
+        }
+        refreshAt=0;
+    }
+
     public void Caught()
     {
         if(Frozen || Hidden) return;
@@ -606,16 +782,15 @@ public sealed class L4Level : MonoBehaviour
         actionLock=false;
         view.ResetView();
         Player.SetMovementLocked(true);
-        director.ResetPatrol();
-        guard.ResetPatrol();
-        if(!bridge.LoseChance()) StartCoroutine(Respawn());
+        bool gameOver=bridge.LoseChance();
+        ConfiscateBackpack();
+        if(!gameOver) StartCoroutine(Respawn());
     }
     IEnumerator Respawn()
     {
-        Notify("Caught! Returning to your dorm.");
+        Notify("Caught! Backpack items confiscated. Returning to your dorm.");
         yield return new WaitForSeconds(2);
-        Player.GetComponent<Rigidbody2D>().position=spawn;
-        if(worn!=Item.None) Dress(Item.None);
+        ResetDoorsAndPower();
         Player.SetMovementLocked(false);
         caught=false;
     }

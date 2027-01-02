@@ -33,6 +33,13 @@ public sealed class L4PropController : MonoBehaviour
     public L4PropState CurrentState => Animated
         ? (wardrobe.IsOpen ? L4PropState.Open : L4PropState.Closed) : state;
 
+    // A separate L4Door owns collision and occupancy for the isolation cell.
+    internal void UseVisualsOnly()
+    {
+        if (doorBlocker) doorBlocker.enabled = false;
+        doorBlocker = null;
+    }
+
     private void Awake() => TrySetState(state);
 
     public bool TrySetState(L4PropState next)

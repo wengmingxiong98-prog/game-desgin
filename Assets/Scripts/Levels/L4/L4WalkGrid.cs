@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 
-// L2Grid's half-tile routing, adapted to L4 feet and doors. Only cache static geometry.
+// Half-tile checks for dashes, item throws and spawn points. Only cache static geometry.
 internal sealed class L4WalkGrid
 {
     readonly Tilemap ground;
@@ -10,10 +10,18 @@ internal sealed class L4WalkGrid
     readonly Dictionary<Vector2Int,L4Door> doors = new();
     readonly List<Collider2D> hits = new();
     readonly ContactFilter2D filter = new() { useTriggers = false };
-    static readonly Vector2Int[] Directions = {Vector2Int.up,Vector2Int.down,Vector2Int.left,Vector2Int.right};
     static Vector2Int Key(Vector2 p) => Vector2Int.RoundToInt(p * 2);
     static Vector2 Center(Vector2Int k) => (Vector2)k * .5f;
     public L4WalkGrid(Tilemap ground) { this.ground = ground; }
+
+    // A straight shortcut must not cross a gap in the floor tilemap.
+    internal bool HasGroundAlong(Vector2 from, Vector2 to)
+    {
+        int count = Mathf.Max(1, Mathf.CeilToInt(Vector2.Distance(from, to) / .4f));
+        for (int i = 1; i <= count; i++)
+            if (!ground.HasTile(ground.WorldToCell(Vector2.Lerp(from, to, (float)i / count)))) return false;
+        return true;
+    }
 
     public bool Walkable(Vector2 p) => Free(Key(p));
     bool Free(Vector2Int k)
@@ -36,32 +44,5 @@ internal sealed class L4WalkGrid
             terrain[k]=ok;
         }
         return ok && (!doors.TryGetValue(k,out var d) || !d.IsLocked);
-    }
-
-    public List<Vector2> Route(Vector2 from, Vector2 to)
-    {
-        var start=Key(from);
-        var goal=Key(to);
-        var best=start;
-        var previous=new Dictionary<Vector2Int,Vector2Int> { [start]=start };
-        var queue=new Queue<Vector2Int>();
-        queue.Enqueue(start);
-        while(queue.Count>0 && previous.Count<18000)
-        {
-            var k=queue.Dequeue();
-            if ((k-goal).sqrMagnitude < (best-goal).sqrMagnitude) best=k;
-            if (best==goal) break;
-            foreach(var direction in Directions)
-            {
-                var next=k+direction;
-                if (previous.ContainsKey(next) || !Free(next)) continue;
-                previous[next]=k;
-                queue.Enqueue(next);
-            }
-        }
-        var result=new List<Vector2>();
-        for(var k=best;k!=start;k=previous[k]) result.Add(Center(k));
-        result.Reverse();
-        return result;
     }
 }
