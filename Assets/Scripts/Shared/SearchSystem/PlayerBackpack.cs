@@ -21,7 +21,9 @@ public enum SearchItemType
     BedsheetRope,
     LockpickKit,
     YardKey,
-    GarageRemote
+    GarageRemote,
+    Pebble,
+    Stick
 }
 
 public static class SearchItemNames
@@ -48,6 +50,8 @@ public static class SearchItemNames
             case SearchItemType.YardKey: return "Yard Key";
             case SearchItemType.LockpickKit: return "Lockpick Kit";
             case SearchItemType.GarageRemote: return "Garage Remote";
+            case SearchItemType.Pebble: return "Pebble";
+            case SearchItemType.Stick: return "Stick";
             default: return "Empty";
         }
     }

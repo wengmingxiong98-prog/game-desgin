@@ -61,3 +61,9 @@ MonoBehaviour:
   - type: 18
     displayName: Garage Remote
     icon: {fileID: 21300000, guid: d880960eb1394a84a8763aebec13b3ee, type: 3}
+  - type: 19
+    displayName: Pebble
+    icon: {fileID: 21300000, guid: 3088cdce21184210be6b3091b117acf3, type: 3}
+  - type: 20
+    displayName: Stick
+    icon: {fileID: 21300000, guid: 2cae89f8fe484a1abf62b1c788b6d0a5, type: 3}
