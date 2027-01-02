@@ -183,8 +183,11 @@ public static class L4Assembly
         Door("Storage Room",Kind.Storage);
         Door("Kitchen",Kind.Kitchen);
         var cell=Prop("Isolation Cell","ConfinementDoor","Cell latch",8,-11.15f);
-        cell.GetComponent<BoxCollider2D>().enabled=false; // Original door owns collision and occupancy checks.
-        PrefabUtility.RecordPrefabInstancePropertyModifications(cell.GetComponent<BoxCollider2D>());
+        foreach(var box in cell.GetComponentsInChildren<BoxCollider2D>(true))
+        {
+            box.enabled=false;
+            PrefabUtility.RecordPrefabInstancePropertyModifications(box);
+        }
         var original=map.Find("Isolation Cell").GetComponentInChildren<L4Door>().transform.Find("DoorVisual");
         original.gameObject.SetActive(false);
         PrefabUtility.RecordPrefabInstancePropertyModifications(original.gameObject);

@@ -349,6 +349,7 @@ GameObject:
   m_Component:
   - component: {fileID: 500001}
   - component: {fileID: 500002}
+  - component: {fileID: 500003}
   m_Layer: 0
   m_Name: Broken
   m_TagString: Untagged
@@ -430,3 +431,18 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!114 &500003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 500000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dda5c897401d4c49a2a964362990de33, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  arc: {fileID: 100002, guid: af3371e7177d46f08524f4f11bef5a1a, type: 3}
+  sparks: {fileID: 100002, guid: 00ac0520a0384c39bda485f81fc54dc2, type: 3}
+  smoke: {fileID: 100002, guid: b1a6d65c823e4e0face25f74f5e10858, type: 3}
