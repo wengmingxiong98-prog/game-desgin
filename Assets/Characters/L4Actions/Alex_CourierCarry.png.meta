@@ -1,0 +1,389 @@
+fileFormatVersion: 2
+guid: e0fb8c49d37a87e4495e95e6b522c1d1
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -2251144877279924977
+    second: Alex_CourierCarry_0
+  - first:
+      213: -4652622523493889869
+    second: Alex_CourierCarry_1
+  - first:
+      213: -7982930161696188029
+    second: Alex_CourierCarry_2
+  - first:
+      213: -65742825538681596
+    second: Alex_CourierCarry_3
+  - first:
+      213: 3629850188695526644
+    second: Alex_CourierCarry_4
+  - first:
+      213: 3128011118828290693
+    second: Alex_CourierCarry_5
+  - first:
+      213: -8449248793694699666
+    second: Alex_CourierCarry_6
+  - first:
+      213: 1657385750786818608
+    second: Alex_CourierCarry_7
+  - first:
+      213: 7904905117866922174
+    second: Alex_CourierCarry_8
+  - first:
+      213: 9071833550758945366
+    second: Alex_CourierCarry_9
+  - first:
+      213: -7035163411555444909
+    second: Alex_CourierCarry_10
+  - first:
+      213: -6177806929390623602
+    second: Alex_CourierCarry_11
+  - first:
+      213: -111259889720145626
+    second: Alex_CourierCarry_12
+  - first:
+      213: 1644683978913567194
+    second: Alex_CourierCarry_13
+  - first:
+      213: -940939243836664739
+    second: Alex_CourierCarry_14
+  - first:
+      213: -5077781333234252896
+    second: Alex_CourierCarry_15
+  - first:
+      213: -6244902586174578106
+    second: Alex_CourierCarry_16
+  - first:
+      213: 5751392098060581196
+    second: Alex_CourierCarry_17
+  - first:
+      213: -5002046188719014190
+    second: Alex_CourierCarry_18
+  - first:
+      213: 5169260042654239423
+    second: Alex_CourierCarry_19
+  - first:
+      213: -917692056088983175
+    second: Alex_CourierCarry_20
+  - first:
+      213: 3703705785565612680
+    second: Alex_CourierCarry_21
+  - first:
+      213: 2222259948450282769
+    second: Alex_CourierCarry_22
+  - first:
+      213: 8029019542035985897
+    second: Alex_CourierCarry_23
+  - first:
+      213: -7693343166179414
+    second: Alex_CourierCarry_24
+  - first:
+      213: 6228467586687100426
+    second: Alex_CourierCarry_25
+  - first:
+      213: -3515910827377679908
+    second: Alex_CourierCarry_26
+  - first:
+      213: -2684449851989772479
+    second: Alex_CourierCarry_27
+  - first:
+      213: -4851940971810543807
+    second: Alex_CourierCarry_28
+  - first:
+      213: 3454826773074920057
+    second: Alex_CourierCarry_29
+  - first:
+      213: 1677143463721348344
+    second: Alex_CourierCarry_30
+  - first:
+      213: 2831112546500162338
+    second: Alex_CourierCarry_31
+  - first:
+      213: 263728371604345366
+    second: Alex_CourierCarry_32
+  - first:
+      213: 5358381350535675116
+    second: Alex_CourierCarry_33
+  - first:
+      213: 5986049350767281353
+    second: Alex_CourierCarry_34
+  - first:
+      213: -1511869505896415517
+    second: Alex_CourierCarry_35
+  - first:
+      213: -2306605996733162422
+    second: Alex_CourierCarry_36
+  - first:
+      213: -2331252900970068680
+    second: Alex_CourierCarry_37
+  - first:
+      213: -1932479305018660688
+    second: Alex_CourierCarry_38
+  - first:
+      213: 7843639987402450837
+    second: Alex_CourierCarry_39
+  - first:
+      213: 7071730240084144065
+    second: Alex_CourierCarry_40
+  - first:
+      213: -4132518315421150011
+    second: Alex_CourierCarry_41
+  - first:
+      213: 1075443265216332928
+    second: Alex_CourierCarry_42
+  - first:
+      213: 332706887709822845
+    second: Alex_CourierCarry_43
+  - first:
+      213: 2017889711802109741
+    second: Alex_CourierCarry_44
+  - first:
+      213: 899976618205375292
+    second: Alex_CourierCarry_45
+  - first:
+      213: 1622149323462337752
+    second: Alex_CourierCarry_46
+  - first:
+      213: -3608605684525936108
+    second: Alex_CourierCarry_47
+  - first:
+      213: -936603357686713239
+    second: Alex_CourierCarry_48
+  - first:
+      213: -8555786931434173382
+    second: Alex_CourierCarry_49
+  - first:
+      213: 5595405615648560928
+    second: Alex_CourierCarry_50
+  - first:
+      213: 8554982841005465670
+    second: Alex_CourierCarry_51
+  - first:
+      213: 8795319201838369080
+    second: Alex_CourierCarry_52
+  - first:
+      213: -3183407700839493396
+    second: Alex_CourierCarry_53
+  - first:
+      213: 6051179404825501614
+    second: Alex_CourierCarry_54
+  - first:
+      213: 3653632928145616980
+    second: Alex_CourierCarry_55
+  - first:
+      213: 8570334443435165057
+    second: Alex_CourierCarry_56
+  - first:
+      213: 3057056067878150120
+    second: Alex_CourierCarry_57
+  - first:
+      213: -7061262063001614611
+    second: Alex_CourierCarry_58
+  - first:
+      213: -5706364544781563374
+    second: Alex_CourierCarry_59
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 26.59864
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Alex_CourierCarry_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 418
+        width: 418
+        height: 418
+      alignment: 9
+      pivot: {x: 0.5562201, y: 0.4822348}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f0d2ac349a352c0e0800000000000000
+      internalID: -2251144877279924977
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Alex_CourierCarry_1
+      rect:
+        serializedVersion: 2
+        x: 418
+        y: 418
+        width: 418
+        height: 418
+      alignment: 9
+      pivot: {x: 0.5562201, y: 0.4822348}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3b84a2d27709e6fb0800000000000000
+      internalID: -4652622523493889869
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Alex_CourierCarry_2
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 418
+        height: 418
+      alignment: 9
+      pivot: {x: 0.5562201, y: 0.4822348}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 389d855305fe63190800000000000000
+      internalID: -7982930161696188029
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Alex_CourierCarry_3
+      rect:
+        serializedVersion: 2
+        x: 418
+        y: 0
+        width: 418
+        height: 418
+      alignment: 9
+      pivot: {x: 0.5562201, y: 0.47984245}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4058c3d9f3f661ff0800000000000000
+      internalID: -65742825538681596
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: caf8cb417f43d13488fc0af9045de5b7
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Alex_CourierCarry_0: -2251144877279924977
+      Alex_CourierCarry_1: -4652622523493889869
+      Alex_CourierCarry_2: -7982930161696188029
+      Alex_CourierCarry_3: -65742825538681596
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
