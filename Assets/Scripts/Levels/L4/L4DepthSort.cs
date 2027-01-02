@@ -8,7 +8,7 @@ public sealed class L4DepthSort : MonoBehaviour
 {
     [Tooltip("Foot or threshold. If unset, use a GroundPoint child, then the bottom of the furniture sprites.")]
     [SerializeField] private Transform groundPoint;
-    [Tooltip("At the same baseline, a character stands behind the door or furniture.")]
+    [Tooltip("Characters sort by their feet. Other objects use a slightly raised occlusion line.")]
     [SerializeField] private bool character;
 
     private SortingGroup group;
@@ -39,9 +39,13 @@ public sealed class L4DepthSort : MonoBehaviour
         return float.IsPositiveInfinity(bottom) ? transform.position.y : bottom;
     }
 
+    // Raise the visual threshold without moving colliders, interaction points or feet.
+    private const float OcclusionOffset = 0.15f;
+
     // One pair of orders per 0.01 world units. Room boundaries never change depth.
     public static int OrderAt(float y, bool character)
     {
+        if (!character) y += OcclusionOffset;
         int depth = Mathf.RoundToInt(Mathf.Clamp(-y * 100f, -16384f, 16383f));
         return depth * 2 + (character ? 0 : 1);
     }

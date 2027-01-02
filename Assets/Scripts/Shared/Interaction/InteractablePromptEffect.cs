@@ -63,6 +63,9 @@ public sealed class InteractablePromptEffect : MonoBehaviour
 
     public bool IsPlayerInRange { get; private set; }
     public float DetectRange => detectRange;
+    internal PlayerMovement NearbyPlayer => IsPlayerInRange ? nearbyPlayer : null;
+    // Only the occupied hiding spot may show its exit key while the player is hidden.
+    internal PlayerMovement HiddenOccupant { get; set; }
     public Vector3 WorldBasePosition => BasePosition;
 
     /// <summary>Test mode: draw every active prompt regardless of player distance.</summary>
@@ -158,7 +161,7 @@ public sealed class InteractablePromptEffect : MonoBehaviour
             else
             {
                 nearbyPlayer = FindActivePlayer();
-                if (nearbyPlayer != null && !nearbyPlayer.IsHiding)
+                if (nearbyPlayer != null && (!nearbyPlayer.IsHiding || nearbyPlayer == HiddenOccupant))
                 {
                     Vector3 focus = WorldRangePosition;
                     Vector2 delta = (Vector2)nearbyPlayer.transform.position - (Vector2)focus;
