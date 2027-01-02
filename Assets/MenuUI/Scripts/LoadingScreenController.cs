@@ -64,6 +64,8 @@ namespace HouseArrest.MenuUI
             gameObject.SetActive(true);
             transform.SetAsLastSibling();
             ResetProgress();
+            if (nextScene == Level4OpeningCutscene.GameplayScene)
+                nextScene = Level4OpeningCutscene.SceneName;
             if (!MenuSceneNavigation.CanLoadScene(nextScene))
             {
                 status.text = "Unable to load. Please return to the menu.";
