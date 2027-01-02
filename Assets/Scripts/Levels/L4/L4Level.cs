@@ -28,7 +28,9 @@ public sealed class L4Level : MonoBehaviour
     public PlayerMovement Player { get; private set; }
     public PlayerBackpack Bag { get; private set; }
     public Vector2 Feet => foot.position;
-    public bool Hidden => view.Hidden || (view.Busy && view.Current==Motion.BushEnter);
+    // In a bush (L4Level motion) or inside one of Kcin's bins (L4BushHiding sets IsHiding).
+    bool InCover => view.Hidden || (view.Busy && view.Current==Motion.BushEnter);
+    public bool Hidden => InCover || (Player && Player.IsHiding);
     public bool Disguised => worn==Item.GuardUniform;
     public bool PowerOff { get; private set; }
     public bool PanelOpen => panel.used;
@@ -241,7 +243,8 @@ public sealed class L4Level : MonoBehaviour
             SetPrompt(null);
             return;
         }
-        if (Hidden)
+        if (Player.IsHiding && !InCover) { SetPrompt(null); return; } // the bin shows its own exit key
+        if (InCover)
         {
             SetPrompt("F  Leave cover");
             if (k.fKey.wasPressedThisFrame) view.Play(Motion.BushExit);

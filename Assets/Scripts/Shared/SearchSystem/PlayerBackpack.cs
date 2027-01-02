@@ -33,7 +33,10 @@ public enum SearchItemType
     Stone = 26,
     Twig = 27,
     Ring = 28,
-    Letter1 = 29
+    Letter1 = 29,
+    // Kcin's names from level_4-map (bush/bin loot). Same items as Stone/Twig, so saves and L4Level agree.
+    Pebble = Stone,
+    Stick = Twig
 }
 
 public static class SearchItemNames
@@ -67,8 +70,8 @@ public static class SearchItemNames
             case SearchItemType.KitchenKey: return "Kitchen Key";
             case SearchItemType.AccessCard: return "Access Card";
             case SearchItemType.DeliveryPass: return "Delivery Pass";
-            case SearchItemType.Stone: return "Stone";
-            case SearchItemType.Twig: return "Twig";
+            case SearchItemType.Stone: return "Pebble";
+            case SearchItemType.Twig: return "Stick";
             case SearchItemType.Ring: return "Ring";
             case SearchItemType.Letter1: return "Old Letter";
             default: return "Empty";

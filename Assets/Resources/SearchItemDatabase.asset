@@ -83,10 +83,10 @@ MonoBehaviour:
     displayName: Delivery Pass
     icon: {fileID: 21300000, guid: 09eb1286280a8734fb591ba568b2e4c6, type: 3}
   - type: 26
-    displayName: Stone
+    displayName: Pebble
     icon: {fileID: 21300000, guid: f4b6641c03a73be40b112c139031e15d, type: 3}
   - type: 27
-    displayName: Twig
+    displayName: Stick
     icon: {fileID: 21300000, guid: ffffd9febcbd10f49b63f8cf9f7162aa, type: 3}
   - type: 28
     displayName: Ring

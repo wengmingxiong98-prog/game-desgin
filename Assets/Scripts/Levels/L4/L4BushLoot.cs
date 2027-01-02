@@ -9,6 +9,6 @@ public sealed class L4BushLoot : MonoBehaviour
     {
         var bush = GetComponent<SearchContainer>();
         if (bush.UsedSlots == 0)
-            bush.TryAddItem(Random.value < 0.5f ? SearchItemType.Stone : SearchItemType.Twig);
+            bush.TryAddItem(Random.value < 0.5f ? SearchItemType.Pebble : SearchItemType.Stick);
     }
 }
