@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Tilemaps;
 
 /// <summary>Both L4 door prefabs use the centre of the opening as their origin.</summary>
 [DisallowMultipleComponent]
@@ -13,6 +14,7 @@ public sealed class L4Door : MonoBehaviour
     [SerializeField] private BoxCollider2D blocker;
     [SerializeField, Min(0.1f)] private float interactionDistance = 1.45f;
     [SerializeField] private bool isLocked;
+
 
     private readonly List<Collider2D> occupants = new(4);
     private PlayerMovement player;
@@ -68,6 +70,7 @@ public sealed class L4Door : MonoBehaviour
         IsOpen = open;
         blocker.enabled = !open;
         visual.sprite = open ? openSprite : closedSprite;
+        if (TryGetComponent(out L4DepthSort depth)) depth.SetOpenLeaf(open ? visual : null, open ? OpenLeafBias() : 0f);
         DoorOpeningAudio.Play(transform.position);
         return true;
     }
@@ -78,6 +81,47 @@ public sealed class L4Door : MonoBehaviour
         if (locked && !TrySetOpen(false)) return false;
         isLocked = locked;
         return true;
+    }
+
+    // An open leaf swings into the room. Sort it just in front of the furniture it overlaps (a bookshelf
+    // beside the doorway), and no further: a person standing in front of the door must stay visible.
+    private float OpenLeafBias()
+    {
+        if (!TryGetComponent(out UnityEngine.Rendering.SortingGroup group)) return 0f;
+        var leaf = visual.bounds;
+        leaf.Expand(new Vector3(-0.1f, -0.1f, 0f));
+        int best = int.MinValue;
+        foreach (var r in FindObjectsByType<Renderer>(FindObjectsSortMode.None))
+        {
+            if (!r.enabled || r.forceRenderingOff || r.transform.IsChildOf(transform)) continue;
+            // A SortingGroup decides the layer and order of everything inside it, whatever the renderer says.
+            var g = r.GetComponentInParent<UnityEngine.Rendering.SortingGroup>();
+            if ((g ? g.sortingLayerID : r.sortingLayerID) != group.sortingLayerID) continue;
+            if (r.GetComponentInParent<L4Door>()) continue;
+            var sorter = r.GetComponentInParent<L4DepthSort>();
+            if (sorter != null && sorter.IsCharacter) continue; // players, staff and classmates
+            if (!Overlaps(r, leaf)) continue;
+            best = Mathf.Max(best, g ? g.sortingOrder : r.sortingOrder);
+        }
+        if (best == int.MinValue) return 0f; // nothing beside this door; subtracting would overflow
+        int delta = best - group.sortingOrder + 2;
+        return delta > 0 ? delta / 200f : 0f; // L4DepthSort: 200 orders per world unit
+    }
+
+    // A tilemap's bounds can span several rooms, so only its painted cells count.
+    private static bool Overlaps(Renderer r, Bounds leaf)
+    {
+        if (!r.TryGetComponent(out Tilemap map))
+        {
+            var b = r.bounds;
+            return b.min.x < leaf.max.x && b.max.x > leaf.min.x && b.min.y < leaf.max.y && b.max.y > leaf.min.y;
+        }
+        var min = map.WorldToCell(new Vector3(leaf.min.x, leaf.min.y, map.transform.position.z));
+        var max = map.WorldToCell(new Vector3(leaf.max.x, leaf.max.y, map.transform.position.z));
+        for (int x = min.x; x <= max.x; x++)
+            for (int y = min.y; y <= max.y; y++)
+                if (map.HasTile(new Vector3Int(x, y, 0))) return true;
+        return false;
     }
 
     private bool IsOccupied()

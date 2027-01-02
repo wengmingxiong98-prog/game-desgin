@@ -469,3 +469,628 @@ public static class L4FurnitureTopsOffCorridor
         Debug.Log("[L4] Furniture tops moved off wall rows (saved):\n" + sb);
     }
 }
+
+// Second try for the furniture tops: moving them to Furniture-High changed their draw order
+// (that layer is drawn above doors/characters), which split the bookshelf around an open door.
+// Put them back on Furniture-Low (same look and order as the rest of the furniture) and only
+// switch off those cells' collision.
+public static class L4FurnitureTopsNoCollision
+{
+    [MenuItem("L4 Tools/Fix Furniture Tops: Back To Low, No Collision")]
+    static void Run()
+    {
+        var scene = SceneManager.GetActiveScene();
+        var map = scene.GetRootGameObjects().First(g => g.name == "Map").transform;
+        var sb = new StringBuilder();
+        foreach (Transform room in map)
+        {
+            var wall = room.Find("Wall")?.GetComponent<Tilemap>();
+            var low = room.Find("Furniture-Low")?.GetComponent<Tilemap>();
+            var high = room.Find("Furniture-High")?.GetComponent<Tilemap>();
+            if (!wall || !low || !high) continue;
+            var cells = new List<Vector3Int>();
+            // tops moved earlier: on Furniture-High inside the wall rows, nothing on Furniture-Low there
+            foreach (var line in File.Exists("Logs/L4FurnitureTops.txt") ? File.ReadAllLines("Logs/L4FurnitureTops.txt") : new string[0])
+                if (line.StartsWith(room.name + ":"))
+                    foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(line, @"\((-?\d+),(-?\d+)\)"))
+                        cells.Add(new Vector3Int(int.Parse(m.Groups[1].Value), int.Parse(m.Groups[2].Value), 0));
+            // plus any top still on Furniture-Low inside the wall rows
+            low.CompressBounds();
+            foreach (var c in low.cellBounds.allPositionsWithin) if (low.HasTile(c) && wall.HasTile(c) && !cells.Contains(c)) cells.Add(c);
+            if (cells.Count == 0) continue;
+            Undo.RegisterCompleteObjectUndo(new UnityEngine.Object[] { low, high }, "Furniture tops no collision");
+            foreach (var c in cells)
+            {
+                if (!low.HasTile(c) && high.HasTile(c))
+                {
+                    low.SetTile(new TileChangeData(c, high.GetTile(c), high.GetColor(c), high.GetTransformMatrix(c)), true);
+                    high.SetTile(c, null);
+                }
+                low.SetColliderType(c, Tile.ColliderType.None);
+            }
+            low.GetComponent<TilemapCollider2D>()?.ProcessTilemapChanges();
+            sb.AppendLine($"{room.name}: {cells.Count} top tiles on Furniture-Low, collision off  {string.Join(" ", cells.Select(c => $"({c.x},{c.y})"))}");
+        }
+        EditorSceneManager.MarkSceneDirty(scene);
+        EditorSceneManager.SaveScene(scene);
+        File.WriteAllText("Logs/L4FurnitureTops2.txt", sb.ToString());
+        Debug.Log("[L4] Furniture tops back on Furniture-Low without collision (saved):\n" + sb);
+    }
+}
+
+public static class L4DiagWorkbench
+{
+    [MenuItem("L4 Tools/Diag: Workbench")]
+    static void Run()
+    {
+        var sb = new StringBuilder();
+        foreach (var p in UnityEngine.Object.FindObjectsByType<L4Point>(FindObjectsInactive.Include, FindObjectsSortMode.None).Where(p => p.kind == L4Point.Kind.Desk))
+        {
+            sb.AppendLine($"Desk point '{p.name}' active={p.isActiveAndEnabled} pos={p.transform.position} anchor={p.Anchor} reach={p.reach}");
+            foreach (var h in Physics2D.OverlapPointAll(p.Anchor)) sb.AppendLine($"   at anchor: {h.name} trigger={h.isTrigger}");
+            foreach (var from in new[] { p.Anchor + Vector2.down * 0.8f, p.Anchor + Vector2.down * 1.5f, p.Anchor + Vector2.left * 1.2f, p.Anchor + Vector2.right * 1.2f })
+            {
+                var hits = Physics2D.LinecastAll(from, p.Anchor).Where(h => !h.collider.isTrigger).Select(h => h.collider.name);
+                var stand = Physics2D.OverlapPointAll(from).Where(h => !h.isTrigger).Select(h => h.name);
+                sb.AppendLine($"   from {from}: blocked by [{string.Join(",", hits)}], standing spot solid [{string.Join(",", stand)}]");
+            }
+        }
+        var desk = GameObject.Find("Map/Common Area/Furniture-Low/L4_CraftingDesk");
+        if (desk) foreach (var r in desk.GetComponentsInChildren<SpriteRenderer>(true)) sb.AppendLine($"Kcin desk sprite {r.name} enabled={r.enabled} bounds={r.bounds.min}-{r.bounds.max}");
+        File.WriteAllText("Logs/L4DiagWorkbench.txt", sb.ToString());
+        Debug.Log("[L4] Workbench diag:\n" + sb);
+    }
+}
+
+public static class L4WorkbenchAnchorKcin
+{
+    // Kcin's desk (the Level 1 desk tiles) has its collision on row y=-33 and a stool in front.
+    // The old anchor sat inside that collision row, so the line check always failed.
+    // Put it on the desk top row just above the collision: reachable from the north and sides.
+    [MenuItem("L4 Tools/Fix Workbench Anchor On Kcin Desk")]
+    static void Run()
+    {
+        var p = UnityEngine.Object.FindObjectsByType<L4Point>(FindObjectsInactive.Include, FindObjectsSortMode.None).First(x => x.kind == L4Point.Kind.Desk);
+        Undo.RecordObject(p, "Workbench anchor");
+        p.offset = p.transform.InverseTransformPoint(new Vector3(4.5f, -31.85f, 0));
+        p.reach = 2.2f;
+        PrefabUtility.RecordPrefabInstancePropertyModifications(p);
+        EditorSceneManager.MarkSceneDirty(p.gameObject.scene);
+        EditorSceneManager.SaveScene(p.gameObject.scene);
+        Debug.Log($"[L4] Workbench anchor now {p.Anchor} (saved)");
+    }
+}
+
+// Occlusion pass (plan from Logs/L4OcclusionPlan.json, worked out from the tile layers):
+// 1) floor furniture painted on Furniture-High (always drawn over the player) -> Furniture-Dynamic,
+//    which sorts by the furniture's base row, so standing in front shows the player in front;
+// 2) walkable cells inside a furniture footprint (all but each column's top row) get a collision
+//    cell, so the player can no longer walk into sofas/tables and vanish inside them.
+public static class L4OcclusionFix
+{
+    [Serializable] class Plan { public List<Conv> convert; public List<Blk> block; }
+    [Serializable] class Conv { public string room, layer; public List<int> cells; }
+    [Serializable] class Blk { public string room; public int x, y; }
+
+    [MenuItem("L4 Tools/Fix Occlusion (furniture layers + footprints)")]
+    static void Run()
+    {
+        var raw = MiniJSON(File.ReadAllText("Logs/L4OcclusionPlan.json"));
+        var scene = SceneManager.GetActiveScene();
+        var map = scene.GetRootGameObjects().First(g => g.name == "Map").transform;
+        var red = map.GetComponentsInChildren<Tilemap>(true).Where(t => t.name == "Furniture-Collision")
+                     .SelectMany(t => { t.CompressBounds(); var l = new List<TileBase>(); foreach (var c in t.cellBounds.allPositionsWithin) if (t.HasTile(c)) { l.Add(t.GetTile(c)); break; } return l; }).FirstOrDefault();
+        var sb = new StringBuilder();
+        foreach (var (room, layer, cells) in raw.Item1)
+        {
+            var src = map.Find(room + "/" + layer)?.GetComponent<Tilemap>();
+            var dst = map.Find(room + "/Furniture-Dynamic")?.GetComponent<Tilemap>();
+            if (!src || !dst) { sb.AppendLine($"skip {room}/{layer}: layer missing"); continue; }
+            Undo.RegisterCompleteObjectUndo(new UnityEngine.Object[] { src, dst }, "Occlusion fix");
+            int n = 0;
+            foreach (var c in cells)
+            {
+                if (dst.HasTile(c) || !src.HasTile(c)) continue;
+                dst.SetTile(new TileChangeData(c, src.GetTile(c), src.GetColor(c), src.GetTransformMatrix(c)), true);
+                src.SetTile(c, null); n++;
+            }
+            sb.AppendLine($"{room}: {n} tiles {layer} -> Furniture-Dynamic");
+        }
+        foreach (var g in raw.Item2.GroupBy(b => b.Item1))
+        {
+            var col = map.Find(g.Key + "/Furniture-Collision")?.GetComponent<Tilemap>();
+            if (!col || !red) { sb.AppendLine($"skip blocks in {g.Key}: no Furniture-Collision"); continue; }
+            Undo.RegisterCompleteObjectUndo(col, "Occlusion fix");
+            foreach (var b in g) col.SetTile(b.Item2, red);
+            sb.AppendLine($"{g.Key}: {g.Count()} footprint cells now solid");
+        }
+        EditorSceneManager.MarkSceneDirty(scene);
+        EditorSceneManager.SaveScene(scene);
+        File.WriteAllText("Logs/L4OcclusionFix.txt", sb.ToString());
+        Debug.Log("[L4] Occlusion fix applied (saved):\n" + sb);
+    }
+
+    [MenuItem("L4 Tools/Undo Occlusion Fix", false, -100)]
+    static void Undo_()
+    {
+        var raw = MiniJSON(File.ReadAllText("Logs/L4OcclusionPlan.json"));
+        var scene = SceneManager.GetActiveScene();
+        var map = scene.GetRootGameObjects().First(g => g.name == "Map").transform;
+        var sb = new StringBuilder();
+        foreach (var (room, layer, cells) in raw.Item1)
+        {
+            var src = map.Find(room + "/" + layer)?.GetComponent<Tilemap>();
+            var dst = map.Find(room + "/Furniture-Dynamic")?.GetComponent<Tilemap>();
+            if (!src || !dst) continue;
+            Undo.RegisterCompleteObjectUndo(new UnityEngine.Object[] { src, dst }, "Undo occlusion fix");
+            int n = 0;
+            foreach (var c in cells)
+            {
+                if (!dst.HasTile(c) || src.HasTile(c)) continue;
+                src.SetTile(new TileChangeData(c, dst.GetTile(c), dst.GetColor(c), dst.GetTransformMatrix(c)), true);
+                dst.SetTile(c, null); n++;
+            }
+            sb.AppendLine($"{room}: {n} tiles back to {layer}");
+        }
+        foreach (var g in raw.Item2.GroupBy(b => b.Item1))
+        {
+            var col = map.Find(g.Key + "/Furniture-Collision")?.GetComponent<Tilemap>();
+            if (!col) continue;
+            Undo.RegisterCompleteObjectUndo(col, "Undo occlusion fix");
+            foreach (var b in g) col.SetTile(b.Item2, null);
+            sb.AppendLine($"{g.Key}: {g.Count()} added collision cells removed");
+        }
+        EditorSceneManager.MarkSceneDirty(scene);
+        EditorSceneManager.SaveScene(scene);
+        File.WriteAllText("Logs/L4OcclusionUndo.txt", sb.ToString());
+        Debug.Log("[L4] Occlusion fix undone (saved):\n" + sb);
+    }
+
+    // Tiny parser for the fixed plan format (Unity's JsonUtility cannot read nested arrays).
+    static (List<(string, string, List<Vector3Int>)>, List<(string, Vector3Int)>) MiniJSON(string json)
+    {
+        var conv = new List<(string, string, List<Vector3Int>)>();
+        var blk = new List<(string, Vector3Int)>();
+        int ci = json.IndexOf("\"convert\""), bi = json.IndexOf("\"block\"");
+        string convPart = json.Substring(ci, bi - ci), blkPart = json.Substring(bi);
+        foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(convPart, "\\[\"([^\"]+)\", \"([^\"]+)\", \\[((?:\\[-?\\d+, -?\\d+\\](?:, )?)+)\\]\\]"))
+        {
+            var cells = System.Text.RegularExpressions.Regex.Matches(m.Groups[3].Value, "\\[(-?\\d+), (-?\\d+)\\]").Cast<System.Text.RegularExpressions.Match>()
+                .Select(c => new Vector3Int(int.Parse(c.Groups[1].Value), int.Parse(c.Groups[2].Value), 0)).ToList();
+            conv.Add((m.Groups[1].Value, m.Groups[2].Value, cells));
+        }
+        foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(blkPart, "\\[\"([^\"]+)\", \\[(-?\\d+), (-?\\d+)\\]\\]"))
+            blk.Add((m.Groups[1].Value, new Vector3Int(int.Parse(m.Groups[2].Value), int.Parse(m.Groups[3].Value), 0)));
+        return (conv, blk);
+    }
+}
+
+public static class L4DiagBoiler
+{
+    // Read-only: works in Play mode too. Reachability of the boiler-room points and what their looks are bound to.
+    [MenuItem("L4 Tools/Diag: Boiler Room Points", false, -99)]
+    static void Run()
+    {
+        var sb = new StringBuilder();
+        var l = UnityEngine.Object.FindFirstObjectByType<L4Level>();
+        foreach (var p in UnityEngine.Object.FindObjectsByType<L4Point>(FindObjectsSortMode.None)
+                     .Where(p => p.kind == L4Point.Kind.Tools || p.kind == L4Point.Kind.Panel))
+        {
+            sb.AppendLine($"{p.name} kind={p.kind} pos={p.transform.position} anchor={p.Anchor} used={p.used} contents={(p.contents ? string.Join(",", Enumerable.Range(0, 4).Select(i => p.contents.GetSlot(i))) : "none")}");
+            var pc = p.GetComponent<L4PropController>();
+            sb.AppendLine($"   own L4PropController: {(pc ? pc.CurrentState.ToString() : "none")}, visible renderers: {p.GetComponentsInChildren<SpriteRenderer>(true).Count(r => r.enabled && r.gameObject.activeInHierarchy)}");
+        }
+        foreach (var name in new[] { "L4_ToolCabinet", "L4_PowerBox", "Boiler", "Power box", "Tool cabinet" })
+            foreach (var t in UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsSortMode.None).Where(t => t.name == name))
+            {
+                var pc = t.GetComponent<L4PropController>();
+                sb.AppendLine($"object {name} at {t.position}: prop state={(pc ? pc.CurrentState.ToString() : "-")}, children active=[{string.Join(",", t.Cast<Transform>().Where(c => c.gameObject.activeSelf).Select(c => c.name))}]");
+            }
+        if (l) sb.AppendLine($"level: PanelOpen={l.PanelOpen} PowerOff={l.PowerOff}");
+        File.WriteAllText("Logs/L4DiagBoiler.txt", sb.ToString());
+        Debug.Log("[L4] Boiler diag:\n" + sb);
+    }
+}
+
+public static class L4BoilerFix
+{
+    // Power box: Kcin hangs it on the north wall, so its old anchor sat inside the wall rows (out of
+    // reach, line blocked by the wall). Put the anchor on the first floor row under it.
+    // Tool cabinet: the point lived on a hidden placeholder, so the cabinet never showed "Open".
+    // Move the point and its contents onto Kcin's L4_ToolCabinet and remove the placeholder.
+    [MenuItem("L4 Tools/Fix Boiler Room Points", false, -98)]
+    static void Run()
+    {
+        var scene = SceneManager.GetActiveScene();
+        var room = scene.GetRootGameObjects().First(g => g.name == "Map").transform.Find("Boiler Room");
+        var sb = new StringBuilder();
+        var points = room.GetComponentsInChildren<L4Point>(true);
+        var panel = points.FirstOrDefault(p => p.kind == L4Point.Kind.Panel);
+        if (panel)
+        {
+            Undo.RecordObject(panel, "Power box anchor");
+            panel.offset = panel.transform.InverseTransformPoint(new Vector3(panel.transform.position.x, -40.6f, 0));
+            PrefabUtility.RecordPrefabInstancePropertyModifications(panel);
+            sb.AppendLine($"Power box anchor -> {panel.Anchor}");
+        }
+        var tools = points.FirstOrDefault(p => p.kind == L4Point.Kind.Tools);
+        var cab = room.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "L4_ToolCabinet" && !t.GetComponent<L4Point>());
+        if (tools && cab)
+        {
+            var go = cab.gameObject;
+            var box = go.GetComponent<SearchContainer>() ?? Undo.AddComponent<SearchContainer>(go);
+            EditorUtility.CopySerialized(tools.contents, box);
+            box.enabled = false;
+            var p = Undo.AddComponent<L4Point>(go);
+            EditorUtility.CopySerialized(tools, p);
+            p.contents = box;
+            Physics2D.SyncTransforms();
+            var solid = go.GetComponentsInChildren<Collider2D>(true).Where(c => !c.isTrigger && c.enabled).ToArray();
+            float bottom = solid.Length > 0 ? solid.Min(c => c.bounds.min.y) : go.transform.position.y - 0.6f;
+            float x = solid.Length > 0 ? solid.Average(c => c.bounds.center.x) : go.transform.position.x;
+            p.offset = go.transform.InverseTransformPoint(new Vector3(x, Mathf.Min(bottom - 0.35f, -40.6f), 0));
+            var pc = go.GetComponent<L4PropController>();
+            if (pc) pc.TrySetState(L4PropState.Closed);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(p);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(box);
+            var old = tools.gameObject;
+            Undo.RecordObject(go, "Rename"); go.name = "Tool cabinet";
+            PrefabUtility.RecordPrefabInstancePropertyModifications(go);
+            Undo.DestroyObjectImmediate(old);
+            sb.AppendLine($"Tool cabinet point now on Kcin's cabinet at {go.transform.position}, anchor {p.Anchor}; placeholder removed");
+        }
+        else sb.AppendLine($"tool cabinet: point={(tools ? "ok" : "missing")} kcin cabinet={(cab ? "ok" : "missing")}");
+        EditorSceneManager.MarkSceneDirty(scene);
+        EditorSceneManager.SaveScene(scene);
+        File.WriteAllText("Logs/L4BoilerFix.txt", sb.ToString());
+        Debug.Log("[L4] Boiler room fix (saved):\n" + sb);
+    }
+}
+
+public static class L4DiagDoors
+{
+    [MenuItem("L4 Tools/Diag: Doors", false, -97)]
+    static void Run()
+    {
+        var sb = new StringBuilder();
+        var map = SceneManager.GetActiveScene().GetRootGameObjects().First(g => g.name == "Map").transform;
+        var wall = map.Find("Wall").GetComponent<Tilemap>();
+        var ground = map.Find("Ground").GetComponent<Tilemap>();
+        foreach (var d in UnityEngine.Object.FindObjectsByType<L4Door>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        {
+            var c = wall.WorldToCell(d.transform.position);
+            var path = d.name; for (var x = d.transform.parent; x && x != map; x = x.parent) path = x.name + "/" + path;
+            sb.AppendLine($"{path} world={d.transform.position} cell={c} wall={wall.HasTile(c)} ground={ground.HasTile(c)} locked={d.IsLocked}");
+        }
+        var baseScene = EditorSceneManager.OpenScene("Assets/Scenes/L4_Base.unity", OpenSceneMode.Additive);
+        try
+        {
+            foreach (var d in baseScene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<L4Door>(true)))
+                sb.AppendLine($"BASE {d.transform.parent.name}/{d.name} world={d.transform.position}");
+        }
+        finally { EditorSceneManager.CloseScene(baseScene, true); }
+        File.WriteAllText("Logs/L4DiagDoors.txt", sb.ToString());
+        Debug.Log("[L4] Doors:\n" + sb);
+    }
+}
+
+public static class L4DiagRuntimeSort
+{
+    // Read-only, meant for Play mode: actual sorting orders and the bookshelf-top collision state.
+    [MenuItem("L4 Tools/Diag: Runtime Sorting + Tops", false, -96)]
+    static void Run()
+    {
+        var sb = new StringBuilder();
+        var map = SceneManager.GetActiveScene().GetRootGameObjects().First(g => g.name == "Map").transform;
+        foreach (var room in new[] { "Common Area", "Boys’ Dorm", "Girls’ Dorm", "Boiler Room" })
+            foreach (var layer in new[] { "Wall", "Furniture-Low", "Decorations-Low", "Furniture-High", "Decorations-High" })
+            {
+                var r = map.Find(room + "/" + layer)?.GetComponent<TilemapRenderer>();
+                if (r) sb.AppendLine($"{room}/{layer}: layer={r.sortingLayerName} order={r.sortingOrder}");
+            }
+        foreach (var d in UnityEngine.Object.FindObjectsByType<L4Door>(FindObjectsSortMode.None))
+        {
+            var g = d.GetComponent<UnityEngine.Rendering.SortingGroup>();
+            var sr = d.GetComponentInChildren<SpriteRenderer>();
+            sb.AppendLine($"door {d.transform.parent.name}/{d.name} at {d.transform.position}: group={(g ? g.sortingLayerName + " " + g.sortingOrder : "none")} sprite={(sr ? sr.sortingLayerName + " " + sr.sortingOrder : "-")} open={d.IsOpen}");
+        }
+        foreach (var pl in UnityEngine.Object.FindObjectsByType<PlayerMovement>(FindObjectsSortMode.None))
+        {
+            var g = pl.GetComponent<UnityEngine.Rendering.SortingGroup>();
+            sb.AppendLine($"player {pl.name} at {pl.transform.position}: group={(g ? g.sortingLayerName + " " + g.sortingOrder : "none")}");
+        }
+        foreach (var room in new[] { "Common Area", "Boiler Room", "Kitchen", "Office" })
+        {
+            var tm = map.Find(room + "/Furniture-Low")?.GetComponent<Tilemap>();
+            var wall = map.Find(room + "/Wall")?.GetComponent<Tilemap>();
+            if (!tm || !wall) continue;
+            tm.CompressBounds();
+            foreach (var c in tm.cellBounds.allPositionsWithin)
+                if (tm.HasTile(c) && wall.HasTile(c))
+                {
+                    var hit = Physics2D.OverlapPointAll(tm.GetCellCenterWorld(c)).Where(h => !h.isTrigger).Select(h => h.name);
+                    sb.AppendLine($"top {room} {c}: colliderType={tm.GetColliderType(c)} solid here=[{string.Join(",", hit)}]");
+                }
+        }
+        File.WriteAllText("Logs/L4DiagRuntime.txt", sb.ToString());
+        Debug.Log("[L4] runtime sort diag written");
+    }
+}
+
+// Third and lasting fix for furniture tops in the wall rows: per-cell collider overrides are reset
+// when the tilemap refreshes in Play, so move those cells to a sibling tilemap without a collider.
+// Its name still contains "Furniture-Low", so room sorting gives it exactly Furniture-Low's order.
+public static class L4FurnitureTopsOwnLayer
+{
+    public const string Name = "Furniture-Low (wall tops, no collision)";
+
+    [MenuItem("L4 Tools/Fix Furniture Tops: Own Layer Without Collision", false, -95)]
+    static void Run()
+    {
+        var scene = SceneManager.GetActiveScene();
+        var map = scene.GetRootGameObjects().First(g => g.name == "Map").transform;
+        var sb = new StringBuilder();
+        foreach (Transform room in map)
+        {
+            var wall = room.Find("Wall")?.GetComponent<Tilemap>();
+            var low = room.Find("Furniture-Low")?.GetComponent<Tilemap>();
+            if (!wall || !low) continue;
+            low.CompressBounds();
+            var cells = new List<Vector3Int>();
+            foreach (var c in low.cellBounds.allPositionsWithin) if (low.HasTile(c) && wall.HasTile(c)) cells.Add(c);
+            if (cells.Count == 0) continue;
+            var tops = room.Find(Name)?.GetComponent<Tilemap>();
+            if (!tops)
+            {
+                var go = new GameObject(Name, typeof(Tilemap), typeof(TilemapRenderer));
+                Undo.RegisterCreatedObjectUndo(go, "Furniture tops layer");
+                go.layer = low.gameObject.layer;
+                go.transform.SetParent(room, false);
+                go.transform.SetSiblingIndex(low.transform.GetSiblingIndex() + 1);
+                go.transform.localPosition = low.transform.localPosition;
+                tops = go.GetComponent<Tilemap>();
+                tops.tileAnchor = low.tileAnchor;
+                tops.orientation = low.orientation;
+                var src = low.GetComponent<TilemapRenderer>();
+                var dst = go.GetComponent<TilemapRenderer>();
+                dst.sharedMaterial = src.sharedMaterial;
+                dst.sortingLayerID = src.sortingLayerID;
+                dst.sortingOrder = src.sortingOrder;
+                dst.mode = src.mode;
+                dst.sortOrder = src.sortOrder;
+            }
+            Undo.RegisterCompleteObjectUndo(new UnityEngine.Object[] { low, tops }, "Furniture tops layer");
+            foreach (var c in cells)
+            {
+                tops.SetTile(new TileChangeData(c, low.GetTile(c), low.GetColor(c), low.GetTransformMatrix(c)), true);
+                low.SetTile(c, null);
+            }
+            sb.AppendLine($"{room.name}: {cells.Count} wall-row furniture tiles -> '{Name}'");
+        }
+        EditorSceneManager.MarkSceneDirty(scene);
+        EditorSceneManager.SaveScene(scene);
+        File.WriteAllText("Logs/L4FurnitureTops3.txt", sb.ToString());
+        Debug.Log("[L4] Furniture tops moved to their own layer (saved):\n" + sb);
+    }
+}
+
+// Depth rule asked for: player further down (south) than a piece of furniture -> player drawn on top;
+// player further up (north, behind it) -> furniture drawn on top. Furniture-Low is always under the
+// player and Furniture-High always over it, so pieces where the wrong case can happen (plan in
+// Logs/L4SortPlan.txt) move to Furniture-Dynamic, which sorts each piece by its base row.
+// Collision stays exactly as it was: cells that were on the (colliding) Furniture-Low layer get a
+// Furniture-Collision cell; wall-row tops and Furniture-High pieces had none and get none.
+public static class L4DepthSortFurniture
+{
+    [MenuItem("L4 Tools/Sort Furniture By Depth (person below shows on top)", false, -94)]
+    static void Run()
+    {
+        var scene = SceneManager.GetActiveScene();
+        var map = scene.GetRootGameObjects().First(g => g.name == "Map").transform;
+        var red = map.GetComponentsInChildren<Tilemap>(true).Where(t => t.name == "Furniture-Collision")
+                     .Select(t => { t.CompressBounds(); foreach (var c in t.cellBounds.allPositionsWithin) if (t.HasTile(c)) return t.GetTile(c); return null; })
+                     .FirstOrDefault(t => t != null);
+        var sb = new StringBuilder();
+        foreach (var line in File.ReadAllLines("Logs/L4SortPlan.txt", Encoding.UTF8))
+        {
+            if (string.IsNullOrWhiteSpace(line)) continue;
+            var parts = line.Split('|');
+            var room = map.Find(parts[0]);
+            if (!room) { sb.AppendLine("room missing: " + parts[0]); continue; }
+            var dyn = room.Find("Furniture-Dynamic")?.GetComponent<Tilemap>();
+            var col = room.Find("Furniture-Collision")?.GetComponent<Tilemap>();
+            var sources = new[] { "Furniture-Low", L4FurnitureTopsOwnLayer.Name, "Furniture-High", "Decorations-High" }
+                .Select(n => room.Find(n)?.GetComponent<Tilemap>()).Where(t => t).ToArray();
+            if (!dyn) { sb.AppendLine("no Furniture-Dynamic in " + parts[0]); continue; }
+            Undo.RegisterCompleteObjectUndo(sources.Cast<UnityEngine.Object>().Append(dyn).Append(col).Where(o => o).ToArray(), "Depth sort furniture");
+            int moved = 0, solid = 0;
+            foreach (var xy in parts[2].Split(';'))
+            {
+                var v = xy.Split(',');
+                var c = new Vector3Int(int.Parse(v[0]), int.Parse(v[1]), 0);
+                var src = sources.FirstOrDefault(t => t.HasTile(c));
+                if (!src || dyn.HasTile(c)) continue;
+                dyn.SetTile(new TileChangeData(c, src.GetTile(c), src.GetColor(c), src.GetTransformMatrix(c)), true);
+                bool collided = src.name == "Furniture-Low";
+                src.SetTile(c, null); moved++;
+                if (collided && col && red && !col.HasTile(c)) { col.SetTile(c, red); solid++; }
+            }
+            sb.AppendLine($"{parts[0]} {parts[1]} piece: {moved} tiles -> Furniture-Dynamic, {solid} collision cells kept");
+        }
+        EditorSceneManager.MarkSceneDirty(scene);
+        EditorSceneManager.SaveScene(scene);
+        File.WriteAllText("Logs/L4SortFix.txt", sb.ToString());
+        Debug.Log("[L4] Furniture depth sorting (saved):\n" + sb);
+    }
+}
+
+// Props standing against a wall (power box, cabinets, boiler...) can carry solid colliders that
+// reach up into the wall-face rows, which are walkable from the corridor on the other side of the
+// wall. Trim those colliders to stop at the bottom of the wall face; a collider that lies entirely
+// in the wall rows (wall-mounted box) is switched off - the wall base already blocks from the room.
+public static class L4TrimWallPropColliders
+{
+    [MenuItem("L4 Tools/Trim Prop Colliders Poking Into Walls", false, -93)]
+    static void Run()
+    {
+        var scene = SceneManager.GetActiveScene();
+        var map = scene.GetRootGameObjects().First(g => g.name == "Map").transform;
+        var faces = map.Cast<Transform>().Select(r => r.Find("Wall")?.GetComponent<Tilemap>()).Where(t => t).ToArray();
+        var sb = new StringBuilder();
+        foreach (var box in map.GetComponentsInChildren<BoxCollider2D>(true))
+        {
+            if (!box.enabled || box.isTrigger || box.GetComponentInParent<L4Door>() || box.GetComponent<L4Point>() && false) continue;
+            var b = box.bounds;
+            float faceBottom = float.PositiveInfinity;
+            foreach (var f in faces)
+            {
+                var lo = f.WorldToCell(b.min); var hi = f.WorldToCell(b.max);
+                for (int x = lo.x; x <= hi.x; x++) for (int y = lo.y; y <= hi.y; y++)
+                {
+                    var c = new Vector3Int(x, y, 0);
+                    if (!f.HasTile(c)) continue;
+                    float cb = f.CellToWorld(c).y;
+                    if (cb < b.max.y - 0.01f) faceBottom = Mathf.Min(faceBottom, cb);
+                }
+            }
+            if (float.IsPositiveInfinity(faceBottom)) continue;
+            var path = box.name; for (var x = box.transform.parent; x && x != map; x = x.parent) path = x.name + "/" + path;
+            Undo.RecordObject(box, "Trim wall prop collider");
+            if (b.min.y >= faceBottom - 0.05f)
+            {
+                box.enabled = false;
+                sb.AppendLine($"OFF   {path}: collider {b.min.y:0.00}..{b.max.y:0.00} lies in the wall rows");
+            }
+            else
+            {
+                float sy = Mathf.Abs(box.transform.lossyScale.y);
+                float newH = (faceBottom - b.min.y) / sy;
+                float bottomLocal = box.offset.y - box.size.y * .5f;
+                box.size = new Vector2(box.size.x, newH);
+                box.offset = new Vector2(box.offset.x, bottomLocal + newH * .5f);
+                sb.AppendLine($"TRIM  {path}: top {b.max.y:0.00} -> {faceBottom:0.00}");
+            }
+            PrefabUtility.RecordPrefabInstancePropertyModifications(box);
+        }
+        EditorSceneManager.MarkSceneDirty(scene);
+        EditorSceneManager.SaveScene(scene);
+        File.WriteAllText("Logs/L4TrimColliders.txt", sb.ToString());
+        Debug.Log("[L4] Wall prop colliders trimmed (saved):\n" + sb);
+    }
+}
+
+// L4DynamicFurniture sorts every group of edge-connected cells by the group's lowest row. A moved
+// piece that touches other dynamic furniture (bookshelf next to an armchair) was merged with it and
+// sorted by the armchair's row, hiding a player who stands in front of the bookshelf. Give each such
+// piece its own dynamic layer so it sorts by its own base row.
+public static class L4SeparateDynamicPieces
+{
+    [MenuItem("L4 Tools/Separate Touching Dynamic Pieces", false, -92)]
+    static void Run()
+    {
+        var scene = SceneManager.GetActiveScene();
+        var map = scene.GetRootGameObjects().First(g => g.name == "Map").transform;
+        var sb = new StringBuilder();
+        int n = 0;
+        foreach (var line in File.ReadAllLines("Logs/L4SortPlan.txt", Encoding.UTF8))
+        {
+            if (string.IsNullOrWhiteSpace(line)) continue;
+            var parts = line.Split('|');
+            var room = map.Find(parts[0]);
+            var dyn = room ? room.Find("Furniture-Dynamic")?.GetComponent<Tilemap>() : null;
+            if (!dyn) continue;
+            var cells = new HashSet<Vector3Int>(parts[2].Split(';').Select(s => { var v = s.Split(','); return new Vector3Int(int.Parse(v[0]), int.Parse(v[1]), 0); }));
+            cells.RemoveWhere(c => !dyn.HasTile(c));
+            if (cells.Count == 0) continue;
+            var dirs = new[] { Vector3Int.up, Vector3Int.down, Vector3Int.left, Vector3Int.right };
+            bool touches = cells.Any(c => dirs.Any(d => !cells.Contains(c + d) && dyn.HasTile(c + d)));
+            if (!touches) continue;
+            n++;
+            var go = new GameObject($"Furniture-Dynamic (separate {n})", typeof(Tilemap), typeof(TilemapRenderer));
+            Undo.RegisterCreatedObjectUndo(go, "Separate dynamic piece");
+            go.layer = dyn.gameObject.layer;
+            go.transform.SetParent(room, false);
+            go.transform.SetSiblingIndex(dyn.transform.GetSiblingIndex() + 1);
+            go.transform.localPosition = dyn.transform.localPosition;
+            var tm = go.GetComponent<Tilemap>();
+            tm.tileAnchor = dyn.tileAnchor; tm.orientation = dyn.orientation;
+            var src = dyn.GetComponent<TilemapRenderer>(); var dst = go.GetComponent<TilemapRenderer>();
+            dst.sharedMaterial = src.sharedMaterial; dst.sortingLayerID = src.sortingLayerID; dst.sortingOrder = src.sortingOrder;
+            dst.mode = src.mode; dst.sortOrder = src.sortOrder;
+            go.AddComponent<L4DynamicFurniture>();
+            Undo.RegisterCompleteObjectUndo(dyn, "Separate dynamic piece");
+            foreach (var c in cells)
+            {
+                tm.SetTile(new TileChangeData(c, dyn.GetTile(c), dyn.GetColor(c), dyn.GetTransformMatrix(c)), true);
+                dyn.SetTile(c, null);
+            }
+            sb.AppendLine($"{parts[0]} {parts[1]} piece ({cells.Count} tiles) touched other furniture -> {go.name}");
+        }
+        EditorSceneManager.MarkSceneDirty(scene);
+        EditorSceneManager.SaveScene(scene);
+        File.WriteAllText("Logs/L4SeparatePieces.txt", sb.ToString());
+        Debug.Log("[L4] Touching dynamic pieces separated (saved):\n" + sb);
+    }
+}
+
+public static class L4DiagOpenDormDoors
+{
+    // Play mode only: opens the two dorm doors onto the common area and moves the Scene view there.
+    [MenuItem("L4 Tools/Diag: Open Dorm Doors (Play)", false, -91)]
+    static void Run()
+    {
+        var sb = new StringBuilder();
+        foreach (var d in UnityEngine.Object.FindObjectsByType<L4Door>(FindObjectsSortMode.None).Where(d => d.transform.parent.name.Contains("Dorm")))
+        {
+            d.TrySetOpen(true);
+            sb.AppendLine($"{d.transform.parent.name} door open={d.IsOpen}");
+        }
+        var v = SceneView.lastActiveSceneView;
+        if (v) v.LookAt(new Vector3(0.5f, -26f, 0), v.rotation, 3.2f);
+        Debug.Log("[L4] dorm doors opened:\n" + sb);
+    }
+}
+
+public static class L4DiagDoorLayers
+{
+    // Play mode only: opens every unlocked door and checks who is drawn on top around it.
+    [MenuItem("L4 Tools/Diag: Door vs Person Layers (Play)", false, -90)]
+    static void Run()
+    {
+        if (!Application.isPlaying) { Debug.LogWarning("[L4] Enter Play mode first."); return; }
+        var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+        var update = typeof(L4DepthSort).GetMethod("UpdateOrder", flags);
+        var player = UnityEngine.Object.FindObjectsByType<PlayerMovement>(FindObjectsSortMode.None).First(p => p.isActiveAndEnabled);
+        var sorter = player.GetComponentInChildren<L4DepthSort>();
+        var group = sorter.GetComponent<UnityEngine.Rendering.SortingGroup>();
+        var foot = (Transform)typeof(L4DepthSort).GetField("groundPoint", flags).GetValue(sorter);
+        Vector3 home = player.transform.position;
+        var sb = new StringBuilder();
+        int bad = 0;
+        foreach (var d in UnityEngine.Object.FindObjectsByType<L4Door>(FindObjectsSortMode.None).OrderByDescending(d => d.transform.position.y))
+        {
+            if (!d.TrySetOpen(true)) { sb.AppendLine($"{d.transform.parent.name}/{d.name} locked, skipped"); continue; }
+            var ds = d.GetComponent<L4DepthSort>();
+            update.Invoke(ds, null);
+            int door = d.GetComponent<UnityEngine.Rendering.SortingGroup>().sortingOrder;
+            var leaf = d.GetComponentInChildren<SpriteRenderer>().bounds;
+            sb.AppendLine($"{d.transform.parent.name}/{d.name} {(Vector2)d.transform.position} door={door} raised={ds.depthBias:F2} leaf x {leaf.min.x:F1}..{leaf.max.x:F1}");
+            foreach (float dx in new[] { -0.7f, 0f, 0.9f })
+                foreach (float dy in new[] { -1.5f, -0.9f, -0.5f, -0.2f, 0.5f, 1.2f })
+                {
+                    Vector3 want = d.transform.position + new Vector3(dx, dy);
+                    player.transform.position += new Vector3(want.x - foot.position.x, want.y - foot.position.y);
+                    update.Invoke(sorter, null);
+                    bool onTop = group.sortingOrder > door;
+                    if (onTop != dy < 0) { bad++; sb.AppendLine($"   WRONG at dx={dx} dy={dy}: person={group.sortingOrder}"); }
+                }
+        }
+        // Leave the player at the right edge of the left dorm door, where the leaf used to cover the head.
+        player.transform.position = home;
+        var spot = new Vector3(-1.9f, -26.4f);
+        player.transform.position += new Vector3(spot.x - foot.position.x, spot.y - foot.position.y);
+        sb.AppendLine($"wrong: {bad}");
+        File.WriteAllText("Logs/L4DoorLayers.txt", sb.ToString());
+        Debug.Log("[L4] door layers:\n" + sb);
+    }
+}

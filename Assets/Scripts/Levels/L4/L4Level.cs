@@ -367,7 +367,9 @@ public sealed class L4Level : MonoBehaviour
                 Open(p);
                 break;
             case Kind.Tools:
-                if(p.used || Need(Item.Screwdriver)) { p.used=true; Open(p); }
+                // Tools are consumables: the screwdriver is used up opening the cabinet.
+                if(!p.used) { if(!Need(Item.Screwdriver)) break; Bag.ConsumeItem(Item.Screwdriver); Notify("Used: Screwdriver"); }
+                p.used=true; Open(p); p.State("Open");
                 break;
             case Kind.Pickup:
                 if(!Bag.TryAddItem(p.pickup)) { Notify("Backpack full."); break; }
@@ -381,11 +383,13 @@ public sealed class L4Level : MonoBehaviour
             case Kind.Friend: Talk(p); break;
             case Kind.Cook: Cook(p); break;
             case Kind.Panel:
-                if(!PanelOpen && !Need(Item.Crowbar)) break;
+                if(!PanelOpen) { if(!Need(Item.Crowbar)) break; Bag.ConsumeItem(Item.Crowbar); } // the crowbar is used up prying the cover
                 if(PowerOff) { Notify("The power is already off."); break; }
                 panel.used=true;
                 panel.State("Open","Open","Closed","Broken");
-                director.Hear(panel.Anchor+Vector2.right*4,true);
+                bridge.PlayDetected();
+                director.InvestigatePanel();
+                refreshAt=0;
                 Notify("Alarm! Bait the director into charging the open panel.");
                 break;
             case Kind.Reader:
@@ -454,13 +458,28 @@ public sealed class L4Level : MonoBehaviour
         if(!ringReturned && animator) animator.Play("TalkEnd",0,0);
     }
 
+    // The box is mounted above a solid wall. Anchor marks its accessible front.
+    internal Vector2 PanelApproach()
+    {
+        Vector2 front=panel.Anchor;
+        for(float distance=5;distance>=3;distance-=.5f)
+        {
+            var spot=front+Vector2.down*distance;
+            if(Grid.Walkable(spot) && Clear(spot,front,panel.transform)) return spot;
+        }
+        return front;
+    }
+
+    internal void ChargeWarning() => Notify("Charge locked! Dodge sideways now!");
+
     public void Blackout()
     {
         if(PowerOff || !PanelOpen) return;
         PowerOff=true;
         panel.State("Broken","Closed","Open","Broken");
         foreach(var beam in beams) beam.gameObject.SetActive(false);
-        guard.Hear(panel.Anchor,true);
+        guard.InvestigatePanel();
+        refreshAt=0;
         Notify("Power down. Wear the guard uniform to steal the master key.");
     }
 
